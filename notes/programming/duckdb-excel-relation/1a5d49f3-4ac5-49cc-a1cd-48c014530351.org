@@ -378,6 +378,8 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY dept
 
 ** 本节归纳：在什么阶段筛选记录
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-filtering-stages.png]]
+
 三种过滤子句的差别在于判断对象。WHERE 在聚合前筛选员工明细，HAVING 根据汇总结果筛选部门，QUALIFY 根据窗口计算结果筛选员工。它们在各自阶段保留符合条件的记录或分组；如果需要保留全部员工并标记是否达标，则应使用 SELECT 中的 CASE。
 
 | 条件涉及什么 | 使用 |
@@ -933,6 +935,8 @@ FULL JOIN (
 
 ** 本节归纳：选择保留哪一侧的数据
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-types.png]]
+
 JOIN 根据关联条件将两张表的记录配对。INNER JOIN 只保留成功匹配的记录；LEFT JOIN 保留左表的每条记录，未匹配的右表字段为 NULL；RIGHT JOIN 与之相反；FULL JOIN 保留双方的未匹配记录及成功配对的记录。员工表查补部门属性通常以员工表为左表，便于发现缺失属性。
 
 | 需要保留的记录 | 连接方式 |
@@ -1101,6 +1105,8 @@ FROM (
 #+end_src
 
 ** 本节归纳：集合与重复次数
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-set-operations.png]]
 
 纵向操作关注的是哪些记录应进入结果，而不是给记录补充属性。普通 UNION、INTERSECT 和 EXCEPT 按整行值进行集合计算，会消除重复项；带 ALL 的版本保留相应的重复次数。追加明细时通常使用 UNION ALL；核对重复订单或资金流水时，如果重复次数本身有业务含义，应选择带 ALL 的交集或差集。
 
@@ -1523,6 +1529,8 @@ SELECT 2 AS b;
 #+end_src
 
 ** 本节归纳：按列位置还是列名对齐
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-union-by-name.png]]
 
 普通 UNION ALL 要求两侧输出列数相同，并按位置对应；UNION ALL BY NAME 根据列名对应，缺失字段补 NULL，同时保留重复记录。本例两侧分别只有 a 和 b，合并结果有两列、两行。适合合并字段有增减的数据批次，但列名相同并不保证业务口径一致，追加前仍应核对类型和含义。
 
