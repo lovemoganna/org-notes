@@ -837,6 +837,8 @@ FROM (
 
 ** 本节归纳：窗口计算与普通聚合
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-window.png]]
+
 普通聚合将一组明细压缩为一条汇总记录，窗口函数则在保留明细的情况下为每条记录计算结果。OVER 定义分区、排序和窗口范围，WINDOW 可以为重复使用的窗口规则命名。ROW_NUMBER 为每条记录分配独立序号，RANK 允许并列；LAG 和 LEAD 取得排序中的前一条和后一条记录，不能自动理解业务时间间隔。
 
 例如，要得到每个部门薪资最高的员工，可使用 ROW_NUMBER 并结合 QUALIFY；要保留所有并列第一名，则可改用 RANK。
