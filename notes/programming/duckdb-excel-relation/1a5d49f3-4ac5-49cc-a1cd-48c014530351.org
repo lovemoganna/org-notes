@@ -92,6 +92,10 @@ FROM (
 
 ** 本节归纳：选择数据源与输出字段
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-projection.png]]
+
+图中的 VALUES 输出字段采用便于理解的示意名称，实际未指定别名时，字段名称由 DuckDB 自动生成。
+
 FROM 决定数据从哪里来，SELECT 决定结果展示哪些字段。VALUES 可以在没有外部表时直接构造测试数据，便于验证查询逻辑。单纯选取字段不会减少记录数；如果希望只查看某些记录，还需要后面介绍的 WHERE 或抽样方法。
 
 | 操作 | 改变什么 |
@@ -126,6 +130,10 @@ FROM (
 #+end_src
 
 ** 本节归纳：别名的作用范围
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aliases.png]]
+
+图中的 t.name 表示带表别名的字段引用，查询实际输出的字段名称为 name。
 
 表别名为查询中的数据源提供一个局部名称，列别名为输出字段命名。示例中的 t(name) 让后续表达式可以使用 t.name 引用数据；它不会重命名数据库中的原始表，也不会改变记录数。涉及多张表时，明确使用表别名还能区分来自不同数据源的同名字段。
 
@@ -299,6 +307,8 @@ ORDER BY id;
 
 ** 本节归纳：如何选择条件表达式
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-case-choices.png]]
+
 当目标是为每条记录计算一个值，而不是删除记录时，可以使用 CASE。二元判断适合两种结果，多条件分支适合区间分类，简单 CASE 适合固定值映射。薪资未知时要先识别 NULL，避免把缺失数据误归为未达标；这些计算放在 SELECT 中并保留原字段，才会形成新增列。
 
 | 业务目标 | 合适的写法 |
@@ -436,6 +446,8 @@ LIMIT 2;
 
 ** 本节归纳：排序与截取的区别
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sort-limit.png]]
+
 ORDER BY 只确定展示顺序，LIMIT 限制返回数量。要获取薪资最高的两位员工，应先按薪资降序排序，再取两行；单独使用 LIMIT 不能保证取到最高薪资。如果薪资相同且需要稳定选出特定员工，还应补充能够区分并列记录的排序字段。
 
 * 消除重复
@@ -465,6 +477,8 @@ FROM (
 #+end_src
 
 ** 本节归纳：先确定什么算重复
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-columns.png]]
 
 DISTINCT 根据 SELECT 中的全部输出表达式判断两行是否重复。本例只选取 dept，因此只保留 Sales 和 Tech 两个部门；如果同时选取 name，同一部门的不同员工仍可分别保留。需要按员工 ID 去重并选择一条完整记录时，应使用后文的 DISTINCT ON 或窗口排名，并明确保留规则。
 
@@ -700,6 +714,8 @@ CASE WHEN、WHERE、HAVING、QUALIFY 和 FILTER 都涉及条件判断，但它�
 CASE 还可用于 WHERE、GROUP BY、ORDER BY 等位置，或者作为函数参数。最终 Relation 的结构如何变化，取决于使用表达式的查询操作。
 
 ** 本节归纳：明细粒度与统计口径
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-scope.png]]
 
 GROUP BY 决定每条汇总记录代表哪个分组，聚合函数决定每组计算什么指标。COUNT(*) 统计记录数，COUNT(salary) 只统计非空薪资；SUM、AVG、MIN 和 MAX 根据非空薪资计算总额、均值和极值。不分组时，本例的三个员工形成一条汇总记录；按部门分组则分别统计 Sales 和 Tech。需要在同一结果中保留不同统计范围时，使用条件聚合或 FILTER，而不是用 WHERE 统一删掉明细。
 
@@ -1193,6 +1209,8 @@ FROM (
 
 ** 本节归纳：中间查询如何组织
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-cte-subquery.png]]
+
 WITH 用于声明一个或多个 CTE，使后续查询能够引用具名的中间结果；FROM 中的子查询则把局部计算直接交给外层查询。本例可以先筛选高薪员工，再按部门统计人数，也可以先筛选薪资后计算平均值。选择 CTE 主要为了明确步骤、便于复用和检查，不能仅凭使用 CTE 就推断一定发生物理落盘或性能提升。
 
 * 原生动态表生成
@@ -1217,6 +1235,8 @@ FROM range(3) t(x);
 #+end_src
 
 ** 本节归纳：生成数据与读取数据的区别
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-generate-read.png]]
 
 range 是表函数，可以根据参数直接生成一列或多行数据，不需要事先建立数据表。本例 range(3) 产生 0、1、2 三个值，终点 3 不包含在结果中。适合构造序号、测试数据和规则化序列；如果需要读取已经存在的员工记录，则应指定实际数据源。
 
@@ -1258,6 +1278,8 @@ FROM read_parquet('fixtures/users.parquet');
 
 ** 本节归纳：文件格式与查询结果
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-csv-parquet.png]]
+
 read_csv 和 read_parquet 都可在 FROM 中提供可查询的 Relation，无需先创建永久表。CSV 是文本格式，读取时应关注分隔符、表头与字段类型；Parquet 保存列式结构及类型信息，适合按列读取和分析。两者返回的数据仍可使用 SELECT、WHERE 和 GROUP BY；文件路径、列名和类型应以实际数据为准。需要跨连接保存查询结果时，应另行创建持久表。
 
 * 查看/选择数据
@@ -1281,6 +1303,8 @@ FROM range(100) t(x) USING SAMPLE 5 ROWS;
 #+end_src
 
 ** 本节归纳：抽样、过滤与截取
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sample-filter.png]]
 
 USING SAMPLE 用于快速观察数据的一部分，本例从 100 条序列记录中抽取 5 条。WHERE 根据业务条件决定哪些记录符合要求，ORDER BY 配合 LIMIT 可以选出指定顺序中的前几条。抽样不是筛选特定业务对象的替代方法，样本结果也不能直接当作全量统计结果。
 
@@ -1359,6 +1383,10 @@ ANTI JOIN (
 
 ** 本节归纳：生成组合与存在性判断
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-matching.png]]
+
+图中并排展示两侧输入字段，CROSS JOIN 的四种组合并非按显示行号配对。
+
 前面的四类 JOIN 用于返回两侧匹配的数据；本节补充三种不同的需求。CROSS JOIN 生成所有组合，本例两侧各两条记录，因此得到四种组合。SEMI JOIN 判断右表是否存在匹配，ANTI JOIN 判断是否不存在匹配；两者只保留左表字段，右表重复键也不会使左表记录因匹配而扩张。
 
 | 需求 | 使用 |
@@ -1395,6 +1423,8 @@ FROM t;
 #+end_src
 
 ** 本节归纳：递归计算的适用边界
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-recursive-cte.png]]
 
 普通 CTE 适合预先确定的有限个查询步骤，递归 CTE 适合后续结果依赖前一次计算的场景。本例从 1 开始，每轮加 1，满足 n 小于 3 时才继续，最终生成 1、2、3。处理真实层级或路径时，需要明确初始记录、递归规则和停止条件，并考虑循环关系，避免递归无法终止。
 
@@ -1449,6 +1479,8 @@ FROM (
 
 ** 本节归纳：长表和宽表如何转换
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pivot-unpivot.png]]
+
 PIVOT 将某个字段的不同取值变成列，并按指定规则聚合；UNPIVOT 将多个列的名称和值拆成行。本例中，季度 Q1 和 Q2 可以从记录变成两列，也可以将 q1、q2 展开为 quarter 与 amount。两者都改变结果的结构，但并不总能无损互逆：如果透视时已经求和，原始明细无法仅凭汇总结果恢复。
 
 * 排序与取前 N 行
@@ -1480,6 +1512,8 @@ OFFSET 1;
 
 ** 本节归纳：分页的起点与数量
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pagination.png]]
+
 OFFSET 决定跳过多少条记录，LIMIT 决定接下来返回多少条记录。本例将 1、2、3 排序后跳过第一条，返回 2 和 3。分页需要稳定的 ORDER BY，否则不同查询可能无法连续覆盖同一批数据；当数据在两次查询之间发生变化时，页间也可能出现遗漏或重复。
 
 * 消除重复
@@ -1508,6 +1542,8 @@ ORDER BY k, v;
 #+end_src
 
 ** 本节归纳：整行去重与按键选行
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-on.png]]
 
 DISTINCT 判断全部选中字段的组合是否重复，DISTINCT ON 则针对指定键保留一条符合排序规则的记录。本例中 a 对应 2 和 1，按 k、v 升序排序后保留 a 对应的 1，而 b 保留 3。去重前应明确业务键及需要保留哪条记录；如果排序字段仍然并列，结果的选择可能不稳定。
 
@@ -1568,6 +1604,10 @@ ORDER BY l.t;
 #+end_src
 
 ** 本节归纳：按时间选取最近的历史记录
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-asof-equality.png]]
+
+图中左右时间列分别表示两个输入 Relation，显示顺序不代表已经建立匹配关系。
 
 普通等值连接要求关联键相等，ASOF JOIN 则可以按不等式选择最近的一条匹配记录。本例 l.t 为 5 时匹配 r.t 为 3 的 a，为 10 时匹配 8 的 b。ASOF LEFT JOIN 保留未找到历史匹配的左表记录，并以 NULL 表示右表缺失。用于关联历史价格、状态或配置时，应明确时间方向，以及相同时间戳存在多条记录时的处理规则。
 
@@ -1764,6 +1804,8 @@ SET search_path = 'db1,db2';
 
 ** 本节归纳：会话内复用与对象生命周期
 
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-session-objects.png]]
+
 本节的 SQL 不只是计算 Relation，还会改变当前连接中的对象或环境。临时表保存中间数据，临时视图保存查询定义，标量宏复用值计算规则，表宏根据参数返回 Relation；序列生成编号，PREPARE 复用参数化语句。ATTACH 和 DETACH 管理数据库挂载，USE 与 search_path 改变后续对象名称的解析环境。
 
 | 需求 | 对应能力 |
@@ -1935,6 +1977,8 @@ CREATE TABLE people(id INTEGER, state mood);
 #+end_src
 
 ** 本节归纳：长期保存数据、规则与结构
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-catalog-objects.png]]
 
 持久表保存数据，持久视图保存查询定义，宏保存可复用的计算或查询逻辑。Schema 组织对象名称，Sequence 管理编号，Index 为特定查询或唯一性约束提供支持，自定义类型统一字段允许的取值或结构。这些对象服务于不同需求，不能因为都通过 CREATE 声明就视为同一类存储方式。
 
