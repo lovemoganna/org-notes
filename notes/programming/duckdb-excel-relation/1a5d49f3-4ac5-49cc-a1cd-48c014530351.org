@@ -7,9 +7,9 @@
 #+INGEST_ID: 5f874c69-a105-4e6b-a5d9-537e56720d2e
 #+WIKI_STATUS: published
 
-本教程以 Excel 用户任务为主线，覆盖 13 类 Query 场景、50 项查询语法、9 项 Connection 能力和 8 项 Catalog 能力。67 段 SQL 只调整缩进、空格及换行，未修改查询标识符、函数或字面量。
+本教程以 Excel 用户任务为主线，覆盖 13 类 Query 场景、50 项查询语法、9 项 Connection 能力和 8 项 Catalog 能力。原有 67 段 SQL 只调整缩进、空格及换行，未修改查询标识符、函数或字面量。本次补充条件判断与派生字段、条件聚合，共新增 6 段 SQL。
 
-先判断目标输出粒度，再观察输入 Relation、SQL 运算与输出 Relation。示例没有附带未经运行确认的查询结果。
+先判断目标输出粒度，再观察输入 Relation、SQL 运算与输出 Relation。原有示例未附带未经运行确认的查询结果；新增示例明确标注预期结果，供运行后核对。
 
 * 阅读与执行约束
 先学习 SELECT、FROM、WHERE、GROUP BY，再学习 JOIN、窗口、集合运算和对象生命周期。
@@ -113,6 +113,172 @@ FROM (
    ('Bob')
 ) AS t(name);
 #+end_src
+
+* 条件判断与派生字段
+
+前面介绍了如何使用 SELECT 从 Relation 中选取需要的字段。实际分析时，原始字段往往不能直接满足业务需求。例如，员工表记录了每个人的薪资，如果希望了解员工的薪资等级，就需要根据薪资区间定义分类规则，并在查询结果中增加一个薪资等级字段。
+
+在 Excel 中，通常使用 IF、IFS 和 SWITCH 完成这类操作。在 DuckDB 中，可以使用 CASE 条件表达式。以下示例沿用前面章节的 Alice、Bob、Charlie、Sales、Tech 及薪资数据。
+
+#+CAPTION: 概括图｜条件判断与派生字段：保留明细，计算薪资等级
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-conditional-expressions.png]]
+
+** 条件判断与派生字段 · 二元条件判断（IF）
+DuckDB 概念：CASE Expression（条件表达式）。SQL 入口：CASE WHEN condition THEN a ELSE b END。
+
+假设需要判断员工的薪资是否达到 6000。达到标准的员工返回 Yes，否则返回 No。在 Excel 中，如果 D 列是薪资字段，可以在 E2 输入公式，再向下填充：=IF(D2>=6000,"Yes","No")=。
+
+DuckDB 使用 CASE 表达式对每条记录执行相同的判断。
+
+Relation：输入的 3 行 4 列数据保持原有明细，查询结果新增 qualified 字段，共 3 行 5 列。
+
+#+CAPTION: 小节 68｜二元条件判断
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-68-case-if.png]]
+
+#+begin_src sql :exports code
+SELECT *,
+  CASE
+    WHEN salary >= 6000 THEN 'Yes'
+    ELSE 'No'
+  END AS qualified
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期查询结果（可运行 SQL 后核对）：
+
+| id | name | dept | salary | qualified |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | No |
+| 2 | Bob | Tech | 7000 | Yes |
+| 3 | Charlie | Sales | 6000 | Yes |
+
+只有一个条件时，也可以在 SELECT 中使用 =IF(salary >= 6000, 'Yes', 'No') AS qualified=，与此例中的 CASE 表达式等价。
+
+** 条件判断与派生字段 · 多条件分支（IFS）
+DuckDB 概念：Searched CASE Expression（搜索式条件表达式）。SQL 入口：CASE WHEN ... THEN ... WHEN ... THEN ... ELSE ... END。
+
+如果需要将员工划分为不同薪资等级，可以把多个判断条件写在同一个 CASE 表达式中。
+
+| 薪资范围 | 薪资等级 |
+|--------+--------|
+| 7000 及以上 | High |
+| 6000 及以上，不足 7000 | Medium |
+| 不足 6000 | Low |
+
+Excel 公式：=IFS(D2>=7000,"High",D2>=6000,"Medium",TRUE,"Low")=。DuckDB 按书写顺序匹配条件，返回第一个成立条件对应的值。
+
+Relation：保留原有记录，根据每条记录的薪资生成 salary_level 字段。
+
+#+CAPTION: 小节 69｜按顺序匹配薪资区间（薪资非 NULL）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-69-case-ifs.png]]
+
+#+begin_src sql :exports code
+SELECT *,
+  CASE
+    WHEN salary >= 7000 THEN 'High'
+    WHEN salary >= 6000 THEN 'Medium'
+    ELSE 'Low'
+  END AS salary_level
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期查询结果（可运行 SQL 后核对）：
+
+| id | name | dept | salary | salary_level |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | Low |
+| 2 | Bob | Tech | 7000 | High |
+| 3 | Charlie | Sales | 6000 | Medium |
+
+如果将 salary >= 6000 放在第一个 WHEN 中，那么薪资达到 7000 的 Bob 也会被归为 Medium。多个条件存在重叠时，应优先匹配更严格的条件，或者明确写出互不重叠的取值区间。
+
+** 条件判断与派生字段 · 枚举值映射（SWITCH）
+DuckDB 概念：Simple CASE Expression（简单条件表达式）。SQL 入口：CASE expr WHEN value THEN result ... ELSE result END。
+
+前面的示例通过数值比较判断员工所属类别。如果只是将固定值转换为另一个值，例如将 Sales 编码为 S、Tech 编码为 T，就不必在每个 WHEN 中重复比较字段。Excel 公式：=SWITCH(C2,"Sales","S","Tech","T","Other")=。
+
+Relation：保留部门名称，新增部门编码字段 dept_code。
+
+#+CAPTION: 小节 70｜部门编码映射
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-70-case-switch.png]]
+
+#+begin_src sql :exports code
+SELECT *,
+  CASE dept
+    WHEN 'Sales' THEN 'S'
+    WHEN 'Tech' THEN 'T'
+    ELSE 'Other'
+  END AS dept_code
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期查询结果（可运行 SQL 后核对）：
+
+| id | name | dept | salary | dept_code |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | S |
+| 2 | Bob | Tech | 7000 | T |
+| 3 | Charlie | Sales | 6000 | S |
+
+简单 CASE 适用于等值匹配。涉及数值范围或者多个字段的组合判断时，使用搜索式 CASE。
+
+** 条件判断与派生字段 · 缺失值判断与处理
+DuckDB 概念：NULL Handling（空值处理）。SQL 入口：CASE WHEN expr IS NULL THEN ... END。
+
+前面的示例假定每位员工的薪资已知。现在新增 David，他属于 Sales 部门，但薪资未知，因此使用 NULL 表示。如果直接沿用二元判断，他会被标记为 No，因为 NULL 与 6000 比较的结果不是 TRUE。薪资未知并不代表薪资未达标。
+
+Excel 中可以先判断单元格是否为空，再进行薪资判断：=IF(ISBLANK(D2),"Unknown",IF(D2>=6000,"Yes","No"))=。SQL 应使用 IS NULL，而非 =salary = NULL= 判断缺失值。
+
+Relation：保留 4 条员工记录，在派生字段中区分达标、未达标和薪资未知。
+
+#+CAPTION: 小节 71｜将未知薪资与未达标区分开
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-71-case-null.png]]
+
+#+begin_src sql :exports code
+SELECT *,
+  CASE
+    WHEN salary IS NULL THEN 'Unknown'
+    WHEN salary >= 6000 THEN 'Yes'
+    ELSE 'No'
+  END AS qualified
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000),
+         (4, 'David', 'Sales', NULL)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期查询结果（可运行 SQL 后核对）：
+
+| id | name | dept | salary | qualified |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | No |
+| 2 | Bob | Tech | 7000 | Yes |
+| 3 | Charlie | Sales | 6000 | Yes |
+| 4 | David | Sales | NULL | Unknown |
+
+如果没有任何 WHEN 条件成立，而且省略了 ELSE，CASE 将返回 NULL。
+
+如果只需要替换缺失值，可以使用 =COALESCE(salary, 0)= 或 =IFNULL(salary, 0)=。两者在薪资为 NULL 时返回 0。但未知薪资不等于零薪资；将其替换为零会改变平均薪资的计算结果，只有业务规则允许时才这样处理。
+
+官方参考：[[https://duckdb.org/docs/stable/sql/expressions/case.html][CASE Expression]]；[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]。
 
 * 筛选与行过滤
 
@@ -378,6 +544,111 @@ FROM (
 ) t(dept, salary)
 GROUP BY dept;
 #+end_src
+
+** 分类汇总与聚合 · 条件聚合（SUMIF、COUNTIF、AVERAGEIF）
+DuckDB 概念：Conditional Aggregation（条件聚合）。SQL 入口：aggregate_function(CASE WHEN ... THEN ... END)。
+
+前面使用 CASE 根据每条员工记录计算了新的字段。CASE 还可以作为聚合函数的参数，用于统计满足条件的记录。例如，统计薪资达到 6000 的员工人数、薪资总额和平均薪资。
+
+在 Excel 中，可以直接使用以下公式：
+
+#+begin_example
+=COUNTIF(D2:D4,">=6000")
+=SUMIF(D2:D4,">=6000",D2:D4)
+=AVERAGEIF(D2:D4,">=6000",D2:D4)
+#+end_example
+
+SQL 中的 CASE 先确定每条记录提供什么值，再由 COUNT、SUM 和 AVG 完成统计。薪资低于 6000 的员工返回 NULL，这些 NULL 不参与上述三个聚合函数的计算。
+
+Relation：将 3 条员工明细汇总为一条包含三个指标的统计记录。
+
+#+CAPTION: 小节 72｜条件聚合及 NULL 的作用
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-72-case-aggregate.png]]
+
+#+begin_src sql :exports code
+SELECT
+  COUNT(CASE WHEN salary >= 6000 THEN 1 END) AS qualified_count,
+  SUM(CASE WHEN salary >= 6000 THEN salary END) AS qualified_total,
+  AVG(CASE WHEN salary >= 6000 THEN salary END) AS qualified_avg
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary);
+#+end_src
+
+预期查询结果（可运行 SQL 后核对）：
+
+| qualified_count | qualified_total | qualified_avg |
+|--------+--------+--------|
+| 2 | 13000 | 6500 |
+
+NULL 和 0 对聚合结果的影响不同。以下两种写法使用相同的条件，但平均值的统计范围不同：
+
+| AVG 中的 CASE 表达式 | 聚合输入 | 计算结果 |
+|--------+--------+--------|
+| 省略 ELSE | NULL、7000、6000 | 6500 |
+| ELSE 0 | 0、7000、6000 | 约 4333.33 |
+
+统计达标员工的平均薪资时，应使用第一种写法。第二种写法把未达标员工按零薪资纳入平均值分母。类似地，COUNT(CASE WHEN ... THEN 1 ELSE 0 END) 会统计所有记录，因为 COUNT 统计的是非 NULL 值，而不是值为 1 的记录。
+
+当没有记录满足条件时，上述 COUNT 返回 0，SUM 和 AVG 返回 NULL。
+
+** 分类汇总与聚合 · 聚合函数局部过滤（FILTER）
+DuckDB 概念：FILTER Clause（聚合函数过滤子句）。SQL 入口：aggregate_function(expr) FILTER (WHERE condition)。
+
+假设需要同时统计所有员工的薪资总额，以及达标员工的人数、薪资总额和平均薪资。这四个指标来自同一员工表，但统计范围不同。直接使用 WHERE 筛选薪资达到 6000 的员工，会使所有员工的薪资总额也受到影响。
+
+FILTER 只限制当前聚合函数的输入，不影响同一查询中的其他聚合函数。
+
+Relation：将 3 条员工明细汇总为一条统计记录，各聚合函数按照自己的条件计算结果。
+
+#+CAPTION: 小节 73｜同一输入 Relation 的不同聚合范围
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-73-aggregate-filter.png]]
+
+#+begin_src sql :exports code
+SELECT
+  SUM(salary) AS total_salary,
+  COUNT(*) FILTER (WHERE salary >= 6000) AS qualified_count,
+  SUM(salary) FILTER (WHERE salary >= 6000) AS qualified_total,
+  AVG(salary) FILTER (WHERE salary >= 6000) AS qualified_avg
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary);
+#+end_src
+
+预期查询结果（可运行 SQL 后核对）：
+
+| total_salary | qualified_count | qualified_total | qualified_avg |
+|--------+--------+--------+--------|
+| 18000 | 2 | 13000 | 6500 |
+
+本例中，CASE WHEN 与 FILTER 可以实现相同的条件统计。如果只需要限制聚合函数的输入范围，FILTER 更直接；如果需要根据条件返回不同的值再计算，则适合使用 CASE。
+
+两者并非对所有聚合函数都等价。例如 LIST() 不会自动忽略 CASE 产生的 NULL，而 FILTER 可以直接排除不满足条件的记录。
+
+官方参考：[[https://duckdb.org/docs/stable/sql/query_syntax/filter.html][FILTER Clause]]。
+
+** 条件表达式与过滤子句的区别
+
+CASE WHEN、WHERE、HAVING、QUALIFY 和 FILTER 都涉及条件判断，但它们解决的问题不同。
+
+#+CAPTION: 概括图｜条件计算与过滤的区别
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-conditional-comparison.png]]
+
+| SQL 语法 | 适用场景 | 员工表中的示例 |
+|--------+--------+--------|
+| CASE WHEN | 根据条件计算字段值 | 生成员工薪资等级 |
+| WHERE | 筛选聚合前的明细记录 | 保留薪资达到 6000 的员工 |
+| HAVING | 筛选聚合后的分组 | 保留薪资总额超过 8000 的部门 |
+| QUALIFY | 根据窗口函数结果筛选记录 | 保留各部门薪资最高的员工 |
+| FILTER | 限制单个聚合函数的输入范围 | 统计达标员工的薪资总额 |
+
+从 Relation 的角度来看，CASE WHEN 是用于计算值的表达式，本身不会删除记录，也不要求创建新字段。前面的示例将它放在 SELECT 中，并通过 AS 为计算结果命名，所以查询结果增加了一列。
+
+CASE 还可用于 WHERE、GROUP BY、ORDER BY 等位置，或者作为函数参数。最终 Relation 的结构如何变化，取决于使用表达式的查询操作。
 
 * 组内排名与时序分析
 
@@ -1499,4 +1770,4 @@ CREATE TABLE people(id INTEGER, state mood);
 #+end_src
 
 * 验收边界
-本教程的全部 SQL 来自用户原始材料，只做了语法排版，没有声明已运行。执行时检查输出行数、列数、JOIN 关联基数、NULL、重复项和生命周期。
+原有 67 段 SQL 来自用户原始材料，只做了语法排版，没有声明已运行。新增 6 段 SQL 依据 DuckDB 官方文档编写，使用 SQLite 3.46.1 的等价 CTE 查询核对了结果；尚未在 DuckDB 中原样执行。执行时检查输出行数、列数、JOIN 关联基数、NULL、重复项和生命周期。
