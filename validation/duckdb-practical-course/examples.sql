@@ -619,8 +619,8 @@ SELECT count(*) AS n FROM read_csv('output/employees.csv',header=true);
 
 -- H09 导出 Excel 报表
 COPY (SELECT id,name,dept,salary FROM demo_employees ORDER BY id)
-TO 'output/employees.xlsx' (FORMAT XLSX);
-SELECT count(*) AS n FROM read_xlsx('output/employees.xlsx');
+TO 'output/employees.xlsx' (FORMAT XLSX, HEADER true);
+SELECT count(*) AS n FROM read_xlsx('output/employees.xlsx', header=true);
 
 
 -- H10 导出 Parquet

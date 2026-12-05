@@ -15,7 +15,7 @@ jobs:
       - name: Install isolated test dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/duckdb-teaching"
-          "$RUNNER_TEMP/duckdb-teaching/bin/python" -m pip install --disable-pip-version-check duckdb==1.4.3 openpyxl==3.1.5
+          "$RUNNER_TEMP/duckdb-teaching/bin/python" -m pip install --disable-pip-version-check duckdb==1.4.3 openpyxl==3.1.5 pytz==2025.2
       - name: Execute and inspect all examples
         run: |
           "$RUNNER_TEMP/duckdb-teaching/bin/python" validation/duckdb-practical-course/run.py

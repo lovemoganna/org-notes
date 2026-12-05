@@ -27,6 +27,7 @@ def verify(c,con,outputs):
     rows=lambda i=-1: outputs[i]["rows"]
     def col(j,i=-1):return [r[j] for r in rows(i)]
     if c=="A01": assert rows()[0]==[2026,10,5,9,15,32]
+    elif c=="A04":assert rows()[0][1]==rows()[0][2] and rows()[0][0]==rows()[0][1].date()
     elif c=="A03": assert [r[1:] for r in rows()]==[[4,4,4,40],[1,1,4,41],[6,6,4,41]]
     elif c=="A11":assert rows()[0][:2]==[1,0]
     elif c=="A12":assert math.isclose(float(rows()[0][1]),5430) and math.isclose(float(rows()[0][2]),90.5)
@@ -51,7 +52,7 @@ def verify(c,con,outputs):
     elif c=="H06":assert len(rows())==3 and col(1)==[3,3,3]
     elif c in ("H08","H09"):
         assert rows()[0][0]==3
-        fmt="read_csv('output/employees.csv',header=true)" if c=="H08" else "read_xlsx('output/employees.xlsx')"
+        fmt="read_csv('output/employees.csv',header=true)" if c=="H08" else "read_xlsx('output/employees.xlsx',header=true)"
         assert con.execute("SELECT id,name,dept,salary FROM "+fmt+" ORDER BY id").fetchall()==employees
     elif c=="H10":assert rows()[0]==[9,51100];assert con.execute("SELECT id,pay_month,salary FROM read_parquet('output/salary_history.parquet') ORDER BY id,pay_month").fetchall()==history
     elif c=="H11":assert sorted(map(tuple,rows(0)))==employees and len(rows())>=1 and "David" in str(rows())
