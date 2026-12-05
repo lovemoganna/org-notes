@@ -290,6 +290,9 @@ FROM (
 
 ** Boolean Types · 布尔类型
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-05-boolean.png]]
+
 BOOLEAN 表示条件是否成立。TRUE 表示真，FALSE 表示假，NULL 表示未知。假设需要判断员工薪资是否达到 6000。
 
 #+begin_src sql :exports code
@@ -314,6 +317,9 @@ FROM (
 比较表达式本身就返回布尔值。如果只需要记录条件是否成立，不必再通过 CASE WHEN 将结果转换为 Yes 或 No。
 
 ** Date & Time Types · 日期与时间类型
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-06-date-time.png]]
 
 日期和时间用于记录入职、订单创建、资金到账及交易成交等业务事件。DuckDB 提供不同的时间类型以满足日期组成、精度和时区需求。
 
@@ -368,6 +374,9 @@ TIMESTAMPTZ 存储明确的时间点，而不是输入时的时区名称；显�
 
 ** Interval Types · 时间间隔
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-07-interval.png]]
+
 INTERVAL 用于表示时间间隔，而非具体日期或时间点。假设员工试用期为三个月，可以根据入职日期计算预计转正时间。
 
 #+begin_src sql :exports code
@@ -394,6 +403,9 @@ DATE 与 INTERVAL 相加返回 TIMESTAMP。三个月并不等同于固定 90 天
 
 ** Enum Types · 枚举类型
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-08-enum.png]]
+
 某些文本字段的取值范围相对固定，例如业务状态、部门和风险等级。ENUM 可以定义允许存储的成员。当前员工样本仅包含 Sales 和 Tech 两个部门。
 
 #+begin_src sql :exports code
@@ -418,6 +430,9 @@ FROM (
 这里使用匿名枚举。如果多个表需要复用同一枚举，可在 Catalog 中使用 CREATE TYPE 定义命名类型。
 
 ** List Types · 可变长度列表
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-09-list.png]]
 
 以上类型主要表示单个值。DuckDB 还支持 LIST、ARRAY、STRUCT、MAP 和 UNION 等复合类型。LIST 保存一组有序且同类型的元素，各条记录可以包含不同数量的元素。
 
@@ -463,6 +478,9 @@ LIST 可以保留员工粒度并保存多个历史数值。如果薪资明细需
 
 ** Array Types · 固定长度数组
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-10-array.png]]
+
 ARRAY 和 LIST 都保存同类型的有序元素，但 ARRAY 要求每个非空数组值具有预先定义的固定长度。假设所有员工现在都具有完整的三个月薪资记录。
 
 #+begin_src sql :exports code
@@ -493,6 +511,9 @@ FROM (
 
 ** Struct Types · 结构体
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-11-struct.png]]
+
 LIST 和 ARRAY 要求内部元素使用同一类型。如果需要将部门和薪资等具有不同类型的命名字段组合为一个值，可以使用 STRUCT。
 
 #+begin_src sql :exports code
@@ -520,6 +541,9 @@ employee_info 的类型为 STRUCT(dept VARCHAR, salary INTEGER)。同一 STRUCT 
 
 ** Map Types · 键值映射
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-12-map.png]]
+
 MAP 可以保存键值对。与 STRUCT 不同，MAP 的不同记录可以拥有不同的键。这里沿用基本薪资和预计奖金，假设 Charlie 的奖金项目尚未录入。
 
 #+begin_src sql :exports code
@@ -541,6 +565,9 @@ FROM (
 MAP 的键必须使用统一类型，值也必须使用统一类型，但键和值可以使用不同类型；每个 MAP 值内部的键不能重复。compensation['bonus'] 用于获取奖金，键不存在时返回 NULL，而非零。
 
 ** Union Types · 联合类型
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-13-union.png]]
 
 UNION 类型允许一个字段在预先定义的多个候选类型中保存其中一种类型的值，并通过标签记录当前成员。沿用异常员工 David 的 N/A 薪资记录。
 
@@ -573,6 +600,9 @@ union_tag() 返回当前成员标签；union_extract(salary_value, 'num') 用于
 
 ** JSON Types · JSON 数据类型
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-14-json.png]]
+
 JSON 适合保存接口响应、事件日志和半结构化业务属性。DuckDB 通过 JSON 扩展提供相关类型与函数。
 
 #+begin_src sql :exports code
@@ -602,6 +632,9 @@ STRUCT 的内部字段名称和类型具有明确约束；JSON 则允许不同�
 
 ** UUID Types · 通用唯一标识符
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-15-uuid.png]]
+
 UUID 是一种 128 位标识符类型，适用于多个系统之间需要独立生成标识符的场景。保留员工原编号，再生成 UUID 字段。
 
 #+begin_src sql :exports code
@@ -627,6 +660,9 @@ uuid() 每次调用都会生成新的随机 UUID；长期标识应持久化保�
 
 ** Binary Types · 二进制类型
 
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-16-binary.png]]
+
 BLOB 保存原始字节序列，例如文件和二进制载荷。BIT（别名 BITSTRING）保存由 0 和 1 组成的位字符串。假设三位权限标记依次表示查询、修改和导出权限。
 
 #+begin_src sql :exports code
@@ -651,6 +687,9 @@ FROM (
 encode(name) 将姓名转换为 UTF-8 字节序列，结果为 BLOB；权限字符串转换为 BIT。权限位的业务含义由使用者定义，BIT 类型本身不执行权限控制。
 
 ** NULL Values · 缺失值
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-17-null.png]]
 
 NULL 表示未知或缺失状态，不等于零、空字符串或 FALSE。这里复用 David 薪资尚未确认的场景。
 
@@ -684,6 +723,9 @@ FROM (
 IS NULL 判断是否缺失，COALESCE 返回首个非 NULL 值。将未知薪资替换为零会改变统计口径，因此是否填充应由业务规则决定。
 
 ** Type Inspection · 数据类型检查
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-18-inspection.png]]
 
 了解数据类型之后，还需要知道如何检查字段的实际类型。typeof() 检查表达式类型，DESCRIBE 检查表、视图或查询结果的结构。
 
@@ -728,6 +770,9 @@ FROM (
 DESCRIBE 返回字段结构，而不是原始员工记录；上表只展示其两个主要字段。DuckDB 还具有 INTEGER_LITERAL、STRING_LITERAL 等特殊字面量类型及相应绑定规则，不能直接等同于最终字段类型。
 
 ** Completeness Summary · 完整性归纳总结
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-summary.png]]
 
 选择类型应根据字段的业务含义、取值范围、精度、时间语义和数据结构，而不是仅依据当前的显示形式。
 
