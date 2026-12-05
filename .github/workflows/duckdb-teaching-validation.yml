@@ -1,0 +1,20 @@
+name: DuckDB isolated teaching validation
+on:
+  push:
+    branches: [verify/duckdb-practical-course-20261206]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install isolated test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/duckdb-teaching"
+          "$RUNNER_TEMP/duckdb-teaching/bin/python" -m pip install --disable-pip-version-check duckdb==1.4.3 openpyxl==3.1.5
+      - name: Execute and inspect all examples
+        run: "$RUNNER_TEMP/duckdb-teaching/bin/python" validation/duckdb-practical-course/run.py
