@@ -7,7 +7,7 @@
 #+INGEST_ID: 5f874c69-a105-4e6b-a5d9-537e56720d2e
 #+WIKI_STATUS: published
 
-本教程以 Excel 用户任务为主线，原有内容覆盖 13 类 Query 场景、50 项查询语法、9 项 Connection 能力和 8 项 Catalog 能力。原有 67 段 SQL 只调整缩进、空格及换行，未修改查询标识符、函数或字面量。后续补充条件判断与派生字段、条件聚合（6 段 SQL），以及数据类型转换（3 段 SQL），全文共 76 段 SQL。
+本教程以 Excel 用户任务为主线，原有内容覆盖 13 类 Query 场景、50 项查询语法、9 项 Connection 能力和 8 项 Catalog 能力。原有 67 段 SQL 只调整缩进、空格及换行，未修改查询标识符、函数或字面量。后续补充条件判断与派生字段、条件聚合（6 段 SQL），以及数据类型转换（3 段 SQL）、数据类型（22 段 SQL），全文共 98 段 SQL。
 
 先判断目标输出粒度，再观察输入 Relation、SQL 运算与输出 Relation。原有示例未附带未经运行确认的查询结果；新增示例明确标注预期结果，供运行后核对。
 
@@ -136,6 +136,626 @@ FROM (
 图中的 t.name 表示带表别名的字段引用，查询实际输出的字段名称为 name。
 
 表别名为查询中的数据源提供一个局部名称，列别名为输出字段命名。示例中的 t(name) 让后续表达式可以使用 t.name 引用数据；它不会重命名数据库中的原始表，也不会改变记录数。涉及多张表时，明确使用表别名还能区分来自不同数据源的同名字段。
+
+* 数据类型（Data Types）
+
+前面的章节介绍了如何通过 VALUES 构造数据、通过 FROM 指定数据源，以及如何使用 SELECT 选择所需字段。Relation 不只有行和列，每个字段还具有明确的数据类型，决定其可以存储哪些值以及支持哪些运算。
+
+在 Excel 中，我们往往通过单元格内容和格式识别数据；在 DuckDB 中，即使两个值显示相同，数据类型不同，它们支持的计算也可能不同。例如，整数 5000 可以直接参与薪资汇总，文本 '5000' 则需要先确认能否转换为数值。
+
+本章沿用原有员工薪资数据，仅根据教学需要增加模拟字段。除特别说明外，所有结果表都是根据官方语义给出的预期结果，不代表已经实际运行。
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-intro.png]]
+
+#+begin_src sql :exports code
+SELECT *
+FROM (
+    VALUES
+        (1, 'Alice',   'Sales', 5000),
+        (2, 'Bob',     'Tech',  7000),
+        (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary);
+#+end_src
+
+| id (INTEGER) | name (VARCHAR) | dept (VARCHAR) | salary (INTEGER) |
+|----------+----------+----------+----------|
+| 1 | Alice | Sales | 5000 |
+| 2 | Bob | Tech | 7000 |
+| 3 | Charlie | Sales | 6000 |
+
+** Integer Types · 整数类型
+
+整数用于存储没有小数部分的数值，例如员工编号、人数和交易笔数。固定宽度整数的主要区别是取值范围与存储空间。
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-01-integer.png]]
+
+| 类型 | 字节数 | 最小值 | 最大值 |
+|----------+----------+----------+----------|
+| TINYINT | 1 | -128 | 127 |
+| SMALLINT | 2 | -32768 | 32767 |
+| INTEGER | 4 | -2^31 | 2^31 - 1 |
+| BIGINT | 8 | -2^63 | 2^63 - 1 |
+| HUGEINT | 16 | -2^127 | 2^127 - 1 |
+
+无符号整数 UTINYINT、USMALLINT、UINTEGER、UBIGINT、UHUGEINT 分别使用 1、2、4、8、16 字节，范围从 0 到对应位宽可表示的最大无符号整数。变长整数 BIGNUM 可保存超出 HUGEINT 范围的大整数，但仍有表示上限。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    id::TINYINT AS employee_id,
+    salary::INTEGER AS salary
+FROM (
+    VALUES
+        (1, 'Alice',   5000),
+        (2, 'Bob',     7000),
+        (3, 'Charlie', 6000)
+) t(id, name, salary);
+#+end_src
+
+| name | employee_id (TINYINT) | salary (INTEGER) |
+|----------+----------+----------|
+| Alice | 1 | 5000 |
+| Bob | 2 | 7000 |
+| Charlie | 3 | 6000 |
+
+当前员工编号只有 1、2、3，TINYINT 足以存储；薪资超出 TINYINT 范围，可以使用 INTEGER。实际建表还应考虑未来数据规模，而不是仅根据现有样本选择最小类型。
+
+** Fixed-point Numbers · 定点小数
+
+DECIMAL（别名 NUMERIC）用于精确表示指定范围内的十进制数值，适合工资、余额和费用。DECIMAL(precision, scale) 中 precision 为总位数，scale 为小数点后的位数。DECIMAL(10, 2) 最多容纳八位整数和两位小数。
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-02-decimal.png]]
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary,
+    salary::DECIMAL(10, 2) AS salary_decimal
+FROM (
+    VALUES
+        ('Alice',   5000),
+        ('Bob',     7000),
+        ('Charlie', 6000)
+) t(name, salary);
+#+end_src
+
+| name | salary | salary_decimal |
+|----------+----------+----------|
+| Alice | 5000 | 5000.00 |
+| Bob | 7000 | 7000.00 |
+| Charlie | 6000 | 6000.00 |
+
+Excel 设置小数位数通常改变显示格式；DuckDB 的 DECIMAL 则约束数值范围和小数精度。DuckDB 涉及定点小数的除法会使用近似浮点运算，因此仍须明确最终计算和舍入规则。
+
+** Floating-point Numbers · 浮点数
+
+FLOAT 和 DOUBLE 使用近似方式表示数值，适合比例、统计指标和科学计算。它们不能精确表示所有十进制小数。FLOAT 使用 4 字节，通常约有 6 至 7 位有效数字；DOUBLE 使用 8 字节，通常约有 15 至 16 位有效数字。
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-03-floating-point.png]]
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary,
+    bonus_rate::DOUBLE AS bonus_rate,
+    salary * bonus_rate::DOUBLE AS bonus
+FROM (
+    VALUES
+        ('Alice',   5000, 0.10),
+        ('Bob',     7000, 0.15),
+        ('Charlie', 6000, 0.12)
+) t(name, salary, bonus_rate);
+#+end_src
+
+| name | salary | bonus_rate | bonus（约） |
+|----------+----------+----------+----------|
+| Alice | 5000 | 0.10 | 500 |
+| Bob | 7000 | 0.15 | 1050 |
+| Charlie | 6000 | 0.12 | 720 |
+
+例如，两个 DOUBLE 值 0.1 和 0.2 相加可能得到 0.30000000000000004，而合适精度的 DECIMAL 可以精确表示 0.3。若用于正式薪资结算，应选择符合业务精度的数值类型并规定舍入规则。
+
+** Text Types · 文本类型
+
+VARCHAR 用于存储可变长度字符串，TEXT、STRING、CHAR、BPCHAR 是其别名。原有员工姓名和部门属于文本类型。
+
+#+CAPTION: 数据类型教学图解
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-04-text.png]]
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    dept,
+    typeof(name) AS name_type,
+    typeof(dept) AS dept_type
+FROM (
+    VALUES
+        ('Alice',   'Sales'),
+        ('Bob',     'Tech'),
+        ('Charlie', 'Sales')
+) t(name, dept);
+#+end_src
+
+| name | dept | name_type | dept_type |
+|----------+----------+----------+----------|
+| Alice | Sales | VARCHAR | VARCHAR |
+| Bob | Tech | VARCHAR | VARCHAR |
+| Charlie | Sales | VARCHAR | VARCHAR |
+
+如果员工编号需要保留五位字符，'00001' 应保存为文本，而不是整数 1。银行卡号、UID 等主要用于识别或匹配的字段，即使由数字组成，也通常适合 VARCHAR。
+
+** Boolean Types · 布尔类型
+
+BOOLEAN 表示条件是否成立。TRUE 表示真，FALSE 表示假，NULL 表示未知。假设需要判断员工薪资是否达到 6000。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary,
+    salary >= 6000 AS qualified
+FROM (
+    VALUES
+        ('Alice',   5000),
+        ('Bob',     7000),
+        ('Charlie', 6000)
+) t(name, salary);
+#+end_src
+
+| name | salary | qualified (BOOLEAN) |
+|----------+----------+----------|
+| Alice | 5000 | FALSE |
+| Bob | 7000 | TRUE |
+| Charlie | 6000 | TRUE |
+
+比较表达式本身就返回布尔值。如果只需要记录条件是否成立，不必再通过 CASE WHEN 将结果转换为 Yes 或 No。
+
+** Date & Time Types · 日期与时间类型
+
+日期和时间用于记录入职、订单创建、资金到账及交易成交等业务事件。DuckDB 提供不同的时间类型以满足日期组成、精度和时区需求。
+
+| 类型 | 用途 | 示例 |
+|----------+----------+----------|
+| DATE | 日历日期 | 2026-10-01 |
+| TIME | 日内时间 | 09:00:00 |
+| TIMETZ | 带偏移的日内时间 | 09:00:00+08 |
+| TIME_NS | 纳秒精度日内时间 | 09:00:00.123456789 |
+| TIMESTAMP | 不带时区的日期时间 | 2026-10-01 09:00:00 |
+| TIMESTAMPTZ | 明确的时间点 | 2026-10-01 09:00:00+00 |
+
+#+begin_src sql :exports code
+SELECT *
+FROM (
+    VALUES
+        ('Alice',   DATE '2026-10-01', TIME '09:00:00'),
+        ('Bob',     DATE '2026-10-05', TIME '09:15:00'),
+        ('Charlie', DATE '2026-10-10', TIME '08:45:00')
+) t(name, hire_date, checkin_time);
+#+end_src
+
+| name | hire_date (DATE) | checkin_time (TIME) |
+|----------+----------+----------|
+| Alice | 2026-10-01 | 09:00:00 |
+| Bob | 2026-10-05 | 09:15:00 |
+| Charlie | 2026-10-10 | 08:45:00 |
+
+如果需要同时记录日期和时间，可以使用 TIMESTAMP。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    checkin_at,
+    typeof(checkin_at) AS data_type
+FROM (
+    VALUES
+        ('Alice',   TIMESTAMP '2026-10-01 09:00:00'),
+        ('Bob',     TIMESTAMP '2026-10-05 09:15:00'),
+        ('Charlie', TIMESTAMP '2026-10-10 08:45:00')
+) t(name, checkin_at);
+#+end_src
+
+| 类型 | 精度 | 时间部分示意 |
+|----------+----------+----------|
+| TIMESTAMP_NS | 纳秒 | 09:00:00.123456789 |
+| TIMESTAMP | 微秒 | 09:00:00.123456 |
+| TIMESTAMP_MS | 毫秒 | 09:00:00.123 |
+| TIMESTAMP_S | 秒 | 09:00:00 |
+
+TIMESTAMPTZ 存储明确的时间点，而不是输入时的时区名称；显示结果受当前连接时区设置影响。跨时区业务应明确输入和输出的时区口径。
+
+** Interval Types · 时间间隔
+
+INTERVAL 用于表示时间间隔，而非具体日期或时间点。假设员工试用期为三个月，可以根据入职日期计算预计转正时间。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    hire_date,
+    INTERVAL '3 months' AS probation_period,
+    hire_date + INTERVAL '3 months' AS regular_date
+FROM (
+    VALUES
+        ('Alice',   DATE '2026-10-01'),
+        ('Bob',     DATE '2026-10-05'),
+        ('Charlie', DATE '2026-10-10')
+) t(name, hire_date);
+#+end_src
+
+| name | hire_date | regular_date (TIMESTAMP) |
+|----------+----------+----------|
+| Alice | 2026-10-01 | 2027-01-01 00:00:00 |
+| Bob | 2026-10-05 | 2027-01-05 00:00:00 |
+| Charlie | 2026-10-10 | 2027-01-10 00:00:00 |
+
+DATE 与 INTERVAL 相加返回 TIMESTAMP。三个月并不等同于固定 90 天，月份间隔按照日历计算。
+
+** Enum Types · 枚举类型
+
+某些文本字段的取值范围相对固定，例如业务状态、部门和风险等级。ENUM 可以定义允许存储的成员。当前员工样本仅包含 Sales 和 Tech 两个部门。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    dept::ENUM('Sales', 'Tech') AS dept
+FROM (
+    VALUES
+        ('Alice',   'Sales'),
+        ('Bob',     'Tech'),
+        ('Charlie', 'Sales')
+) t(name, dept);
+#+end_src
+
+| 输入值 | VARCHAR | ENUM('Sales', 'Tech') |
+|----------+----------+----------|
+| Sales | 允许 | 允许 |
+| Tech | 允许 | 允许 |
+| Finance | 允许 | 转换失败 |
+| Unknown | 允许 | 转换失败 |
+
+这里使用匿名枚举。如果多个表需要复用同一枚举，可在 Catalog 中使用 CREATE TYPE 定义命名类型。
+
+** List Types · 可变长度列表
+
+以上类型主要表示单个值。DuckDB 还支持 LIST、ARRAY、STRUCT、MAP 和 UNION 等复合类型。LIST 保存一组有序且同类型的元素，各条记录可以包含不同数量的元素。
+
+保留现有薪资作为最近一次记录，增加员工历史薪资样本。
+
+#+begin_src sql :exports code
+SELECT *
+FROM (
+    VALUES
+        ('Alice',   [4500, 5000]),
+        ('Bob',     [6000, 6500, 7000]),
+        ('Charlie', [6000])
+) t(name, salary_history);
+#+end_src
+
+| name | salary_history (INTEGER[]) | 元素数 |
+|----------+----------+----------|
+| Alice | [4500, 5000] | 2 |
+| Bob | [6000, 6500, 7000] | 3 |
+| Charlie | [6000] | 1 |
+
+DuckDB 的 LIST 下标从 1 开始，可以提取第一个历史薪资。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary_history[1] AS first_salary
+FROM (
+    VALUES
+        ('Alice',   [4500, 5000]),
+        ('Bob',     [6000, 6500, 7000]),
+        ('Charlie', [6000])
+) t(name, salary_history);
+#+end_src
+
+| name | first_salary |
+|----------+----------|
+| Alice | 4500 |
+| Bob | 6000 |
+| Charlie | 6000 |
+
+LIST 可以保留员工粒度并保存多个历史数值。如果薪资明细需要独立记录月份、跨员工汇总或频繁更新，单独建立历史明细表通常更合适。
+
+** Array Types · 固定长度数组
+
+ARRAY 和 LIST 都保存同类型的有序元素，但 ARRAY 要求每个非空数组值具有预先定义的固定长度。假设所有员工现在都具有完整的三个月薪资记录。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary_history::INTEGER[3] AS salary_history
+FROM (
+    VALUES
+        ('Alice',   [4500, 4800, 5000]),
+        ('Bob',     [6000, 6500, 7000]),
+        ('Charlie', [5500, 5800, 6000])
+) t(name, salary_history);
+#+end_src
+
+| name | salary_history (INTEGER[3]) |
+|----------+----------|
+| Alice | [4500, 4800, 5000] |
+| Bob | [6000, 6500, 7000] |
+| Charlie | [5500, 5800, 6000] |
+
+| 比较维度 | LIST | ARRAY |
+|----------+----------+----------|
+| 元素类型 | 相同 | 相同 |
+| 长度 | 可变 | 固定 |
+| 声明示例 | INTEGER[] | INTEGER[3] |
+
+只有在业务明确要求固定数量元素时才选择 ARRAY，否则可以使用 LIST。
+
+** Struct Types · 结构体
+
+LIST 和 ARRAY 要求内部元素使用同一类型。如果需要将部门和薪资等具有不同类型的命名字段组合为一个值，可以使用 STRUCT。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    struct_pack(
+        dept := dept,
+        salary := salary
+    ) AS employee_info
+FROM (
+    VALUES
+        ('Alice',   'Sales', 5000),
+        ('Bob',     'Tech',  7000),
+        ('Charlie', 'Sales', 6000)
+) t(name, dept, salary);
+#+end_src
+
+| name | employee_info |
+|----------+----------|
+| Alice | {'dept': 'Sales', 'salary': 5000} |
+| Bob | {'dept': 'Tech', 'salary': 7000} |
+| Charlie | {'dept': 'Sales', 'salary': 6000} |
+
+employee_info 的类型为 STRUCT(dept VARCHAR, salary INTEGER)。同一 STRUCT 列中的内部字段名称和类型一致，但不同内部字段可以具有不同类型。使用 employee_info.salary 可以访问结构体中的薪资。
+
+** Map Types · 键值映射
+
+MAP 可以保存键值对。与 STRUCT 不同，MAP 的不同记录可以拥有不同的键。这里沿用基本薪资和预计奖金，假设 Charlie 的奖金项目尚未录入。
+
+#+begin_src sql :exports code
+SELECT *
+FROM (
+    VALUES
+        ('Alice',   MAP(['base', 'bonus'], [5000, 500])),
+        ('Bob',     MAP(['base', 'bonus'], [7000, 1050])),
+        ('Charlie', MAP(['base'], [6000]))
+) t(name, compensation);
+#+end_src
+
+| name | compensation (MAP(VARCHAR, INTEGER)) |
+|----------+----------|
+| Alice | {base=5000, bonus=500} |
+| Bob | {base=7000, bonus=1050} |
+| Charlie | {base=6000} |
+
+MAP 的键必须使用统一类型，值也必须使用统一类型，但键和值可以使用不同类型；每个 MAP 值内部的键不能重复。compensation['bonus'] 用于获取奖金，键不存在时返回 NULL，而非零。
+
+** Union Types · 联合类型
+
+UNION 类型允许一个字段在预先定义的多个候选类型中保存其中一种类型的值，并通过标签记录当前成员。沿用异常员工 David 的 N/A 薪资记录。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary_value,
+    union_tag(salary_value) AS value_type
+FROM (
+    VALUES
+        ('Alice',
+         union_value(num := 5000)::UNION(num INTEGER, txt VARCHAR)),
+        ('Bob',
+         union_value(num := 7000)::UNION(num INTEGER, txt VARCHAR)),
+        ('Charlie',
+         union_value(num := 6000)::UNION(num INTEGER, txt VARCHAR)),
+        ('David',
+         union_value(txt := 'N/A')::UNION(num INTEGER, txt VARCHAR))
+) t(name, salary_value);
+#+end_src
+
+| name | salary_value | value_type |
+|----------+----------+----------|
+| Alice | 5000 | num |
+| Bob | 7000 | num |
+| Charlie | 6000 | num |
+| David | N/A | txt |
+
+union_tag() 返回当前成员标签；union_extract(salary_value, 'num') 用于提取数值成员。这只是联合类型的教学示例。实际清洗薪资数据时，通常应将正常薪资统一为数值类型，异常值单独处理。UNION 数据类型不同于纵向合并 Relation 的 UNION 集合运算。
+
+** JSON Types · JSON 数据类型
+
+JSON 适合保存接口响应、事件日志和半结构化业务属性。DuckDB 通过 JSON 扩展提供相关类型与函数。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    to_json(
+        struct_pack(
+            dept := dept,
+            salary := salary
+        )
+    ) AS employee_json
+FROM (
+    VALUES
+        ('Alice',   'Sales', 5000),
+        ('Bob',     'Tech',  7000),
+        ('Charlie', 'Sales', 6000)
+) t(name, dept, salary);
+#+end_src
+
+| name | employee_json |
+|----------+----------|
+| Alice | {"dept":"Sales","salary":5000} |
+| Bob | {"dept":"Tech","salary":7000} |
+| Charlie | {"dept":"Sales","salary":6000} |
+
+STRUCT 的内部字段名称和类型具有明确约束；JSON 则允许不同记录保存不同的合法 JSON 结构。已明确字段结构且频繁参与计算的对象可优先考虑 STRUCT；外部接口载荷可使用 JSON。
+
+** UUID Types · 通用唯一标识符
+
+UUID 是一种 128 位标识符类型，适用于多个系统之间需要独立生成标识符的场景。保留员工原编号，再生成 UUID 字段。
+
+#+begin_src sql :exports code
+SELECT
+    id,
+    name,
+    uuid() AS employee_uuid
+FROM (
+    VALUES
+        (1, 'Alice'),
+        (2, 'Bob'),
+        (3, 'Charlie')
+) t(id, name);
+#+end_src
+
+| id | name | UUID 格式示意（非查询实测结果） |
+|----------+----------+----------|
+| 1 | Alice | 550e8400-e29b-41d4-a716-446655440001 |
+| 2 | Bob | 550e8400-e29b-41d4-a716-446655440002 |
+| 3 | Charlie | 550e8400-e29b-41d4-a716-446655440003 |
+
+uuid() 每次调用都会生成新的随机 UUID；长期标识应持久化保存，而不是每次查询时重新生成。
+
+** Binary Types · 二进制类型
+
+BLOB 保存原始字节序列，例如文件和二进制载荷。BIT（别名 BITSTRING）保存由 0 和 1 组成的位字符串。假设三位权限标记依次表示查询、修改和导出权限。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    encode(name) AS name_blob,
+    permission::BIT AS permission_bits
+FROM (
+    VALUES
+        ('Alice',   '101'),
+        ('Bob',     '111'),
+        ('Charlie', '100')
+) t(name, permission);
+#+end_src
+
+| name | permission_bits | 查询 | 修改 | 导出 |
+|----------+----------+----------+----------+----------|
+| Alice | 101 | 1 | 0 | 1 |
+| Bob | 111 | 1 | 1 | 1 |
+| Charlie | 100 | 1 | 0 | 0 |
+
+encode(name) 将姓名转换为 UTF-8 字节序列，结果为 BLOB；权限字符串转换为 BIT。权限位的业务含义由使用者定义，BIT 类型本身不执行权限控制。
+
+** NULL Values · 缺失值
+
+NULL 表示未知或缺失状态，不等于零、空字符串或 FALSE。这里复用 David 薪资尚未确认的场景。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary,
+    salary IS NULL AS salary_missing,
+    COALESCE(salary, 0) AS salary_filled
+FROM (
+    VALUES
+        ('Alice',   5000),
+        ('Bob',     7000),
+        ('Charlie', 6000),
+        ('David',   NULL)
+) t(name, salary);
+#+end_src
+
+| name | salary | salary_missing | salary_filled |
+|----------+----------+----------+----------|
+| Alice | 5000 | FALSE | 5000 |
+| Bob | 7000 | FALSE | 7000 |
+| Charlie | 6000 | FALSE | 6000 |
+| David | NULL | TRUE | 0 |
+
+| 统计方式 | 参与统计人数 | 平均薪资 |
+|----------+----------+----------|
+| 保留 NULL（AVG 忽略 NULL） | 3 | 6000 |
+| 替换为 0 后统计 | 4 | 4500 |
+
+IS NULL 判断是否缺失，COALESCE 返回首个非 NULL 值。将未知薪资替换为零会改变统计口径，因此是否填充应由业务规则决定。
+
+** Type Inspection · 数据类型检查
+
+了解数据类型之后，还需要知道如何检查字段的实际类型。typeof() 检查表达式类型，DESCRIBE 检查表、视图或查询结果的结构。
+
+#+begin_src sql :exports code
+SELECT
+    name,
+    salary,
+    typeof(name) AS name_type,
+    typeof(salary) AS salary_type
+FROM (
+    VALUES
+        ('Alice',   5000),
+        ('Bob',     7000),
+        ('Charlie', 6000)
+) t(name, salary);
+#+end_src
+
+| name | salary | name_type | salary_type |
+|----------+----------+----------+----------|
+| Alice | 5000 | VARCHAR | INTEGER |
+| Bob | 7000 | VARCHAR | INTEGER |
+| Charlie | 6000 | VARCHAR | INTEGER |
+
+#+begin_src sql :exports code
+DESCRIBE
+SELECT *
+FROM (
+    VALUES
+        (1, 'Alice',   'Sales', 5000),
+        (2, 'Bob',     'Tech',  7000),
+        (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary);
+#+end_src
+
+| column_name | column_type |
+|----------+----------|
+| id | INTEGER |
+| name | VARCHAR |
+| dept | VARCHAR |
+| salary | INTEGER |
+
+DESCRIBE 返回字段结构，而不是原始员工记录；上表只展示其两个主要字段。DuckDB 还具有 INTEGER_LITERAL、STRING_LITERAL 等特殊字面量类型及相应绑定规则，不能直接等同于最终字段类型。
+
+** Completeness Summary · 完整性归纳总结
+
+选择类型应根据字段的业务含义、取值范围、精度、时间语义和数据结构，而不是仅依据当前的显示形式。
+
+| 业务需求 | 建议类型 | 选择依据 |
+|----------+----------+----------|
+| 员工编号、交易笔数 | INTEGER、BIGINT | 整数范围 |
+| 工资、余额、交易金额 | DECIMAL | 十进制精度 |
+| 比例、统计指标 | DOUBLE | 近似计算 |
+| 姓名、UID、钱包地址 | VARCHAR | 保留原始字符串 |
+| 条件是否成立 | BOOLEAN | 逻辑判断 |
+| 固定业务分类 | ENUM | 限定取值 |
+| 业务日期 | DATE | 日历日期 |
+| 业务事件发生时间 | TIMESTAMP、TIMESTAMPTZ | 时间精度及时间点语义 |
+| 处理时长、持仓周期 | INTERVAL | 时间间隔 |
+| 可变数量的同类元素 | LIST | 元素数量可变 |
+| 固定数量的同类元素 | ARRAY | 元素数量固定 |
+| 明确字段定义的对象 | STRUCT | 内部结构固定 |
+| 动态键字典 | MAP | 键值映射 |
+| 多种候选类型之一 | UNION | 成员标签 |
+| 接口响应、事件日志 | JSON | 半结构化数据 |
+| 跨系统标识 | UUID | 唯一标识需求 |
+| 文件内容、原始字节 | BLOB | 二进制存储 |
+| 权限标记、位序列 | BIT | 位字符串 |
+
+下一章将介绍 CAST、TRY_CAST 和双冒号语法。当实际字段类型不符合业务计算要求时，可以通过这些语法完成类型转换。
+
+官方参考：[[https://duckdb.org/docs/stable/sql/data_types/overview.html][Data Types]]、[[https://duckdb.org/docs/stable/sql/data_types/numeric.html][Numeric Types]]、[[https://duckdb.org/docs/stable/sql/data_types/time.html][Time Types]]、[[https://duckdb.org/docs/stable/sql/data_types/timestamp.html][Timestamp Types]]、[[https://duckdb.org/docs/stable/sql/data_types/enum.html][Enum Types]]、[[https://duckdb.org/docs/stable/sql/data_types/struct.html][Struct Types]]、[[https://duckdb.org/docs/stable/sql/data_types/map.html][Map Types]]、[[https://duckdb.org/docs/stable/sql/data_types/union.html][Union Types]]、[[https://duckdb.org/docs/stable/sql/data_types/literal_types.html][Literal Types]]、[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]、[[https://duckdb.org/docs/stable/sql/statements/describe.html][DESCRIBE]]。
+
 
 * 数据类型转换（Data Type Conversion）
 
@@ -2144,4 +2764,4 @@ CREATE TABLE people(id INTEGER, state mood);
 普通 CREATE INDEX 不会自动强制唯一性，只有明确创建 UNIQUE INDEX 才具有相应约束。验证持久化应使用磁盘数据库，关闭原连接、重新连接，再检查对象是否仍存在及能否正常使用。仅在内存数据库中完成 CREATE 不能证明跨连接持久化。
 
 * 验收边界
-原有 67 段 SQL 来自用户原始材料，只做了语法排版，没有声明已运行。条件判断与条件聚合的 6 段新增 SQL 依据 DuckDB 官方文档编写，使用 SQLite 3.46.1 的等价 CTE 查询核对了结果。数据类型转换的 3 段新增 SQL 根据 DuckDB 官方类型转换语义给出预期结果。上述新增示例尚未在 DuckDB 中原样执行。执行时检查输出行数、列数、JOIN 关联基数、NULL、重复项和生命周期。
+原有 67 段 SQL 来自用户原始材料，只做了语法排版，没有声明已运行。条件判断与条件聚合的 6 段新增 SQL 依据 DuckDB 官方文档编写，使用 SQLite 3.46.1 的等价 CTE 查询核对了结果。数据类型转换的 3 段新增 SQL 根据 DuckDB 官方类型转换语义给出预期结果。数据类型章节的 22 段新增 SQL 依据 DuckDB 官方数据类型文档编写，结果表为预期结果。上述新增示例尚未在 DuckDB 中原样执行。执行时检查输出行数、列数、JOIN 关联基数、NULL、重复项和生命周期。
