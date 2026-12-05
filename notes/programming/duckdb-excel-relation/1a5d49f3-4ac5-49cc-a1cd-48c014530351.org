@@ -152,6 +152,9 @@ FROM (
 | Charlie | Sales |   6000 |
 
 ** CAST · 显式类型转换
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-cast.png]]
+
 DuckDB 概念：Explicit Type Casting（显式类型转换）。SQL 入口：=CAST(expression AS data_type)=。
 
 对应 Excel 中使用 VALUE() 将文本形式的数字转换为数值。DuckDB 还允许指定目标类型，例如 INTEGER、DECIMAL、DATE 或 VARCHAR。
@@ -182,6 +185,9 @@ FROM (
 本例保留原始薪资列，并新增整数类型的 salary_int 列。查询中的 CAST 改变表达式在结果中的类型，不会修改原始数据表的字段定义。
 
 ** TRY_CAST · 容错类型转换
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-try-cast.png]]
+
 DuckDB 概念：Error-tolerant Casting（容错类型转换）。SQL 入口：=TRY_CAST(expression AS data_type)=。
 
 外部文件可能混入 N/A 等非数字文本。直接使用 CAST 转换这些值会导致查询报错。如果希望保留其他正常记录，可以使用 TRY_CAST，无法转换的值返回 NULL。
@@ -219,6 +225,9 @@ FROM (
 这类似于 Excel 中结合 IFERROR() 与 VALUE() 处理转换错误，但 NULL 不代表数据问题已经解决。SUM 和 AVG 会忽略 NULL，因此应检查转换失败的记录，避免统计结果与实际情况产生偏差。
 
 ** Double Colon · 类型转换简写
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-double-colon.png]]
+
 DuckDB 概念：Shorthand Casting Syntax（类型转换简写）。SQL 入口：=expression::data_type=。
 
 DuckDB 支持使用双冒号简化显式类型转换。目标类型相同时，它与 CAST 的转换行为一致。
@@ -247,6 +256,9 @@ FROM (
 如果 SQL 需要在不同数据库之间迁移，优先使用标准 CAST 写法。如果主要使用 DuckDB，可以根据阅读习惯选择双冒号简写。
 
 ** 本节归纳：数据类型转换
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-type-conversion-overview.png]]
+
 
 | 对比维度 | CAST | TRY_CAST | 双冒号（::） |
 |----------+------+----------+--------------|
