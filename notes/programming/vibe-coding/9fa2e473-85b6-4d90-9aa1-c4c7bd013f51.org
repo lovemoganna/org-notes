@@ -21,11 +21,15 @@ Vibe Atlas 就是为此制作的可运行设计词典。它从一份包含 85 �
 
 当前发布版本：V5.0 — Monokai Studio。
 
-完整原始 HTML 源码附件（876,022 字节）：
+[[https://lovemoganna.github.io/org-notes/pages/apps/vibe-atlas/index.html][在线打开 Vibe Atlas Studio V5 — 直接体验全部 124 项特效]]
+
+在线版是独立的 HTML 应用，打开即可使用，不需要下载、改名或安装依赖。收藏保存在当前浏览器中。
+
+如需离线使用，可下载完整原始 HTML 源码附件（876,022 字节）：
 
 [[file:../../../note-assets/9fa2e473-85b6-4d90-9aa1-c4c7bd013f51/Vibe-Atlas-Studio-V5.html.txt]]
 
-点击上方链接下载完整文件。本站会将附件发布为哈希命名的 .bin 文件（源仓库中的扩展名为 .txt），两者均为 HTML 源码的下载载体，不是可直接在线运行的页面。下载后，无论原文件名以 .bin 还是 .txt 结尾，都将整个文件名改为 =Vibe-Atlas-Studio-V5.html= ，确认最终扩展名是 .html，再用现代浏览器打开。不要仅在原扩展名后追加 .html 而保留错误的最终扩展名。无需安装框架、启动服务器或连接外部服务。
+点击上方链接下载完整文件。本站将离线附件发布为哈希命名的 .bin 文件（源仓库中的扩展名为 .txt）；独立在线应用不受此附件格式限制。下载后，无论原文件名以 .bin 还是 .txt 结尾，都将整个文件名改为 =Vibe-Atlas-Studio-V5.html= ，确认最终扩展名是 .html，再用现代浏览器打开。不要仅在原扩展名后追加 .html 而保留错误的最终扩展名。无需安装框架、启动服务器或连接外部服务。
 
 源码 SHA-256：=3efa9c5af19be4fa0bed7a472b54e0cb6f155bcf04b31c710666727854305de1=。
 
