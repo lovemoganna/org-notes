@@ -1,0 +1,32 @@
+name: Assemble Speaking Lab original video
+on:
+  push:
+    branches: [staging/speaking-lab-media-f84c1a36]
+    paths: ['.github/workflows/speaking-lab-assemble.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Reassemble verified binary chunks without transcoding
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=note-assets/f84c1a36-bf0e-4bc3-b3a8-b05f1e6901a8/speaking-lab.mp4
+          mkdir -p "$(dirname "$dest")"
+          cat .media-staging/speaking-lab/part-{00,01,02,03,04,05,06,07,08} > "$dest"
+          test "$(wc -c < "$dest")" = 14092476
+          echo '47b6e1c25c0d353bf3856b91937b3c0f28991238acc7777cb3b1426e3733edeb  '"$dest" | sha256sum -c -
+          test "$(git hash-object "$dest")" = dedbccb7d5fe691718da16b3364ec0fd4d94eeb8
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$dest"
+          git rm -r .media-staging/speaking-lab
+          git commit -m 'Assemble and verify original Speaking Lab video'
+          git push origin HEAD:staging/speaking-lab-media-f84c1a36
+          printf 'SPEAKING-LAB-MEDIA-RECEIPT {"sha256":"47b6e1c25c0d353bf3856b91937b3c0f28991238acc7777cb3b1426e3733edeb","gitBlob":"dedbccb7d5fe691718da16b3364ec0fd4d94eeb8","bytes":14092476,"commit":"%s"}\n' "$(git rev-parse HEAD)"
