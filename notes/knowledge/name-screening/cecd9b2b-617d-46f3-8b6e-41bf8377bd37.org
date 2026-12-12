@@ -7,6 +7,9 @@
 #+INGEST_ID: 87f9144e-fc14-4dfa-a3c5-dbbd2dff8211
 #+WIKI_STATUS: published
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 匿名身份资料与放大镜：名单匹配与证据核查
+[[file:../../../note-assets/cecd9b2b-617d-46f3-8b6e-41bf8377bd37/name-screening-cover.webp]]
+
 交易监控识别异常行为，名单筛查识别客户、受益所有人或交易对手与风险名单的关联；两者均需经过证据核实与适用法律判断。AML 基础见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。确认身份后，制裁财产及报告义务见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]；政治身份及强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
 
 课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程虽标注 US，但混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 术语；课程题设与法域纠错分别说明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。

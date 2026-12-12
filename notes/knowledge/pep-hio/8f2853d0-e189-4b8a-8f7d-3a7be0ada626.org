@@ -7,6 +7,9 @@
 #+INGEST_ID: 87f9144e-fc14-4dfa-a3c5-dbbd2dff8211
 #+WIKI_STATUS: published
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 政治身份与家庭、商业关联的关系网络（概念插画）
+[[file:../../../note-assets/8f2853d0-e189-4b8a-8f7d-3a7be0ada626/pep-hio-cover.webp]]
+
 PEP/HIO 是客户风险属性，不是制裁身份。身份类别、身份有效期和强化尽调状态应分别判断。基础尽调见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]；名单身份核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
 
 课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程虽标注 US，但混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 术语；课程题设与法域纠错分别说明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。

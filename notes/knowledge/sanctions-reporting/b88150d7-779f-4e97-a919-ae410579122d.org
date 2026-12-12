@@ -7,6 +7,9 @@
 #+INGEST_ID: 87f9144e-fc14-4dfa-a3c5-dbbd2dff8211
 #+WIKI_STATUS: published
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 受控资产、交易限制与监管报告的概念插画
+[[file:../../../note-assets/b88150d7-779f-4e97-a919-ae410579122d/sanctions-reporting-cover.webp]]
+
 制裁处置的核心是判断适用法规是否要求冻结财产、拒绝交易或采取其他措施。身份核实流程见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]；SAR、CTR 的基础机制见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。
 
 课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程虽标注 US，但混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 术语；课程题设与法域纠错分别说明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。
