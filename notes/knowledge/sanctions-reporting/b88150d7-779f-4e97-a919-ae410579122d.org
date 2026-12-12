@@ -70,6 +70,9 @@
 
 〔补〕按现行 [[https://www.ecfr.gov/current/title-31/section-501.601][31 CFR 501.601]]，除另有规定，受 OFAC 规则约束的交易记录至少保存至交易后 10 年（包括按许可执行的交易）；冻结财产记录保存整个冻结期间及解冻后至少 10 年。该期限不能与 BSA 的其他记录保存期限混用。
 
+
+开户身份核实、潜在制裁命中与审批的衔接，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
+
 * 参考资料
 
 - [[https://www.fincen.gov/resources/frequently-asked-questions-regarding-fincen-currency-transaction-report-ctr][FinCEN：CTR FAQ]]，现金交易报告门槛及同日归集。

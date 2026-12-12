@@ -83,6 +83,9 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 
 调优前固定比较对象（客户与名单条目对）、名单版本、样本范围及标签标准。用独立标注样本计算召回率 TP/(TP+FN)、误报率 FP/(FP+TN)；若仅有已复核告警，则只能计算告警误报占比 FP/(TP+FP)，不能据此推断漏报率。处理时长按同口径分位数比较，未决案例单独统计；调低阈值后的告警增长要与召回变化同时检查。未确认匹配不得作为排除规则的训练标签。
 
+
+开户身份核实与名单筛查的监管边界，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
+
 * 参考资料
 
 - [[https://ofac.treasury.gov/faqs/topic/1591][OFAC：名单命中核查]]；[[https://ofac.treasury.gov/faqs/247][FAQ 247：姓名匹配分数]]。

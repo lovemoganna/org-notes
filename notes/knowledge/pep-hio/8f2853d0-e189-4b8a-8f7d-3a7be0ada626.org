@@ -61,6 +61,9 @@ FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的
 
 加拿大适用账户类业务在开户、定期监控及发现达到合理怀疑程度的新事实时采取合理措施认定 PEP/HIO；部分业务另有特定交易触发要求。已经确认的终身身份无须反复认定，但客户风险、关系及资金活动仍须持续评估。美国银行按风险为本程序确定筛查和复核方式；名单更新可触发工程重筛。〔补〕商业 PEP 数据库只是身份线索，不能代替尽调：核对职务、任职时间、国家、本人或受益所有人身份及关联依据；未命中数据库并不能证明不存在 PEP 身份。参见 [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Peps-r12-r22.html][FATF PEP 指南]]。
 
+
+美国银行客户身份及受益所有人核实的基础流程，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
+
 * 参考资料
 
 - [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html][FATF Recommendations]]：第 10、12、15 项建议及相关解释性说明。

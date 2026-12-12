@@ -220,6 +220,9 @@ Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；
 
 交易所调查优先核对充值提现与链上交易哈希、资金归属、交易成交及账户关联。区分平台内部划转与链上转账，避免把同一资金的多次流转重复计入涉案金额；快进快出也可能来自套利或流动性管理，须结合交易目的和风险暴露核实。
 
+
+美国银行客户身份核实的触发条件、证据要求及核实失败处置，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
+
 * 参考资料
 
 - [[https://www.linkedin.com/posts/annies-kanikode_cdd-edd-aml-activity-7530900165940146177-I1R3][Annies Kanikode：KYC vs CDD vs EDD]]。原帖为银行开户场景的概念说明。
