@@ -1,0 +1,142 @@
+#+TITLE: DuckDB Filtering & Comparison · 条件筛选与比较运算
+#+WIKI_ID: 9ec22c71-9a75-4dbe-a2a9-f11330a75c32
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*条件筛选与比较运算*
+
+清洗并计算出字段后，通常需要按业务条件保留特定记录。例如选出工资达标的员工、排除指定名单或查找有异常流水的人。写 WHERE 时不仅要确定条件，还要判断边界值及 NULL 是否应保留。
+
+先执行共享初始化，再运行筛选示例。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 10 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+#+CAPTION: 区间、名单及 NULL 筛选对照（D03、D04、D09）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/d-filtering.png]]
+
+* D01 · 比较运算符
+
+等值、不等值、大小比较适用于语义兼容的类型；应避免依赖隐式类型转换。
+
+#+begin_src sql :exports code
+SELECT name, salary, salary=6000 AS equal_target, salary<>6000 AS not_equal, salary>=6000 AS qualified FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果如下。
+
+| name | equal_target | not_equal | qualified |
+|------+--------------+-----------+-----------|
+| Alice | FALSE | TRUE | FALSE |
+| Bob | FALSE | TRUE | TRUE |
+| Charlie | TRUE | FALSE | TRUE |
+
+* D02 · 多条件逻辑组合
+
+AND 要求两个条件都成立，OR 只要求其中至少一个成立，NOT 对条件取反。示例保留工资达标的 Sales 员工，或者不属于 Sales 的员工；两种条件之间使用 OR。
+
+#+begin_src sql :exports code
+SELECT * FROM demo_employees WHERE (dept='Sales' AND salary>=6000) OR NOT (dept='Sales') ORDER BY id;
+#+end_src
+
+预期结果：Bob 和 Charlie。
+
+* D03 · 区间筛选
+
+BETWEEN 包含下界和上界，因此可以筛选 5000 至 6000（含两端）的工资。对于时间戳，连续周期通常使用 >= 起点和 < 下一周期起点，避免边界事件被重复统计。
+
+#+begin_src sql :exports code
+SELECT name,salary FROM demo_employees WHERE salary BETWEEN 5000 AND 6000 ORDER BY id;
+#+end_src
+
+预期结果：Alice、Charlie，边界 5000 和 6000 均包含。
+
+* D04 · 集合匹配
+
+IN 用于命中固定列表，NOT IN 用于排除固定列表。若集合来源可能含 NULL，须先处理。
+
+#+begin_src sql :exports code
+SELECT name FROM demo_employees WHERE dept IN ('Sales','Tech') AND id NOT IN (2) ORDER BY id;
+#+end_src
+
+预期结果：Alice、Charlie。
+
+* D05 · 通配符匹配
+
+LIKE 中 % 匹配任意长度字符串，_ 匹配一个字符；ILIKE 按适用区域设置进行不区分大小写匹配。
+
+#+begin_src sql :exports code
+SELECT name FROM demo_employees WHERE name ILIKE 'a%' OR name LIKE 'Ch_rlie' ORDER BY id;
+#+end_src
+
+预期结果：Alice、Charlie。通配符匹配不是相似度判断。
+
+* D06 · 缺失与非缺失判断
+
+使用 IS NULL 或 IS NOT NULL 检查缺失，不要使用 = NULL。
+
+#+begin_src sql :exports code
+SELECT id, raw_salary, try_cast(raw_salary AS INTEGER) AS salary FROM demo_dirty WHERE try_cast(raw_salary AS INTEGER) IS NULL;
+#+end_src
+
+预期结果：David。这里包括转换失败或本身缺失的值，真实清洗时应分别标记。
+
+* D07 · 支持 NULL 的等值比较
+
+普通等值比较遇到 NULL 时可能得到 UNKNOWN。IS DISTINCT FROM 明确将两个 NULL 判为相同，将只有一边为 NULL 判为不同，因此适合比较更新前后的字段值。
+
+#+begin_src sql :exports code
+SELECT old_salary,new_salary, old_salary IS DISTINCT FROM new_salary AS changed FROM (VALUES (5000,5000),(NULL,7000),(NULL,NULL)) t(old_salary,new_salary);
+#+end_src
+
+预期结果：FALSE、TRUE、FALSE。
+
+* D08 · 子查询存在性判断
+
+如果只需要判断员工是否存在某类资金事件，不必 JOIN 出所有匹配明细。EXISTS 在至少存在一条匹配记录时返回 TRUE，不会因多条匹配记录而重复员工。NOT EXISTS 用于检查不存在的情况。
+
+#+begin_src sql :exports code
+SELECT e.name FROM demo_employees e WHERE EXISTS (SELECT 1 FROM demo_events v WHERE v.id=e.id AND v.change_amount<0) ORDER BY e.id;
+#+end_src
+
+预期结果：仅 Alice；将 EXISTS 改为 NOT EXISTS 则返回 Bob、Charlie。
+
+* D09 · NULL 与三值逻辑
+
+SQL 的逻辑判断允许 TRUE、FALSE 和 UNKNOWN。WHERE 只保留 TRUE。当括号形式的 NOT IN 列表含 NULL 时，未匹配的值可能得到 UNKNOWN 而被过滤掉；需要排除名单时，应先明确空值如何处理。
+
+#+begin_src sql :exports code
+SELECT id, id NOT IN (2,NULL) AS not_in, NOT EXISTS (SELECT 1 FROM (VALUES (2),(NULL)) b(blocked_id) WHERE b.blocked_id=e.id) AS safe_exclusion FROM demo_employees e ORDER BY id;
+#+end_src
+
+预期结果：not_in：NULL、FALSE、NULL；safe_exclusion：TRUE、FALSE、TRUE。
+
+* D10 · 条件优先级与括号
+
+AND 的计算优先级高于 OR。如果要求所有结果都属于 Sales 部门，即使某名员工符合另一个条件也不能绕过部门限制，应将可替代条件放进括号内。下面比较有括号和无括号时的差异。
+
+#+begin_src sql :exports code
+SELECT name, dept='Sales' AND (salary>=6000 OR id=2) AS intended, dept='Sales' AND salary>=6000 OR id=2 AS unparenthesized FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：Bob 在 intended 为 FALSE，在未加括号的表达式中为 TRUE；Charlie 两者均为 TRUE。
+
+* 本章归纳：筛选逻辑与业务边界
+
+WHERE 只保留 TRUE。时间范围通常采用左闭右开；集合排除时检查 NULL；复杂条件明确括号。验证应包含命中、不命中、边界及缺失值。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/expressions/comparison_operators.html][comparison_operators]]
+- [[https://duckdb.org/docs/stable/sql/expressions/logical_operators.html][logical_operators]]
+- [[https://duckdb.org/docs/stable/sql/expressions/in.html][in]]
+- [[https://duckdb.org/docs/stable/sql/expressions/subqueries.html][subqueries]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][文本处理与字符串清洗]]、[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]。

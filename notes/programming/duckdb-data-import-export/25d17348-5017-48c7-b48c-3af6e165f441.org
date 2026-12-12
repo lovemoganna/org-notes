@@ -1,0 +1,176 @@
+#+TITLE: DuckDB Data Import & Export · 数据导入与导出
+#+WIKI_ID: 25d17348-5017-48c7-b48c-3af6e165f441
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*数据导入与导出*
+
+VALUES 适合用少量可控数据验证查询。真实工作需要从 Excel、CSV 或 JSON 文件读取 Relation，再应用文本清洗和统计方法。共享练习笔记提供同一员工样本的文件生成脚本，用于检查读取后的字段类型、记录数和金额，再把查询结果导出并回读。
+
+在生成 fixtures 和 output 的独立练习目录中启动 DuckDB，输入文件位于 fixtures，输出写入独立的 output 目录。XLSX 依赖 excel 扩展，JSON 依赖 json 扩展；如果扩展不可用，相应练习不能完成。
+
+先生成练习文件，再从该独立目录启动 DuckDB；导出示例还需要共享初始化。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 12 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+#+CAPTION: 读取、核查、导出及回读（H01、H07 至 H09）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/h-import-export.png]]
+
+* H01 · 直接读取 Excel 文件
+
+DuckDB 的 excel 扩展提供 READ_XLSX，可以直接查询工作簿。扩展已经安装时执行 LOAD excel；没有安装且环境允许网络访问时先执行 INSTALL excel。
+
+#+begin_src sql :exports code
+LOAD excel;
+SELECT * FROM read_xlsx('fixtures/employees.xlsx',sheet='Employees');
+#+end_src
+
+预期结果：员工基本信息 3 行，包含 id、name、dept、salary 四列，工资合计 18000。文件能够读取并不等于字段类型和内容正确，下一步可以使用 H12 的 DESCRIBE 检查字段。
+
+* H02 · 读取指定工作表
+
+sheet 参数用于选择工作簿中的一个工作表，工作表名称区分实际文件中的名称。
+
+#+begin_src sql :exports code
+SELECT * FROM read_xlsx('fixtures/employees.xlsx',sheet='SalaryHistory') ORDER BY id,pay_month;
+#+end_src
+
+预期结果：历史工资 9 行，同一员工有三个月的记录。
+
+* H03 · 读取指定单元格区域
+
+range 使用 Excel 单元格坐标，header=true 表示区域首行为列名。不要漏掉表头。
+
+#+begin_src sql :exports code
+SELECT * FROM read_xlsx('fixtures/employees.xlsx',sheet='Employees',range='A1:D3',header=true);
+#+end_src
+
+预期结果：仅返回 Alice、Bob 两条记录，四列 id、name、dept、salary。
+
+* H04 · 控制字段类型推断
+
+自动类型推断可能把数字形式的编号解释为整数，导致前导零丢失。读取 CSV 时通过 types 指定编号为 VARCHAR；读取 XLSX 时可以用 all_varchar 先按文本读取，再按照业务字段逐项转换。如果原单元格实际存储的是数字、前导零只来自显示格式，不应假设文本导入能恢复它。
+
+#+begin_src sql :exports code
+SELECT id,employee_code,typeof(employee_code) AS code_type
+FROM read_csv('fixtures/employees_dirty.csv',header=true,types={'employee_code':'VARCHAR'});
+SELECT * FROM read_xlsx('fixtures/employees.xlsx',sheet='Employees',all_varchar=true);
+#+end_src
+
+预期结果：CSV 编号保留 00001 等前导零，员工工作表字段以文本读取。必要时回读并核对原文件。
+
+* H05 · 批量读取多文件
+
+通配符读取一组结构相近的文件，union_by_name=true 可按列名对齐不同列顺序。
+
+#+begin_src sql :exports code
+SELECT * FROM read_csv('fixtures/salary_*.csv',header=true,union_by_name=true) ORDER BY id,pay_month;
+#+end_src
+
+预期结果：三个月合计 9 条记录。实际文件夹中如含重复导出的文件，可能造成重复统计。
+
+* H06 · 记录来源文件名
+
+filename 是文件读取器提供的来源列；在较新 DuckDB 中通常为虚拟列。显式选择该字段并检查每个文件行数。
+
+#+begin_src sql :exports code
+SELECT filename,count(*) AS n FROM read_csv('fixtures/salary_*.csv',header=true,filename=true) GROUP BY filename ORDER BY filename;
+#+end_src
+
+预期结果：三份 CSV，每份 3 条记录。filename 的显示可能包含路径。
+
+* H07 · 直接读取 JSON 文件
+
+READ_JSON 可解析结构化 JSON 文件并推断列类型。面对结构不一致的真实日志，应进一步检查推断结果。
+
+#+begin_src sql :exports code
+SELECT id,name,dept,salary FROM read_json('fixtures/employees.json') ORDER BY id;
+#+end_src
+
+预期结果：3 行员工数据，与原始员工基本信息一致。
+
+* H08 · 导出 CSV 报表
+
+COPY 将 SELECT 的结果写入文件。先确认 output 目录存在，避免覆盖需要保留的文件；导出后用 READ_CSV 回读，检查记录数量。本例先验证行数，完整报表验收还需要比较业务键、金额和字段内容。
+
+#+begin_src sql :exports code
+COPY (SELECT id,name,dept,salary FROM demo_employees ORDER BY id)
+TO 'output/employees.csv' (FORMAT CSV, HEADER true);
+SELECT count(*) AS n FROM read_csv('output/employees.csv',header=true);
+#+end_src
+
+预期结果：新 CSV 回读应为 3 行。再核对关键字段与金额汇总，不只检查文件存在。
+
+* H09 · 导出 Excel 报表
+
+excel 扩展支持通过 COPY FORMAT XLSX 写出工作簿。显式写入表头，再按表头读取，避免字段名丢失。输出路径使用独立练习目录。
+
+#+begin_src sql :exports code
+COPY (SELECT id,name,dept,salary FROM demo_employees ORDER BY id)
+TO 'output/employees.xlsx' (FORMAT XLSX, HEADER true);
+SELECT count(*) AS n FROM read_xlsx('output/employees.xlsx', header=true);
+#+end_src
+
+预期结果：回读应为 3 行。XLSX 导出不等于保留原工作簿的格式、公式及其他工作表。
+
+* H10 · 导出 Parquet
+
+Parquet 适合分析型数据持久化，能够保存列类型；可在后续查询中直接读取。
+
+#+begin_src sql :exports code
+COPY (SELECT * FROM demo_salary_history ORDER BY id,pay_month)
+TO 'output/salary_history.parquet' (FORMAT PARQUET);
+SELECT count(*) AS n,sum(salary) AS total FROM read_parquet('output/salary_history.parquet');
+#+end_src
+
+预期结果：9 行、工资总额 51100。
+
+* H11 · 定位 CSV 导入异常
+
+如果导入时自动把工资列识别成文本，N/A 不一定会被识别为数据错误。先明确工资列应为 INTEGER，再启用 store_rejects 记录无法解析的行。正常记录继续读取，异常记录从拒绝表中检查，不能无声丢弃。
+
+#+CAPTION: CSV 拒绝记录检查（H11）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/h11-rejects.png]]
+
+#+begin_src sql :exports code
+SELECT * FROM read_csv('fixtures/employees_bad.csv',header=true,
+    columns={'id':'INTEGER','name':'VARCHAR','dept':'VARCHAR','salary':'INTEGER'},
+    store_rejects=true,rejects_table='demo_reject_errors',rejects_scan='demo_reject_scans');
+SELECT * FROM demo_reject_errors;
+#+end_src
+
+预期结果：正常记录 3 行，David 的 N/A 薪资产生拒绝记录。对照原始 CSV，应能解释全部 4 条原始数据行。拒绝表按解析错误记录，同一原始行可能出现多条错误记录，不宜直接把拒绝表行数当作拒绝的数据行数。DuckDB 1.4.3 实测拒绝表包含 David 的原始行、salary 字段名及 CAST 错误。
+
+* H12 · 检查外部数据结构及分布
+
+DESCRIBE 返回字段结构；SUMMARIZE 返回数据分布摘要，可检查缺失比例、范围及近似分布。
+
+#+begin_src sql :exports code
+DESCRIBE SELECT * FROM read_csv('fixtures/employees.csv',header=true);
+SUMMARIZE SELECT * FROM read_csv('fixtures/employees.csv',header=true);
+#+end_src
+
+预期结果：字段包括 id、name、dept、salary；工资最小 5000、最大 7000、平均 6000、3 条记录，无空工资。类型以实际推断为准。
+
+* 本章归纳：导入、检查、导出、回读
+
+导入完成后，检查字段类型、行数、业务键、金额与异常记录；导出后重新读取文件，用同一口径核对。与 Excel 用户共享报表可使用 XLSX，保存分析数据可使用 Parquet，与其他系统交换通用文本可使用 CSV。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/guides/file_formats/excel_import.html][excel_import]]
+- [[https://duckdb.org/docs/stable/guides/file_formats/excel_export.html][excel_export]]
+- [[https://duckdb.org/docs/stable/data/csv/overview.html][overview]]
+- [[https://duckdb.org/docs/stable/core_extensions/excel.html][excel]]
+- [[https://duckdb.org/docs/stable/sql/statements/copy.html][copy]]
+- [[https://duckdb.org/docs/stable/data/json/overview.html][overview]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][文本处理与字符串清洗]]、[[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][嵌套数据的访问与展开]]。

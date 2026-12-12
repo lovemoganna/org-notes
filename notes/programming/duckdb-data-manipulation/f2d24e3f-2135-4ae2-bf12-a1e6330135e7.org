@@ -1,0 +1,190 @@
+#+TITLE: DuckDB Data Manipulation · 数据写入、更新与维护
+#+WIKI_ID: f2d24e3f-2135-4ae2-bf12-a1e6330135e7
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*数据写入、更新与维护*
+
+导出报表与更新业务表是不同的操作。SELECT 返回查询结果，不修改输入数据；INSERT、UPDATE、DELETE 则会改变表中的记录。数据维护需要先确定匹配键、检查哪些行会受影响，并核对执行后的状态。本篇的实测案例均在独立内存连接中创建专用 demo_mut_* 临时表，不修改共享员工视图。
+
+每个案例均在新的内存连接中运行；先执行共享初始化，再执行该案例。不要在正式数据库中运行。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 10 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+* I01 · 新增数据
+
+INSERT INTO VALUES 向已有表追加记录。显式写出目标列名，可以避免插入值与表列顺序不一致。本例先创建练习表，再追加工资未知的 David。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_insert AS SELECT id,name,dept,salary FROM demo_employees;
+INSERT INTO demo_mut_insert (id,name,dept,salary) VALUES (4,'David','Tech',NULL);
+SELECT * FROM demo_mut_insert ORDER BY id;
+#+end_src
+
+预期结果：由 3 行变为 4 行。原始 demo_employees 仍为 3 行；David 的薪资未知。
+
+* I02 · 更新指定记录
+
+UPDATE 根据 WHERE 修改满足条件的记录。执行前先查询同一条件，检查是否命中预期行。
+
+#+CAPTION: 按员工编号更新工资（I02）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/i02-data-update.png]]
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_update AS SELECT id,name,dept,salary FROM demo_employees;
+SELECT * FROM demo_mut_update WHERE id=1;
+UPDATE demo_mut_update SET salary=salary+500 WHERE id=1;
+SELECT * FROM demo_mut_update ORDER BY id;
+#+end_src
+
+预期结果：只有 Alice 工资变为 5500，Bob 与 Charlie 不变。
+
+* I03 · 删除指定记录
+
+DELETE 删除满足条件的行；没有 WHERE 时删除全部记录。在练习表先查询目标员工。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_delete AS SELECT id,name,dept,salary FROM demo_employees;
+SELECT * FROM demo_mut_delete WHERE id=2;
+DELETE FROM demo_mut_delete WHERE id=2;
+SELECT * FROM demo_mut_delete ORDER BY id;
+#+end_src
+
+预期结果：只保留 Alice 与 Charlie，共 2 行；原始员工 Relation 不变。
+
+* I04 · 调整字段结构
+
+ALTER TABLE 修改表结构。新增字段默认值及删除字段前应评估依赖视图和业务兼容性。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_alter AS SELECT id,name,dept,salary FROM demo_employees;
+ALTER TABLE demo_mut_alter ADD COLUMN active BOOLEAN DEFAULT true;
+DESCRIBE demo_mut_alter;
+ALTER TABLE demo_mut_alter DROP COLUMN active;
+DESCRIBE demo_mut_alter;
+#+end_src
+
+预期结果：先新增 active，字段数由 4 变 5；删除后恢复 4 列。行数保持 3。
+
+* I05 · 处理唯一键冲突
+
+如果员工 id 已存在，应根据业务规则决定更新、跳过还是报错。INSERT ... ON CONFLICT 依赖主键或唯一约束来识别冲突，DO UPDATE 更新冲突记录，DO NOTHING 跳过冲突。姓名不适合作为未经验证的唯一键。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_upsert(id INTEGER PRIMARY KEY,name VARCHAR,dept VARCHAR,salary INTEGER);
+INSERT INTO demo_mut_upsert SELECT id,name,dept,salary FROM demo_employees;
+INSERT INTO demo_mut_upsert VALUES (1,'Alice','Sales',5200),(4,'David','Tech',NULL)
+ON CONFLICT(id) DO UPDATE SET salary=excluded.salary;
+SELECT * FROM demo_mut_upsert ORDER BY id;
+#+end_src
+
+预期结果：Alice 工资更新为 5200，新插入 David，最终 4 行。若同一输入批次重复键，应先按明确规则去重。
+
+* I06 · 条件式合并更新
+
+当一批源记录中既有已存在员工，也有新员工时，可以使用 MERGE INTO 按匹配条件执行不同操作。MERGE 的匹配条件不必依赖主键，但源表和目标表的重复键仍可能产生歧义，因此执行前应先检查匹配基数。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_merge AS SELECT id,name,dept,salary FROM demo_employees;
+MERGE INTO demo_mut_merge AS t
+USING (VALUES (1,'Alice','Sales',5300),(4,'David','Tech',NULL)) AS s(id,name,dept,salary)
+ON t.id=s.id
+WHEN MATCHED THEN UPDATE SET salary=s.salary
+WHEN NOT MATCHED THEN INSERT (id,name,dept,salary) VALUES(s.id,s.name,s.dept,s.salary);
+SELECT * FROM demo_mut_merge ORDER BY id;
+#+end_src
+
+预期结果：Alice 工资为 5300，David 新增，最终 4 行。要求支持 MERGE INTO 的 DuckDB 版本；不应降级为未经验证的多次写操作。
+
+* I07 · 追加历史快照
+
+UPDATE 会改变当前状态，而历史快照需要保留每次观察时点的状态。INSERT INTO SELECT 将当前员工数据连同快照日期追加到历史表；使用员工 id 和快照日期作为复合主键，防止同一天重复写入。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_snapshot(id INTEGER,snapshot_date DATE,salary INTEGER,PRIMARY KEY(id,snapshot_date));
+INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-10-31',salary FROM demo_employees;
+INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-11-30',salary+500 FROM demo_employees;
+SELECT id,snapshot_date,salary FROM demo_mut_snapshot ORDER BY id,snapshot_date;
+#+end_src
+
+预期结果：每名员工 2 条快照，共 6 行。11 月工资均增加 500 只是模拟，不是原案例事实。
+
+* I08 · 事务提交与回滚
+
+如果一组写入必须一起成功或一起撤销，应放入同一个事务。BEGIN 开始事务，ROLLBACK 撤销尚未提交的修改，COMMIT 确认修改。练习必须在同一连接执行，才能观察回滚和提交的差异。
+
+#+CAPTION: 事务回滚与提交（I08）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/i08-transaction.png]]
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_tx AS SELECT id,name,dept,salary FROM demo_employees;
+BEGIN TRANSACTION;
+UPDATE demo_mut_tx SET salary=9999 WHERE id=1;
+ROLLBACK;
+SELECT salary AS rolled_back_salary FROM demo_mut_tx WHERE id=1;
+BEGIN TRANSACTION;
+UPDATE demo_mut_tx SET salary=5100 WHERE id=1;
+COMMIT;
+SELECT salary AS committed_salary FROM demo_mut_tx WHERE id=1;
+#+end_src
+
+预期结果：回滚后 5000，提交后 5100。临时表提交不意味着跨连接永久保存。
+
+* I09 · 定义完整性约束
+
+PRIMARY KEY 保证主键唯一且非空；UNIQUE 保证指定字段的唯一性；NOT NULL 禁止空值；CHECK 限制满足业务条件的值。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_constraints (
+  id INTEGER PRIMARY KEY,
+  employee_code VARCHAR NOT NULL UNIQUE,
+  name VARCHAR NOT NULL,
+  salary INTEGER NOT NULL CHECK(salary>=0)
+);
+INSERT INTO demo_mut_constraints
+SELECT id,lpad(id::VARCHAR,5,'0'),name,salary FROM demo_employees;
+SELECT count(*) AS accepted FROM demo_mut_constraints;
+-- 以下负例分别单独执行，预期报错；不要取消注释后一次批量运行：
+-- INSERT INTO demo_mut_constraints VALUES (1,'00999','Duplicate',5000);
+-- INSERT INTO demo_mut_constraints VALUES (4,'00004','David',-1);
+-- INSERT INTO demo_mut_constraints VALUES (4,NULL,'David',5000);
+#+end_src
+
+预期结果：正常数据 3 条。代码注释中的三个负例分别违反主键、CHECK 和 NOT NULL；若另行测试 UNIQUE，应使用新 id 但重复已有 employee_code（例如 00001），以免主键冲突掩盖唯一约束测试。四种约束负例均已实际执行，确认被拒绝且原有三条记录未变。
+
+* I10 · 清空表和删除表
+
+TRUNCATE 清空表中的记录，但保留表定义；DROP TABLE 删除整个表对象。两种操作都会影响数据，只能在这里新建的专用练习表上运行。
+
+#+begin_src sql :exports code
+CREATE TEMP TABLE demo_mut_drop AS SELECT id,name,dept,salary FROM demo_employees;
+TRUNCATE TABLE demo_mut_drop;
+SELECT count(*) AS remaining FROM demo_mut_drop;
+DROP TABLE demo_mut_drop;
+#+end_src
+
+预期结果：TRUNCATE 后计数 0；DROP 后再查询该练习表应报表不存在。切勿在正式表中直接试运行。
+
+* 本章归纳：写入前后都需要验收
+
+先核对匹配键与目标记录，再执行写入或事务，最后确认受影响的行及未受影响的行。涉及持久化业务数据库时，应另行设计权限、备份与回滚方案。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/statements/insert.html][insert]]
+- [[https://duckdb.org/docs/stable/sql/statements/update.html][update]]
+- [[https://duckdb.org/docs/stable/sql/statements/delete.html][delete]]
+- [[https://duckdb.org/docs/stable/sql/statements/alter_table.html][alter_table]]
+- [[https://duckdb.org/docs/stable/sql/statements/merge_into.html][merge_into]]
+- [[https://duckdb.org/docs/stable/sql/statements/transactions.html][transactions]]
+- [[https://duckdb.org/docs/stable/sql/constraints.html][constraints]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][数据导入与导出]]、[[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][条件筛选与比较运算]]。

@@ -1,0 +1,115 @@
+#+TITLE: DuckDB Shared VALUES Samples · 统一练习数据与运行方式
+#+WIKI_ID: d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*统一练习数据与运行方式*
+
+* Shared VALUES Samples
+
+*统一练习数据*
+
+练习始终围绕 Alice、Bob 和 Charlie 三名员工展开。员工编号、部门、工资、入职日期、签到时间及奖金比例沿用原教程。历史薪资表使用原教程 ARRAY 示例的九条月度记录；原教程 LIST 示例中的不等长薪资列表只是另一组嵌套数据样本，不能与九条完整历史混作同一统计口径。
+
+David 是 TRY_CAST 章节中用于演示异常数据的记录；共享样本中只出现在待清洗数据，I 专题还用他演示新增记录。资金流水、电子邮件和五位员工编号为新增模拟数据，用员工 id 与基础信息关联。
+
+| id | name | dept | salary | hire_date | checkin_at | bonus_rate |
+|----+------+------+--------+-----------+------------+------------|
+| 1 | Alice | Sales | 5000 | 2026-10-01 | 2026-10-01 09:00:00 | 0.10 |
+| 2 | Bob | Tech | 7000 | 2026-10-05 | 2026-10-05 09:15:00 | 0.15 |
+| 3 | Charlie | Sales | 6000 | 2026-10-10 | 2026-10-10 08:45:00 | 0.12 |
+
+| Relation | 粒度 | 行数 | 用途 |
+|----------+------+------+------|
+| demo_employees | 每名员工一行 | 3 | 基础信息及签到 |
+| demo_salary_history | 每名员工每月一行 | 9 | 月度聚合与窗口 |
+| demo_events | 每笔模拟资金事件一行 | 7 | 时间桶、相邻间隔、累计余额 |
+| demo_dirty | 每条导入原始记录一行 | 4 | 文本、日期与异常清洗 |
+| demo_nested | 每名员工一行 | 3 | LIST、MAP、STRUCT、JSON |
+
+先执行以下 SQL，建立五个临时视图。后续查询直接使用视图名称作为 FROM 的数据源，与直接查询 VALUES 构造的 Relation 含义一致；这样不必反复录入同一批数据。关闭连接后，这些视图不再存在。
+
+#+begin_src sql :exports code
+CREATE OR REPLACE TEMP VIEW demo_employees AS
+SELECT * FROM (VALUES
+    (1, 'Alice',   'Sales', 5000, DATE '2026-10-01', TIMESTAMP '2026-10-01 09:00:00', 0.10),
+    (2, 'Bob',     'Tech',  7000, DATE '2026-10-05', TIMESTAMP '2026-10-05 09:15:00', 0.15),
+    (3, 'Charlie', 'Sales', 6000, DATE '2026-10-10', TIMESTAMP '2026-10-10 08:45:00', 0.12)
+) t(id, name, dept, salary, hire_date, checkin_at, bonus_rate);
+
+CREATE OR REPLACE TEMP VIEW demo_salary_history AS
+SELECT * FROM (VALUES
+    (1, DATE '2026-08-01', 4500), (1, DATE '2026-09-01', 4800), (1, DATE '2026-10-01', 5000),
+    (2, DATE '2026-08-01', 6000), (2, DATE '2026-09-01', 6500), (2, DATE '2026-10-01', 7000),
+    (3, DATE '2026-08-01', 5500), (3, DATE '2026-09-01', 5800), (3, DATE '2026-10-01', 6000)
+) t(id, pay_month, salary);
+
+CREATE OR REPLACE TEMP VIEW demo_events AS
+SELECT * FROM (VALUES
+    (101, 1, TIMESTAMP '2026-10-01 08:00:00',  100),
+    (102, 1, TIMESTAMP '2026-10-01 08:20:00',  200),
+    (103, 1, TIMESTAMP '2026-10-01 09:00:00',  -50),
+    (104, 1, TIMESTAMP '2026-10-01 10:20:00',  300),
+    (105, 1, TIMESTAMP '2026-10-01 11:00:00', -100),
+    (201, 2, TIMESTAMP '2026-10-05 09:15:00',  150),
+    (301, 3, TIMESTAMP '2026-10-10 08:45:00',   80)
+) t(event_id, id, event_at, change_amount);
+
+CREATE OR REPLACE TEMP VIEW demo_dirty AS
+SELECT * FROM (VALUES
+    (1, ' Alice ', 'Sales', '5000', '01/10/2026 09:00:00', 'alice@example.com',   '00001'),
+    (2, 'Bob',     'Tech',  '7000', '05/10/2026 09:15:00', 'bob@example.com',     '00002'),
+    (3, 'Charlie', 'Sales', '6000', '10/10/2026 08:45:00', 'charlie@example.com', '00003'),
+    (4, 'David',   'Tech',  'N/A',  'invalid',            NULL,                   '00004')
+) t(id, raw_name, dept, raw_salary, raw_checkin, email, employee_code);
+
+CREATE OR REPLACE TEMP VIEW demo_nested AS
+SELECT e.id, e.name, e.dept, e.salary, n.salary_history, n.compensation,
+       struct_pack(dept := e.dept, salary := e.salary) AS employee_info
+FROM demo_employees e
+JOIN (VALUES
+    (1, [4500,5000],      MAP(['base','bonus'],[5000,500])),
+    (2, [6000,6500,7000], MAP(['base','bonus'],[7000,1050])),
+    (3, [6000],           MAP(['base'],[6000]))
+) n(id, salary_history, compensation) USING (id);
+#+end_src
+
+* 练习文件与运行方式
+
+在新的空目录中下载以下三个文件，保持文件名不变。先安装依赖，再运行 create_fixtures.py 生成 H 专题使用的 Excel、CSV 和 JSON 样本及 output 目录。examples.sql 包含共享初始化和全部案例；run.py 会为每个案例创建独立的内存连接及临时目录，执行结果断言。请勿在正式数据库中练习写入操作。
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/examples.sql][下载全部 SQL]]
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/create_fixtures.py][下载样本生成脚本]]
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/run.py][下载验收脚本]]
+
+#+begin_src sh :exports code
+python -m pip install duckdb==1.4.3 openpyxl==3.1.5 pytz==2025.2
+python create_fixtures.py
+python run.py
+#+end_src
+
+* Practical Topics
+
+*实用专题索引*
+
+| 专题 | 知识点 |
+|------+--------|
+| [[wiki:8a84eb3c-c50b-454d-97e7-608b62581a12][Date & Time Functions · 日期与时间处理]] | 18 |
+| [[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][Text Functions · 文本处理与字符串清洗]] | 18 |
+| [[wiki:7df67520-fcac-4c02-8be1-4bbca571652f][Numeric Functions · 数值计算与精度处理]] | 13 |
+| [[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][Filtering & Comparison · 条件筛选与比较运算]] | 10 |
+| [[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][Advanced Aggregation · 进阶聚合与统计分析]] | 16 |
+| [[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][Advanced Window Functions · 进阶窗口函数与时序分析]] | 15 |
+| [[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][Nested Data Operations · 嵌套数据的访问与展开]] | 14 |
+| [[wiki:25d17348-5017-48c7-b48c-3af6e165f441][Data Import & Export · 数据导入与导出]] | 12 |
+| [[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][Data Manipulation · 数据写入、更新与维护]] | 10 |
+
+九篇专题的 126 个案例均已在 DuckDB 1.4.3 中独立执行并通过结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。随机数、当前时间和近似统计按范围或语义核对。
+
+基础教程：[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。

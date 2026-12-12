@@ -1,0 +1,207 @@
+#+TITLE: DuckDB Advanced Aggregation · 进阶聚合与统计分析
+#+WIKI_ID: 4bca6f89-9652-4c12-82ae-c064e9773e55
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*进阶聚合与统计分析*
+
+筛选确定了参与统计的记录，聚合决定如何把这些记录汇总成指标。工资历史表每名员工每月一行，因此九条记录只对应三个人。人数、平均工资、分布和部门小计需要不同的计算口径；先确定输出应按员工、部门还是月份组织，再选择函数。
+
+先建立共享员工与历史薪资临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 16 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+* E01 · 去重计数
+
+同一员工可能在薪资历史表中出现多次。COUNT(*) 统计记录总数，COUNT(DISTINCT id) 统计不同且非空的员工编号。比较两项结果可以确认报表统计的是事件数还是人数。
+
+#+CAPTION: 记录数与员工数的区别（E01、E12）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e01-aggregation-grain.png]]
+
+#+begin_src sql :exports code
+SELECT count(*) AS records, count(DISTINCT id) AS employees FROM demo_salary_history;
+#+end_src
+
+预期结果：9 条薪资记录，3 名员工。
+
+* E02 · 加权平均
+
+三名员工的奖金比例不同，工资金额也不同。简单平均让每名员工具有相同权重；以工资作为权重时，WEIGHTED_AVG 计算总奖金除以总工资。两者分别回答“平均员工奖金率是多少”和“总体工资中奖金占多少”。
+
+#+begin_src sql :exports code
+SELECT weighted_avg(bonus_rate,salary) AS weighted_rate, avg(bonus_rate) AS simple_rate FROM demo_employees;
+#+end_src
+
+预期结果：总奖金为 2270，总工资为 18000，加权平均约为 12.6111%；三人奖金率的简单平均约为 12.3333%。如果报表统计的是总体奖金支出比例，应使用前者。
+
+* E03 · 中位数
+
+MEDIAN 表示排序后位于中间的数值，适用于存在极端值的金额分布。
+
+#+begin_src sql :exports code
+SELECT median(salary) AS median_salary, avg(salary) AS avg_salary FROM demo_employees;
+#+end_src
+
+预期结果：两者均为 6000；有异常极端值时未必相同。
+
+* E04 · 众数
+
+MODE 找出出现频次最高的值。并列时应明确业务处理规则。
+
+#+begin_src sql :exports code
+SELECT mode(dept) AS most_common_dept FROM demo_employees;
+#+end_src
+
+预期结果：Sales（2 人）。
+
+* E05 · 标准差与方差
+
+POP 统计总体，SAMP 估计样本方差及标准差，不能互相替代。
+
+#+begin_src sql :exports code
+SELECT stddev_pop(salary) AS pop_sd, stddev_samp(salary) AS sample_sd, var_pop(salary) AS pop_var, variance(salary) AS sample_var FROM demo_employees;
+#+end_src
+
+预期结果：总体标准差约 816.4966，样本标准差 1000；总体方差约 666666.67，样本方差 1000000。
+
+* E06 · 分位数
+
+分位数用于说明数据在排序后所处的位置。QUANTILE_CONT 可以在相邻观察值之间插值，QUANTILE_DISC 返回原样本中的一个值。比较两种结果时，要同时考虑样本数量及分位数的业务用途。
+
+#+CAPTION: 连续与离散分位数（E06）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e06-quantiles.png]]
+
+#+begin_src sql :exports code
+SELECT quantile_cont(salary,[0.5,0.9,0.95,0.99]) AS continuous_q, quantile_disc(salary,0.9) AS discrete_p90 FROM demo_employees;
+#+end_src
+
+预期结果如下。
+
+| 连续分位数 | P50 | P90 | P95 | P99 |
+|------------+-----+-----+-----+-----|
+| 工资 | 6000 | 6800 | 6900 | 6980 |
+
+离散 P90 返回 7000。这里只用三条记录说明插值与离散结果的差别，不据此推断稳定的尾部分布。
+
+* E07 · 近似去重计数
+
+APPROX_COUNT_DISTINCT 用近似算法估计基数，适用于大规模探索，不适合必须精确的人数报表。
+
+#+begin_src sql :exports code
+SELECT count(DISTINCT id) AS exact_n, approx_count_distinct(id) AS approx_n FROM demo_salary_history;
+#+end_src
+
+预期结果：精确值 3；本次实测近似值为 3；其他数据集允许算法误差。
+
+* E08 · 近似分位数
+
+APPROX_QUANTILE 用近似算法估算分位点。必须按业务容忍度评估误差。
+
+#+begin_src sql :exports code
+SELECT quantile_cont(salary,0.9) AS exact_p90, approx_quantile(salary,0.9) AS approx_p90 FROM demo_salary_history;
+#+end_src
+
+预期结果：精确值 6600；本次实测近似值为 6800。整数输入的近似结果可能经过整数化。
+
+* E09 · 极值对应的记录
+
+MAX(salary) 能给出最高工资，却不能同时保证返回对应的员工姓名。ARG_MAX(name, salary) 根据工资寻找相应姓名，ARG_MIN 执行相反的查询。
+
+#+begin_src sql :exports code
+SELECT arg_max(name,salary) AS highest_paid, arg_min(name,salary) AS lowest_paid FROM demo_employees;
+#+end_src
+
+预期结果：Bob、Alice。如果最大值并列，明确排序规则或返回所有并列记录。
+
+* E10 · 合并组内文本
+
+STRING_AGG 将多行字符串拼成一行，内部 ORDER BY 确定拼接顺序。
+
+#+begin_src sql :exports code
+SELECT dept,string_agg(name,', ' ORDER BY name) AS employees FROM demo_employees GROUP BY dept ORDER BY dept;
+#+end_src
+
+预期结果：Sales：Alice, Charlie；Tech：Bob。
+
+* E11 · 聚合为列表
+
+LIST 将多行值保存在一个 LIST 字段中，可以在保留组粒度的同时保留明细。
+
+#+begin_src sql :exports code
+SELECT id,list(salary ORDER BY pay_month) AS history FROM demo_salary_history GROUP BY id ORDER BY id;
+#+end_src
+
+预期结果：Alice：[4500,4800,5000]；Bob：[6000,6500,7000]；Charlie：[5500,5800,6000]。
+
+* E12 · 自动识别分组字段
+
+GROUP BY ALL 将 SELECT 中未聚合的表达式作为分组维度，减少重复输入。
+
+#+begin_src sql :exports code
+SELECT dept,count(*) AS n,sum(salary) AS total_salary FROM demo_employees GROUP BY ALL ORDER BY dept;
+#+end_src
+
+预期结果：Sales 2 人、11000；Tech 1 人、7000。新增 SELECT 字段可能改变粒度。
+
+* E13 · 多种汇总口径
+
+报表通常既要部门小计，也要全公司总计。GROUPING SETS 可以在一次查询中分别按部门分组和计算不分组的总额。汇总行中的 NULL 可能只是占位符，GROUPING_ID 用于区分它与原数据中的缺失值。
+
+#+CAPTION: 多级小计及总计（E13 至 E15）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e15-grouping.png]]
+
+#+begin_src sql :exports code
+SELECT dept, grouping_id(dept) AS g, sum(salary) AS total FROM demo_employees GROUP BY GROUPING SETS ((dept),()) ORDER BY g,dept;
+#+end_src
+
+预期结果：Sales 11000、Tech 7000、总计 18000；总计 g=1。
+
+* E14 · 分层小计与总计
+
+ROLLUP 按给定维度顺序产生明细层级、小计与总计。
+
+#+begin_src sql :exports code
+SELECT dept,name,sum(salary) AS total,grouping_id(dept,name) AS g FROM demo_employees GROUP BY ROLLUP(dept,name) ORDER BY g,dept,name;
+#+end_src
+
+预期结果：员工 3 行、部门小计 2 行、总计 1 行，共 6 行。
+
+* E15 · 多维交叉汇总
+
+CUBE 枚举维度组合，适合多维报表；维度数增大时组合迅速增长。
+
+#+begin_src sql :exports code
+SELECT e.dept,h.pay_month,sum(h.salary) AS total,grouping_id(e.dept,h.pay_month) AS g FROM demo_salary_history h JOIN demo_employees e USING(id) GROUP BY CUBE(e.dept,h.pay_month) ORDER BY g,e.dept,h.pay_month;
+#+end_src
+
+预期结果：部门月份 6 行、部门小计 2 行、月份小计 3 行、总计 1 行，共 12 行；总计 51100。
+
+* E16 · 相关性与协方差
+
+CORR 描述线性相关程度，COVAR_POP 描述总体协方差。相关性不能证明因果，三条数据只用于演示。
+
+#+begin_src sql :exports code
+SELECT corr(salary,bonus_rate) AS r, covar_pop(salary,bonus_rate) AS covariance FROM demo_employees;
+#+end_src
+
+预期结果：正相关，r 约 0.9934；协方差约 16.6667。
+
+* 本章归纳：记录数、人数、分布和汇总口径
+
+统计人数时按员工键去重，统计薪资记录时按事实表行数计算。平均值的权重取决于报表要回答的问题；分位数描述分布位置。小计和总计可能与明细汇总同时出现，后续再求和前必须区分各层级，避免重复计入。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/functions/aggregates.html][aggregates]]
+- [[https://duckdb.org/docs/stable/sql/query_syntax/grouping_sets.html][grouping_sets]]
+- [[https://duckdb.org/docs/stable/sql/query_syntax/groupby.html][groupby]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:7df67520-fcac-4c02-8be1-4bbca571652f][数值计算与精度处理]]、[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]。

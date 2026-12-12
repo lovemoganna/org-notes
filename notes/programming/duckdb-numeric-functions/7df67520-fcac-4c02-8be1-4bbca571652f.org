@@ -1,0 +1,167 @@
+#+TITLE: DuckDB Numeric Functions · 数值计算与精度处理
+#+WIKI_ID: 7df67520-fcac-4c02-8be1-4bbca571652f
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*数值计算与精度处理*
+
+文本工资转换为数值后，就可以计算奖金、薪资差额或增长率。计算前先确定金额精度和舍入规则；计算后检查负数、零分母及浮点异常值。以下示例使用原工资与奖金比例，并通过模拟资金流水展示正负金额的处理。
+
+先建立共享员工与模拟流水临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 13 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+* C01 · 四则运算
+
+SELECT 中可以直接构造计算表达式。金额计算保留合理精度；DECIMAL 的除法仍返回近似浮点结果。
+
+#+begin_src sql :exports code
+SELECT name, salary, salary+500 AS increased, salary-500 AS reduced, salary*bonus_rate AS bonus, salary/2 AS half_salary FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：Alice 对应 5500、4500、500、2500；Bob 奖金 1050，Charlie 奖金 720。
+
+* C02 · 四舍五入与银行家舍入
+
+ROUND 将数值舍入到指定小数位，ROUND_EVEN 在恰好位于中间值时选取末位为偶数的结果。例如 2.5 保留整数位时，普通舍入得到 3，银行家舍入得到 2。工资结算应按规定选择舍入方式。
+
+#+CAPTION: 不同舍入及截断规则（C02 至 C04）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/c-numeric-round.png]]
+
+#+begin_src sql :exports code
+SELECT round(2.5::DECIMAL(3,1),0) AS standard_round, round_even(2.5,0) AS even_round, round(3.14159,2) AS two_places;
+#+end_src
+
+预期结果：standard_round=3，even_round=2，two_places=3.14。
+
+* C03 · 向上与向下取整
+
+CEIL 取大于或等于原值的最小整数，FLOOR 取小于或等于原值的最大整数。“向上”和“向下”是沿数轴方向，而不是对绝对值取整。
+
+#+begin_src sql :exports code
+SELECT x, ceil(x) AS up, floor(x) AS down FROM (VALUES (2.7),(-2.7)) t(x);
+#+end_src
+
+预期结果：2.7 对应 3、2；-2.7 对应 -2、-3。
+
+* C04 · 截断小数
+
+TRUNC 直接舍弃小数部分，朝零方向取整。对于正数，它与 FLOOR 得到相同结果；对于负数，FLOOR 可能返回更小的整数。
+
+#+begin_src sql :exports code
+SELECT x, trunc(x) AS truncated, floor(x) AS rounded_down FROM (VALUES (2.7),(-2.7)) t(x);
+#+end_src
+
+预期结果：2.7 对应 2、2；-2.7 对应 -2、-3。
+
+* C05 · 绝对值
+
+计算资金变动规模时可以使用 ABS 取得绝对值，但绝对值会消除流入、流出之间的方向差异。计算净变动仍要使用原始正负金额。
+
+#+begin_src sql :exports code
+SELECT event_id, change_amount, abs(change_amount) AS magnitude FROM demo_events WHERE id=1 ORDER BY event_id;
+#+end_src
+
+预期结果：103 的 -50 变为 50，105 的 -100 变为 100。
+
+* C06 · 整数除法与取余
+
+// 对整数进行整数除法，% 取得余数。可用整除与余数拆分数量，或用 FLOOR 对非负金额分桶。
+
+#+begin_src sql :exports code
+SELECT salary, salary // 3000 AS whole_units, salary % 3000 AS remainder FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：5000 为 1、2000；7000 为 2、1000；6000 为 2、0。
+
+* C07 · 判断数值正负
+
+SIGN 将正数、零、负数分别表示为 1、0、-1。
+
+#+begin_src sql :exports code
+SELECT event_id, change_amount, sign(change_amount) AS direction FROM demo_events WHERE id=1 ORDER BY event_id;
+#+end_src
+
+预期结果：方向依次 1、1、-1、1、-1。
+
+* C08 · 幂运算及平方根
+
+POWER 计算幂，SQRT 计算平方根。用于方差、距离等数学计算，平方根要求输入在实数定义域内。
+
+#+begin_src sql :exports code
+SELECT name, power(salary-6000,2) AS squared_deviation, sqrt(power(salary-6000,2)) AS distance FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：平方偏差为 1000000、1000000、0；距离为 1000、1000、0。
+
+* C09 · 自然对数及常用对数
+
+LN 和 LOG10 常用于压缩长尾分布，只对正实数计算。
+
+#+begin_src sql :exports code
+SELECT name, ln(salary) AS natural_log, log10(salary) AS base10_log FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：salary 越大，对数越大；Alice 的 log10(5000) 约 3.699。
+
+* C10 · 同一行多个值的最大最小值
+
+GREATEST 与 LEAST 在当前行的多个表达式之间取最大值或最小值。例如将每名员工的工资与目标工资比较。MAX 与 MIN 通常用于对一组记录聚合，不能用来替代这种逐行比较。
+
+#+begin_src sql :exports code
+SELECT name, greatest(salary,6000) AS at_least_target, least(salary,6000) AS at_most_target FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：Alice 6000、5000；Bob 7000、6000；Charlie 6000、6000。
+
+* C11 · 随机数
+
+RANDOM 返回 [0,1) 范围的随机浮点数，适合演示随机抽样；测试应固定种子或直接使用固定样本。
+
+#+begin_src sql :exports code
+SELECT id, name, random() AS random_score FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：每次运行的随机值可能不同；不要把一次结果固化成确定性答案。
+
+* C12 · 安全除法
+
+计算增长率时，分母为零表示比率没有定义。使用 NULLIF 将零分母转为 NULL，让查询保留该记录而不生成无意义的无穷大。后续统计比率时需要核对这些缺失值。
+
+#+CAPTION: 零分母的安全处理（C12）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/c12-safe-division.png]]
+
+#+begin_src sql :exports code
+SELECT name, salary, (salary-6000)/nullif(6000,0) AS change_rate, salary/nullif(0,0) AS undefined_rate FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：变化率约 -16.67%、16.67%、0%；undefined_rate 全部为 NULL。
+
+* C13 · 检查无穷大与 NaN
+
+IEEE 浮点数可能出现 Infinity 或 NaN。ISINF、ISNAN、ISFINITE 用于明确识别异常值，而非依赖普通比较。
+
+#+begin_src sql :exports code
+SELECT x, isinf(x) AS infinite, isnan(x) AS not_a_number, isfinite(x) AS finite FROM (VALUES (1.0::DOUBLE), ('Infinity'::DOUBLE), ('NaN'::DOUBLE)) t(x);
+#+end_src
+
+预期结果：有限值为 true（仅 1.0）；Infinity 的 infinite 为 true；NaN 的 not_a_number 为 true。
+
+* 本章归纳：明确数值精度和异常
+
+工资结算使用符合业务精度的 DECIMAL 及明确的舍入规则；近似统计可用 DOUBLE。计算增长率时先处理零分母，计算净变动时保留金额正负方向。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/functions/numeric.html][numeric]]
+- [[https://duckdb.org/docs/stable/sql/data_types/numeric.html][numeric]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]。

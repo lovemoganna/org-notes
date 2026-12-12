@@ -1,0 +1,188 @@
+#+TITLE: DuckDB Nested Data Operations · 嵌套数据的访问与展开
+#+WIKI_ID: b6aef194-ec34-4a88-a571-e516cf7c1a62
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*嵌套数据的访问与展开*
+
+共享样本的薪资历史表是每名员工每月一条记录。如果历史工资被存进 LIST 字段，或者接口把员工信息放在 JSON 对象中，就不能直接照搬明细表的查询。需要先选择在原记录内部提取或计算，还是展开为多条记录后再统计。JSON 示例依赖 JSON 扩展，其安装与加载取决于本地 DuckDB 环境。
+
+先执行共享初始化；JSON 操作需要 JSON 扩展。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 14 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+* G01 · 访问列表元素
+
+列表内部元素按位置排列。LIST_EXTRACT 与方括号下标访问等价，索引从 1 开始；负数从末尾查找。取第一个和最后一个元素不需要把列表展开。
+
+#+begin_src sql :exports code
+SELECT name,list_extract(salary_history,1) AS first_salary,salary_history[-1] AS latest_salary FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：首值 4500、6000、6000；末值 5000、7000、6000。
+
+* G02 · 计算列表长度
+
+LENGTH 对 LIST 计算元素数量，包括值为 NULL 的元素位置。NULL 列表与空列表并不相同。
+
+#+begin_src sql :exports code
+SELECT name,length(salary_history) AS records FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：Alice 2、Bob 3、Charlie 1。
+
+* G03 · 判断列表是否包含指定值
+
+LIST_CONTAINS 检查是否存在等于目标值的元素。NULL 不是可用普通等值测试判断的值。
+
+#+begin_src sql :exports code
+SELECT name,list_contains(salary_history,6000) AS contains_6000 FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：Alice FALSE，Bob TRUE，Charlie TRUE。
+
+* G04 · 列表去重与排序
+
+LIST_DISTINCT 会移除重复值和 NULL，但不保证保留原顺序。若结果要按工资升序展示，应再调用 LIST_SORT；若业务必须保留原始顺序，则需要其他去重方法。
+
+#+begin_src sql :exports code
+SELECT name,list_sort(list_distinct(list_concat(salary_history,[salary]))) AS distinct_sorted FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：Alice [4500,5000]、Bob [6000,6500,7000]、Charlie [6000]。
+
+* G05 · 列表内部聚合
+
+LIST_SUM、LIST_AVG 在每条记录内部计算指标，不会改变员工粒度。
+
+#+begin_src sql :exports code
+SELECT name,list_sum(salary_history) AS total,list_avg(salary_history) AS average FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：Alice 9500、4750；Bob 19500、6500；Charlie 6000、6000。
+
+* G06 · 将列表展开为多行
+
+如果需要统计列表内每笔薪资记录，而不只是计算每人的列表总额，可以使用 UNNEST。列表的每个元素成为一条输出记录，员工姓名随元素重复。空列表和 NULL 列表均不产生输出记录。
+
+#+CAPTION: 列表展开及记录粒度（G06）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/g06-unnest.png]]
+
+#+begin_src sql :exports code
+SELECT name,unnest(salary_history) AS historical_salary FROM demo_nested ORDER BY id,historical_salary;
+#+end_src
+
+预期结果：Alice 展开为 2 行，Bob 为 3 行，Charlie 为 1 行，合计 6 行。此时 COUNT(*) 统计历史薪资元素数而不是人数；若仍要统计员工人数，需要按稳定员工键去重，并考虑空列表对应的员工已经被排除。
+
+* G07 · 提取结构体字段
+
+STRUCT 的字段名称及类型是结构定义的一部分。已知字段名时，用 STRUCT_EXTRACT 或点语法直接访问；与 MAP 不同，查询未定义的 STRUCT 字段通常会报错，而不是表示缺键。
+
+#+begin_src sql :exports code
+SELECT name,struct_extract(employee_info,'dept') AS dept_extracted,employee_info.salary AS salary_extracted FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：部门与工资恢复为原有三个员工值。缺少不存在的字段与 MAP 缺键的行为不同。
+
+* G08 · 获取 MAP 的键和值
+
+MAP_KEYS 和 MAP_VALUES 分别返回键列表和值列表；方括号按键访问，缺失键返回 NULL。
+
+#+begin_src sql :exports code
+SELECT name,map_keys(compensation) AS keys_list,map_values(compensation) AS amounts,compensation['bonus'] AS bonus FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：Alice bonus 500、Bob 1050、Charlie NULL。不能把缺键直接解释为零。
+
+* G09 · 提取 JSON 字段
+
+JSON_EXTRACT 返回 JSON 值，JSON_EXTRACT_STRING 返回文本。JSONPath 中的 $ 表示对象根节点，$.salary 访问工资字段。提取结果仍需根据业务用途确定是否应转换成数值。
+
+#+CAPTION: LIST 和 JSON 数组下标对照（G01、G09）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/g09-indexing.png]]
+
+#+begin_src sql :exports code
+WITH docs AS (SELECT name,to_json(employee_info) AS j FROM demo_nested) SELECT name,json_extract(j,'$.salary') AS json_salary,json_extract_string(j,'$.dept') AS dept_text FROM docs ORDER BY name;
+#+end_src
+
+预期结果：Alice 的 json_salary 是 JSON 数字 5000，dept_text 是 VARCHAR Sales；两种返回类型可用 typeof 核对。JSON 数组下标从 0 开始。
+
+* G10 · 检查 JSON 合法性
+
+JSON_VALID 可以检查原始文本是否构成合法 JSON。使用异常记录演示，避免直接将任意文本 CAST 为 JSON。
+
+#+begin_src sql :exports code
+SELECT id,json_valid(raw_json) AS valid_json FROM (VALUES (1,'{"dept":"Sales"}'),(2,'{"dept":"Tech"}'),(3,'{"dept":"Sales"}'),(4,'invalid')) t(id,raw_json) ORDER BY id;
+#+end_src
+
+预期结果：前三行 TRUE，David FALSE。合法 JSON 不等于满足业务 schema。
+
+* G11 · 探索 JSON 字段及类型
+
+JSON_KEYS 用于观察对象键，JSON_TYPE 用于识别某个 JSON 节点的类型。
+
+#+begin_src sql :exports code
+WITH docs AS (SELECT name,to_json(employee_info) AS j FROM demo_nested) SELECT name,json_keys(j) AS keys_list,json_type(j,'$.salary') AS salary_json_type FROM docs ORDER BY name;
+#+end_src
+
+预期结果：键包含 dept、salary；工资是 JSON 数字，具体整数类型名称按实际 DuckDB 版本核对。
+
+* G12 · 将 JSON 转为结构化字段
+
+如果 JSON 的多个字段需要频繁参与分析，逐个提取再转换会重复写表达式。JSON_TRANSFORM（别名 FROM_JSON）允许用结构定义一次指定多个字段的名称与类型，返回可直接访问的 STRUCT 或 LIST。
+
+#+begin_src sql :exports code
+WITH docs AS (SELECT name,to_json(employee_info) AS j FROM demo_nested), typed AS (
+ SELECT name,json_transform(j,'{"dept":"VARCHAR","salary":"INTEGER"}') AS info FROM docs
+)
+SELECT name,info.dept,info.salary FROM typed ORDER BY name;
+SELECT from_json('{"dept":"Sales","salary":5000}'::JSON,'{"dept":"VARCHAR","salary":"INTEGER"}') AS info;
+#+end_src
+
+预期结果：还原三个员工原有部门与工资；匿名示例返回对应 STRUCT。缺失字段或宽松转换失败可能得到 NULL，需要严格转换时可使用 JSON_TRANSFORM_STRICT。
+
+* G13 · 展开 JSON 对象与数组
+
+JSON_EACH 遍历当前层，JSON_TREE 递归遍历整个 JSON 树。它们是表函数，展开可能使行数增大。
+
+#+begin_src sql :exports code
+WITH docs AS (SELECT name,to_json(employee_info) AS j FROM demo_nested WHERE id=1)
+SELECT name,p.key,p.value,p.type FROM docs, LATERAL json_each(j) p ORDER BY p.key;
+WITH docs AS (SELECT to_json(employee_info) AS j FROM demo_nested WHERE id=1)
+SELECT t.fullkey,t.type FROM docs,LATERAL json_tree(j) t ORDER BY t.id;
+#+end_src
+
+预期结果：JSON_EACH 返回 dept、salary 两条记录；JSON_TREE 还包含根对象。根据需要筛选 fullkey，避免误计父节点和子节点。
+
+* G14 · 列表内部筛选及转换
+
+LIST_FILTER 保留满足 lambda 条件的元素，LIST_TRANSFORM 对每个元素应用表达式。使用官方推荐的 lambda x: ... 写法；旧版 DuckDB 的 lambda 语法可能不同。
+
+#+begin_src sql :exports code
+SELECT name,list_filter(salary_history,lambda x: x>=6000) AS qualifying,list_transform(salary_history,lambda x: x*2) AS doubled FROM demo_nested ORDER BY id;
+#+end_src
+
+预期结果：Alice qualifying 为空列表；Bob [6000,6500,7000]；Charlie [6000]。Alice doubled 为 [9000,10000]。
+
+* 本章归纳：嵌套字段不等于明细表
+
+如果只想计算每名员工的历史工资总额，LIST_SUM 能保留每名员工一行；如果要查看每笔历史记录，则用 UNNEST 展开。展开以后重新确认行数和业务键，再决定如何统计人数及金额。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/functions/list.html][list]]
+- [[https://duckdb.org/docs/stable/sql/functions/struct.html][struct]]
+- [[https://duckdb.org/docs/stable/sql/functions/map.html][map]]
+- [[https://duckdb.org/docs/stable/sql/query_syntax/unnest.html][unnest]]
+- [[https://duckdb.org/docs/stable/data/json/json_functions.html][json_functions]]
+- [[https://duckdb.org/docs/stable/sql/functions/lambda.html][lambda]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]、[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][数据导入与导出]]。

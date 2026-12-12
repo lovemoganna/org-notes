@@ -1,0 +1,246 @@
+#+TITLE: DuckDB Advanced Window Functions · 进阶窗口函数与时序分析
+#+WIKI_ID: d53fb753-4e53-4bd9-9618-4bdaaf5ff423
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*进阶窗口函数与时序分析*
+
+如果只需要部门工资总额，GROUP BY 足够；如果还要在每名员工的记录旁展示其占比、上月工资或累计变化，则需要保留明细，使用窗口函数。薪资历史按员工及月份排序，流水按员工、事件时间和事件编号排序。排序决定哪条是上一条，窗口边界决定哪些记录参与计算。
+
+先执行共享初始化，使用薪资历史和模拟流水。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 15 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+* F01 · 连续排名
+
+当两名员工工资相同，RANK 会为他们分配同一名次，并跳过后续名次；DENSE_RANK 也允许并列，但下一名次连续。历史工资中的两个 6000 用来展示这一差异。
+
+#+begin_src sql :exports code
+SELECT id,pay_month,salary,rank() OVER(ORDER BY salary DESC) AS r,dense_rank() OVER(ORDER BY salary DESC) AS dr FROM demo_salary_history ORDER BY salary DESC,id,pay_month;
+#+end_src
+
+预期结果：7000 和 6500 名次为 1、2；两个 6000 均为 3；5800 的 RANK 为 5、DENSE_RANK 为 4。
+
+* F02 · 等量分组
+
+NTILE 将排序后的记录尽量均匀分到 N 个桶。它按记录数量分组，不保证每个桶的金额范围相同，也可能拆开并列值。
+
+#+begin_src sql :exports code
+SELECT name,salary,ntile(2) OVER(ORDER BY salary DESC,id) AS bucket FROM demo_employees ORDER BY bucket,salary DESC;
+#+end_src
+
+预期结果：Bob 和 Charlie 为第 1 桶，Alice 为第 2 桶。
+
+* F03 · 百分比排名
+
+PERCENT_RANK 为 (RANK-1)/(记录数-1)，单条记录的结果为 0。排序方向决定越大还是越小代表靠前。
+
+#+begin_src sql :exports code
+SELECT name,salary,percent_rank() OVER(ORDER BY salary) AS pr FROM demo_employees ORDER BY salary;
+#+end_src
+
+预期结果：Alice 0、Charlie 0.5、Bob 1。
+
+* F04 · 累积分布
+
+CUME_DIST 表示排序后位于当前记录及其并列组之前或同组的记录比例。
+
+#+begin_src sql :exports code
+SELECT name,salary,cume_dist() OVER(ORDER BY salary) AS cd FROM demo_employees ORDER BY salary;
+#+end_src
+
+预期结果：Alice 1/3、Charlie 2/3、Bob 1。与 PERCENT_RANK 的定义不同。
+
+* F05 · 获取窗口首末值
+
+想在每条月度记录旁显示该员工的期初及期末工资，需要让 FIRST_VALUE 和 LAST_VALUE 查看整个分组。显式指定从第一行到最后一行的窗口，避免默认窗口只延伸至当前排序位置。
+
+#+begin_src sql :exports code
+SELECT id,pay_month,salary,
+       first_value(salary) OVER w AS first_salary,
+       last_value(salary) OVER w AS last_salary
+FROM demo_salary_history
+WINDOW w AS (PARTITION BY id ORDER BY pay_month
+             ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+ORDER BY id,pay_month;
+#+end_src
+
+预期结果：Alice 三条记录的 first_salary 均为 4500、last_salary 均为 5000。默认有 ORDER BY 的窗口通常截至当前排序位置，不等同于全组最后一行。
+
+* F06 · 累计求和
+
+累计净变动是从第一笔事件到当前事件的全部金额之和。用 ROWS 明确窗口从组内第一条记录开始，使用 event_id 处理相同时间戳的排序。没有期初余额时，这个结果不能解释为账户余额。
+
+#+CAPTION: 累计净变动与余额（F06、F13）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f06-cumulative.png]]
+
+#+begin_src sql :exports code
+SELECT event_id,change_amount,
+       sum(change_amount) OVER(PARTITION BY id ORDER BY event_at,event_id
+          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_change
+FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+#+end_src
+
+预期结果：Alice 累计变化为 100、300、250、550、450。累计净变动不是余额。
+
+* F07 · 计算组内及整体占比
+
+窗口 SUM 可以在每行保留明细时得到分母；不要使用 GROUP BY 折叠掉需要展示的员工记录。
+
+#+begin_src sql :exports code
+SELECT name,dept,salary,
+       salary/nullif(sum(salary) OVER(PARTITION BY dept),0) AS dept_share,
+       salary/nullif(sum(salary) OVER(),0) AS all_share
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：Alice 部门占比约 45.45%，全公司占比约 27.78%；Bob 部门占比 100%。
+
+* F08 · 移动平均
+
+使用明确的窗口边界计算近期指标。对于历史工资，最近两条月度记录不必然等同于连续两个月，须先检查月份是否完整。
+
+#+begin_src sql :exports code
+SELECT id,pay_month,salary,
+       avg(salary) OVER(PARTITION BY id ORDER BY pay_month
+          ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS moving_avg
+FROM demo_salary_history ORDER BY id,pay_month;
+#+end_src
+
+预期结果：Alice 移动平均为 4500、4650、4900。窗口起点只有一条记录，不自动补齐。
+
+* F09 · 按记录数量定义窗口
+
+最近三笔流水包含当前记录和前两条记录，因此使用 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW。即使其中一笔发生在数小时前，它仍然参与计算。
+
+#+CAPTION: 最近三笔与最近一小时（F09、F10）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f10-window-frames.png]]
+
+#+begin_src sql :exports code
+SELECT event_id,event_at,change_amount,
+       sum(change_amount) OVER(ORDER BY event_at,event_id
+         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS last_three_sum
+FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+#+end_src
+
+预期结果：截至 11:00，最近三笔记录为 09:00 的 -50、10:20 的 300 和 11:00 的 -100，净变动为 -50 + 300 - 100 = 150。
+
+* F10 · 按时间范围定义窗口
+
+最近一小时流水的统计范围由事件时间决定，而不是固定记录数。RANGE BETWEEN INTERVAL 1 HOUR PRECEDING AND CURRENT ROW 包含时间边界内的全部记录。使用带偏移的 RANGE 时，ORDER BY 需要一个能够进行距离计算的表达式。
+
+#+begin_src sql :exports code
+SELECT event_id,event_at,change_amount,
+       sum(change_amount) OVER(ORDER BY event_at
+         RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW) AS last_hour_sum
+FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+#+end_src
+
+预期结果：截至 11:00，窗口从 10:00 开始，只包含 10:20 的 300 和 11:00 的 -100，净变动为 200。09:00 的 -50 虽然属于最近三笔，却已超出一小时范围。正好位于起点的事件也纳入窗口；同一时间戳的并列事件均会参与计算。
+
+* F11 · 相邻事件时间间隔
+
+相邻事件间隔需要先在每个员工的事件序列中取得上一条记录。LAG 返回上一笔事件时间，再用时间戳相减和 EPOCH 计算实际经过的分钟数，而不是统计跨过多少分钟刻度。
+
+#+begin_src sql :exports code
+WITH prev AS (
+  SELECT *,lag(event_at) OVER(PARTITION BY id ORDER BY event_at,event_id) AS previous_at
+  FROM demo_events
+)
+SELECT event_id,id,event_at,previous_at,epoch(event_at-previous_at)/60 AS gap_minutes
+FROM prev ORDER BY id,event_at,event_id;
+#+end_src
+
+预期结果：Alice 的相邻间隔依次 NULL、20、40、80、40 分钟；Bob 与 Charlie 没有前序记录。
+
+* F12 · 环比及增长率
+
+月环比应以本月数值减去上月数值，再除以上月数值。LAG 取得排序后的前一条记录，NULLIF 处理零分母；如果某个月缺失，前一条记录可能不是上月，必须先补齐月份或检查间隔。
+
+#+begin_src sql :exports code
+WITH prev AS (
+ SELECT *,lag(salary) OVER(PARTITION BY id ORDER BY pay_month) AS last_salary
+ FROM demo_salary_history
+)
+SELECT id,pay_month,salary,last_salary,(salary-last_salary)/nullif(last_salary,0) AS growth_rate
+FROM prev ORDER BY id,pay_month;
+#+end_src
+
+预期结果：Alice 的 8 月环比 NULL，9 月约 6.67%，10 月约 4.17%。
+
+* F13 · 重建累计余额
+
+余额等于期初余额加截至当前的全部净变动，必须确保流水包含影响余额的全部项目。本例明确 Alice 期初余额为 1000。
+
+#+begin_src sql :exports code
+SELECT event_id,event_at,change_amount,
+       1000 + sum(change_amount) OVER(ORDER BY event_at,event_id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS balance
+FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+#+end_src
+
+预期结果：五笔事件后的余额分别为 1100、1300、1250、1550、1450。最后的 1450 等于期初 1000 加累计净变动 450。实际余额重建必须覆盖手续费、划转等全部余额变动，并确认期初余额。
+
+* F14 · 识别连续行为与会话
+
+本例将相邻事件间隔超过 60 分钟定义为新会话。LAG 取得上一事件；CASE WHEN 为第一条记录和超时记录标记 1，其余标记 0。累计这些标记，每遇到一次断点，会话编号便增加 1。
+
+#+CAPTION: 相邻事件间隔与会话划分（F11、F14）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f14-sessions.png]]
+
+#+begin_src sql :exports code
+WITH prev AS (
+ SELECT *,lag(event_at) OVER(PARTITION BY id ORDER BY event_at,event_id) AS previous_at
+ FROM demo_events
+), boundaries AS (
+ SELECT *,CASE WHEN previous_at IS NULL OR event_at-previous_at > INTERVAL '60 minutes'
+               THEN 1 ELSE 0 END AS new_session
+ FROM prev
+)
+SELECT id,event_id,event_at,new_session,
+       sum(new_session) OVER(PARTITION BY id ORDER BY event_at,event_id
+          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_no
+FROM boundaries ORDER BY id,event_at,event_id;
+#+end_src
+
+预期结果：Alice 会话编号 1、1、1、2、2；Bob 和 Charlie 分别为自己的第 1 个会话。60 分钟是教学假设，不是业务通用阈值。
+
+* F15 · 获取每个员工的最新状态
+
+先按员工分组并按照最新月份排序，再使用 QUALIFY 保留排名为 1 的记录。若同一时间存在多条记录，必须增加确定性的排序键。
+
+#+CAPTION: 每组保留最新记录（F15）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f15-latest.png]]
+
+#+begin_src sql :exports code
+SELECT id,pay_month,salary FROM demo_salary_history
+QUALIFY row_number() OVER(PARTITION BY id ORDER BY pay_month DESC)=1
+ORDER BY id;
+#+end_src
+
+预期结果：三名员工的最新月份均为 2026-10-01，工资 5000、7000、6000。
+
+* 本章归纳：窗口范围决定结果
+
+| 场景 | 窗口 | 示例输出（Alice 11:00） |
+|------+------+------------------------|
+| 最近三条记录 | ROWS 2 PRECEDING | 150 |
+| 最近一小时 | RANGE INTERVAL 1 HOUR PRECEDING | 200 |
+| 从期初至当前 | ROWS UNBOUNDED PRECEDING | 累计净变动 450 |
+
+计算最近 N 笔使用 ROWS，计算最近 N 分钟使用时间范围的 RANGE；计算余额还需要期初余额及完整流水。对同一时刻的多笔记录，需要检查排序和并列处理是否符合统计口径。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/functions/window_functions.html][window_functions]]
+- [[https://duckdb.org/docs/stable/sql/query_syntax/qualify.html][qualify]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:8a84eb3c-c50b-454d-97e7-608b62581a12][日期与时间处理]]、[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]。

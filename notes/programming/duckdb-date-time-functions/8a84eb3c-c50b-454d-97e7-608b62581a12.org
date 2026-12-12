@@ -1,0 +1,314 @@
+#+TITLE: DuckDB Date & Time Functions · 日期与时间处理
+#+WIKI_ID: 8a84eb3c-c50b-454d-97e7-608b62581a12
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+*日期与时间处理*
+
+同一个签到时间可以用来判断员工几点到达、归属哪个月，也可以用来计算两次事件之间的间隔。这三个问题需要不同的函数：提取时间成分、确定周期起点和计算时长。先用不带时区的签到时间学习这些操作，再处理 Unix 时间戳及跨时区数据。
+
+先建立共享员工、待清洗记录与模拟流水临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 18 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+* A01 · 提取年、月、日、时、分、秒
+
+如果报表需要分别显示年份、月份、日期、小时、分钟和秒，可以直接调用对应的六个函数。它们返回时间戳中的数字成分，不改变原字段。DAY 返回月内日期，例如 5 日返回 5，而不是星期几。
+
+#+CAPTION: 日期成分提取：补充的非零秒示例（A01、A02）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a01-date-part.png]]
+
+#+begin_src sql :exports code
+SELECT name, checkin_at,
+       year(checkin_at) AS y, month(checkin_at) AS m,
+       day(checkin_at) AS d, hour(checkin_at) AS h,
+       minute(checkin_at) AS mi, second(checkin_at) AS s
+FROM demo_employees ORDER BY id;
+-- 独立补充一个非零秒的模拟值，不改原始签到记录
+WITH example AS (SELECT TIMESTAMP '2026-10-05 09:15:32' AS ts)
+SELECT year(ts) AS y, month(ts) AS m, day(ts) AS d,
+       hour(ts) AS h, minute(ts) AS mi, second(ts) AS s FROM example;
+#+end_src
+
+第一条查询的预期结果如下。
+
+| name | checkin_at | y（年） | m（月） | d（日） | h（时） | mi（分） | s（秒） |
+|------+------------+---------+---------+---------+---------+----------+---------|
+| Alice | 2026-10-01 09:00:00 | 2026 | 10 | 1 | 9 | 0 | 0 |
+| Bob | 2026-10-05 09:15:00 | 2026 | 10 | 5 | 9 | 15 | 0 |
+| Charlie | 2026-10-10 08:45:00 | 2026 | 10 | 10 | 8 | 45 | 0 |
+
+第二条查询仅用于说明非零秒的提取结果：2026-10-05 09:15:32 对应 y=2026、m=10、d=5、h=9、mi=15、s=32，不改变原签到记录。六个函数与 Excel 中同名函数对应。
+
+* A02 · 通用日期成分提取
+
+如果希望用统一写法提取不同时间成分，可以使用 EXTRACT 或 DATE_PART。前者是标准 SQL 语法，后者用字符串指定成分名称。两种写法都能取得年份、月份等数值。
+
+#+begin_src sql :exports code
+SELECT name, extract(year FROM checkin_at) AS y,
+       date_part('month', checkin_at) AS m,
+       extract(second FROM checkin_at) AS s
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：三行年份均为 2026、月份均为 10、秒均为 0。若要提取小数秒，不要把 millisecond() 当作秒的小数部分：它返回分钟内毫秒数。
+
+* A03 · 提取星期、季度及周数
+
+统计周内分布时，先确定星期编号从哪一天开始。DAYOFWEEK 以周日为 0，ISODOW 以周一为 1。WEEK 返回 ISO 周数，QUARTER 返回季度编号；跨年周归属见 A18。
+
+#+begin_src sql :exports code
+SELECT name, dayofweek(hire_date) AS dow,
+       isodow(hire_date) AS iso_dow, quarter(hire_date) AS q,
+       week(hire_date) AS iso_week
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果如下。
+
+| name | dow（周日为 0） | iso_dow（周一为 1） | q（季度） | iso_week（ISO 周） |
+|------+-----------------+--------------------+----------+-------------------|
+| Alice | 4 | 4 | 4 | 40 |
+| Bob | 1 | 1 | 4 | 41 |
+| Charlie | 6 | 6 | 4 | 41 |
+
+这三条记录恰好不在周日，因此两种星期编号相同；周日才分别为 0 和 7。
+
+* A04 · 获取当前日期与时间
+
+如果查询需要以执行时刻为统计截止时间，可以使用 CURRENT_DATE、NOW() 或 CURRENT_TIMESTAMP。它们使用事务开始时的时间，因此同一事务中多次引用不会产生不同的截止时间。
+
+#+begin_src sql :exports code
+SELECT current_date AS today, now() AS as_of,
+       current_timestamp AS transaction_time;
+#+end_src
+
+预期结果：返回执行环境中的日期与带时区时间点；具体值随运行环境和事务开始时间而变。NOW() 与 CURRENT_TIMESTAMP 在本查询中相同。
+
+* A05 · 只保留日期或日内时间
+
+YEAR 等函数只能返回单个数字。若要保留完整的日历日期或一天中的时分秒，应将时间戳转换为 DATE 或 TIME。这样结果仍可参与日期或时间运算。
+
+#+begin_src sql :exports code
+SELECT name, checkin_at::DATE AS checkin_date,
+       checkin_at::TIME AS checkin_time
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：Bob 为 2026-10-05 和 09:15:00；其他员工以相同方式拆分。类型仍是日期和时间，而非字符串。
+
+* A06 · 日期时间格式化
+
+当结果要显示为报表标题或年月标签时，使用 STRFTIME 生成字符串。格式中的 %m 表示月份，%M 表示分钟，两者区分大小写。
+
+#+begin_src sql :exports code
+SELECT name, strftime(checkin_at, '%Y-%m') AS report_month,
+       strftime(checkin_at, '%H:%M:%S') AS clock_text
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：三行 report_month 均为文本 2026-10，Bob 的 clock_text 为 09:15:00。后续若要进行日期运算，应保留原始类型。
+
+* A07 · 将文本解析为日期时间
+
+从 Excel 或 CSV 读取的日期可能是文本，例如 05/10/2026。STRPTIME 根据指定格式将文本解析为时间戳；若原始数据包含 invalid，严格解析会报错。TRY_STRPTIME 返回 NULL，因此可以保留正常记录并单独检查异常行。
+
+#+begin_src sql :exports code
+SELECT id, raw_checkin,
+       try_strptime(raw_checkin, '%d/%m/%Y %H:%M:%S') AS parsed_at
+FROM demo_dirty ORDER BY id;
+-- 严格解析的单条正常示例
+SELECT strptime('05/10/2026 09:15:00', '%d/%m/%Y %H:%M:%S');
+#+end_src
+
+预期结果：前三条恢复为原签到时间；David 返回 NULL。严格解析 invalid 将报错，不能在生产导入中静默忽略。
+
+* A08 · 截断日期时间以形成统计周期
+
+如果按 MONTH 分组，2025 年 10 月和 2026 年 10 月会落入同一组。DATE_TRUNC 可以将记录归到各自的月初，保留年份和月份。按小时、日、周和年汇总时也可使用相同方法。
+
+#+CAPTION: 日期成分、周期起点及格式化对照（A06、A08）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a08-date-period.png]]
+
+#+begin_src sql :exports code
+SELECT date_trunc('month', checkin_at) AS month_start,
+       count(*) AS employees
+FROM demo_employees GROUP BY 1 ORDER BY 1;
+SELECT name, date_trunc('hour', checkin_at) AS hour_start
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：月度分组只有 2026-10-01 对应的 3 人；Bob 签到时间归入 09:00:00。具体结果类型可用 typeof 检查。
+
+* A09 · 获取月初、月末
+
+用 DATE_TRUNC 找到月初，用 LAST_DAY 得到当月最后一个日期。按月筛选时间戳时优先使用左闭右开区间。
+
+#+begin_src sql :exports code
+SELECT name, date_trunc('month', hire_date)::DATE AS month_start,
+       last_day(hire_date) AS month_end
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：三行均为 2026-10-01 和 2026-10-31。筛选十月使用 >= 10-01 且 < 11-01，避免遗漏月末带小数秒的事件。
+
+* A10 · 日期时间加减
+
+日期可以与 INTERVAL 相加或相减。DATE_ADD 是日期加间隔的函数写法。三个月是日历月份，不一定是 90 天。
+
+#+begin_src sql :exports code
+SELECT name, hire_date,
+       date_add(hire_date, INTERVAL '3 months') AS probation_end,
+       hire_date - INTERVAL '7 days' AS precheck_at
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：转正日期部分分别为 2027-01-01、01-05、01-10；Alice 的提前检查日期为 2026-09-24。DATE 加间隔返回时间戳。
+
+* A11 · 计算日期差：边界次数与完整单位
+
+从 10 月 31 日到 11 月 1 日虽然跨过了月末，却没有经过完整的一个月。DATE_DIFF 统计跨越单位边界的次数，DATE_SUB 统计经过的完整单位，AGE 用年、月、日等单位表示间隔。选择哪种计算方式取决于业务定义，而不是函数名称。
+
+#+CAPTION: 跨越边界与完整周期（A11）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a11-date-difference.png]]
+
+#+begin_src sql :exports code
+SELECT date_diff('month', DATE '2026-10-31', DATE '2026-11-01') AS boundary_count,
+       date_sub('month', DATE '2026-10-31', DATE '2026-11-01') AS complete_months,
+       age(DATE '2027-01-01', DATE '2026-10-01') AS tenure;
+#+end_src
+
+预期结果：boundary_count 为 1，complete_months 为 0，tenure 为 3 个月。前两列对同一日期区间使用不同的计算口径；tenure 使用另一组日期，演示 AGE 的输出。
+
+* A12 · 计算实际经过的秒、分、小时
+
+如果要计算事件实际相隔多少分钟，先用结束时间减去开始时间，得到 INTERVAL，再通过 EPOCH 换算为总秒数。总秒数除以 60 得到分钟，除以 3600 得到小时，保留不足一个单位的部分。
+
+#+begin_src sql :exports code
+WITH pair AS (
+  SELECT TIMESTAMP '2026-10-05 09:15:00' AS start_at,
+         TIMESTAMP '2026-10-05 10:45:30' AS end_at
+)
+SELECT end_at-start_at AS elapsed,
+       epoch(end_at-start_at) AS seconds,
+       epoch(end_at-start_at)/60 AS minutes,
+       epoch(end_at-start_at)/3600 AS hours
+FROM pair;
+#+end_src
+
+预期结果：elapsed 为 1 小时 30 分 30 秒，seconds 为 5430，minutes 为 90.5，hours 约为 1.508333。若业务需要完整小时，应另行定义取整方式，不能把实际经过的时长直接截断。
+
+* A13 · Unix 时间戳转换
+
+接口常使用自 1970-01-01 起的 Unix 时间戳。EPOCH 以秒为单位，EPOCH_MS 以毫秒为单位，TO_TIMESTAMP 接收秒数并返回带时区的时间点。时间单位必须先从接口说明确认；13 位毫秒值需要先除以 1000。
+
+#+begin_src sql :exports code
+SELECT name, epoch(checkin_at) AS unix_seconds,
+       epoch_ms(checkin_at) AS unix_milliseconds,
+       to_timestamp(epoch_ms(checkin_at)/1000.0) AT TIME ZONE 'UTC' AS utc_clock
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：在此练习中将原无时区时间按 UTC 解释，转换回 UTC 钟面应与原时间相同。实际数据必须先确认时间源的时区与单位；时区转换需要 ICU 支持。
+
+* A14 · 时区转换
+
+同一个时刻在上海和 UTC 时区具有不同的钟面时间。对不带时区的 TIMESTAMP 使用 AT TIME ZONE，是在解释该钟面属于哪个地区；对 TIMESTAMPTZ 使用 AT TIME ZONE，是将同一时间点转换为另一个地区的钟面。先解释时间来源，再转换显示时区。
+
+#+begin_src sql :exports code
+SELECT name, checkin_at,
+       (checkin_at AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'UTC' AS utc_at,
+       timezone('UTC', checkin_at AT TIME ZONE 'Asia/Shanghai') AS utc_again
+FROM demo_employees ORDER BY id;
+#+end_src
+
+预期结果：Bob 的上海 09:15 对应 UTC 01:15。此示例假设所有签到使用上海当地时间，需要 ICU；不要把固定偏移当作所有地区全年时区规则。
+
+* A15 · 按固定时间区间分桶
+
+TIME_BUCKET 可将时间归入指定宽度的桶，例如每 15 分钟或每 5 分钟。明确起点，避免业务窗口与默认网格不一致。
+
+#+begin_src sql :exports code
+SELECT event_id, event_at,
+       time_bucket(INTERVAL '15 minutes', event_at,
+                   TIMESTAMP '2026-10-01 00:00:00') AS bucket_start
+FROM demo_events WHERE id=1 ORDER BY event_at;
+#+end_src
+
+预期结果：Alice 的 08:20 归入 08:15，10:20 归入 10:15，11:00 归入 11:00。
+
+* A16 · 动态时间范围筛选
+
+查询最近一段时间需要明确截止时刻及时间字段所用的时区。下面先固定观察时点验证边界，再展示以 NOW() 为截止时刻的实时查询。采用包含起点但不包含终点的区间，避免相邻统计周期重复计算同一事件。
+
+#+begin_src sql :exports code
+WITH params AS (SELECT TIMESTAMP '2026-10-01 11:00:00' AS as_of)
+SELECT event_id, event_at FROM demo_events, params
+WHERE event_at >= as_of - INTERVAL '2 hours' AND event_at < as_of
+ORDER BY event_at;
+-- 实时场景（假设事件时间存储为 UTC 的无时区时间戳）
+SELECT * FROM demo_events
+WHERE event_at >= (now() AT TIME ZONE 'UTC') - INTERVAL '24 hours'
+  AND event_at < (now() AT TIME ZONE 'UTC');
+#+end_src
+
+预期结果：固定观察时点下返回 103、104；105 等于上界而被排除。实时查询随当前时刻变化。
+
+* A17 · 生成连续日期并补齐缺失周期
+
+如果某一天没有入职记录，直接按日期 GROUP BY 不会返回那一天。使用 GENERATE_SERIES 先构造完整日期序列，再与每日汇总 LEFT JOIN，才能让没有记录的日期也出现在结果中。
+
+#+begin_src sql :exports code
+WITH days AS (
+  SELECT d::DATE AS day FROM generate_series(DATE '2026-10-01', DATE '2026-10-05', INTERVAL '1 day') t(d)
+), daily AS (
+  SELECT hire_date AS day, count(*) AS n FROM demo_employees GROUP BY 1
+)
+SELECT days.day, coalesce(n,0) AS hires
+FROM days LEFT JOIN daily USING (day) ORDER BY day;
+#+end_src
+
+预期结果：10-01 至 10-05 的人数为 1、0、0、0、1。只有已确认数据覆盖完整时，才把无记录周期填零。
+
+* A18 · ISO 周归属及跨年处理
+
+ISO 周所属的年可能不是普通日历年。周报分组应使用 ISOYEAR 与 WEEK 或 YEARWEEK，而不是 YEAR 与 WEEK 的机械拼接。
+
+#+begin_src sql :exports code
+SELECT d, year(d) AS calendar_year, isoyear(d) AS iso_year,
+       week(d) AS iso_week, yearweek(d) AS iso_yearweek
+FROM (VALUES (DATE '2027-01-01'), (DATE '2027-01-04')) t(d);
+#+end_src
+
+预期结果：2027-01-01 属于 ISO 2026 年第 53 周（202653）；2027-01-04 属于 2027 年第 1 周（202701）。
+
+* 本章归纳：先判断输出是什么
+
+| 需求 | 函数 | 输出语义 |
+|------+-----+----------|
+| 提取年月日等数值 | YEAR、MONTH、DAY、EXTRACT | 时间成分数字 |
+| 保留周期起点 | DATE_TRUNC、TIME_BUCKET | 时间周期标签 |
+| 展示格式 | STRFTIME | VARCHAR 文本 |
+| 将字符串恢复为时间 | STRPTIME、TRY_STRPTIME | TIMESTAMP 或 NULL |
+| 计算完整单位或边界次数 | DATE_SUB、DATE_DIFF | 整数单位数 |
+| 计算实际经过时长 | 时间戳相减、EPOCH | INTERVAL 或总秒数 |
+
+如果只按月份数字分组，不同年份的同一月份会被合并。月度统计通常保留 DATE_TRUNC 生成的月份起点；需要显示年月标签时，再用 STRFTIME 格式化。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/functions/datepart.html][datepart]]
+- [[https://duckdb.org/docs/stable/sql/functions/date.html][date]]
+- [[https://duckdb.org/docs/stable/sql/functions/timestamp.html][timestamp]]
+- [[https://duckdb.org/docs/stable/sql/functions/dateformat.html][dateformat]]
+- [[https://duckdb.org/docs/stable/sql/functions/timestamptz.html][timestamptz]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]。
