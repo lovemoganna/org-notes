@@ -10,7 +10,7 @@
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 匿名身份资料与放大镜：名单匹配与证据核查
 [[file:../../../note-assets/cecd9b2b-617d-46f3-8b6e-41bf8377bd37/name-screening-cover.webp]]
 
-交易监控识别异常行为，名单筛查识别客户、受益所有人或交易对手与风险名单的关联；两者均需经过证据核实与适用法律判断。AML 基础见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。确认身份后，制裁财产及报告义务见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]；政治身份及强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
+名单筛查识别客户、受益所有人或交易对手与风险名单的关联。AML 基础见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。确认身份后，制裁财产及报告义务见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]；政治身份及强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
 
 课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程混用美加监管术语，以下将教学答案与实务义务区分。
 
@@ -27,7 +27,7 @@
 
 * 如何判断名单告警并选择处置动作？
 
-Name Screening 生成疑似匹配，Identity Verification 核实主体身份。系统分数不代表主体身份一致的概率。应对照完整名单条目和可靠的 KYC/KYB 资料，区分匹配证据、矛盾证据和缺失证据。
+Name Screening 生成疑似匹配，Identity Verification 核实主体身份。匹配分数不是身份一致的概率。
 
 | 课程情境 | 匹配结论 | 处置 |
 |----------+----------+------|
@@ -37,11 +37,14 @@ Name Screening 生成疑似匹配，Identity Verification 核实主体身份。�
 
 〔补〕核查姓名、别名、出生日期、国籍、地址、证件号码，法人还需核对注册号码、主体类型与所有权。地址和国籍可能变化，名单条目可能存在多个出生日期或缺失字段。不能机械地凭字段数量确认或排除匹配，也不要求所有标识符完全一致。OFAC 名单搜索 100 分表示姓名精确匹配，而非身份确认。法人还须核查间接持股及多个被封锁主体的合计所有权，不能因法人本身未列名就排除制裁；具体 50 Percent Rule 见制裁专题。
 
-核查顺序建议：先确认名单来源、制裁项目和主体类型，再比对完整条目及可靠标识符；对出生日期差异检查名单是否含多个日期、客户证件是否可信；资料不足则补查或升级。误报关闭应明确排除依据、审核人及适用名单版本，名单或客户关键资料变化时重新评估；不得将曾经排除的姓名永久白名单化。
+** 告警核查步骤
+
+1. 确认名单来源、制裁项目及主体类型。
+2. 对照完整名单条目与可靠的 KYC/KYB 资料，区分匹配、矛盾和缺失证据；出生日期不符时核对名单是否有多个日期、证件是否可信。
+3. 证据足以排除则关闭，无法确认或排除则补查或升级；确认匹配则判断适用义务。
+4. 记录排除或确认依据、审核人、名单版本及处置决定；名单或客户关键资料变化时重新评估，不将姓名永久白名单化。
 
 课程处置顺序：Freeze → Document → Notify → Report。仅适用于需冻结的情境；实际通知和记录可并行，不得拖延法定冻结。报告及解冻细节见制裁专题。
-
-课程知识检查四个情境的参考答案 A、C、C、B：联合国恐怖主义名单对应 Terrorist Property Response；待核查制裁告警及定期复核制裁命中对应 Sanctions Reporting 类别；新客户 PEP 对应 PEP Onboarding。待核查告警本身不自动触发正式报告，PEP 身份也不自动触发资产冻结。
 
 * 案例实战：临界告警（Borderline Alert）
 
@@ -75,7 +78,11 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 | Legal decision | =blocking_required=, =blocking_legal_basis=, =disposition_action= | 记录处置义务及依据 |
 | Execution and reporting | =match_confirmed_at=, =blocked_at=, =blocking_scope=, =authority_notified_at=, =report_due_at=, =report_submitted_at=, =regulatory_report_id= | 核验执行与申报时限 |
 
-工程设计：以 screening_event_id 连接告警、身份复审、法律决定及执行记录，保留历史版本；同一客户可对应多个名单条目。匹配分数、身份结论、客户风险、法律义务及执行结果分开存储。调优前固定比较对象（客户与名单条目对）、名单版本、样本范围及标签标准。用独立标注样本计算召回率 TP/(TP+FN)、误报率 FP/(FP+TN)；若仅有已复核告警，则只能计算告警误报占比 FP/(TP+FP)，不能据此推断漏报率。处理时长按同口径分位数比较，未决案例单独统计；调低阈值后的告警增长要与召回变化同时检查。未确认匹配不得作为排除规则的训练标签。
+以 =screening_event_id= 关联告警、身份复审、法律决定及执行记录，保留历史版本。同一客户可对应多个名单条目。
+
+** 策略效果验证
+
+调优前固定比较对象（客户与名单条目对）、名单版本、样本范围及标签标准。用独立标注样本计算召回率 TP/(TP+FN)、误报率 FP/(FP+TN)；若仅有已复核告警，则只能计算告警误报占比 FP/(TP+FP)，不能据此推断漏报率。处理时长按同口径分位数比较，未决案例单独统计；调低阈值后的告警增长要与召回变化同时检查。未确认匹配不得作为排除规则的训练标签。
 
 * 课程综合测验结果与错题复盘
 
@@ -88,9 +95,9 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 
 三组已批改测验合计 7/9（77.78%）；两道错题修正及最终测验未见批改结果。活动 Correct 反馈不代表首次作答正确。
 
+课程知识检查四个情境的参考答案 A、C、C、B：联合国恐怖主义名单对应 Terrorist Property Response；待核查制裁告警及定期复核制裁命中对应 Sanctions Reporting 类别；新客户 PEP 对应 PEP Onboarding。待核查告警本身不自动触发正式报告，PEP 身份也不自动触发资产冻结。
+
 * 参考资料
 
 - [[https://ofac.treasury.gov/faqs/topic/1591][OFAC：名单命中核查]]；[[https://ofac.treasury.gov/faqs/247][FAQ 247：姓名匹配分数]]。
 - [[https://ofac.treasury.gov/media/16331/download][OFAC：A Framework for OFAC Compliance Commitments]]。
-
-本文为学习笔记，不替代适用监管规定或机构内部制度。

@@ -12,11 +12,15 @@
 
 PEP/HIO 是客户风险属性，不是制裁身份。身份类别、身份有效期和强化尽调状态应分别判断。基础尽调见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]；名单身份核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
 
-课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程的五年规则存在法域误用。
+课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。
 
 * PEP 与 HIO 的身份、关联和控制期限
 
+** 主体定义
+
 PEP（Politically Exposed Person，政治公众人物）可能因公共权力及资源接触而面临较高贿赂、腐败或滥用公共资金风险；HIO（Head of an International Organization）指国际组织负责人。〔补〕加拿大 HIO 指条约设立的国际组织或该组织设立机构的负责人；FATF 的国际组织 PEP 范围还包括董事、副董事及其他承担相当高级职能的人员，不能混用定义。
+
+** 身份有效期与法域差异
 
 课程将本国及外国 PEP 的 EDD 期限均设为任职期间及离任后五年。Sarah 内阁部长于 2020 年 12 月离任，课程规则计算至 2025 年 12 月；本国官员 2022 年 1 月离任，至 2027 年 1 月；外国大使 2021 年 3 月离任，课程给出 2026 年 3 月。最后一例不符合加拿大规则，且 PEP 身份期限不能直接等同于 EDD 期限。
 
@@ -28,6 +32,8 @@ PEP（Politically Exposed Person，政治公众人物）可能因公共权力及
 
 FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的高级管理层批准、采取合理措施核实资金与财富来源并强化持续监控；对本国及国际组织 PEP，在较高风险业务关系中实施相应措施。FATF 不设统一离任失效期，应评估残余影响力、原职务级别与政治关联。美国银行 CDD Rule 不普遍强制 PEP 筛查或所有 PEP 额外 EDD；特定私人银行账户涉及外国高级政治人物（SFPF）时另有强化审查要求。
 
+** 家庭成员与密切关联人员
+
 | 课程关联场景 | 课程答案 | 加拿大实务纠错〔补〕 |
 |--------------+----------+----------------------|
 | Spouse or partner（配偶或伴侣） | Enhanced Measures | 配偶、同居伴侣为法定家庭成员，其他亲密伴侣可能是密切关联人员 |
@@ -35,7 +41,15 @@ FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的
 | Distant cousin（远房亲属） | Standard Processing | 非法定家庭成员；存在实质个人或经济联系时仍需评估 |
 | Former coworker（前同事） | Standard Processing | 曾经共事不自动构成密切关联，仍有共同利益时需复核 |
 
-加拿大法定家庭成员还包括父母、配偶或同居伴侣的父母、兄弟姐妹。外国 PEP 的家庭成员和密切关联人员按高风险管理；本国 PEP/HIO 的家庭成员和密切关联人员依据风险评估决定强化措施。对适用关系核查 SOF、SOW，取得规定的高级管理层批准并强化监控。身份到期或关系变化只触发风险复核，不自动解除 EDD。解除或降低控制前，记录职务离任证据、残余影响力、相关人员与商业利益、SOF/SOW 核验结果、实际交易及未解决疑点；按适用法域和内部审批确定新评级及下次复核时间。
+加拿大法定家庭成员还包括父母、配偶或同居伴侣的父母、兄弟姐妹。外国 PEP 的家庭成员和密切关联人员按高风险管理；本国 PEP/HIO 的家庭成员和密切关联人员依据风险评估决定强化措施。对适用关系核查 SOF、SOW，取得规定的高级管理层批准并强化监控。
+
+** EDD 风险复核与解除条件
+
+身份到期或关系变化只触发风险复核，不自动解除 EDD。
+
+1. 核实职务离任、关系变化及其证据。
+2. 评估残余影响力、关联人员、商业利益、SOF/SOW、实际交易及未解决疑点。
+3. 按适用法域和内部审批确定新评级、控制措施及下次复核时间。
 
 * 何时检查 PEP 身份？
 
@@ -51,7 +65,5 @@ FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的
 
 - [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html][FATF Recommendations]]：第 10、12、15 项建议及相关解释性说明。
 - [[https://www.fatf-gafi.org/en/publications/fatfrecommendations/documents/peps-r12-r22.html][FATF Guidance: Politically Exposed Persons]]：不同类型 PEP 的风险管理要求。
-- [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]；[[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/20][FFIEC：PEP 风险管理]]。
+- [[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/20][FFIEC：PEP 风险管理]]。
 - [[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-eng][FINTRAC：PEP/HIO 身份及关联人员]]；[[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-acct-eng][FINTRAC：账户类要求]]；[[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-non-acct-eng][FINTRAC：非账户类要求]]。
-
-本文为学习笔记，不替代适用监管规定或机构内部制度。

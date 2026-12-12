@@ -16,6 +16,8 @@
 
 * 确认制裁主体后，哪些财产需要冻结？
 
+** 冻结财产范围
+
 课程案例：David Kim 已确认命中适用资产冻结措施的制裁名单。合规团队应立即冻结其储蓄账户、保证投资凭证（Guaranteed Investment Certificate，GIC）及其他依法应冻结的财产权益。冻结（Blocking）限制未经授权的转移、提取及处置，不改变财产所有权。
 
 | 财产类别 | 课程示例 | 交易所对应示例〔补〕 |
@@ -26,6 +28,8 @@
 
 〔补〕冻结范围取决于具体制裁项目、适用法域、权属及机构实际持有或控制的财产；不能只冻结某个账户或限制提现。OFAC FAQ 646 要求对依法冻结的虚拟货币禁止各方访问，落实保管及报告义务，不要求强制转换为法币。链上风险标签不自动产生法定冻结义务。
 
+** 处置动作与适用条件
+
 | 处置动作 | 适用条件 |
 |----------+----------|
 | Block（冻结） | 存在法定冻结义务 |
@@ -35,9 +39,15 @@
 
 确认制裁匹配后须判断具体制裁项目、管辖连接点、财产权益及许可或豁免，不得延误已经产生的法定冻结义务。
 
-OFAC 50 Percent Rule：在适用该规则的制裁项目下，一个或多个被封锁主体直接或间接合计拥有实体至少 50% 的所有权时，该实体即使未列名也视为被封锁。例如 A 持有 30%、B 持有 20%，且两者均被封锁，合计达到 50%；单纯控制而所有权不足 50% 不自动触发该规则，但仍需检查其他制裁规定。间接持股不能机械相乘：若被封锁的 X 持有 A 的 50%，A 又持有 B 的 50%，A 与 B 均按该规则被封锁，并非因 X 的经济权益乘积只有 25% 就排除 B（[[https://ofac.treasury.gov/faqs/401][OFAC FAQ 401]]）。参见 [[https://ofac.treasury.gov/faqs/topic/1521][OFAC 50 Percent Rule FAQs]]。
+** OFAC 50 Percent Rule（所有权规则）
 
-冻结后保存资产类别、数量、估值日期、权属、法律依据、冻结执行时间和报告编号；核对所有依法应冻结的财产权益，不能仅将提现开关置为关闭。对于误认身份导致的错误冻结并已报告，按 [[https://ofac.treasury.gov/faqs/1196][OFAC FAQ 1196]] 及适用程序解除并提交解冻报告；真实被封锁主体具有财产权益时不得擅自解冻。
+在适用该规则的制裁项目下，一个或多个被封锁主体直接或间接合计拥有实体至少 50% 的所有权时，该实体即使未列名也视为被封锁。例如 A 持有 30%、B 持有 20%，且两者均被封锁，合计达到 50%；单纯控制而所有权不足 50% 不自动触发该规则，但仍需检查其他制裁规定。间接持股不能机械相乘：若被封锁的 X 持有 A 的 50%，A 又持有 B 的 50%，A 与 B 均按该规则被封锁，并非因 X 的经济权益乘积只有 25% 就排除 B（[[https://ofac.treasury.gov/faqs/401][OFAC FAQ 401]]）。参见 [[https://ofac.treasury.gov/faqs/topic/1521][OFAC 50 Percent Rule FAQs]]。
+
+** 冻结执行与错误纠正
+
+1. 核对依法应冻结的全部财产权益，不能只关闭提现。
+2. 执行冻结并保存资产类别、数量、估值日期、权属、法律依据、冻结时间及报告编号。
+3. 因误认身份错误冻结且已报告的，按 [[https://ofac.treasury.gov/faqs/1196][OFAC FAQ 1196]] 及适用程序解除并提交解冻报告；真实被封锁主体具有财产权益时不得擅自解冻。
 
 * 报告类型、触发条件与司法辖区
 
@@ -65,8 +75,6 @@ OFAC 50 Percent Rule：在适用该规则的制裁项目下，一个或多个被
 - [[https://www.fincen.gov/resources/frequently-asked-questions-regarding-fincen-currency-transaction-report-ctr][FinCEN：CTR FAQ]]，现金交易报告门槛及同日归集。
 - [[https://ofac.treasury.gov/faqs/9][OFAC：冻结财产]]；[[https://ofac.treasury.gov/faqs/35][FAQ 35：冻结与拒绝]]；[[https://ofac.treasury.gov/faqs/646][FAQ 646：虚拟货币冻结]]。
 - [[https://www.ecfr.gov/current/title-31/section-501.603][31 CFR 501.603：冻结财产报告]]；[[https://www.ecfr.gov/current/title-31/section-501.604][31 CFR 501.604：拒绝交易报告]]；[[https://ofac.treasury.gov/faqs/49][OFAC FAQ 49：报告时限]]；[[https://ofac.treasury.gov/faqs/50][FAQ 50：年度报告]]。
-- [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]；[[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/20][FFIEC：PEP 风险管理]]。
+- [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]。
 - [[https://laws-lois.justice.gc.ca/eng/acts/s-14.5/FullText.html][加拿大 SEMA]]；[[https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/dealings-prohibition-interdiction-operations.aspx?lang=eng][加拿大政府：交易禁令与资产冻结]]。
 - [[https://fintrac-canafe.canada.ca/guidance-directives/transaction-operation/Guide5/5-eng][FINTRAC：LPEPR]]；[[https://fintrac-canafe.canada.ca/individuals-individus/rpt-eng][FINTRAC：报告类型]]。
-
-本文为学习笔记，不替代适用监管规定或机构内部制度。
