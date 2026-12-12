@@ -1,4 +1,4 @@
-#+TITLE: AML 学习笔记：客户尽调、交易监控、名单筛查与报告义务
+#+TITLE: AML Program Foundations：反洗钱体系、客户尽调与交易监控
 #+WIKI_ID: df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1
 #+CATEGORY: AML
 #+FILETAGS: :AML:KYC:CDD:EDD:
@@ -12,7 +12,7 @@
 
 本篇在原有 KYC、CDD、EDD 笔记基础上，整合 Coursera / SkillUp 课程《AML Program Foundations, Risk-Based Due Diligence, and Governance》Module 1 的阅读、活动、选择题与案例对话。课程以美国银行及金融机构的 BSA/AML 体系为背景；原有 FATF 框架与加密货币交易所示例继续保留。监管补充以对应法域为限，案例均为教学情境，并非真实案件。
 
-新增专题 Name Screening and Reporting Obligations（名单筛查与报告义务）：覆盖制裁冻结、PEP/HIO、告警审核、报告及临界告警案例，具体监管差异单独说明。
+名单筛查、PEP/HIO 与制裁报告作为独立关联笔记，在相应章节提供双链入口。
 
 * AML 的目的与工作体系
 
@@ -33,6 +33,16 @@ BSA（Bank Secrecy Act，《银行保密法》）是美国反洗钱监管的重�
 | Customer Due Diligence（客户尽调） | 识别客户及适用的受益所有人，了解业务目的，持续识别风险 | 客户画像、评级依据、监控与资料更新记录 |
 
 课程将第二项表述为 Written Policies & Procedures（书面政策和程序）；它是更广义内部控制的重要组成部分。独立测试不必由外部机构完成，内部独立审计也可承担此职责；频率应依据风险及适用监管要求确定，并非所有银行都有统一固定周期。
+
+* AML Governance（治理与升级）
+
+| 角色 | 主要责任 |
+|------+----------|
+| Frontline Staff（一线人员） | 执行身份识别、基础尽调，发现、记录并按制度升级异常行为 |
+| BSA Compliance Officer（BSA 合规负责人） | 监督 AML 体系、监控和升级案件，管理报告义务、监管关系及控制合规 |
+| Senior Management（高级管理层） | 审批或推动 AML 政策，分配资源，审阅风险报告与控制效果，确保框架与组织风险承受能力及监管预期匹配 |
+
+职责及最终审批权限应由适用监管要求和机构内部授权确定。前线员工不应自行掩盖或处理应当升级的疑点；合规负责人也不能替代独立测试职能。
 
 * Risk-Based Approach（风险为本方法）
 
@@ -92,6 +102,8 @@ KYC 是 CDD 的基础，EDD 是较高风险情形下强化 CDD 的措施，并�
 
 PEP 并不等于犯罪。FATF 第 12 项建议对外国 PEP 要求额外措施；对本国及国际组织 PEP，在业务关系风险较高时采取相应强化措施。家庭成员和密切关系人也适用相关要求。具体执行以当地法律为准。
 
+PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
+
 * 客户风险评级（Customer Risk Rating）
 
 课程案例：Dante 是一家中型金融机构的开户经理，需要评估一家所有权结构复杂、开展国际业务的公司。
@@ -126,6 +138,8 @@ PEP 并不等于犯罪。FATF 第 12 项建议对外国 PEP 要求额外措施�
 
 告警只是启动调查的信号，不等于可疑交易已成立；不能因为账户资历长、余额充足或既往评级较低而忽略新异常。
 
+交易监控识别行为异常；名单筛查识别主体与名单的关联。身份核实、误报排除、升级及临界告警的审计记录，详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
+
 * AML Documentation（调查记录）
 
 记录应让另一位分析师、审计员或监管检查人员能够重建判断过程。核心包括事实、客户背景、分析方法、适用政策、支持证据及决策理由。
@@ -156,15 +170,7 @@ PEP 并不等于犯罪。FATF 第 12 项建议对外国 PEP 要求额外措施�
 
 SAR 的调查和报告须依据适用法规与制度，不以内部告警阈值替代法定报告条件，也不得因调查迟延而超出适用报告时限；不得向客户透露 SAR 申报信息。STR（Suspicious Transaction Report）是其他法域常见的可疑交易报告名称，具体规则须分别核对。
 
-* AML Governance（治理与升级）
-
-| 角色 | 主要责任 |
-|------+----------|
-| Frontline Staff（一线人员） | 执行身份识别、基础尽调，发现、记录并按制度升级异常行为 |
-| BSA Compliance Officer（BSA 合规负责人） | 监督 AML 体系、监控和升级案件，管理报告义务、监管关系及控制合规 |
-| Senior Management（高级管理层） | 审批或推动 AML 政策，分配资源，审阅风险报告与控制效果，确保框架与组织风险承受能力及监管预期匹配 |
-
-职责及最终审批权限应由适用监管要求和机构内部授权确定。前线员工不应自行掩盖或处理应当升级的疑点；合规负责人也不能替代独立测试职能。
+OFAC 冻结与拒绝交易报告不同于 FinCEN SAR、CTR，具体触发条件与报告期限见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]。
 
 * 在加密货币交易所如何应用〔补〕
 
@@ -243,145 +249,6 @@ Coursera 的 Practice: Analyze an AML Case Study 设定：Global Imports LLC 开
 
 选择题的最终提交记录及成绩未提供，因此不记录通过率。本模块的实际训练价值是将客户画像、异常识别、调查优先级、证据和处置连成一个可复查的决策过程。
 
-* Name Screening and Reporting Obligations（名单筛查与报告义务）
-
-课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。本专题衔接前面的客户尽调、风险评级及告警调查。交易监控识别异常行为，名单筛查识别客户、受益所有人或交易对手与风险名单的关联；两者均需经过证据核实与适用法律判断。
-
-课程名称标注 US，但实际活动及测验混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 等术语，部分规则不准确或已过时。以下保留课程情境与实际测验结果，将经官方资料核实的实务纠错单独注明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。
-
-** Lesson 1：确认制裁主体后，哪些财产需要冻结？
-
-课程案例：David Kim 已确认命中适用资产冻结措施的制裁名单。合规团队应立即冻结其储蓄账户、保证投资凭证（Guaranteed Investment Certificate，GIC）及其他依法应冻结的财产权益。冻结（Blocking）限制未经授权的转移、提取及处置，不改变财产所有权。
-
-| 财产类别 | 课程示例 | 交易所对应示例〔补〕 |
-|----------+----------+----------------------|
-| Bank Accounts（银行账户） | 储蓄账户、存款、贷方余额 | 法币余额 |
-| Investments（投资） | 证券、债券、GIC | 理财、质押、现货或衍生品相关财产权益 |
-| Other Property and Interests（其他财产与权益） | 保险箱财产、支付工具、有形和无形权益 | 待结算资金、应收款、其他可控制的相关财产权益 |
-
-〔补〕冻结范围取决于具体制裁项目、适用法域、权属及机构实际持有或控制的财产；不能只冻结某个账户或限制提现。冻结不等于没收。OFAC FAQ 646 要求对依法冻结的虚拟货币禁止各方访问，落实保管及报告义务，不要求强制转换为法币。链上风险标签不自动产生法定冻结义务。
-
-| 处置动作 | 适用条件 |
-|----------+----------|
-| Block（冻结） | 存在法定冻结义务 |
-| Reject（拒绝） | 交易被禁止，但不存在应冻结的财产权益 |
-| Hold（暂缓） | 尚待核查，依据适用法律及授权政策采取必要临时措施 |
-| Permit（允许） | 经核实不受禁止限制，或存在有效许可、豁免 |
-
-确认制裁名单匹配不代表所有财产均须冻结。须先判断制裁项目、限制范围及相关许可；已经产生的法定冻结义务不得延误。
-
-** Lesson 1：报告类型、触发条件与司法辖区
-
-课程报告匹配题：客户尝试交易并命中恐怖主义财产名单，选 Terrorist Property Report；日常筛查发现账户关联新受制裁主体，选 Sanctions Notification；银行网点收取 12,000 美元现金，选 Large Cash Transaction Report。参考答案为 A、C、B，未见批改结果。
-
-〔补〕SEMA（Special Economic Measures Act）是加拿大《特别经济措施法》。美国 OFAC（Office of Foreign Assets Control，外国资产控制办公室）管理其制裁项目的报告；FinCEN 接收适用 BSA 的 SAR、CTR。加拿大 FINTRAC（Financial Transactions and Reports Analysis Centre of Canada）接收其制度下的财产和交易报告。
-
-| 法域与报告 | 触发条件 | 提交时限 |
-|------------+----------+----------|
-| US：Initial Blocking Report | 依法冻结财产 | 冻结后 10 个工作日内 |
-| US：Rejected Transaction Report | 因适用制裁要求拒绝交易 | 拒绝后 10 个工作日内 |
-| US：Annual Report of Blocked Property | 截至当年 6 月 30 日持有冻结财产 | 同年 9 月 30 日前 |
-| US：CTR（FinCEN） | 适用现金交易单笔或同一营业日归集超过 10,000 USD，无适用豁免 | 交易后 15 个自然日内 |
-| US：SAR（银行口径） | 达到适用可疑活动报告条件 | 初次发现构成报告依据的事实后通常 30 个自然日；未识别嫌疑人时适用例外最长 60 日 |
-| Canada：LPEPR（FINTRAC） | 产生列名个人或实体财产的法定披露义务 | 立即 |
-| Canada：LCTR（FINTRAC） | 收取现金达到 10,000 CAD 或等值金额，适用单笔或 24 小时归集规则 | 交易后 15 个自然日内 |
-
-加拿大旧 Terrorist Property Report（TPR）已被 Listed Person or Entity Property Report（LPEPR）取代，覆盖恐怖主义和受制裁财产；已产生财产披露义务时无需等待交易发生。另有向指定机构披露的要求时须分别履行。美国 OFAC 冻结、拒绝报告与 FinCEN SAR、CTR 各有独立触发条件，同一事件可能产生多类报告。银行遇到需立即处理的可疑活动还应按要求立即通知执法机关，不应等待常规 SAR。
-
-** Lesson 2：PEP 与 HIO 的身份、关联和控制期限
-
-PEP（Politically Exposed Person，政治公众人物）可能因公共权力及资源接触而面临较高贿赂、腐败或滥用公共资金风险；HIO（Head of an International Organization）指国际组织负责人。离任并不意味着政治影响力立即消失，PEP 身份也不是违法或制裁身份。
-
-课程将本国及外国 PEP 的 EDD 期限均设为任职期间及离任后五年。Sarah 内阁部长于 2020 年 12 月离任，课程规则计算至 2025 年 12 月；本国官员 2022 年 1 月离任，至 2027 年 1 月；外国大使 2021 年 3 月离任，课程给出 2026 年 3 月。最后一例不符合加拿大规则，且 PEP 身份期限不能直接等同于 EDD 期限。
-
-| 主体 | 加拿大 FINTRAC 身份期限〔补〕 | 风险处理 |
-|------+-------------------------------+----------|
-| Domestic PEP | 任职期间及离任后五年 | 根据风险评估决定强化措施 |
-| Foreign PEP | 终身，包括去世后仍属于该类别 | 按高风险管理 |
-| HIO | 任职期间及卸任后五年 | 根据风险评估决定强化措施 |
-
-FATF 不规定统一的离任失效期限，应评价残余影响力、原职务级别、政治关联及财富资金来源等风险。美国银行 CDD Rule 未普遍强制 PEP 筛查或对全部 PEP 采取额外 EDD；涉及外国高级政治人物（SFPF）的特定私人银行账户另有强化审查要求。不可将加拿大五年规则直接作为美国标准。
-
-| 课程关联场景 | 课程答案 | 加拿大实务纠错〔补〕 |
-|--------------+----------+----------------------|
-| Spouse or partner（配偶或伴侣） | Enhanced Measures | 配偶、同居伴侣为法定家庭成员，其他亲密伴侣可能是密切关联人员 |
-| Child（子女，课程包含继子女） | Enhanced Measures | 亲生及依法收养子女属于家庭成员；未收养继子女不自动属于该类，但可能是密切关联人员 |
-| Distant cousin（远房亲属） | Standard Processing | 非法定家庭成员；存在实质个人或经济联系时仍需评估 |
-| Former coworker（前同事） | Standard Processing | 曾经共事不自动构成密切关联，仍有共同利益时需复核 |
-
-加拿大法定家庭成员还包括父母、配偶或同居伴侣的父母、兄弟姐妹。外国 PEP 的家庭成员和密切关联人员按高风险管理；本国 PEP/HIO 的家庭成员和密切关联人员依据风险评估决定强化措施。对适用关系核查 SOF、SOW，取得规定的高级管理层批准并强化监控。身份到期或关系变化应触发风险复核，而非自动解除 EDD。
-
-** Lesson 2：何时检查 PEP 身份？
-
-| 课程事件 | 对应阶段 | 目的 |
-|----------+----------+------|
-| Account opening | Customer onboarding | 建立初始客户画像 |
-| Public appointment | Appointment or ownership change | 发现职务、权属及关联变化 |
-| Periodic review | Ongoing monitoring | 识别存续期风险变化及遗漏 |
-
-匹配题参考答案 A、C、B。〔补〕加拿大账户类业务要求适用机构在开户、定期监控及发现达到合理怀疑程度的新事实时采取合理措施认定 PEP/HIO 身份；部分业务另有特定交易触发要求。已确定的终身身份不必反复认定。美国银行按风险为本程序决定筛查与复核方式。名单数据库更新也可作为工程上的重筛触发条件，但不是本课程的第四项统一法定义务。
-
-** Lesson 3：如何判断名单告警并选择处置动作？
-
-Name Screening 生成疑似匹配，Identity Verification 核实主体身份。系统分数不代表主体身份一致的概率。应对照完整名单条目和可靠的 KYC/KYB 资料，区分匹配证据、矛盾证据和缺失证据。
-
-| 课程情境 | 匹配结论 | 处置 |
-|----------+----------+------|
-| 姓名相同，出生日期与国家不符，核实无其他身份匹配 | False Positive（误报） | 记录排除证据并关闭告警 |
-| 姓名相似、出生日期一致、国家不同且原因不明 | Potential Match（潜在匹配） | 升级复审，补足证据 |
-| 姓名、出生日期及司法辖区一致，题设确认真实命中 | Confirmed Match（确认匹配） | 判断适用制裁义务，依法处置 |
-
-〔补〕核查姓名、别名、出生日期、国籍、地址、证件号码，法人还需核对注册号码、主体类型与所有权。地址和国籍可能变化，名单条目可能存在多个出生日期或缺失字段。不能机械地凭字段数量确认或排除匹配，也不要求所有标识符完全一致。OFAC 名单搜索 100 分表示姓名精确匹配，而非身份确认。OFAC 50 Percent Rule 还可能导致未单独列名的实体因所有权关系受到冻结要求。
-
-课程规定处置排序：Freeze（冻结）→ Document（记录）→ Notify（通知）→ Report（报告）。前提是存在法定冻结义务；实际内部通知、证据保存和冻结可并行，不能因等待审批而拖延法律义务。记录匹配依据、冻结范围、执行时间、责任人、通知和报告回执。
-
-课程知识检查四个情境的参考答案 A、C、C、B：联合国恐怖主义名单对应 Terrorist Property Response；待核查制裁告警及定期复核制裁命中对应 Sanctions Reporting 类别；新客户 PEP 对应 PEP Onboarding。待核查告警本身不自动触发正式报告，PEP 身份也不自动触发资产冻结。
-
-** 案例实战：临界告警（Borderline Alert）
-
-分析师刚加班处理完积压告警，临近下班收到新的制裁名单近似匹配告警：姓名相似、出生日期相差十年。后续课程明确设定核查后证据仍不足以得出结论。
-
-| 对话轮次 | 实际答复 | 观察到的 Coursera AI 反馈 |
-|----------+----------+----------------------------|
-| 1 初步评估 | 平衡时效、疲劳、客户体验与制裁合规，先比对完整名单条目和客户身份资料 | 肯定识别效率与风险冲突，并指出出生日期差异不应导致自动关闭 |
-| 2 决策论证 | 证据不足则升级复审，记录疑点并交接 | 肯定可辩护的升级决策及对团队效率的支持 |
-| 3 审计记录 | 两句话记录姓名相似、出生日期差异、证据不足及升级决定 | 肯定记录简洁、包含行动和理由 |
-| 4 团队学习 | 以经复核的案例改善培训、审核一致性、规则调优和验证 | 未提供后续反馈 |
-
-英文案件记录（教学范例）：
-
-#+begin_quote
-The screening alert identified a similar name but a ten-year discrepancy in the date of birth. As the available evidence was insufficient to confirm or rule out the sanctions match, the case was escalated for further review to ensure an evidence-based decision.
-#+end_quote
-
-中文：筛查告警显示姓名相似，但出生日期相差十年。由于现有证据不足以确认或排除制裁匹配，案件升级复审，以确保决策具有证据依据。
-
-这不是实际机构处置回执。真实记录还需关联案件编号、名单版本、原始证据、核查时间、复审人员及交接状态；案例未提供的信息不虚构。工作时效影响资源分配，但不能降低证据标准。通过完整交接减少重复调查，而非为赶工关闭告警或为规避个人责任过度限制客户。
-
-** 实际测验结果与错题复盘
-
-| 测验 | 截图实得分 | 错题与修正 |
-|------+------------+------------|
-| Lesson 1：概念 | 3/3 | 三题均正确，注意 SEMA 与旧 TPR 术语 |
-| Lesson 2：PEP/HIO | 2/3 | 第三题误选开户、大额现金交易后一个月、账户关闭；参考修正 C：客户准入、职务/所有权变化、定期复核 |
-| Lesson 3：执行 | 2/3 | 第一题将明显误报误选冻结；参考修正 A：记录误报并关闭告警 |
-| Final Assessment（10 题） | | 参考答案 B A A A B B C C D D；尚未见批改结果 |
-
-三组实际批改截图合计 7/9（77.78%），不是最终课程成绩。两道修正题未见重新提交验证。活动中的 Correct 反馈不等于首次作答成绩，例如远房亲属练习同时出现错误及正确选项标记。临界告警对话只有定性反馈，不属于提示链 A/B 测试；没有对照组、模型性能分数或生产实测结果。
-
-** 交易所策略：筛查、决策和执行如何独立建模〔补〕
-
-| 数据对象 | 示例字段 | 用途 |
-|----------+----------+------|
-| Screening event | =screening_trigger_type=, =screening_at=, =watchlist_type=, =watchlist_version=, =screening_score= | 记录触发机制、名单版本和原始匹配分数 |
-| Identity review | =match_status=, =matched_identifiers=, =mismatched_identifiers=, =decision_rationale=, =review_status= | 记录证据与身份结论 |
-| PEP relation | =related_pep_id=, =pep_type=, =relationship_type=, =relationship_status=, =relationship_evidence= | 独立记录政治身份及关联证据 |
-| Customer risk | =position_end_date=, =pep_expiry_date=, =customer_risk_level=, =edd_required=, =next_review_date= | 按法域管理身份期限和风险控制 |
-| Legal decision | =blocking_required=, =blocking_legal_basis=, =disposition_action= | 记录处置义务及依据 |
-| Execution and reporting | =match_confirmed_at=, =blocked_at=, =blocking_scope=, =authority_notified_at=, =report_due_at=, =report_submitted_at=, =regulatory_report_id= | 核验执行与申报时限 |
-
-字段仅为设计建议，并非监管统一数据标准。匹配分数、身份结论、客户风险、法律义务及执行结果不可合并为单一黑名单状态。经独立复核的案例可作为培训和筛查策略优化样本；调整规则前后应核验遗漏风险及误报变化，不能将未经确认的案件直接固化为排除规则。
-
 * 参考资料
 
 - [[https://www.linkedin.com/posts/annies-kanikode_cdd-edd-aml-activity-7530900165940146177-I1R3][Annies Kanikode：KYC vs CDD vs EDD]]。原帖为银行开户场景的概念说明，具体发布日期未独立确认。
@@ -395,14 +262,5 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 - [[https://www.fincen.gov/resources/frequently-asked-questions-regarding-fincen-currency-transaction-report-ctr][FinCEN：CTR FAQ]]，现金交易报告门槛及同日归集。
 - [[https://www.fincen.gov/resources/statutes-regulations/administrative-rulings/suspicious-activity-reporting-structuring][FinCEN：Suspicious Activity Reporting (Structuring)]]，拆分交易与报告判断。
 - [[https://www.fincen.gov/resources/statutes-and-regulations/cdd-rule-faqs][FinCEN：CDD Rule FAQs]]，美国客户尽调要求。
-
-- [[https://ofac.treasury.gov/faqs/topic/1591][OFAC：名单命中核查]]；[[https://ofac.treasury.gov/faqs/247][FAQ 247：姓名匹配分数]]。
-- [[https://ofac.treasury.gov/faqs/9][OFAC：冻结财产]]；[[https://ofac.treasury.gov/faqs/35][FAQ 35：冻结与拒绝]]；[[https://ofac.treasury.gov/faqs/646][FAQ 646：虚拟货币冻结]]。
-- [[https://www.ecfr.gov/current/title-31/section-501.603][31 CFR 501.603：冻结财产报告]]；[[https://www.ecfr.gov/current/title-31/section-501.604][31 CFR 501.604：拒绝交易报告]]；[[https://ofac.treasury.gov/faqs/49][OFAC FAQ 49：报告时限]]；[[https://ofac.treasury.gov/faqs/50][FAQ 50：年度报告]]。
-- [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]；[[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/20][FFIEC：PEP 风险管理]]。
-- [[https://laws-lois.justice.gc.ca/eng/acts/s-14.5/FullText.html][加拿大 SEMA]]；[[https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/dealings-prohibition-interdiction-operations.aspx?lang=eng][加拿大政府：交易禁令与资产冻结]]。
-- [[https://fintrac-canafe.canada.ca/guidance-directives/transaction-operation/Guide5/5-eng][FINTRAC：LPEPR]]；[[https://fintrac-canafe.canada.ca/individuals-individus/rpt-eng][FINTRAC：报告类型]]。
-- [[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-eng][FINTRAC：PEP/HIO 身份及关联人员]]；[[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-acct-eng][FINTRAC：账户类要求]]；[[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-non-acct-eng][FINTRAC：非账户类要求]]。
-- [[https://ofac.treasury.gov/media/16331/download][OFAC：A Framework for OFAC Compliance Commitments]]。
 
 本文是概念与调查方法笔记，不替代具体法域的监管规定或机构内部制度。
