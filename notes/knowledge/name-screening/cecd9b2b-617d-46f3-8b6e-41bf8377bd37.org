@@ -25,8 +25,6 @@
 | Adverse media | 核实报道主体、事件真实性、时效及相关性 |
 | Internal watchlist | 核实命中依据、适用内部政策与处置权限 |
 
-不能将四类名单的命中统一解释为资产冻结。
-
 * 如何判断名单告警并选择处置动作？
 
 Name Screening 生成疑似匹配，Identity Verification 核实主体身份。系统分数不代表主体身份一致的概率。应对照完整名单条目和可靠的 KYC/KYB 资料，区分匹配证据、矛盾证据和缺失证据。
@@ -41,13 +39,13 @@ Name Screening 生成疑似匹配，Identity Verification 核实主体身份。�
 
 核查顺序建议：先确认名单来源、制裁项目和主体类型，再比对完整条目及可靠标识符；对出生日期差异检查名单是否含多个日期、客户证件是否可信；资料不足则补查或升级。误报关闭应明确排除依据、审核人及适用名单版本，名单或客户关键资料变化时重新评估；不得将曾经排除的姓名永久白名单化。
 
-课程规定处置排序：Freeze（冻结）→ Document（记录）→ Notify（通知）→ Report（报告）。前提是存在法定冻结义务；实际内部通知、证据保存和冻结可并行，不能因等待审批而拖延法律义务。记录匹配依据、冻结范围、执行时间、责任人、通知和报告回执。
+课程处置顺序：Freeze → Document → Notify → Report。仅适用于需冻结的情境；实际通知和记录可并行，不得拖延法定冻结。报告及解冻细节见制裁专题。
 
 课程知识检查四个情境的参考答案 A、C、C、B：联合国恐怖主义名单对应 Terrorist Property Response；待核查制裁告警及定期复核制裁命中对应 Sanctions Reporting 类别；新客户 PEP 对应 PEP Onboarding。待核查告警本身不自动触发正式报告，PEP 身份也不自动触发资产冻结。
 
 * 案例实战：临界告警（Borderline Alert）
 
-分析师刚加班处理完积压告警，临近下班收到新的制裁名单近似匹配告警：姓名相似、出生日期相差十年。后续课程明确设定核查后证据仍不足以得出结论。
+临近下班收到制裁近似匹配告警：姓名相似、出生日期相差十年，核查后证据仍不足以确认或排除。时间压力是案件交接条件，不是身份判断证据。
 
 | 对话轮次 | 实际答复 | 观察到的 Coursera AI 反馈 |
 |----------+----------+----------------------------|
@@ -77,7 +75,7 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 | Legal decision | =blocking_required=, =blocking_legal_basis=, =disposition_action= | 记录处置义务及依据 |
 | Execution and reporting | =match_confirmed_at=, =blocked_at=, =blocking_scope=, =authority_notified_at=, =report_due_at=, =report_submitted_at=, =regulatory_report_id= | 核验执行与申报时限 |
 
-工程设计：以 screening_event_id 连接告警、身份复审、法律决定及执行记录，保留历史版本；同一客户可对应多个名单条目。匹配分数、身份结论、客户风险、法律义务及执行结果分开存储。调优时使用已复核样本，分别检验已知真匹配召回、误报率及处理时长；未知标签不计入真/假匹配，不能直接固化为排除规则。
+工程设计：以 screening_event_id 连接告警、身份复审、法律决定及执行记录，保留历史版本；同一客户可对应多个名单条目。匹配分数、身份结论、客户风险、法律义务及执行结果分开存储。调优前固定比较对象（客户与名单条目对）、名单版本、样本范围及标签标准。用独立标注样本计算召回率 TP/(TP+FN)、误报率 FP/(FP+TN)；若仅有已复核告警，则只能计算告警误报占比 FP/(TP+FP)，不能据此推断漏报率。处理时长按同口径分位数比较，未决案例单独统计；调低阈值后的告警增长要与召回变化同时检查。未确认匹配不得作为排除规则的训练标签。
 
 * 课程综合测验结果与错题复盘
 

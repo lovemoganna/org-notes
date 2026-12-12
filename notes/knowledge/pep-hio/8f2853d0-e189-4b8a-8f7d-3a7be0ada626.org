@@ -12,11 +12,11 @@
 
 PEP/HIO 是客户风险属性，不是制裁身份。身份类别、身份有效期和强化尽调状态应分别判断。基础尽调见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]；名单身份核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
 
-课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程将加拿大五年规则误用于外国 PEP；下文区分 FATF、美国与加拿大口径。
+课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程的五年规则存在法域误用。
 
 * PEP 与 HIO 的身份、关联和控制期限
 
-PEP（Politically Exposed Person，政治公众人物）可能因公共权力及资源接触而面临较高贿赂、腐败或滥用公共资金风险；HIO（Head of an International Organization）指国际组织负责人。离任并不意味着政治影响力立即消失，PEP 身份也不是违法或制裁身份。
+PEP（Politically Exposed Person，政治公众人物）可能因公共权力及资源接触而面临较高贿赂、腐败或滥用公共资金风险；HIO（Head of an International Organization）指国际组织负责人。〔补〕加拿大 HIO 指条约设立的国际组织或该组织设立机构的负责人；FATF 的国际组织 PEP 范围还包括董事、副董事及其他承担相当高级职能的人员，不能混用定义。
 
 课程将本国及外国 PEP 的 EDD 期限均设为任职期间及离任后五年。Sarah 内阁部长于 2020 年 12 月离任，课程规则计算至 2025 年 12 月；本国官员 2022 年 1 月离任，至 2027 年 1 月；外国大使 2021 年 3 月离任，课程给出 2026 年 3 月。最后一例不符合加拿大规则，且 PEP 身份期限不能直接等同于 EDD 期限。
 
@@ -45,7 +45,7 @@ FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的
 | Public appointment | Appointment or ownership change | 发现职务、权属及关联变化 |
 | Periodic review | Ongoing monitoring | 识别存续期风险变化及遗漏 |
 
-加拿大适用账户类业务在开户、定期监控及发现达到合理怀疑程度的新事实时采取合理措施认定 PEP/HIO；部分业务另有特定交易触发要求。已经确认的终身身份无须反复认定，但客户风险、关系及资金活动仍须持续评估。美国银行按风险为本程序确定筛查和复核方式；名单更新可触发工程重筛。课程匹配题参考答案 A、C、B。
+加拿大适用账户类业务在开户、定期监控及发现达到合理怀疑程度的新事实时采取合理措施认定 PEP/HIO；部分业务另有特定交易触发要求。已经确认的终身身份无须反复认定，但客户风险、关系及资金活动仍须持续评估。美国银行按风险为本程序确定筛查和复核方式；名单更新可触发工程重筛。〔补〕商业 PEP 数据库只是身份线索，不能代替尽调：核对职务、任职时间、国家、本人或受益所有人身份及关联依据；未命中数据库并不能证明不存在 PEP 身份。参见 [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Peps-r12-r22.html][FATF PEP 指南]]。课程匹配题参考答案 A、C、B。
 
 * 参考资料
 
