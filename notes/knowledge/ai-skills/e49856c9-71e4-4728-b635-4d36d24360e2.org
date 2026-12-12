@@ -1,0 +1,84 @@
+#+TITLE: Voiceover Engineering：在 ChatGPT 网页端生成旁白与配音视频
+#+WIKI_ID: e49856c9-71e4-4728-b635-4d36d24360e2
+#+CATEGORY: AI Skills
+#+FILETAGS: :ai:skills:tts:voiceover:video:bgm:
+#+DATE: 2026-12-12
+#+SOURCE: Org-Skills 的 voiceover-engineering、video-production-loop、WEB-LEGION.md；Edge-TTS-Studio 真实运行记录（详见正文）
+#+INGEST_ID: 1b64defc-274d-458d-b68d-6088dd6d1b76
+#+WIKI_STATUS: published
+
+* 如何生成旁白
+
+=voiceover-engineering= 将公开中文文稿合成为 MP3 和 WAV。普通 ChatGPT 网页端通过授权 GitHub 连接器调用军团的 =webTaskLegion=，由 Edge-TTS-Studio 的 GitHub Actions 执行合成和质检。无需本地 GPU、安装 Python 或另购 TTS API；Edge TTS 使用非官方接口，不保证服务持续可用或永久免费。
+
+前提：当前会话具备 GitHub 连接器、目标仓库写权限和网页任务执行能力。仅使用明确授权公开的文稿，任务 JSON 会长期留在公开 Git 历史中。私人资料、公司内部文稿不要走此入口。
+
+直接复制以下指令，替换末尾文稿即可：
+
+#+begin_example
+调用最新版军团 Skill，读取 voiceover-engineering 的 SKILL.md，
+在当前 ChatGPT 网页端实际执行语音合成。
+
+使用晓晓女声，语速 -5%，音调 +0Hz，音量 +0%。
+标准普通话，沉稳自然，按语义断句，不添加背景音乐。
+保持文稿完整，不增删内容，不使用低质量引擎降级。
+
+我授权将以下文稿作为公开任务提交至 Edge-TTS-Studio，
+允许其留存于公开 Git 历史。
+执行合成、响度匹配、ASR 回转录与音频完整性检测，
+交付可试听、下载的 MP3 和 WAV，以及真实运行链接。
+恢复任务时复用原任务 ID，不重复提交。
+
+文稿：
+[粘贴文稿]
+#+end_example
+
+入口：[[https://github.com/lovemoganna/Org-Skills/blob/main/skills/voiceover-engineering/SKILL.md][旁白 Skill]]、[[https://github.com/lovemoganna/Org-Skills/blob/main/skills/loop/router_v2/WEB-LEGION.md][网页执行协议]]、[[https://github.com/lovemoganna/Edge-TTS-Studio][合成后端]]。若当前会话尚未加载 Skill，先读取其实际内容，而不是仅凭名称假定已安装。
+
+* 如何选择音色与参数
+
+| 参数 | 示例 | 用途 |
+|------+------|------|
+| voice | zh-CN-XiaoxiaoNeural | 晓晓，女声 |
+| voice | zh-CN-XiaoyiNeural | 晓伊，女声 |
+| voice | all-female | 枚举当时可用的普通话女声，使用同稿对照 |
+| rate | -5% | 语速；默认值 |
+| pitch | +0Hz | 音调；默认值 |
+| volume | +0% | 合成音量；默认值 |
+
+选音色时保持文稿、语速、音调一致，试听响度匹配后的 WAV。晓晓和晓伊均已实际生成；不根据音色名称或字错误率判断谁更悦耳。需要其他音色时查询实时目录。
+
+* 如何判断任务完成
+
+任务文件创建成功仅表示已提交。还需按任务提交 SHA 找到对应的 Edge TTS Web Request 运行，下载并核对真实产物。
+
+- 原始 MP3 保留；试听 WAV 的目标响度为 -20 LUFS，真峰值上限为 -1 dBTP。
+- ASR 回转录保留原始与简繁体归一化结果；CER 不超过 5% 为初筛通过，任何非零错误仍需人工复核。自然度、重音和情绪需要试听。
+- 输出必须能完整解码，任务身份、文稿和文件 SHA-256 必须与报告一致。GitHub Artifact 当前保留 3 天，取得后及时下载。
+- 调用中断时保存原任务 ID 和提交 SHA，使用 =recoverOnly:true= 恢复；同 ID 内容冲突时不得另起 ID 绕过。无法确认结果就报告未完成，不盲目重发。
+
+2026-12-08 的 [[https://github.com/lovemoganna/Edge-TTS-Studio/actions/runs/48081017941][真实并发测试]] 中，两个执行器同时提交同一任务，仅一次创建成功；生成晓晓和晓伊两份音频，归一化 CER 均为 0%，匹配响度均为 -20.01 LUFS。之后修复了提交查询延迟下的恢复问题，并通过 [[https://github.com/lovemoganna/Org-Skills/pull/154][PR #154]] 合入主分支。测试证明限定范围内的网页执行能力，不代表所有任务都能自主路由，也不保证服务端重跑绝不重复。
+
+* 如何创建带 BGM 和配音的视频
+
+完整视频由 [[https://github.com/lovemoganna/Org-Skills/blob/main/skills/video-production-loop/SKILL.md][video-production-loop]] 负责，旁白由 voiceover-engineering 负责。先合成并测量旁白实际时长，再锁定场景、字幕和动画时间；BGM 作为背景，不得盖过人声。指定音乐优先，否则按主题和情绪从 [[https://github.com/lovemoganna/Org-Skills/blob/main/assets/bgm/catalog.json][BGM 曲库索引]] 选择，核验授权、来源、哈希和解码。索引并非已上传的音频下载站。
+
+#+begin_example
+调用军团 Skill，将当前讨论制作成知识讲解视频。
+使用 video-production-loop 统筹，audioMode=narration，
+16:9、1080p，时长随内容确定。
+
+先核实内容、编写分镜与旁白；调用 voiceover-engineering
+生成晓晓中文配音（公开文稿方可使用该后端）。
+从已授权 BGM 曲库选择与主题匹配的音乐。
+以实际配音时长安排镜头、字幕和动画，混音时保证人声清晰，
+音乐自然淡入淡出，不出现截断或失真。
+
+实际渲染 MP4，检查画面、字幕、音画同步、音轨和响度，
+交付成片、可复用工程及必要的媒体检测报告。
+未完成的试听或渲染明确标记，不以静音版冒充成品。
+#+end_example
+
+有旁白时可先以音乐平均电平低于人声约 16–22 dB 为混音起点，实测后试听调整，不把音量倍率当作响度百分比。若只要音乐和字幕，指定 =audioMode=bgm-only=；若完全无声，指定 =audioMode=silent=。视频仍需要当前宿主具备真实渲染能力及音乐获取权限，旁白网页执行成功不等于完整视频已渲染。
+
+详细配置见 [[https://github.com/lovemoganna/Org-Skills/blob/main/skills/video-production-loop/references/production.md][制作与音频]]、[[https://github.com/lovemoganna/Org-Skills/blob/main/assets/bgm/README.md][BGM 使用规范]]。
