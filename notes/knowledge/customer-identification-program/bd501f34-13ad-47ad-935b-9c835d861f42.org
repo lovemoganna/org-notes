@@ -7,16 +7,16 @@
 #+INGEST_ID: 296d5836-57cb-4fa3-ae42-bba770682362
 #+WIKI_STATUS: published
 
-CIP 的目标是让银行有合理依据确认客户的真实身份（Reasonable Belief）。证件真实不等于客户身份已经核实，身份真实也不等于资金合法。本文以美国银行为适用范围，区分课程教学流程与法规最低要求；案例均为教学情境。
+美国银行 CIP 的目标是依据可靠证据合理确认客户的真实身份（Reasonable Belief）。身份真实不代表资金合法。以下案例为教学情境，法规依据见各节。
 
 | 要解决的问题 | 查阅章节 |
 |--------------+----------|
-| 哪些业务触发 CIP？ | [[#cip-triggers][02 触发条件]] |
-| 缺证件、地址不一致怎么办？ | [[#cip-failure][06 异常处置]]、[[#cip-cases][07 案例演练]] |
-| 企业股东、控制人与签字人怎么查？ | [[#cip-entities][04 企业及相关人员]] |
-| 审计要保留什么、保存多久？ | [[#cip-records][08 记录保存]] |
+| 哪些业务触发 CIP？ | [[#cip-triggers][2 触发条件]] |
+| 缺证件、地址不一致怎么办？ | [[#cip-failure][6 异常处置]]、[[#cip-cases][7 案例演练]] |
+| 企业股东、控制人与签字人怎么查？ | [[#cip-entities][4 企业及相关人员]] |
+| 审计要保留什么、保存多久？ | [[#cip-records][8 记录保存]] |
 
-* 01. CIP Fundamentals — 基础与监管范围
+* CIP Fundamentals — 基础与监管范围
 :PROPERTIES:
 :CUSTOM_ID: cip-basics
 :END:
@@ -31,9 +31,9 @@ Customer Identification Program（CIP，客户身份识别程序）是美国银�
 | Authorization Verification | 谁被合法授权操作账户？ |
 | Sanctions Screening | 是否涉及适用的制裁禁止或冻结义务？ |
 
-课程使用 BDD（Basic Due Diligence）表示标准尽调。EDD 按风险提高核查深度，例如资金来源（SOF）、财富来源（SOW）及持续监控强度；不是所有客户都需要相同材料。AML 体系与风险评级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations]]。
+BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例如核查资金来源（SOF）、财富来源（SOW）及强化持续监控。AML 体系与风险评级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations]]。
 
-* 02. CIP Triggers — 触发条件
+* CIP Triggers — 触发条件
 :PROPERTIES:
 :CUSTOM_ID: cip-triggers
 :END:
@@ -50,9 +50,9 @@ Customer Identification Program（CIP，客户身份识别程序）是美国银�
 | 查询余额、咨询费用或产品 | 不自动触发 CIP；涉及私密信息时可能需要身份认证 |
 | 单次电汇达到 3,000 USD | 可能适用资金转账记录及 Travel Rule，并非 CIP 门槛 |
 
-课程将大额交易及新增签字人统称为 CIP 触发点，实际需区分开户身份识别、交易记录规则及授权核查。货币兑换也不存在统一的 3,000 USD CIP 门槛。参见 [[https://www.ecfr.gov/current/title-31/section-1010.410][31 CFR 1010.410]]。
+货币兑换不存在统一的 3,000 USD CIP 门槛。资金转账记录规则见 [[https://www.ecfr.gov/current/title-31/section-1010.410][31 CFR 1010.410]]。
 
-* 03. Identity Verification — 信息收集与核实
+* Identity Verification — 信息收集与核实
 :PROPERTIES:
 :CUSTOM_ID: cip-verification
 :END:
@@ -74,11 +74,11 @@ Customer Identification Program（CIP，客户身份识别程序）是美国银�
 
 个人常用有效驾驶执照、州身份证或护照；企业常用注册文件、营业执照、合伙协议。水电费账单、银行对账单可以辅助核实地址及其他信息，不等于单独证实真实身份。学生证通常不足以单独完成核实，但可按政策作为辅助证据。护照不一定含居住地址，不要求全部身份字段都印在同一证件上。
 
-核实应检查证件照片、到期日、防伪特征，以及独立来源信息是否一致。号码格式正确、文件扫描成功或数据库单一字段匹配均不足以独立证明客户身份。银行无须逐一证明每个字段准确，但必须核实足够的信息以合理确认客户真实身份。
+核实证件时检查照片、有效期及防伪特征，并判断证件与申请人是否对应。号码格式正确、扫描成功或单一数据库字段匹配均不能独立证明客户身份。银行无须逐一证明每个字段准确，但证据整体必须足以合理确认客户真实身份。
 
 案例：客户同时提交过期驾驶执照与有效护照。核实有效护照并记录采用的证件；按政策记录过期证件未被采纳的原因。
 
-* 04. Beneficial Ownership — 企业及相关人员
+* Beneficial Ownership — 企业及相关人员
 :PROPERTIES:
 :CUSTOM_ID: cip-entities
 :END:
@@ -99,12 +99,10 @@ ABC Import LLC 有三名所有人及一名外部 CFO。实际持股比例未提�
 
 〔补〕FinCEN 2026-02-13 的 Account Opening Exceptive Relief Order 允许适用机构选择不在每次为同一法人客户新开户时重复识别和核实受益所有人，而在首次开户、既有资料可靠性受到合理质疑或持续尽调需要时执行。参见 [[https://www.fincen.gov/resources/statutes-and-regulations/cdd-rule-faqs][FinCEN CDD Rule FAQs（2026-05-06 更新）]]。此项豁免不等于取消受益所有权核查。
 
-* 05. CIP Workflow — 执行流程
+* CIP Workflow — 执行流程
 :PROPERTIES:
 :CUSTOM_ID: cip-workflow
 :END:
-
-课程四步：Collect → Verify → Screen → Document。
 
 | 步骤 | 操作 | 产出 |
 |------+--------+------|
@@ -113,13 +111,13 @@ ABC Import LLC 有三名所有人及一名外部 CFO。实际持股比例未提�
 | 3. Screen | 执行适用名单筛查，复核潜在命中并按政策升级 | 筛查结果及处置依据 |
 | 4. Document | 保存核实方法、结果、重大差异处理及相关记录 | 审计追踪（Audit Trail） |
 
-课程以 Emily Carter 开储蓄账户为例：工作人员 Alex 收集姓名、地址、出生日期及 SSN，检查驾照照片、有效期、防伪特征；通过认证系统核实证件，OFAC 筛查未命中，保存资料和结果后开户。Maria Santos 的支票账户案例也强调证件有效性、公共记录比对及系统留痕。
+储蓄账户案例：Emily Carter 提供四项必要身份信息；工作人员 Alex 核验驾照及认证系统结果，确认 OFAC 筛查未命中，保存相关证据后开户。
 
 〔补〕开户前须提供适当的客户告知。身份核实可在开户后的合理期限内完成；银行政策可以要求更早完成。CIP 法规指定政府恐怖主义名单与 OFAC 制裁义务不同，OFAC 筛查可整合在开户工作流。潜在名单命中不等于真实命中：核对身份标识，确认适用制裁项目及许可或豁免，再决定处置。详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]] 和 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。
 
-PEP（Politically Exposed Person，政治公众人物）身份是腐败和贿赂风险因素，不是违法证据；美国 CDD Rule 不要求所有 PEP 自动开展 EDD。按关系实际风险评估，特定私人银行账户另有高级外国政治人物强化审查要求。详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
+PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身份，也不自动触发美国银行 EDD；特定私人银行账户另有高级外国政治人物强化审查要求。详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
 
-* 06. Verification Failure — 异常处置
+* Verification Failure — 异常处置
 :PROPERTIES:
 :CUSTOM_ID: cip-failure
 :END:
@@ -134,18 +132,17 @@ PEP（Politically Exposed Person，政治公众人物）身份是腐败和贿赂
 | 疑似伪造、篡改或身份盗用 | 保存原始证据，调查并按政策升级 |
 | 必要信息缺失且拒绝补充 | 无认可例外或替代方式时拒绝开户 |
 | 经合理尝试仍不能确认真实身份 | 按书面政策拒绝开户或关闭既有账户，并判断报告义务 |
-| 制裁名单潜在命中 | 暂缓相关审批并复核，不以同名直接认定制裁身份 |
 
 案例：Marie 的护照已过期且无驾驶执照。课程示例银行允许采用近期水电费账单、银行对账单与独立数据库比对。仅当替代证据足以合理确认身份且符合机构政策时，才继续办理。
 
-〔补〕课程要求核实未完成时一律停止开户和交易，实际 [[https://www.ecfr.gov/current/title-31/section-1020.220][31 CFR 1020.220(a)(2)(iii)]] 要求程序明确：何时拒绝开户、核实期间允许账户使用的条件、核实最终失败后何时关闭账户，以及何时按适用规定提交 SAR（Suspicious Activity Report，可疑活动报告）。并非所有核实失败都自动触发 SAR。
+〔补〕依据 [[https://www.ecfr.gov/current/title-31/section-1020.220][31 CFR 1020.220(a)(2)(iii)]]，银行须在书面程序中明确：何时拒绝开户、核实期间允许账户使用的条件、核实最终失败后何时关闭账户，以及何时按适用规定提交 SAR（Suspicious Activity Report，可疑活动报告）。并非所有核实失败都自动触发 SAR。
 
-* 07. Case Studies — 案例演练
+* Case Studies — 案例演练
 :PROPERTIES:
 :CUSTOM_ID: cip-cases
 :END:
 
-** 07.1 Alex Chen：地址差异的判断
+** 地址差异：Alex Chen
 
 事实：线上新开户申请，政府签发证件清晰，证件地址与申报居住地址位于不同城市，其他信息一致。没有证据证明欺诈。
 
@@ -161,37 +158,13 @@ PEP（Politically Exposed Person，政治公众人物）身份是腐败和贿赂
 | Initial Decision | 暂缓开户审批 |
 | Rationale | 需要充分证据解决差异并合理确认身份 |
 | Verification Actions | 计划联系客户并交叉核实地址 |
-| Verification Results | 尚未取得补充证据 |
-| Final Decision | 待后续核实 |
+| Verification Results | 待核实；记录独立证据和差异解决方式 |
+| Final Decision | 根据核实结果决定，不能预填通过 |
 | Audit Trail | 实际执行时记录人员、时间、证据与审批依据 |
 
-Coursera AI 对初步判断及记录结构给出了明确肯定反馈；下一步措施已在对话中提出，但未获得客户真实回复或实际开户结果。
+判断分支：地址差异得到合理解释且独立证据足以确认身份时，按政策继续开户；仍有重大差异无法解释时，继续核查或升级；出现伪造、冒用迹象时，进入欺诈调查。此为教学案例，实际核查结果不作假定。
 
-** 07.2 练习与综合测验
-
-| 课程活动 | 实际可见反馈 |
-|----------+--------------|
-| CIP Requirements Check | 四个场景判断中，第 3 场景显示正确反馈：低于 3,000 USD 的电汇；其他题按课程材料归纳 |
-| CIP Fundamentals（Who / When / What） | 5 道题均显示 1/1 |
-| CIP Knowledge Assessment（场景分类） | 四个场景均显示 Correct；题干被遮挡，不推测具体场景 |
-| CIP Knowledge Assessment（核心知识） | 5 道题均显示 1/1 |
-
-综合测验参考答案（未见提交结果）：
-
-| 题号 | 参考答案 | 知识点 |
-|------+----------+--------|
-| 1 | C | 个人姓名、地址、出生日期及身份识别号码 |
-| 2 | B | 企业名称、地址、识别号码及适用受益所有人 |
-| 3 | D | 文件核实 |
-| 4 | D | 拒绝提供必要地址且无适用例外时拒绝开户 |
-| 5 | A | 文件核实失败后使用认可的非文件方法 |
-| 6 | B | 调查疑似证件篡改并升级 |
-| 7 | B | 学生证通常不足以单独完成核实 |
-| 8 | B | 受益所有权与控制权两项标准 |
-| 9 | B | 课程选项要求管控和升级；实际先区分潜在与真实命中，再依法处置 |
-| 10 | D | 自动核实失败转人工非文件核实 |
-
-* 08. Recordkeeping — 记录保存
+* Recordkeeping — 记录保存
 :PROPERTIES:
 :CUSTOM_ID: cip-records
 :END:
@@ -206,9 +179,9 @@ Coursera AI 对初步判断及记录结构给出了明确肯定反馈；下一�
 
 文件描述包括证件类型、识别号码、签发地、签发日及到期日（如有）。CIP 不普遍强制保存证件扫描件；按机构风险政策决定。操作人员、日期、审批依据与证据位置有助于独立复核，但不要将内部最佳实践全部写成该条法规逐项强制要求。交易记录与 OFAC 记录另有适用保存期限。
 
-* 09. 参考资料
+* 参考资料
 
-- [[https://www.coursera.org/learn/customer-identification-program-us/home/welcome][Coursera / SkillUp：Customer Identification Program - US]]，课程阅读、活动、案例与练习。
+- [[https://www.coursera.org/learn/customer-identification-program-us/home/welcome][Coursera / SkillUp：Customer Identification Program - US]]，课程阅读及案例。
 - [[https://www.ecfr.gov/current/title-31/section-1020.100][31 CFR 1020.100]]：客户与账户定义。
 - [[https://www.ecfr.gov/current/title-31/section-1020.220][31 CFR 1020.220]]：身份收集、核实、失败处置、记录保存、政府名单及告知。
 - [[https://www.ecfr.gov/current/title-31/section-1010.230][31 CFR 1010.230]]：受益所有人识别与核实。
