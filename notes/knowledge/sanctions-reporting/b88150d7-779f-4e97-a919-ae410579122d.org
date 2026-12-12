@@ -12,7 +12,7 @@
 
 制裁处置的核心是判断适用法规是否要求冻结财产、拒绝交易或采取其他措施。身份核实流程见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]；SAR、CTR 的基础机制见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。
 
-课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程虽标注 US，但混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 术语；课程题设与法域纠错分别说明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。
+课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程使用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 等术语；报告义务按下表区分法域。
 
 * 确认制裁主体后，哪些财产需要冻结？
 
@@ -33,7 +33,11 @@
 | Hold（暂缓） | 尚待核查，依据适用法律及授权政策采取必要临时措施 |
 | Permit（允许） | 经核实不受禁止限制，或存在有效许可、豁免 |
 
-确认制裁名单匹配不代表所有财产均须冻结。须先判断制裁项目、限制范围及相关许可；已经产生的法定冻结义务不得延误。
+确认制裁匹配后须判断具体制裁项目、管辖连接点、财产权益及许可或豁免，不得延误已经产生的法定冻结义务。
+
+OFAC 50 Percent Rule：在适用该规则的制裁项目下，一个或多个被封锁主体直接或间接合计拥有实体至少 50% 的所有权时，该实体即使未列名也视为被封锁。例如 A 持有 30%、B 持有 20%，且两者均被封锁，合计达到 50%；单纯控制而所有权不足 50% 不自动触发该规则，但仍需检查其他制裁规定。间接持股按 OFAC 具体解释处理，不可机械使用穿透比例乘积。参见 [[https://ofac.treasury.gov/faqs/topic/1521][OFAC 50 Percent Rule FAQs]]。
+
+冻结后保存资产类别、数量、估值日期、权属、法律依据、冻结执行时间和报告编号；核对所有依法应冻结的财产权益，不能仅将提现开关置为关闭。对于误认身份导致的错误冻结并已报告，按 [[https://ofac.treasury.gov/faqs/1196][OFAC FAQ 1196]] 及适用程序解除并提交解冻报告；真实被封锁主体具有财产权益时不得擅自解冻。
 
 * 报告类型、触发条件与司法辖区
 
@@ -46,12 +50,13 @@
 | US：Initial Blocking Report | 依法冻结财产 | 冻结后 10 个工作日内 |
 | US：Rejected Transaction Report | 因适用制裁要求拒绝交易 | 拒绝后 10 个工作日内 |
 | US：Annual Report of Blocked Property | 截至当年 6 月 30 日持有冻结财产 | 同年 9 月 30 日前 |
+| US：Unblocked or Transferred Blocked Property Report | 解冻或转移被冻结财产，适用法规例外除外 | 行动后 10 个工作日内 |
 | US：CTR（FinCEN） | 适用现金交易单笔或同一营业日归集超过 10,000 USD，无适用豁免 | 交易后 15 个自然日内 |
 | US：SAR（银行口径） | 达到适用可疑活动报告条件 | 初次发现构成报告依据的事实后通常 30 个自然日；未识别嫌疑人时适用例外最长 60 日 |
 | Canada：LPEPR（FINTRAC） | 产生列名个人或实体财产的法定披露义务 | 立即 |
 | Canada：LCTR（FINTRAC） | 收取现金达到 10,000 CAD 或等值金额，适用单笔或 24 小时归集规则 | 交易后 15 个自然日内 |
 
-加拿大旧 Terrorist Property Report（TPR）已被 Listed Person or Entity Property Report（LPEPR）取代，覆盖恐怖主义和受制裁财产；已产生财产披露义务时无需等待交易发生。另有向指定机构披露的要求时须分别履行。美国 OFAC 冻结、拒绝报告与 FinCEN SAR、CTR 各有独立触发条件，同一事件可能产生多类报告。银行遇到需立即处理的可疑活动还应按要求立即通知执法机关，不应等待常规 SAR。
+加拿大旧 Terrorist Property Report（TPR）已被 Listed Person or Entity Property Report（LPEPR）取代，覆盖恐怖主义和受制裁财产；已产生财产披露义务时无需等待交易发生。另有向指定机构披露的要求时须分别履行。美国 OFAC 冻结、拒绝报告与 FinCEN SAR、CTR 各有独立触发条件，同一事件可能产生多类报告。银行遇到需立即处理的可疑活动还应按要求立即通知执法机关，不应等待常规 SAR。OFAC 冻结及拒绝报告通过 [[https://ofac.treasury.gov/ofac-reporting-system][OFAC Reporting System（ORS）]] 提交，并附相关证据。报告时钟以各项法律规定的触发事件为起点，不以内部工单创建时间替代；分别记录法定截止时间、提交时间、报告编号及回执。
 
 * 参考资料
 
