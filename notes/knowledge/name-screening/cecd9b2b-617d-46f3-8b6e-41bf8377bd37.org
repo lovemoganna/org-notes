@@ -1,0 +1,84 @@
+#+TITLE: Name Screening：名单筛查、匹配核查与审核决策
+#+WIKI_ID: cecd9b2b-617d-46f3-8b6e-41bf8377bd37
+#+CATEGORY: AML
+#+FILETAGS: :AML:NameScreening:Sanctions:AuditTrail:
+#+DATE: 2026-12-11
+#+SOURCE: Coursera / SkillUp；https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome；原 AML 学习笔记的名单筛查专题
+#+INGEST_ID: 87f9144e-fc14-4dfa-a3c5-dbbd2dff8211
+#+WIKI_STATUS: published
+
+交易监控识别异常行为，名单筛查识别客户、受益所有人或交易对手与风险名单的关联；两者均需经过证据核实与适用法律判断。AML 基础见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。确认身份后，制裁财产及报告义务见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]；政治身份及强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
+
+课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程虽标注 US，但混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 术语；课程题设与法域纠错分别说明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。
+
+* Screening Lifecycle（筛查生命周期）
+
+客户准入、风险事件或名单更新触发重筛、定期复核是常见业务触发方式；具体法定义务因法域与业务而异。筛查生成告警，审核核实身份，法律与风险判断决定处置，最后留存记录并履行适用报告义务。
+
+* 如何判断名单告警并选择处置动作？
+
+Name Screening 生成疑似匹配，Identity Verification 核实主体身份。系统分数不代表主体身份一致的概率。应对照完整名单条目和可靠的 KYC/KYB 资料，区分匹配证据、矛盾证据和缺失证据。
+
+| 课程情境 | 匹配结论 | 处置 |
+|----------+----------+------|
+| 姓名相同，出生日期与国家不符，核实无其他身份匹配 | False Positive（误报） | 记录排除证据并关闭告警 |
+| 姓名相似、出生日期一致、国家不同且原因不明 | Potential Match（潜在匹配） | 升级复审，补足证据 |
+| 姓名、出生日期及司法辖区一致，题设确认真实命中 | Confirmed Match（确认匹配） | 判断适用制裁义务，依法处置 |
+
+〔补〕核查姓名、别名、出生日期、国籍、地址、证件号码，法人还需核对注册号码、主体类型与所有权。地址和国籍可能变化，名单条目可能存在多个出生日期或缺失字段。不能机械地凭字段数量确认或排除匹配，也不要求所有标识符完全一致。OFAC 名单搜索 100 分表示姓名精确匹配，而非身份确认。OFAC 50 Percent Rule 还可能导致未单独列名的实体因所有权关系受到冻结要求。
+
+课程规定处置排序：Freeze（冻结）→ Document（记录）→ Notify（通知）→ Report（报告）。前提是存在法定冻结义务；实际内部通知、证据保存和冻结可并行，不能因等待审批而拖延法律义务。记录匹配依据、冻结范围、执行时间、责任人、通知和报告回执。
+
+课程知识检查四个情境的参考答案 A、C、C、B：联合国恐怖主义名单对应 Terrorist Property Response；待核查制裁告警及定期复核制裁命中对应 Sanctions Reporting 类别；新客户 PEP 对应 PEP Onboarding。待核查告警本身不自动触发正式报告，PEP 身份也不自动触发资产冻结。
+
+* 案例实战：临界告警（Borderline Alert）
+
+分析师刚加班处理完积压告警，临近下班收到新的制裁名单近似匹配告警：姓名相似、出生日期相差十年。后续课程明确设定核查后证据仍不足以得出结论。
+
+| 对话轮次 | 实际答复 | 观察到的 Coursera AI 反馈 |
+|----------+----------+----------------------------|
+| 1 初步评估 | 平衡时效、疲劳、客户体验与制裁合规，先比对完整名单条目和客户身份资料 | 肯定识别效率与风险冲突，并指出出生日期差异不应导致自动关闭 |
+| 2 决策论证 | 证据不足则升级复审，记录疑点并交接 | 肯定可辩护的升级决策及对团队效率的支持 |
+| 3 审计记录 | 两句话记录姓名相似、出生日期差异、证据不足及升级决定 | 肯定记录简洁、包含行动和理由 |
+| 4 团队学习 | 以经复核的案例改善培训、审核一致性、规则调优和验证 | 未提供后续反馈 |
+
+英文案件记录（教学范例）：
+
+#+begin_quote
+The screening alert identified a similar name but a ten-year discrepancy in the date of birth. As the available evidence was insufficient to confirm or rule out the sanctions match, the case was escalated for further review to ensure an evidence-based decision.
+#+end_quote
+
+中文：筛查告警显示姓名相似，但出生日期相差十年。由于现有证据不足以确认或排除制裁匹配，案件升级复审，以确保决策具有证据依据。
+
+这不是实际机构处置回执。真实记录还需关联案件编号、名单版本、原始证据、核查时间、复审人员及交接状态；案例未提供的信息不虚构。工作时效影响资源分配，但不能降低证据标准。通过完整交接减少重复调查，而非为赶工关闭告警或为规避个人责任过度限制客户。
+
+* 交易所策略：筛查、决策和执行如何独立建模〔补〕
+
+| 数据对象 | 示例字段 | 用途 |
+|----------+----------+------|
+| Screening event | =screening_trigger_type=, =screening_at=, =watchlist_type=, =watchlist_version=, =screening_score= | 记录触发机制、名单版本和原始匹配分数 |
+| Identity review | =match_status=, =matched_identifiers=, =mismatched_identifiers=, =decision_rationale=, =review_status= | 记录证据与身份结论 |
+| PEP relation | =related_pep_id=, =pep_type=, =relationship_type=, =relationship_status=, =relationship_evidence= | 独立记录政治身份及关联证据 |
+| Customer risk | =position_end_date=, =pep_expiry_date=, =customer_risk_level=, =edd_required=, =next_review_date= | 按法域管理身份期限和风险控制 |
+| Legal decision | =blocking_required=, =blocking_legal_basis=, =disposition_action= | 记录处置义务及依据 |
+| Execution and reporting | =match_confirmed_at=, =blocked_at=, =blocking_scope=, =authority_notified_at=, =report_due_at=, =report_submitted_at=, =regulatory_report_id= | 核验执行与申报时限 |
+
+字段仅为设计建议，并非监管统一数据标准。匹配分数、身份结论、客户风险、法律义务及执行结果不可合并为单一黑名单状态。经独立复核的案例可作为培训和筛查策略优化样本；调整规则前后应核验遗漏风险及误报变化，不能将未经确认的案件直接固化为排除规则。
+
+* 课程综合测验结果与错题复盘
+
+| 测验 | 截图实得分 | 错题与修正 |
+|------+------------+------------|
+| Lesson 1：概念 | 3/3 | 三题均正确，注意 SEMA 与旧 TPR 术语 |
+| Lesson 2：PEP/HIO | 2/3 | 第三题误选开户、大额现金交易后一个月、账户关闭；参考修正 C：客户准入、职务/所有权变化、定期复核 |
+| Lesson 3：执行 | 2/3 | 第一题将明显误报误选冻结；参考修正 A：记录误报并关闭告警 |
+| Final Assessment（10 题） | | 参考答案 B A A A B B C C D D；尚未见批改结果 |
+
+三组实际批改截图合计 7/9（77.78%），不是最终课程成绩。两道修正题未见重新提交验证。活动中的 Correct 反馈不等于首次作答成绩，例如远房亲属练习同时出现错误及正确选项标记。临界告警对话只有定性反馈，不属于提示链 A/B 测试；没有对照组、模型性能分数或生产实测结果。
+
+* 参考资料
+
+- [[https://ofac.treasury.gov/faqs/topic/1591][OFAC：名单命中核查]]；[[https://ofac.treasury.gov/faqs/247][FAQ 247：姓名匹配分数]]。
+- [[https://ofac.treasury.gov/media/16331/download][OFAC：A Framework for OFAC Compliance Commitments]]。
+
+本文为学习笔记，不替代适用监管规定或机构内部制度。

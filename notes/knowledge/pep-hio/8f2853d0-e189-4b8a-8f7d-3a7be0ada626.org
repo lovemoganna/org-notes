@@ -1,0 +1,54 @@
+#+TITLE: PEP 与 HIO：身份、关联人员及强化尽调
+#+WIKI_ID: 8f2853d0-e189-4b8a-8f7d-3a7be0ada626
+#+CATEGORY: AML
+#+FILETAGS: :AML:PEP:HIO:EDD:
+#+DATE: 2026-12-11
+#+SOURCE: Coursera / SkillUp；https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome；原 AML 学习笔记的名单筛查专题
+#+INGEST_ID: 87f9144e-fc14-4dfa-a3c5-dbbd2dff8211
+#+WIKI_STATUS: published
+
+PEP/HIO 是客户风险属性，不是制裁身份。身份类别、身份有效期和强化尽调状态应分别判断。基础尽调见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]；名单身份核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
+
+课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。课程虽标注 US，但混用加拿大 SEMA、FINTRAC、TPR、LCTR、GIC 术语；课程题设与法域纠错分别说明。Customer Onboarding 是客户准入，并非新员工入职；Screening Results 是筛查结果，而非屏幕结果。
+
+* PEP 与 HIO 的身份、关联和控制期限
+
+PEP（Politically Exposed Person，政治公众人物）可能因公共权力及资源接触而面临较高贿赂、腐败或滥用公共资金风险；HIO（Head of an International Organization）指国际组织负责人。离任并不意味着政治影响力立即消失，PEP 身份也不是违法或制裁身份。
+
+课程将本国及外国 PEP 的 EDD 期限均设为任职期间及离任后五年。Sarah 内阁部长于 2020 年 12 月离任，课程规则计算至 2025 年 12 月；本国官员 2022 年 1 月离任，至 2027 年 1 月；外国大使 2021 年 3 月离任，课程给出 2026 年 3 月。最后一例不符合加拿大规则，且 PEP 身份期限不能直接等同于 EDD 期限。
+
+| 主体 | 加拿大 FINTRAC 身份期限〔补〕 | 风险处理 |
+|------+-------------------------------+----------|
+| Domestic PEP | 任职期间及离任后五年 | 根据风险评估决定强化措施 |
+| Foreign PEP | 终身，包括去世后仍属于该类别 | 按高风险管理 |
+| HIO | 任职期间及卸任后五年 | 根据风险评估决定强化措施 |
+
+FATF 不规定统一的离任失效期限，应评价残余影响力、原职务级别、政治关联及财富资金来源等风险。美国银行 CDD Rule 未普遍强制 PEP 筛查或对全部 PEP 采取额外 EDD；涉及外国高级政治人物（SFPF）的特定私人银行账户另有强化审查要求。不可将加拿大五年规则直接作为美国标准。
+
+| 课程关联场景 | 课程答案 | 加拿大实务纠错〔补〕 |
+|--------------+----------+----------------------|
+| Spouse or partner（配偶或伴侣） | Enhanced Measures | 配偶、同居伴侣为法定家庭成员，其他亲密伴侣可能是密切关联人员 |
+| Child（子女，课程包含继子女） | Enhanced Measures | 亲生及依法收养子女属于家庭成员；未收养继子女不自动属于该类，但可能是密切关联人员 |
+| Distant cousin（远房亲属） | Standard Processing | 非法定家庭成员；存在实质个人或经济联系时仍需评估 |
+| Former coworker（前同事） | Standard Processing | 曾经共事不自动构成密切关联，仍有共同利益时需复核 |
+
+加拿大法定家庭成员还包括父母、配偶或同居伴侣的父母、兄弟姐妹。外国 PEP 的家庭成员和密切关联人员按高风险管理；本国 PEP/HIO 的家庭成员和密切关联人员依据风险评估决定强化措施。对适用关系核查 SOF、SOW，取得规定的高级管理层批准并强化监控。身份到期或关系变化应触发风险复核，而非自动解除 EDD。
+
+* 何时检查 PEP 身份？
+
+| 课程事件 | 对应阶段 | 目的 |
+|----------+----------+------|
+| Account opening | Customer onboarding | 建立初始客户画像 |
+| Public appointment | Appointment or ownership change | 发现职务、权属及关联变化 |
+| Periodic review | Ongoing monitoring | 识别存续期风险变化及遗漏 |
+
+匹配题参考答案 A、C、B。〔补〕加拿大账户类业务要求适用机构在开户、定期监控及发现达到合理怀疑程度的新事实时采取合理措施认定 PEP/HIO 身份；部分业务另有特定交易触发要求。已确定的终身身份不必反复认定。美国银行按风险为本程序决定筛查与复核方式。名单数据库更新也可作为工程上的重筛触发条件，但不是本课程的第四项统一法定义务。
+
+* 参考资料
+
+- [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html][FATF Recommendations]]：第 10、12、15 项建议及相关解释性说明。
+- [[https://www.fatf-gafi.org/en/publications/fatfrecommendations/documents/peps-r12-r22.html][FATF Guidance: Politically Exposed Persons]]：不同类型 PEP 的风险管理要求。
+- [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]；[[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/20][FFIEC：PEP 风险管理]]。
+- [[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-eng][FINTRAC：PEP/HIO 身份及关联人员]]；[[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-acct-eng][FINTRAC：账户类要求]]；[[https://fintrac-canafe.canada.ca/guidance-directives/client-clientele/pep/pep-non-acct-eng][FINTRAC：非账户类要求]]。
+
+本文为学习笔记，不替代适用监管规定或机构内部制度。
