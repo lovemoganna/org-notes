@@ -7,15 +7,13 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*数据导入与导出*
+读取 Excel、CSV、JSON 等文件后核对字段类型、记录数、金额，再导出并回读。
 
-VALUES 适合用少量可控数据验证查询。真实工作需要从 Excel、CSV 或 JSON 文件读取 Relation，再应用文本清洗和统计方法。共享练习笔记提供同一员工样本的文件生成脚本，用于检查读取后的字段类型、记录数和金额，再把查询结果导出并回读。
+输入文件位于 fixtures，输出写入独立的 output 目录。XLSX 需要 excel 扩展，JSON 需要 json 扩展。
 
-在生成 fixtures 和 output 的独立练习目录中启动 DuckDB，输入文件位于 fixtures，输出写入独立的 output 目录。XLSX 依赖 excel 扩展，JSON 依赖 json 扩展；如果扩展不可用，相应练习不能完成。
+先生成练习文件，从练习目录启动 DuckDB；导出示例还需要共享初始化。初始化及生成脚本见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先生成练习文件，再从该独立目录启动 DuckDB；导出示例还需要共享初始化。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 12 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 12 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 #+CAPTION: 读取、核查、导出及回读（H01、H07 至 H09）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/h-import-export.png]]
@@ -29,7 +27,7 @@ LOAD excel;
 SELECT * FROM read_xlsx('fixtures/employees.xlsx',sheet='Employees');
 #+end_src
 
-预期结果：员工基本信息 3 行，包含 id、name、dept、salary 四列，工资合计 18000。文件能够读取并不等于字段类型和内容正确，下一步可以使用 H12 的 DESCRIBE 检查字段。
+预期结果：3 行，含 id、name、dept、salary 四列，工资合计 18000。字段类型检查见 H12。
 
 * H02 · 读取指定工作表
 
@@ -95,7 +93,7 @@ SELECT id,name,dept,salary FROM read_json('fixtures/employees.json') ORDER BY id
 
 * H08 · 导出 CSV 报表
 
-COPY 将 SELECT 的结果写入文件。先确认 output 目录存在，避免覆盖需要保留的文件；导出后用 READ_CSV 回读，检查记录数量。本例先验证行数，完整报表验收还需要比较业务键、金额和字段内容。
+COPY 将 SELECT 结果写入文件。先确认 output 目录存在且不覆盖需要保留的文件，再用 READ_CSV 回读。
 
 #+begin_src sql :exports code
 COPY (SELECT id,name,dept,salary FROM demo_employees ORDER BY id)
@@ -103,7 +101,7 @@ TO 'output/employees.csv' (FORMAT CSV, HEADER true);
 SELECT count(*) AS n FROM read_csv('output/employees.csv',header=true);
 #+end_src
 
-预期结果：新 CSV 回读应为 3 行。再核对关键字段与金额汇总，不只检查文件存在。
+预期结果：回读 3 行；完整验收还须比较业务键、字段内容及金额。
 
 * H09 · 导出 Excel 报表
 
@@ -143,7 +141,7 @@ SELECT * FROM read_csv('fixtures/employees_bad.csv',header=true,
 SELECT * FROM demo_reject_errors;
 #+end_src
 
-预期结果：正常记录 3 行，David 的 N/A 薪资产生拒绝记录。对照原始 CSV，应能解释全部 4 条原始数据行。拒绝表按解析错误记录，同一原始行可能出现多条错误记录，不宜直接把拒绝表行数当作拒绝的数据行数。DuckDB 1.4.3 实测拒绝表包含 David 的原始行、salary 字段名及 CAST 错误。
+预期结果：正常记录 3 行，David 的 N/A 薪资被拒绝；实测拒绝表含原始行、salary 字段及 CAST 错误。原 CSV 共 4 条数据行；同一行可能产生多条错误记录，不应按拒绝表行数统计拒绝数据行数。
 
 * H12 · 检查外部数据结构及分布
 
@@ -158,7 +156,7 @@ SUMMARIZE SELECT * FROM read_csv('fixtures/employees.csv',header=true);
 
 * 本章归纳：导入、检查、导出、回读
 
-导入完成后，检查字段类型、行数、业务键、金额与异常记录；导出后重新读取文件，用同一口径核对。与 Excel 用户共享报表可使用 XLSX，保存分析数据可使用 Parquet，与其他系统交换通用文本可使用 CSV。
+导入检查见 H04、H06、H11、H12；导出回读见 H08–H10。报表共享用 XLSX，分析存储用 Parquet，通用文本交换用 CSV。
 
 * 官方参考
 

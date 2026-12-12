@@ -7,17 +7,15 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*进阶窗口函数与时序分析*
+GROUP BY 汇总后不保留原始明细；窗口函数可在每条记录旁计算占比、上期值和累计变化。薪资历史按员工及月份排序，流水按员工、事件时间和编号排序。
 
-如果只需要部门工资总额，GROUP BY 足够；如果还要在每名员工的记录旁展示其占比、上月工资或累计变化，则需要保留明细，使用窗口函数。薪资历史按员工及月份排序，流水按员工、事件时间和事件编号排序。排序决定哪条是上一条，窗口边界决定哪些记录参与计算。
+先执行共享初始化，使用薪资历史和模拟流水。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先执行共享初始化，使用薪资历史和模拟流水。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 15 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 15 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * F01 · 连续排名
 
-当两名员工工资相同，RANK 会为他们分配同一名次，并跳过后续名次；DENSE_RANK 也允许并列，但下一名次连续。历史工资中的两个 6000 用来展示这一差异。
+RANK 允许并列且下一名次跳号；DENSE_RANK 允许并列但名次连续。
 
 #+begin_src sql :exports code
 SELECT id,pay_month,salary,rank() OVER(ORDER BY salary DESC) AS r,dense_rank() OVER(ORDER BY salary DESC) AS dr FROM demo_salary_history ORDER BY salary DESC,id,pay_month;
@@ -57,7 +55,7 @@ SELECT name,salary,cume_dist() OVER(ORDER BY salary) AS cd FROM demo_employees O
 
 * F05 · 获取窗口首末值
 
-想在每条月度记录旁显示该员工的期初及期末工资，需要让 FIRST_VALUE 和 LAST_VALUE 查看整个分组。显式指定从第一行到最后一行的窗口，避免默认窗口只延伸至当前排序位置。
+FIRST_VALUE、LAST_VALUE 可获取期初和期末工资；要取全组首末值，显式指定完整窗口，而非默认截至当前排序位置的窗口。
 
 #+begin_src sql :exports code
 SELECT id,pay_month,salary,
@@ -69,7 +67,7 @@ WINDOW w AS (PARTITION BY id ORDER BY pay_month
 ORDER BY id,pay_month;
 #+end_src
 
-预期结果：Alice 三条记录的 first_salary 均为 4500、last_salary 均为 5000。默认有 ORDER BY 的窗口通常截至当前排序位置，不等同于全组最后一行。
+预期结果：Alice 三条记录的 first_salary 均为 4500、last_salary 均为 5000。
 
 * F06 · 累计求和
 
@@ -85,7 +83,7 @@ SELECT event_id,change_amount,
 FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
 #+end_src
 
-预期结果：Alice 累计变化为 100、300、250、550、450。累计净变动不是余额。
+预期结果：Alice 累计变化为 100、300、250、550、450。
 
 * F07 · 计算组内及整体占比
 
@@ -144,7 +142,7 @@ FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
 
 * F11 · 相邻事件时间间隔
 
-相邻事件间隔需要先在每个员工的事件序列中取得上一条记录。LAG 返回上一笔事件时间，再用时间戳相减和 EPOCH 计算实际经过的分钟数，而不是统计跨过多少分钟刻度。
+LAG 取得员工上一笔事件时间，再用时间戳相减和 EPOCH 计算实际经过的分钟数，而不是跨越分钟边界的次数。
 
 #+begin_src sql :exports code
 WITH prev AS (
@@ -174,7 +172,7 @@ FROM prev ORDER BY id,pay_month;
 
 * F13 · 重建累计余额
 
-余额等于期初余额加截至当前的全部净变动，必须确保流水包含影响余额的全部项目。本例明确 Alice 期初余额为 1000。
+余额等于期初余额加累计净变动。示例中 Alice 期初余额为 1000。
 
 #+begin_src sql :exports code
 SELECT event_id,event_at,change_amount,
@@ -183,7 +181,7 @@ SELECT event_id,event_at,change_amount,
 FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
 #+end_src
 
-预期结果：五笔事件后的余额分别为 1100、1300、1250、1550、1450。最后的 1450 等于期初 1000 加累计净变动 450。实际余额重建必须覆盖手续费、划转等全部余额变动，并确认期初余额。
+预期结果：1100、1300、1250、1550、1450。真实余额重建须确认期初余额并覆盖手续费、划转等全部变动。
 
 * F14 · 识别连续行为与会话
 
@@ -232,7 +230,7 @@ ORDER BY id;
 | 最近一小时 | RANGE INTERVAL 1 HOUR PRECEDING | 200 |
 | 从期初至当前 | ROWS UNBOUNDED PRECEDING | 累计净变动 450 |
 
-计算最近 N 笔使用 ROWS，计算最近 N 分钟使用时间范围的 RANGE；计算余额还需要期初余额及完整流水。对同一时刻的多笔记录，需要检查排序和并列处理是否符合统计口径。
+最近 N 笔见 F09，最近 N 分钟见 F10，累计余额见 F13。同一时刻的多笔事件须明确并列处理和排序键。
 
 * 官方参考
 

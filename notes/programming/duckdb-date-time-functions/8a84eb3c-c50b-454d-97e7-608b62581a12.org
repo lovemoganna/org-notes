@@ -7,17 +7,15 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*日期与时间处理*
+提取年月日时分秒用日期成分函数；按周期分组用 DATE_TRUNC；计算实际时长用时间戳相减。
 
-同一个签到时间可以用来判断员工几点到达、归属哪个月，也可以用来计算两次事件之间的间隔。这三个问题需要不同的函数：提取时间成分、确定周期起点和计算时长。先用不带时区的签到时间学习这些操作，再处理 Unix 时间戳及跨时区数据。
+先建立共享员工、待清洗记录与模拟流水临时视图。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先建立共享员工、待清洗记录与模拟流水临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 18 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 18 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * A01 · 提取年、月、日、时、分、秒
 
-如果报表需要分别显示年份、月份、日期、小时、分钟和秒，可以直接调用对应的六个函数。它们返回时间戳中的数字成分，不改变原字段。DAY 返回月内日期，例如 5 日返回 5，而不是星期几。
+YEAR、MONTH、DAY、HOUR、MINUTE、SECOND 分别提取数字成分，不改变原字段。DAY 返回月内日期，不是星期几。
 
 #+CAPTION: 日期成分提取：补充的非零秒示例（A01、A02）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a01-date-part.png]]
@@ -34,7 +32,7 @@ SELECT year(ts) AS y, month(ts) AS m, day(ts) AS d,
        hour(ts) AS h, minute(ts) AS mi, second(ts) AS s FROM example;
 #+end_src
 
-第一条查询的预期结果如下。
+第一条查询预期结果：
 
 | name | checkin_at | y（年） | m（月） | d（日） | h（时） | mi（分） | s（秒） |
 |------+------------+---------+---------+---------+---------+----------+---------|
@@ -42,11 +40,11 @@ SELECT year(ts) AS y, month(ts) AS m, day(ts) AS d,
 | Bob | 2026-10-05 09:15:00 | 2026 | 10 | 5 | 9 | 15 | 0 |
 | Charlie | 2026-10-10 08:45:00 | 2026 | 10 | 10 | 8 | 45 | 0 |
 
-第二条查询仅用于说明非零秒的提取结果：2026-10-05 09:15:32 对应 y=2026、m=10、d=5、h=9、mi=15、s=32，不改变原签到记录。六个函数与 Excel 中同名函数对应。
+补充时间 2026-10-05 09:15:32 的提取结果为 2026、10、5、9、15、32；不改变原签到记录。六个函数对应 Excel 同名函数。
 
 * A02 · 通用日期成分提取
 
-如果希望用统一写法提取不同时间成分，可以使用 EXTRACT 或 DATE_PART。前者是标准 SQL 语法，后者用字符串指定成分名称。两种写法都能取得年份、月份等数值。
+EXTRACT 是标准 SQL 语法；DATE_PART 用字符串指定成分。两者均可提取年份、月份等数值。
 
 #+begin_src sql :exports code
 SELECT name, extract(year FROM checkin_at) AS y,
@@ -80,7 +78,7 @@ FROM demo_employees ORDER BY id;
 
 * A04 · 获取当前日期与时间
 
-如果查询需要以执行时刻为统计截止时间，可以使用 CURRENT_DATE、NOW() 或 CURRENT_TIMESTAMP。它们使用事务开始时的时间，因此同一事务中多次引用不会产生不同的截止时间。
+CURRENT_DATE、NOW()、CURRENT_TIMESTAMP 使用事务开始时间，同一事务内截止时间一致。
 
 #+begin_src sql :exports code
 SELECT current_date AS today, now() AS as_of,
@@ -91,7 +89,7 @@ SELECT current_date AS today, now() AS as_of,
 
 * A05 · 只保留日期或日内时间
 
-YEAR 等函数只能返回单个数字。若要保留完整的日历日期或一天中的时分秒，应将时间戳转换为 DATE 或 TIME。这样结果仍可参与日期或时间运算。
+YEAR 等只返回单个数字；转换为 DATE 或 TIME 可保留完整日期或日内时间，并继续进行相应运算。
 
 #+begin_src sql :exports code
 SELECT name, checkin_at::DATE AS checkin_date,
@@ -103,7 +101,7 @@ FROM demo_employees ORDER BY id;
 
 * A06 · 日期时间格式化
 
-当结果要显示为报表标题或年月标签时，使用 STRFTIME 生成字符串。格式中的 %m 表示月份，%M 表示分钟，两者区分大小写。
+STRFTIME 将时间格式化为字符串；%m 表示月份，%M 表示分钟，区分大小写。
 
 #+begin_src sql :exports code
 SELECT name, strftime(checkin_at, '%Y-%m') AS report_month,
@@ -171,7 +169,7 @@ FROM demo_employees ORDER BY id;
 
 * A11 · 计算日期差：边界次数与完整单位
 
-从 10 月 31 日到 11 月 1 日虽然跨过了月末，却没有经过完整的一个月。DATE_DIFF 统计跨越单位边界的次数，DATE_SUB 统计经过的完整单位，AGE 用年、月、日等单位表示间隔。选择哪种计算方式取决于业务定义，而不是函数名称。
+DATE_DIFF 统计跨越单位边界的次数；DATE_SUB 统计经过的完整单位；AGE 以年、月、日等单位表示间隔。10 月 31 日到 11 月 1 日跨过月末，但未经过完整一个月。
 
 #+CAPTION: 跨越边界与完整周期（A11）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a11-date-difference.png]]
@@ -297,7 +295,7 @@ FROM (VALUES (DATE '2027-01-01'), (DATE '2027-01-04')) t(d);
 | 计算完整单位或边界次数 | DATE_SUB、DATE_DIFF | 整数单位数 |
 | 计算实际经过时长 | 时间戳相减、EPOCH | INTERVAL 或总秒数 |
 
-如果只按月份数字分组，不同年份的同一月份会被合并。月度统计通常保留 DATE_TRUNC 生成的月份起点；需要显示年月标签时，再用 STRFTIME 格式化。
+按年月分组见 A08，显示年月标签见 A06，提取月份数字见 A01。只按月份数字分组会合并不同年份的同月记录。
 
 * 官方参考
 

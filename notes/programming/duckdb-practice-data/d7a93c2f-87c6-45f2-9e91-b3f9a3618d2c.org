@@ -7,15 +7,13 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*统一练习数据与运行方式*
-
 * Shared VALUES Samples
 
 *统一练习数据*
 
-练习始终围绕 Alice、Bob 和 Charlie 三名员工展开。员工编号、部门、工资、入职日期、签到时间及奖金比例沿用原教程。历史薪资表使用原教程 ARRAY 示例的九条月度记录；原教程 LIST 示例中的不等长薪资列表只是另一组嵌套数据样本，不能与九条完整历史混作同一统计口径。
+*S01* · 统一员工样本：Alice、Bob、Charlie 的编号、部门、工资、入职日期、签到时间及奖金比例沿用主教程。历史薪资表为完整的九条月度记录；LIST 中不等长列表是独立样本，不可混作同一统计口径。
 
-David 是 TRY_CAST 章节中用于演示异常数据的记录；共享样本中只出现在待清洗数据，I 专题还用他演示新增记录。资金流水、电子邮件和五位员工编号为新增模拟数据，用员工 id 与基础信息关联。
+David 用于模拟异常数据及 I 专题新增记录。资金流水、邮箱和五位员工编号为模拟数据，通过 id 与员工基本信息关联。
 
 | id | name | dept | salary | hire_date | checkin_at | bonus_rate |
 |----+------+------+--------+-----------+------------+------------|
@@ -31,7 +29,7 @@ David 是 TRY_CAST 章节中用于演示异常数据的记录；共享样本中�
 | demo_dirty | 每条导入原始记录一行 | 4 | 文本、日期与异常清洗 |
 | demo_nested | 每名员工一行 | 3 | LIST、MAP、STRUCT、JSON |
 
-先执行以下 SQL，建立五个临时视图。后续查询直接使用视图名称作为 FROM 的数据源，与直接查询 VALUES 构造的 Relation 含义一致；这样不必反复录入同一批数据。关闭连接后，这些视图不再存在。
+执行初始化 SQL 建立五个临时视图，之后查询可直接引用；关闭连接后视图失效。
 
 #+begin_src sql :exports code
 CREATE OR REPLACE TEMP VIEW demo_employees AS
@@ -80,7 +78,7 @@ JOIN (VALUES
 
 * 练习文件与运行方式
 
-在新的空目录中下载以下三个文件，保持文件名不变。先安装依赖，再运行 create_fixtures.py 生成 H 专题使用的 Excel、CSV 和 JSON 样本及 output 目录。examples.sql 包含共享初始化和全部案例；run.py 会为每个案例创建独立的内存连接及临时目录，执行结果断言。请勿在正式数据库中练习写入操作。
+*S02* · 在空目录下载以下三个文件，保留文件名。安装依赖后运行 create_fixtures.py，生成 H 专题输入文件及 output 目录。examples.sql 含初始化及全部案例；run.py 在独立内存连接和临时目录中执行结果断言。不要在正式数据库中运行写入示例。
 
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/examples.sql][下载全部 SQL]]
 
@@ -98,17 +96,19 @@ python run.py
 
 *实用专题索引*
 
-| 专题 | 知识点 |
-|------+--------|
-| [[wiki:8a84eb3c-c50b-454d-97e7-608b62581a12][Date & Time Functions · 日期与时间处理]] | 18 |
-| [[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][Text Functions · 文本处理与字符串清洗]] | 18 |
-| [[wiki:7df67520-fcac-4c02-8be1-4bbca571652f][Numeric Functions · 数值计算与精度处理]] | 13 |
-| [[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][Filtering & Comparison · 条件筛选与比较运算]] | 10 |
-| [[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][Advanced Aggregation · 进阶聚合与统计分析]] | 16 |
-| [[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][Advanced Window Functions · 进阶窗口函数与时序分析]] | 15 |
-| [[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][Nested Data Operations · 嵌套数据的访问与展开]] | 14 |
-| [[wiki:25d17348-5017-48c7-b48c-3af6e165f441][Data Import & Export · 数据导入与导出]] | 12 |
-| [[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][Data Manipulation · 数据写入、更新与维护]] | 10 |
+*S03* · 按案例编号查询对应专题。
+
+| 编号 | 专题 | 知识点 |
+|------+--------+--------|
+| A01–A18 | [[wiki:8a84eb3c-c50b-454d-97e7-608b62581a12][Date & Time Functions · 日期与时间处理]] | 18 |
+| B01–B18 | [[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][Text Functions · 文本处理与字符串清洗]] | 18 |
+| C01–C13 | [[wiki:7df67520-fcac-4c02-8be1-4bbca571652f][Numeric Functions · 数值计算与精度处理]] | 13 |
+| D01–D10 | [[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][Filtering & Comparison · 条件筛选与比较运算]] | 10 |
+| E01–E16 | [[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][Advanced Aggregation · 进阶聚合与统计分析]] | 16 |
+| F01–F15 | [[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][Advanced Window Functions · 进阶窗口函数与时序分析]] | 15 |
+| G01–G14 | [[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][Nested Data Operations · 嵌套数据的访问与展开]] | 14 |
+| H01–H12 | [[wiki:25d17348-5017-48c7-b48c-3af6e165f441][Data Import & Export · 数据导入与导出]] | 12 |
+| I01–I10 | [[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][Data Manipulation · 数据写入、更新与维护]] | 10 |
 
 九篇专题的 126 个案例均已在 DuckDB 1.4.3 中独立执行并通过结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。随机数、当前时间和近似统计按范围或语义核对。
 

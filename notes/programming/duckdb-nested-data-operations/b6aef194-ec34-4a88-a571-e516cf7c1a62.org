@@ -7,17 +7,15 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*嵌套数据的访问与展开*
+LIST 或 JSON 中的多个值可能保存在同一条记录内。根据输出需要，选择直接访问、内部计算或展开成多行。
 
-共享样本的薪资历史表是每名员工每月一条记录。如果历史工资被存进 LIST 字段，或者接口把员工信息放在 JSON 对象中，就不能直接照搬明细表的查询。需要先选择在原记录内部提取或计算，还是展开为多条记录后再统计。JSON 示例依赖 JSON 扩展，其安装与加载取决于本地 DuckDB 环境。
+先执行共享初始化；JSON 操作需要 JSON 扩展。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先执行共享初始化；JSON 操作需要 JSON 扩展。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 14 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 14 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * G01 · 访问列表元素
 
-列表内部元素按位置排列。LIST_EXTRACT 与方括号下标访问等价，索引从 1 开始；负数从末尾查找。取第一个和最后一个元素不需要把列表展开。
+LIST_EXTRACT 与方括号下标访问等价，索引从 1 开始；负数从末尾查找，无需展开列表。
 
 #+begin_src sql :exports code
 SELECT name,list_extract(salary_history,1) AS first_salary,salary_history[-1] AS latest_salary FROM demo_nested ORDER BY id;
@@ -67,7 +65,7 @@ SELECT name,list_sum(salary_history) AS total,list_avg(salary_history) AS averag
 
 * G06 · 将列表展开为多行
 
-如果需要统计列表内每笔薪资记录，而不只是计算每人的列表总额，可以使用 UNNEST。列表的每个元素成为一条输出记录，员工姓名随元素重复。空列表和 NULL 列表均不产生输出记录。
+UNNEST 将列表每个元素展开为一行，员工姓名随元素重复；空列表或 NULL 列表不产生记录。
 
 #+CAPTION: 列表展开及记录粒度（G06）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/g06-unnest.png]]
@@ -86,7 +84,7 @@ STRUCT 的字段名称及类型是结构定义的一部分。已知字段名时�
 SELECT name,struct_extract(employee_info,'dept') AS dept_extracted,employee_info.salary AS salary_extracted FROM demo_nested ORDER BY id;
 #+end_src
 
-预期结果：部门与工资恢复为原有三个员工值。缺少不存在的字段与 MAP 缺键的行为不同。
+预期结果：部门和工资与原有三名员工一致。
 
 * G08 · 获取 MAP 的键和值
 
@@ -133,7 +131,7 @@ WITH docs AS (SELECT name,to_json(employee_info) AS j FROM demo_nested) SELECT n
 
 * G12 · 将 JSON 转为结构化字段
 
-如果 JSON 的多个字段需要频繁参与分析，逐个提取再转换会重复写表达式。JSON_TRANSFORM（别名 FROM_JSON）允许用结构定义一次指定多个字段的名称与类型，返回可直接访问的 STRUCT 或 LIST。
+JSON_TRANSFORM（别名 FROM_JSON）按给定结构一次提取并转换多个字段，返回 STRUCT 或 LIST，避免逐字段重复转换。
 
 #+begin_src sql :exports code
 WITH docs AS (SELECT name,to_json(employee_info) AS j FROM demo_nested), typed AS (
@@ -170,7 +168,7 @@ SELECT name,list_filter(salary_history,lambda x: x>=6000) AS qualifying,list_tra
 
 * 本章归纳：嵌套字段不等于明细表
 
-如果只想计算每名员工的历史工资总额，LIST_SUM 能保留每名员工一行；如果要查看每笔历史记录，则用 UNNEST 展开。展开以后重新确认行数和业务键，再决定如何统计人数及金额。
+保留员工粒度的列表聚合见 G05；展开薪资明细见 G06；JSON 转结构见 G12。展开后按业务键核对记录数。
 
 * 官方参考
 

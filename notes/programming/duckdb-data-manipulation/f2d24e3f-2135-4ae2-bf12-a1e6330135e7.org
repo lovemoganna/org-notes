@@ -7,17 +7,15 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*数据写入、更新与维护*
+INSERT、UPDATE、DELETE 会修改表记录；本篇操作专用 demo_mut_* 临时表，不修改共享员工视图。
 
-导出报表与更新业务表是不同的操作。SELECT 返回查询结果，不修改输入数据；INSERT、UPDATE、DELETE 则会改变表中的记录。数据维护需要先确定匹配键、检查哪些行会受影响，并核对执行后的状态。本篇的实测案例均在独立内存连接中创建专用 demo_mut_* 临时表，不修改共享员工视图。
+每个案例均在新的内存连接中运行；先执行共享初始化，再执行该案例。不要在正式数据库中运行。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-每个案例均在新的内存连接中运行；先执行共享初始化，再执行该案例。不要在正式数据库中运行。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 10 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 10 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * I01 · 新增数据
 
-INSERT INTO VALUES 向已有表追加记录。显式写出目标列名，可以避免插入值与表列顺序不一致。本例先创建练习表，再追加工资未知的 David。
+INSERT INTO VALUES 追加记录；显式指定目标列可避免列顺序不一致。
 
 #+begin_src sql :exports code
 CREATE TEMP TABLE demo_mut_insert AS SELECT id,name,dept,salary FROM demo_employees;
@@ -72,7 +70,7 @@ DESCRIBE demo_mut_alter;
 
 * I05 · 处理唯一键冲突
 
-如果员工 id 已存在，应根据业务规则决定更新、跳过还是报错。INSERT ... ON CONFLICT 依赖主键或唯一约束来识别冲突，DO UPDATE 更新冲突记录，DO NOTHING 跳过冲突。姓名不适合作为未经验证的唯一键。
+INSERT ... ON CONFLICT 依赖主键或唯一约束识别冲突；DO UPDATE 更新，DO NOTHING 跳过。姓名不应作为未经验证的唯一键。
 
 #+begin_src sql :exports code
 CREATE TEMP TABLE demo_mut_upsert(id INTEGER PRIMARY KEY,name VARCHAR,dept VARCHAR,salary INTEGER);
@@ -86,7 +84,7 @@ SELECT * FROM demo_mut_upsert ORDER BY id;
 
 * I06 · 条件式合并更新
 
-当一批源记录中既有已存在员工，也有新员工时，可以使用 MERGE INTO 按匹配条件执行不同操作。MERGE 的匹配条件不必依赖主键，但源表和目标表的重复键仍可能产生歧义，因此执行前应先检查匹配基数。
+MERGE INTO 根据匹配条件更新或新增记录，不要求主键。执行前检查源表和目标表的重复键及匹配基数。
 
 #+begin_src sql :exports code
 CREATE TEMP TABLE demo_mut_merge AS SELECT id,name,dept,salary FROM demo_employees;
@@ -98,7 +96,7 @@ WHEN NOT MATCHED THEN INSERT (id,name,dept,salary) VALUES(s.id,s.name,s.dept,s.s
 SELECT * FROM demo_mut_merge ORDER BY id;
 #+end_src
 
-预期结果：Alice 工资为 5300，David 新增，最终 4 行。要求支持 MERGE INTO 的 DuckDB 版本；不应降级为未经验证的多次写操作。
+预期结果：Alice 工资 5300，新增 David，最终 4 行；需使用支持 MERGE INTO 的 DuckDB 版本。
 
 * I07 · 追加历史快照
 
@@ -111,11 +109,11 @@ INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-11-30',salary+500 FROM demo_e
 SELECT id,snapshot_date,salary FROM demo_mut_snapshot ORDER BY id,snapshot_date;
 #+end_src
 
-预期结果：每名员工 2 条快照，共 6 行。11 月工资均增加 500 只是模拟，不是原案例事实。
+预期结果：每人 2 条快照，共 6 行；11 月工资增加 500 为模拟值。
 
 * I08 · 事务提交与回滚
 
-如果一组写入必须一起成功或一起撤销，应放入同一个事务。BEGIN 开始事务，ROLLBACK 撤销尚未提交的修改，COMMIT 确认修改。练习必须在同一连接执行，才能观察回滚和提交的差异。
+同一组写入必须全部成功或撤销时使用事务。BEGIN 开始，ROLLBACK 撤销未提交的修改，COMMIT 确认修改；在同一连接练习。
 
 #+CAPTION: 事务回滚与提交（I08）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/i08-transaction.png]]
@@ -171,7 +169,7 @@ DROP TABLE demo_mut_drop;
 
 * 本章归纳：写入前后都需要验收
 
-先核对匹配键与目标记录，再执行写入或事务，最后确认受影响的行及未受影响的行。涉及持久化业务数据库时，应另行设计权限、备份与回滚方案。
+写入前核对匹配键和目标行；写入后检查目标行及未受影响行。持久化业务库还需权限、备份和回滚方案。
 
 * 官方参考
 

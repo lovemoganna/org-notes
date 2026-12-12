@@ -7,27 +7,25 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*数值计算与精度处理*
+示例使用工资、奖金比例及带正负方向的模拟资金流水。计算金额前确定精度和舍入规则。
 
-文本工资转换为数值后，就可以计算奖金、薪资差额或增长率。计算前先确定金额精度和舍入规则；计算后检查负数、零分母及浮点异常值。以下示例使用原工资与奖金比例，并通过模拟资金流水展示正负金额的处理。
+先建立共享员工与模拟流水临时视图。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先建立共享员工与模拟流水临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 13 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 13 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * C01 · 四则运算
 
-SELECT 中可以直接构造计算表达式。金额计算保留合理精度；DECIMAL 的除法仍返回近似浮点结果。
+SELECT 可直接计算表达式；DECIMAL 除法仍返回近似浮点结果。
 
 #+begin_src sql :exports code
 SELECT name, salary, salary+500 AS increased, salary-500 AS reduced, salary*bonus_rate AS bonus, salary/2 AS half_salary FROM demo_employees ORDER BY id;
 #+end_src
 
-预期结果：Alice 对应 5500、4500、500、2500；Bob 奖金 1050，Charlie 奖金 720。
+预期结果：Alice 加 500 后为 5500，减 500 后为 4500，奖金 500，半薪 2500；Bob 奖金 1050，Charlie 奖金 720。
 
 * C02 · 四舍五入与银行家舍入
 
-ROUND 将数值舍入到指定小数位，ROUND_EVEN 在恰好位于中间值时选取末位为偶数的结果。例如 2.5 保留整数位时，普通舍入得到 3，银行家舍入得到 2。工资结算应按规定选择舍入方式。
+ROUND 舍入到指定小数位；ROUND_EVEN 在中间值选取末位为偶数的结果。工资结算按规定选择舍入方式。
 
 #+CAPTION: 不同舍入及截断规则（C02 至 C04）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/c-numeric-round.png]]
@@ -110,7 +108,7 @@ SELECT name, ln(salary) AS natural_log, log10(salary) AS base10_log FROM demo_em
 
 * C10 · 同一行多个值的最大最小值
 
-GREATEST 与 LEAST 在当前行的多个表达式之间取最大值或最小值。例如将每名员工的工资与目标工资比较。MAX 与 MIN 通常用于对一组记录聚合，不能用来替代这种逐行比较。
+GREATEST、LEAST 比较同一行的多个值；MAX、MIN 聚合一组记录。
 
 #+begin_src sql :exports code
 SELECT name, greatest(salary,6000) AS at_least_target, least(salary,6000) AS at_most_target FROM demo_employees ORDER BY id;
@@ -130,7 +128,7 @@ SELECT id, name, random() AS random_score FROM demo_employees ORDER BY id;
 
 * C12 · 安全除法
 
-计算增长率时，分母为零表示比率没有定义。使用 NULLIF 将零分母转为 NULL，让查询保留该记录而不生成无意义的无穷大。后续统计比率时需要核对这些缺失值。
+分母为零时增长率未定义；用 NULLIF 将零转换为 NULL，再核对缺失比率，不将其视为零增长。
 
 #+CAPTION: 零分母的安全处理（C12）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/c12-safe-division.png]]
@@ -153,7 +151,7 @@ SELECT x, isinf(x) AS infinite, isnan(x) AS not_a_number, isfinite(x) AS finite 
 
 * 本章归纳：明确数值精度和异常
 
-工资结算使用符合业务精度的 DECIMAL 及明确的舍入规则；近似统计可用 DOUBLE。计算增长率时先处理零分母，计算净变动时保留金额正负方向。
+金额结算用符合业务精度的 DECIMAL，近似统计可用 DOUBLE；舍入规则见 C02，零分母见 C12，金额方向见 C05、C07。
 
 * 官方参考
 

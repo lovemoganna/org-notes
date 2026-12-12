@@ -7,17 +7,15 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*进阶聚合与统计分析*
+历史薪资表每名员工每月一行，9 条记录对应 3 人。汇总前确定结果按员工、部门还是月份组织。
 
-筛选确定了参与统计的记录，聚合决定如何把这些记录汇总成指标。工资历史表每名员工每月一行，因此九条记录只对应三个人。人数、平均工资、分布和部门小计需要不同的计算口径；先确定输出应按员工、部门还是月份组织，再选择函数。
+先建立共享员工与历史薪资临时视图。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先建立共享员工与历史薪资临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 16 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 16 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * E01 · 去重计数
 
-同一员工可能在薪资历史表中出现多次。COUNT(*) 统计记录总数，COUNT(DISTINCT id) 统计不同且非空的员工编号。比较两项结果可以确认报表统计的是事件数还是人数。
+COUNT(*) 统计行数，COUNT(DISTINCT id) 统计不同且非空的员工编号。
 
 #+CAPTION: 记录数与员工数的区别（E01、E12）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e01-aggregation-grain.png]]
@@ -30,7 +28,7 @@ SELECT count(*) AS records, count(DISTINCT id) AS employees FROM demo_salary_his
 
 * E02 · 加权平均
 
-三名员工的奖金比例不同，工资金额也不同。简单平均让每名员工具有相同权重；以工资作为权重时，WEIGHTED_AVG 计算总奖金除以总工资。两者分别回答“平均员工奖金率是多少”和“总体工资中奖金占多少”。
+AVG 给每名员工相同权重；以工资加权的 WEIGHTED_AVG 计算总奖金除以总工资，表示总体奖金支出比例。
 
 #+begin_src sql :exports code
 SELECT weighted_avg(bonus_rate,salary) AS weighted_rate, avg(bonus_rate) AS simple_rate FROM demo_employees;
@@ -70,7 +68,7 @@ SELECT stddev_pop(salary) AS pop_sd, stddev_samp(salary) AS sample_sd, var_pop(s
 
 * E06 · 分位数
 
-分位数用于说明数据在排序后所处的位置。QUANTILE_CONT 可以在相邻观察值之间插值，QUANTILE_DISC 返回原样本中的一个值。比较两种结果时，要同时考虑样本数量及分位数的业务用途。
+QUANTILE_CONT 可在相邻观察值之间插值；QUANTILE_DISC 返回样本中的一个值。选择时考虑样本数量及统计用途。
 
 #+CAPTION: 连续与离散分位数（E06）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e06-quantiles.png]]
@@ -109,7 +107,7 @@ SELECT quantile_cont(salary,0.9) AS exact_p90, approx_quantile(salary,0.9) AS ap
 
 * E09 · 极值对应的记录
 
-MAX(salary) 能给出最高工资，却不能同时保证返回对应的员工姓名。ARG_MAX(name, salary) 根据工资寻找相应姓名，ARG_MIN 执行相反的查询。
+MAX(salary) 返回最高工资；ARG_MAX(name, salary) 返回相应姓名，ARG_MIN 返回最低工资对应的姓名。
 
 #+begin_src sql :exports code
 SELECT arg_max(name,salary) AS highest_paid, arg_min(name,salary) AS lowest_paid FROM demo_employees;
@@ -149,7 +147,7 @@ SELECT dept,count(*) AS n,sum(salary) AS total_salary FROM demo_employees GROUP 
 
 * E13 · 多种汇总口径
 
-报表通常既要部门小计，也要全公司总计。GROUPING SETS 可以在一次查询中分别按部门分组和计算不分组的总额。汇总行中的 NULL 可能只是占位符，GROUPING_ID 用于区分它与原数据中的缺失值。
+GROUPING SETS 可在一次查询中分别计算部门小计和全公司总计。汇总行的 NULL 可能是占位符，用 GROUPING_ID 与原数据缺失值区分。
 
 #+CAPTION: 多级小计及总计（E13 至 E15）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e15-grouping.png]]
@@ -192,7 +190,7 @@ SELECT corr(salary,bonus_rate) AS r, covar_pop(salary,bonus_rate) AS covariance 
 
 * 本章归纳：记录数、人数、分布和汇总口径
 
-统计人数时按员工键去重，统计薪资记录时按事实表行数计算。平均值的权重取决于报表要回答的问题；分位数描述分布位置。小计和总计可能与明细汇总同时出现，后续再求和前必须区分各层级，避免重复计入。
+人数见 E01，加权平均见 E02，分位数见 E06。小计和总计可能与明细同时出现，再求和前按 GROUPING_ID 区分层级，避免重复计入。
 
 * 官方参考
 

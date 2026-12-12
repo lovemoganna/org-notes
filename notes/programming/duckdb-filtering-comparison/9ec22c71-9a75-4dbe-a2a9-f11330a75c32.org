@@ -7,13 +7,11 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*条件筛选与比较运算*
+WHERE 按业务条件保留记录；编写条件时明确边界值、NULL 和运算优先级。
 
-清洗并计算出字段后，通常需要按业务条件保留特定记录。例如选出工资达标的员工、排除指定名单或查找有异常流水的人。写 WHERE 时不仅要确定条件，还要判断边界值及 NULL 是否应保留。
+先执行共享初始化，再运行筛选示例。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先执行共享初始化，再运行筛选示例。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 10 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 10 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 #+CAPTION: 区间、名单及 NULL 筛选对照（D03、D04、D09）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/d-filtering.png]]
@@ -36,7 +34,7 @@ SELECT name, salary, salary=6000 AS equal_target, salary<>6000 AS not_equal, sal
 
 * D02 · 多条件逻辑组合
 
-AND 要求两个条件都成立，OR 只要求其中至少一个成立，NOT 对条件取反。示例保留工资达标的 Sales 员工，或者不属于 Sales 的员工；两种条件之间使用 OR。
+AND 要求全部条件成立，OR 要求至少一个成立，NOT 取反。示例保留达标的 Sales 员工及非 Sales 员工。
 
 #+begin_src sql :exports code
 SELECT * FROM demo_employees WHERE (dept='Sales' AND salary>=6000) OR NOT (dept='Sales') ORDER BY id;
@@ -96,7 +94,7 @@ SELECT old_salary,new_salary, old_salary IS DISTINCT FROM new_salary AS changed 
 
 * D08 · 子查询存在性判断
 
-如果只需要判断员工是否存在某类资金事件，不必 JOIN 出所有匹配明细。EXISTS 在至少存在一条匹配记录时返回 TRUE，不会因多条匹配记录而重复员工。NOT EXISTS 用于检查不存在的情况。
+EXISTS 判断子查询是否有匹配记录，不会因多条匹配而重复员工；NOT EXISTS 判断不存在。
 
 #+begin_src sql :exports code
 SELECT e.name FROM demo_employees e WHERE EXISTS (SELECT 1 FROM demo_events v WHERE v.id=e.id AND v.change_amount<0) ORDER BY e.id;
@@ -116,7 +114,7 @@ SELECT id, id NOT IN (2,NULL) AS not_in, NOT EXISTS (SELECT 1 FROM (VALUES (2),(
 
 * D10 · 条件优先级与括号
 
-AND 的计算优先级高于 OR。如果要求所有结果都属于 Sales 部门，即使某名员工符合另一个条件也不能绕过部门限制，应将可替代条件放进括号内。下面比较有括号和无括号时的差异。
+AND 优先于 OR。要求所有结果都属于 Sales 时，将可替代条件放进括号，避免 OR 绕过部门条件。
 
 #+begin_src sql :exports code
 SELECT name, dept='Sales' AND (salary>=6000 OR id=2) AS intended, dept='Sales' AND salary>=6000 OR id=2 AS unparenthesized FROM demo_employees ORDER BY id;
@@ -126,7 +124,7 @@ SELECT name, dept='Sales' AND (salary>=6000 OR id=2) AS intended, dept='Sales' A
 
 * 本章归纳：筛选逻辑与业务边界
 
-WHERE 只保留 TRUE。时间范围通常采用左闭右开；集合排除时检查 NULL；复杂条件明确括号。验证应包含命中、不命中、边界及缺失值。
+验证筛选时至少测试命中、不命中、区间边界及 NULL；时间范围见 D03，名单空值见 D09，括号见 D10。
 
 * 官方参考
 

@@ -7,13 +7,11 @@
 #+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
 #+WIKI_STATUS: published
 
-*文本处理与字符串清洗*
+使用 demo_dirty 中带空格的姓名、含前导零的员工编号及邮箱练习提取和清洗。保留原始字段，以便核对转换结果。
 
-导入文本时，先区分需要提取的信息和需要清除的无效字符。导入的姓名可能带空格，员工编号可能含前导零，邮箱则包含用户名和域名。本章使用 demo_dirty 的原始文本，先提取和识别其中的信息，再生成清洗后的字段。保留原值，便于检查转换是否损坏了业务信息。
+先建立共享员工与待清洗记录临时视图。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-先建立共享员工与待清洗记录临时视图。 具体操作见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
-
-本篇 18 个案例已在 DuckDB 1.4.3 独立执行并通过结果断言；固定样本按预期结果核对，动态输出按实际运行值核对。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+本篇 18 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 #+CAPTION: 文本提取、清洗及补零对照（B05、B09、B14、B16）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/b-text-cleaning.png]]
@@ -60,7 +58,7 @@ SELECT name, length(name) AS n FROM demo_employees ORDER BY id;
 
 * B05 · 清除首尾空格
 
-导入的姓名可能在两端带空格。TRIM 去掉两端的空格，LTRIM 只处理左端，RTRIM 只处理右端。清洗后仍应保留原始文本；姓名内部的空格可能具有实际含义。
+TRIM 去掉两端空格，LTRIM 只处理左端，RTRIM 只处理右端。姓名内部空格可能有业务含义，应保留原始文本。
 
 #+begin_src sql :exports code
 SELECT raw_name, trim(raw_name) AS clean_name, ltrim(raw_name) AS left_clean, rtrim(raw_name) AS right_clean FROM demo_dirty WHERE id=1;
@@ -96,11 +94,11 @@ CONCAT 直接拼接多个值，CONCAT_WS 在各值之间插入指定分隔符，
 SELECT name, concat(name, ' (',dept,')') AS label, concat_ws('-',dept,name) AS key_text, name || ':' || dept AS detail FROM demo_employees ORDER BY id;
 #+end_src
 
-预期结果：Alice (Sales)、Sales-Alice、Alice:Sales。拼接键需防止分隔符碰撞。
+预期结果：Alice (Sales)、Sales-Alice、Alice:Sales。
 
 * B09 · 按分隔符取出一段
 
-邮箱由 @ 分隔为用户名和域名。SPLIT_PART 接收原始文本、分隔符和段号，段号从 1 开始。如果只需要其中一段，不必先生成列表；需要保留所有分段时使用下一节的 STRING_SPLIT。
+SPLIT_PART 接收文本、分隔符和从 1 开始的段号，例如从邮箱提取用户名或域名。需要所有分段时使用 B10 的 STRING_SPLIT。
 
 #+begin_src sql :exports code
 SELECT id, split_part(email,'@',1) AS local_name, split_part(email,'@',2) AS domain FROM demo_dirty ORDER BY id;
@@ -170,7 +168,7 @@ SELECT id, regexp_matches(employee_code,'[0-9]+') AS contains_digits, regexp_ful
 
 * B16 · 正则提取
 
-如果只需要匹配文本中的某一部分，可以通过正则表达式的捕获组提取。REGEXP_EXTRACT 的第三个参数指定捕获组编号；没有匹配时返回空字符串，输入本身为 NULL 时返回 NULL。这两种情况需要分别检查。
+REGEXP_EXTRACT 的第三个参数指定捕获组编号。未匹配返回空字符串，输入为 NULL 则返回 NULL。
 
 #+begin_src sql :exports code
 SELECT id, regexp_extract(email,'^([^@]+)@',1) AS local_name FROM demo_dirty ORDER BY id;
@@ -190,7 +188,7 @@ SELECT id, raw_name, regexp_replace(raw_name,'[[:space:]]+','','g') AS compact_n
 
 * B18 · 模糊匹配与相似度
 
-如果两份表中的员工姓名写法略有差异，可以用 LEVENSHTEIN 计算编辑距离，用 JARO_WINKLER_SIMILARITY 衡量字符串相似程度。距离越小或相似度越高，越适合作为待核查候选；不能仅据此认定两个员工编号属于同一个人。
+LEVENSHTEIN 计算编辑距离，JARO_WINKLER_SIMILARITY 计算字符串相似度。可据此筛选待核查的同名候选，但不能仅凭相似度认定同一人。
 
 #+begin_src sql :exports code
 SELECT name, levenshtein(name,'Alic') AS edits, jaro_winkler_similarity(name,'Alic') AS similarity FROM demo_employees ORDER BY similarity DESC, id;
@@ -200,7 +198,7 @@ SELECT name, levenshtein(name,'Alic') AS edits, jaro_winkler_similarity(name,'Al
 
 * 本章归纳：保留原值再清洗
 
-已知字符位置时使用 LEFT、RIGHT 或 SUBSTRING；位置不固定但有分隔符时使用 SPLIT_PART；必须识别变化的文本模式时再使用正则。清洗结果和原始值应同时保留，尤其是用于关联匹配的员工编号。
+固定位置截取见 B01–B03；按分隔符拆分见 B09–B10；可变模式匹配见 B15–B17；编号补零见 B14。清洗结果与原始值分别保存。
 
 * 官方参考
 
