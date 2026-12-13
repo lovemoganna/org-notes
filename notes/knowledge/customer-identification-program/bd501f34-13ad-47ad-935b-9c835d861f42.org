@@ -7,6 +7,9 @@
 #+INGEST_ID: 296d5836-57cb-4fa3-ae42-bba770682362
 #+WIKI_STATUS: published
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt CIP 客户身份识别、证据核查及审核
+[[file:../../../note-assets/bd501f34-13ad-47ad-935b-9c835d861f42/cip-cover.png]]
+
 美国银行 CIP 的目标是依据可靠证据合理确认客户的真实身份（Reasonable Belief）。身份真实不代表资金合法。
 
 | 要解决的问题 | 查阅章节 |
@@ -135,7 +138,7 @@ PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身
 
 案例：Marie 的护照已过期且无驾驶执照。按银行政策，采用近期水电费账单、银行对账单与独立数据库比对；证据足以合理确认身份时才继续办理。
 
-〔补〕依据 [[https://www.ecfr.gov/current/title-31/section-1020.220][31 CFR 1020.220(a)(2)(iii)]]，银行须在书面程序中明确：何时拒绝开户、核实期间允许账户使用的条件、核实最终失败后何时关闭账户，以及何时按适用规定提交 SAR（Suspicious Activity Report，可疑活动报告）。并非所有核实失败都自动触发 SAR；报告判断见 [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与报告条件]]。
+〔补〕依据 [[https://www.ecfr.gov/current/title-31/section-1020.220][31 CFR 1020.220(a)(2)(iii)]]，银行须在书面程序中明确：何时拒绝开户、核实期间允许账户使用的条件、核实最终失败后何时关闭账户，以及何时按适用规定提交 SAR（Suspicious Activity Report，可疑活动报告）。报告判断见 [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与报告条件]]。
 
 * Case Studies — 案例演练
 :PROPERTIES:
@@ -143,6 +146,9 @@ PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身
 :END:
 
 ** 地址差异：Alex Chen
+:PROPERTIES:
+:CUSTOM_ID: cip-address-case
+:END:
 
 事实：线上新开户申请，政府签发证件清晰，证件地址与申报居住地址位于不同城市，其他信息一致。没有证据证明欺诈。
 
