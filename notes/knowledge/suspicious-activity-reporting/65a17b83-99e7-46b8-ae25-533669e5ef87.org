@@ -10,7 +10,7 @@
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 可疑交易调查与 FinCEN Form 111 申报
 [[file:../../../note-assets/65a17b83-99e7-46b8-ae25-533669e5ef87/sar-cover.png]]
 
-STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估及报告可疑交易的合规机制。美国 BSA 体系的正式报告名称为 SAR（Suspicious Activity Report，可疑活动报告），使用 FinCEN Form 111。申报不要求证明犯罪成立。
+STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估及报告可疑交易的合规机制。美国 BSA 体系的正式报告名称为 SAR（Suspicious Activity Report，可疑活动报告），使用 FinCEN Form 111。它可以覆盖已完成或尝试进行的交易，并不要求证明犯罪已经成立。
 
 * Suspicion Threshold — 合理怀疑
 
@@ -29,7 +29,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 | Context（业务背景） | 是否符合客户正常行为与业务目的？ | 客户画像、历史活动、业务性质、解释及凭证 |
 | Indicators（风险指标） | 哪些事实支持可疑假设？ | 身份、行为、交易异常及关联关系 |
 
-根据实际行动区分普通咨询与尝试交易；未完成的交易仍可能触发 SAR。身份差异与授权核实见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][CIP：客户身份识别]]；名单告警的证据核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]]；政治身份与强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
+区分事实、待验证假设和最终判断。尝试交易并不因未完成而自动排除 SAR；普通业务咨询与尝试交易的界限应依据客户实际行动及具体事实，而不能仅凭问询内容推定交易已发生。身份差异与授权核实见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][CIP：客户身份识别]]；名单告警的证据核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]]；政治身份与强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
 
 * Bank and MSB Reporting — 银行与货币服务企业申报要求〔补〕
 
