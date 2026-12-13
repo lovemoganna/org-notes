@@ -12,11 +12,12 @@
 
 名单筛查识别客户、受益所有人或交易对手与风险名单的关联。AML 基础见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]。确认身份后，制裁财产及报告义务见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]；政治身份及强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
 
-课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。
-
 * Screening Lifecycle（筛查生命周期）
+:PROPERTIES:
+:CUSTOM_ID: screening-lifecycle
+:END:
 
-筛查对象包括客户、受益所有人及适用交易对手。常见触发点为开户、名单更新、客户身份或权属变化、交易执行前及定期重筛。具体覆盖范围和频率由适用法规与机构风险评估决定。
+常见触发点为开户、名单更新、客户身份或权属变化、交易执行前及定期重筛。具体覆盖范围和频率由适用法规与机构风险评估决定。
 
 | 名单类别 | 确认匹配后的判断 |
 |----------+------------------|
@@ -26,6 +27,9 @@
 | Internal watchlist | 核实命中依据、适用内部政策与处置权限 |
 
 * 如何判断名单告警并选择处置动作？
+:PROPERTIES:
+:CUSTOM_ID: screening-decision
+:END:
 
 Name Screening 生成疑似匹配，Identity Verification 核实主体身份。匹配分数不是身份一致的概率。
 
@@ -38,25 +42,37 @@ Name Screening 生成疑似匹配，Identity Verification 核实主体身份。�
 〔补〕核查姓名、别名、出生日期、国籍、地址、证件号码，法人还需核对注册号码、主体类型与所有权。地址和国籍可能变化，名单条目可能存在多个出生日期或缺失字段。不能机械地凭字段数量确认或排除匹配，也不要求所有标识符完全一致。OFAC 名单搜索 100 分表示姓名精确匹配，而非身份确认。法人还须核查间接持股及多个被封锁主体的合计所有权，不能因法人本身未列名就排除制裁；具体 50 Percent Rule 见制裁专题。
 
 ** 告警核查步骤
+:PROPERTIES:
+:CUSTOM_ID: screening-decision-01
+:END:
 
 1. 确认名单来源、制裁项目及主体类型。
 2. 对照完整名单条目与可靠的 KYC/KYB 资料，区分匹配、矛盾和缺失证据；出生日期不符时核对名单是否有多个日期、证件是否可信。
 3. 证据足以排除则关闭，无法确认或排除则补查或升级；确认匹配则判断适用义务。
 4. 记录排除或确认依据、审核人、名单版本及处置决定；名单或客户关键资料变化时重新评估，不将姓名永久白名单化。
 
-存在法定冻结义务时，立即冻结并留存证据、履行通知及报告义务；通知和记录可并行，不得延误冻结。具体见制裁专题。
+存在法定冻结义务时立即冻结，通知和记录可并行；可疑活动报告另按 [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与申报条件]] 判断。
 
 * 案例实战：临界告警（Borderline Alert）
+:PROPERTIES:
+:CUSTOM_ID: screening-case
+:END:
 
 临近下班收到制裁近似匹配告警：姓名相似、出生日期相差十年，核查后证据仍不足以确认或排除。时间压力是案件交接条件，不是身份判断证据。
 
 ** 调查判断与交接
+:PROPERTIES:
+:CUSTOM_ID: screening-case-01
+:END:
 
 1. 核对完整名单条目与客户证件，核实名单是否列有其他出生日期，或客户资料是否有误。
 2. 现有证据不足以排除身份匹配，升级复审；临近下班不能作为关闭告警的依据。
 3. 交接时明确已核查的证据和待解决疑点，避免重复调查。
 
 ** 案件记录范例
+:PROPERTIES:
+:CUSTOM_ID: screening-case-02
+:END:
 
 #+begin_quote
 The screening alert identified a similar name but a ten-year discrepancy in the date of birth. As the available evidence was insufficient to confirm or rule out the sanctions match, the case was escalated for further review to ensure an evidence-based decision.
@@ -67,6 +83,9 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 交接记录：案件编号、名单来源及版本、核查时间、原始证据、未解决疑点、下一步、责任人、交易状态、适用时限。若交易待处理，根据法律和授权政策判断是否暂缓；升级本身不等于确认制裁或法定冻结。
 
 * 交易所策略：筛查、决策和执行如何独立建模〔补〕
+:PROPERTIES:
+:CUSTOM_ID: screening-strategy
+:END:
 
 | 数据对象 | 示例字段 | 用途 |
 |----------+----------+------|
@@ -80,13 +99,19 @@ The screening alert identified a similar name but a ten-year discrepancy in the 
 以 =screening_event_id= 关联告警、身份复审、法律决定及执行记录，保留历史版本。同一客户可对应多个名单条目。
 
 ** 策略效果验证
+:PROPERTIES:
+:CUSTOM_ID: screening-strategy-01
+:END:
 
 调优前固定比较对象（客户与名单条目对）、名单版本、样本范围及标签标准。用独立标注样本计算召回率 TP/(TP+FN)、误报率 FP/(FP+TN)；若仅有已复核告警，则只能计算告警误报占比 FP/(TP+FP)，不能据此推断漏报率。处理时长按同口径分位数比较，未决案例单独统计；调低阈值后的告警增长要与召回变化同时检查。未确认匹配不得作为排除规则的训练标签。
-
 
 开户身份核实与名单筛查的监管边界，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
 
 * 参考资料
+:PROPERTIES:
+:CUSTOM_ID: screening-references
+:END:
 
+- [[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]
 - [[https://ofac.treasury.gov/faqs/topic/1591][OFAC：名单命中核查]]；[[https://ofac.treasury.gov/faqs/247][FAQ 247：姓名匹配分数]]。
 - [[https://ofac.treasury.gov/media/16331/download][OFAC：A Framework for OFAC Compliance Commitments]]。
