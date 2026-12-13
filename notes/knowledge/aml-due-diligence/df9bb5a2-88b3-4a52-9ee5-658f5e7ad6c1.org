@@ -12,7 +12,18 @@
 
 AML 工作路径：建立客户画像 → 识别异常行为 → 调查 → 处置与报告。
 
+| 查询问题 | 章节 |
+|----------+------|
+| 谁负责 AML，如何治理？ | [[#aml-pillars][2 五大支柱]]、[[#aml-governance][3 职责与升级]] |
+| 如何建立客户画像和评级？ | [[#aml-kyc-cdd-edd][5 KYC/CDD/EDD]]、[[#aml-rating][8 风险评级]] |
+| 如何调查告警并留档？ | [[#aml-monitoring][9 持续监控]]、[[#aml-documentation][10 调查记录]] |
+| 何时申报？ | [[#aml-reports][11 SAR 与 CTR]] |
+| 如何迁移到交易所？ | [[#aml-exchange][12 交易所应用]]、[[#aml-case][13 Global Imports 案例]] |
+
 * AML 的目的与工作体系
+:PROPERTIES:
+:CUSTOM_ID: aml-purpose
+:END:
 
 AML（Anti-Money Laundering，反洗钱）是一套识别、防范、调查并依法报告可疑金融活动的制度和控制措施。洗钱（Money Laundering）是掩饰或隐瞒犯罪所得的来源、性质或归属，使资金看似合法的过程。
 
@@ -21,6 +32,9 @@ AML（Anti-Money Laundering，反洗钱）是一套识别、防范、调查并�
 BSA（Bank Secrecy Act，《银行保密法》）是美国反洗钱监管的重要法律基础。
 
 * BSA/AML Program 五大支柱
+:PROPERTIES:
+:CUSTOM_ID: aml-pillars
+:END:
 
 | 支柱 | 主要职责 | 可检查的执行证据 |
 |------+----------+------------------|
@@ -33,6 +47,9 @@ BSA（Bank Secrecy Act，《银行保密法》）是美国反洗钱监管的重�
 Written Policies & Procedures（书面政策和程序）是内部控制的组成部分。独立测试不必由外部机构完成，内部独立审计也可承担此职责；频率应依据风险及适用监管要求确定，并非所有银行都有统一固定周期。
 
 * AML Governance（治理与升级）
+:PROPERTIES:
+:CUSTOM_ID: aml-governance
+:END:
 
 | 角色 | 主要责任 |
 |------+----------|
@@ -44,6 +61,9 @@ Written Policies & Procedures（书面政策和程序）是内部控制的组成
 〔补〕独立测试人员不应审计自己的工作。美国银行职责依据 [[https://bsaaml.ffiec.gov/manual/ProgramStructures/01][FFIEC Management and Oversight]]；交易所按适用牌照和授权体系确定报告审批权。
 
 * Risk-Based Approach（风险为本方法）
+:PROPERTIES:
+:CUSTOM_ID: aml-rba
+:END:
 
 风险为本方法（RBA）根据风险暴露分配调查资源、控制强度与复核频率：风险较高的客户需要更深入的验证与监控；低风险客户仍需执行基础尽调和适用的持续监控，不能免除法定义务。
 
@@ -65,6 +85,9 @@ Written Policies & Procedures（书面政策和程序）是内部控制的组成
 评级不是固定身份标签。实际交易与客户画像出现显著偏差时，应重新评估风险及控制措施。
 
 * KYC、CDD 与 EDD 的区别
+:PROPERTIES:
+:CUSTOM_ID: aml-kyc-cdd-edd
+:END:
 
 身份真实不代表资金合法。
 
@@ -79,6 +102,9 @@ Written Policies & Procedures（书面政策和程序）是内部控制的组成
 KYC 是 CDD 的基础，EDD 是较高风险情形下强化 CDD 的措施，并非三个互不相干的审批阶段。
 
 * CDD：建立客户画像并持续验证
+:PROPERTIES:
+:CUSTOM_ID: aml-cdd
+:END:
 
 FATF 第 10 项建议要求的 CDD 措施：
 
@@ -92,6 +118,9 @@ FATF 第 10 项建议要求的 CDD 措施：
 CDD 不只是开户触发：新建业务关系、达到适用门槛的偶发交易、出现洗钱或恐怖融资疑点、既有身份资料真实性或充分性存疑时均应评估尽调义务。按 FATF 第 10 项建议，无法完成适用的必要 CDD 时，应按当地实施规则拒绝建立业务关系、拒绝执行交易，或终止既有关系，并考虑提交 STR；不能把材料未齐直接写成已证实洗钱。
 
 * EDD：风险较高时进一步查证
+:PROPERTIES:
+:CUSTOM_ID: aml-edd
+:END:
 
 高风险行业、异常资金流、无法解释的经济背景等因素可能触发强化尽调。PEP（政治公众人物）还应适用相应的专门要求。
 
@@ -104,6 +133,9 @@ CDD 不只是开户触发：新建业务关系、达到适用门槛的偶发交�
 PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
 
 * 客户风险评级（Customer Risk Rating）
+:PROPERTIES:
+:CUSTOM_ID: aml-rating
+:END:
 
 示例：金融机构为所有权结构复杂、开展国际业务的公司开户。
 
@@ -117,6 +149,9 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 评级记录至少保留风险因素、证据、规则版本、人工调整理由及复核触发条件；客户行为变化时重新评估。
 
 * Ongoing Monitoring（持续监控）与告警调查
+:PROPERTIES:
+:CUSTOM_ID: aml-monitoring
+:END:
 
 持续监控将实际交易与客户画像、风险评级、历史行为及预期用途进行比较，识别新出现的异常，并在需要时更新客户资料及控制措施。
 
@@ -138,6 +173,9 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 交易监控识别行为异常；名单筛查识别主体与名单的关联。身份核实、误报排除、升级及临界告警的审计记录，详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
 
 * AML Documentation（调查记录）
+:PROPERTIES:
+:CUSTOM_ID: aml-documentation
+:END:
 
 调查记录应使独立复核人员能够重建决策过程。
 
@@ -152,6 +190,9 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 | Action（处置） | 关闭、持续观察、升级或评估报告；由谁执行 |
 
 * SAR 与 CTR：报告的触发逻辑
+:PROPERTIES:
+:CUSTOM_ID: aml-reports
+:END:
 
 | 维度 | SAR（Suspicious Activity Report） | CTR（Currency Transaction Report） |
 |------+----------------------------------+------------------------------------|
@@ -167,9 +208,12 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 
 OFAC 冻结与拒绝交易报告不同于 FinCEN SAR、CTR，具体触发条件与报告期限见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]。
 
-报告实务分为两篇独立笔记：[[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]（现金归集、申报、更正及记录保存）；[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]（合理怀疑、银行与 MSB 的申报边界及保密）。
+报告实务：[[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]（现金归集、申报、更正及记录保存）；[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]（合理怀疑、银行与 MSB 的申报边界及保密）。
 
 * 在加密货币交易所如何应用〔补〕
+:PROPERTIES:
+:CUSTOM_ID: aml-exchange
+:END:
 
 | 环节 | 调查重点 | 可用证据示例 |
 |------+----------+--------------|
@@ -187,8 +231,14 @@ OFAC 冻结与拒绝交易报告不同于 FinCEN SAR、CTR，具体触发条件�
 RFI（Request for Information）是获取补充信息的手段，不等同于 EDD。链上风险标签、交易异常和 PEP 身份均不能单独证明洗钱。STR 的判断应依据适用的可疑标准，不必等待犯罪事实得到司法确认。
 
 * 案例实战：Global Imports LLC
+:PROPERTIES:
+:CUSTOM_ID: aml-case
+:END:
 
 ** 已知事实
+:PROPERTIES:
+:CUSTOM_ID: aml-case-01
+:END:
 
 Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；前 60 天账户活动很少，最近 30 天出现以下资金行为。
 
@@ -198,11 +248,14 @@ Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；
 | 现金存款（不同银行网点、连续五天） | 5 笔 | 10,000（每笔 2,000） |
 | 电汇出账至新第三方 Logistics Solutions Inc. | 1 笔 | 转出全部账户余额，绝对金额未提供 |
 
-已披露入账共 38,500 美元。账户余额是否等于该金额、确切出入金间隔、国家、资金来源及交易对手关系均未给出，不能计算实际资金停留时长或断言转出资金全部来自上述入账。
+已知入账共 38,500 美元；转出全部账户余额不等于转出 38,500 美元。缺少出入金间隔，不能计算资金停留时长；国家、资金来源及对手方关系须进一步核实。
 
 ** 风险识别与调查优先级
+:PROPERTIES:
+:CUSTOM_ID: aml-case-02
+:END:
 
-首先关注行为基线发生突然变化，且新出现的多来源入账最终汇往新第三方。这使账户呈现潜在资金中转（Pass-through）特征。洗钱分层（Layering）是待验证的风险假设，不是已经证实的案件性质。
+低活跃账户转为多来源入账并向新第三方转出全部余额，呈现潜在资金中转（Pass-through）特征。核查是否涉及洗钱分层（Layering），不能仅凭资金模式认定。
 
 | 优先级 | 风险线索 | 为什么关注 | 核验方向 |
 |--------+----------+------------+----------|
@@ -215,13 +268,18 @@ Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；
 保存交易明细，按上表核查客户画像及交易对手；重要疑点仍未排除时，升级合规负责人评估 SAR 及其他适用措施。
 
 ** 迁移到加密货币交易所
+:PROPERTIES:
+:CUSTOM_ID: aml-case-03
+:END:
 
 交易所调查优先核对充值提现与链上交易哈希、资金归属、交易成交及账户关联。区分平台内部划转与链上转账，避免把同一资金的多次流转重复计入涉案金额；快进快出也可能来自套利或流动性管理，须结合交易目的和风险暴露核实。
-
 
 美国银行客户身份核实的触发条件、证据要求及核实失败处置，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
 
 * 参考资料
+:PROPERTIES:
+:CUSTOM_ID: aml-references
+:END:
 
 - [[https://www.linkedin.com/posts/annies-kanikode_cdd-edd-aml-activity-7530900165940146177-I1R3][Annies Kanikode：KYC vs CDD vs EDD]]。原帖为银行开户场景的概念说明。
 - [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html][FATF Recommendations]]：第 10、12、15 项建议及相关解释性说明。
