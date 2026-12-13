@@ -1,0 +1,65 @@
+#+TITLE: Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑
+#+WIKI_ID: 65a17b83-99e7-46b8-ae25-533669e5ef87
+#+CATEGORY: AML
+#+FILETAGS: :AML:CFT:STR:SAR:MSB:FinCEN:
+#+DATE: 2026-12-12
+#+SOURCE: Coursera / SkillUp — Suspicious Transaction Reporting (STR) - US（Course Overview）；https://www.coursera.org/learn/suspicious-transaction-reporting-str-us/home/welcome；31 CFR 1020.320、1022.320
+#+INGEST_ID: a1f54723-cb65-4788-8f6f-f51467db7869
+#+WIKI_STATUS: published
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 可疑交易调查与 FinCEN Form 111 申报
+[[file:../../../note-assets/65a17b83-99e7-46b8-ae25-533669e5ef87/sar-cover.png]]
+
+STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估及报告可疑交易的合规机制。美国 BSA 体系的正式报告名称为 SAR（Suspicious Activity Report，可疑活动报告），使用 FinCEN Form 111。它可以覆盖已完成或尝试进行的交易，并不要求证明犯罪已经成立。
+
+本笔记覆盖美国 SAR 监管基础及调查判断框架。
+
+* Suspicion Threshold — 合理怀疑
+
+法定可疑判断采用 Knows, Suspects, or Has Reason to Suspect（知道、怀疑或有理由怀疑）。金融机构应根据可核实事实形成判断，而不是把单个告警或风险标签直接认定为违法证据。一般可疑类型包括：
+
+- 涉及犯罪所得，或意图隐瞒资金来源、性质、归属及控制关系。
+- 涉嫌规避 BSA 要求，例如为规避报告义务而拆分交易。
+- 缺乏明显商业或合法目的，或行为与客户预期不符，检查可用事实后仍无合理解释（按适用机构规则）。
+- 对适用 MSB，利用该机构协助犯罪活动也是法定可疑类型。
+
+* Facts, Context and Indicators — 调查判断框架
+
+| 维度 | 调查问题 | 可用证据 |
+|------+----------+----------|
+| Facts（客观事实） | 实际发生什么？ | 金额、时间、主体、资金流向及交易状态 |
+| Context（业务背景） | 是否符合客户正常行为与业务目的？ | 客户画像、历史活动、业务性质、解释及凭证 |
+| Indicators（风险指标） | 哪些事实支持可疑假设？ | 身份、行为、交易异常及关联关系 |
+
+区分事实、待验证假设和最终判断。尝试交易并不因未完成而自动排除 SAR；普通业务咨询与尝试交易的界限应依据客户实际行动及具体事实，而不能仅凭问询内容推定交易已发生。详见适用法规。
+
+* Bank and MSB Reporting — 银行与货币服务企业申报要求〔补〕
+
+| 项目 | Bank（银行） | MSB（货币服务企业） |
+|------+--------------+----------------------|
+| 一般可疑交易门槛 | 涉及或归集至少 5,000 美元 | 涉及或归集至少 2,000 美元 |
+| 交易状态 | 已完成或尝试进行 | 已完成或尝试进行 |
+| 申报起算 | 初次发现可能构成申报依据的事实 | 初次发现可能构成申报依据的事实 |
+| 申报期限 | 30 个自然日；初次发现时未识别嫌疑人的特定情形可延至最多 60 日 | 30 个自然日；无同等一般延期条款 |
+| 申报及保存 | Form 111；报告与支持材料保存五年 | Form 111；报告与支持材料保存五年 |
+| 保密 | 禁止违规披露 SAR 或揭示其存在的信息 | 同左 |
+
+金额门槛不是单独的可疑判断标准。银行监管规则还包括内部人员涉嫌犯罪滥用职权等不同申报条件；特定汇票或旅行支票发行机构依据清算记录识别的可疑交易适用至少 5,000 美元门槛。低于强制门槛也可以依法自愿申报。加密资产交易所是否属于美国 MSB，取决于实际业务、管辖范围与适用规定，不因平台名称直接确定。
+
+* Confidentiality — 保密及禁止泄密
+
+SAR 及会揭示其存在的信息受保密规则约束，不能向交易相关人违规披露（Tipping Off）。正常客户尽调或必要的事实核查不等于披露 SAR；沟通应遵循机构权限和政策，不向客户确认已提交或拟提交报告。合法监管或执法披露依适用规则执行。
+
+* Relationship to CTR — 与现金交易报告的关系
+
+CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活动报告标准。两者不能相互替代，可对同一活动同时适用。现金归集、报告更正和保存实务见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]；持续监控、客户背景分析和案件升级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]。
+
+* 参考资料
+
+- [[https://www.coursera.org/learn/suspicious-transaction-reporting-str-us/home/welcome][Coursera / SkillUp：Suspicious Transaction Reporting (STR) - US]]
+- [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]
+- [[https://www.ecfr.gov/current/title-31/section-1022.320][31 CFR 1022.320：MSB SAR]]
+- [[https://www.ecfr.gov/current/title-12/section-21.11][12 CFR 21.11：美国国民银行 SAR]]
+- [[https://www.fincen.gov/money-services-business-msb-suspicious-activity-reporting][FinCEN：MSB Suspicious Activity Reporting]]
+- [[https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04][FFIEC：Suspicious Activity Reporting]]
+- [[https://bsaefiling.fincen.gov/][BSA E-Filing System]]

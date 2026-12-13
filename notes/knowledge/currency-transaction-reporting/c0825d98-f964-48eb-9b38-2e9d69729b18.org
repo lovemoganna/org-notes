@@ -1,0 +1,123 @@
+#+TITLE: Currency Transaction Report (CTR)：美国现金交易报告与归集规则
+#+WIKI_ID: c0825d98-f964-48eb-9b38-2e9d69729b18
+#+CATEGORY: AML
+#+FILETAGS: :AML:BSA:CTR:FinCEN:Structuring:
+#+DATE: 2026-12-12
+#+SOURCE: Coursera / SkillUp — Currency Transaction Reports - US；https://www.coursera.org/learn/currency-transaction-reports-us/home/welcome；31 CFR 1010.306、1010.311—1010.314、1020.315
+#+INGEST_ID: a1f54723-cb65-4788-8f6f-f51467db7869
+#+WIKI_STATUS: published
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 现金交易与 FinCEN Form 112 申报
+[[file:../../../note-assets/c0825d98-f964-48eb-9b38-2e9d69729b18/ctr-cover.png]]
+
+美国银行 CTR（Currency Transaction Report，现金交易报告）是依据《银行保密法》（Bank Secrecy Act，BSA）向 FinCEN 报告符合条件的现金交易的机制。无须以怀疑犯罪为前提。适用范围为美国银行；其他机构的特殊规则须另行核对。
+
+| 要解决的问题 | 查阅章节 |
+|--------------+----------|
+| 哪些现金交易必须申报？ | [[#ctr-trigger][1 申报条件]] |
+| 多笔、跨网点、跨日如何计算？ | [[#ctr-aggregate][2 交易归集]] |
+| 拆分行为如何判断？ | [[#ctr-structuring][3 拆分交易]] |
+| 如何填报、更正及保存记录？ | [[#ctr-filing][4 身份核实与申报]]、[[#ctr-records][5 记录保存]] |
+
+* Reporting Threshold and Scope — 申报条件
+:PROPERTIES:
+:CUSTOM_ID: ctr-trigger
+:END:
+
+符合以下条件时，银行必须申报：实际发生现金收付；单笔或同一营业日适用归集规则的现金流入或流出金额 *超过 10,000 美元*；不适用法定申报豁免。恰好 10,000 美元不因金额本身触发 CTR。现金指流通并通常用作交换媒介的法定纸币和硬币，包括适用的外币。非现金工具不能仅凭金额触发银行 CTR。
+
+| 业务 | CTR 判断依据 |
+|------+--------------|
+| 现金存款、现金取款、外币现金兑换 | 涉及实际现金收付，按适用方向判断门槛 |
+| 现金购买汇票（Money Order）、其他票据 | 现金付款金额纳入判断 |
+| 现金兑付支票、ATM 现金取款、现金支付的电汇 | 只要实际涉及现金，就纳入判断 |
+| 支票存入账户、纯电汇、银行卡支付、账户间转账 | 本身不涉及现金，不因金额触发银行 CTR |
+| 12,000 美元支票存入，返还 200 美元现金 | 实际现金流出为 200 美元，不以支票面额判断 |
+
+例如：现金购买 11,000 美元汇票须申报；另一客户存入 15,000 美元支票不因该笔支票触发 CTR。以上均假定无适用豁免及其他需归集的交易。部分政府机构、符合规定的企业等可适用银行豁免规则，并非现金密集型企业一律豁免。依据 [[https://www.ecfr.gov/current/title-31/section-1010.311][31 CFR 1010.311]]、[[https://www.ecfr.gov/current/title-31/section-1020.315][1020.315]]。
+
+* Aggregation — 交易归集
+:PROPERTIES:
+:CUSTOM_ID: ctr-aggregate
+:END:
+
+当银行已知多笔现金交易由同一人或代表同一人进行时，同一营业日内的现金流入（Cash In）与现金流出（Cash Out）分别归集；任一方向超过门槛即按规则报告。银行所有美国境内网点纳入同一机构范围。夜间、周末和节假日收到的存款，按下一营业日处理。不是滚动 24 小时，也不能将不同营业日简单合计；现金流入与流出不得相互抵销。依据 [[https://www.ecfr.gov/current/title-31/section-1010.313][31 CFR 1010.313]]。
+
+** 归集案例
+
+以下为教学情境和计算结果，不是实际生产申报记录；假定已知主体关系且无适用豁免。
+
+| 交易事实 | 归集结果 | 申报判断 |
+|----------+----------+----------|
+| 同日现金存款 5,500 + 6,000 美元 | 11,500 | 申报全部 11,500 |
+| 同日现金存款 8,000 + 4,300 美元 | 12,300 | 申报全部 12,300 |
+| 同日现金存款 6,000 + 5,200 美元 | 11,200 | 申报全部 11,200 |
+| 同日不同网点现金存款 4,900 + 5,300 美元 | 10,200 | 跨网点归集申报 |
+| 同日三名员工各存 3,800 美元，代表同一企业 | 11,400 | 已知代办关系时归集申报 |
+| 第一营业日 7,500 + 4,500；第二营业日 8,000 | 第一天 12,000；第二天 8,000 | 仅第一天触发，不能按两日 20,000 申报 |
+
+** 归集规则的系统实现〔补〕
+
+| 数据维度 | 业务语义 |
+|----------+----------|
+| transaction_id | 底层现金交易唯一编号 |
+| conductor_id / on_behalf_of_id | 实际经办人及其所代表的主体 |
+| business_date | 交易所属营业日，不直接使用自然日时间戳 |
+| institution_id / branch_id | 机构范围与发生网点 |
+| transaction_type / cash_direction | 实际现金业务类别及流向 |
+| amount_usd / exemption_status | 美元等值金额及适用豁免状态 |
+
+归集至少按机构、主体、营业日和方向计算；当同一底层交易关联多个主体时，可分别判断其报告义务，但不得在同一汇总中重复计算该笔交易。上述为规则设计建议，不是已部署的系统字段或测试结果。
+
+* Structuring — 拆分交易与 SAR
+:PROPERTIES:
+:CUSTOM_ID: ctr-structuring
+:END:
+
+拆分交易（Structuring）涉及为规避报告或其他适用 BSA 要求而安排交易的目的。单笔低于门槛、频繁存款、多网点办理或跨日交易只是线索，不能单独证明规避意图。调查应结合客户职业或经营性质、历史现金活动、经办人与账户主体关系、资金来源、经济目的、解释及反证。
+
+| 教学情境 | CTR 判断 | 调查重点 |
+|----------+----------+----------|
+| 不同日多笔接近门槛的存款，合计 29,200 美元 | 跨日累计本身不触发同日归集 | 现金来源、行为偏差、是否有规避迹象 |
+| 同日三个网点合计 16,500 美元 | 同机构且已知主体关系时须申报 | 网点选择原因与客户历史 |
+| 三名员工跨两日合计 29,100 美元 | 按各营业日实际分布判断，不能只看两日合计 | 确认代办关系与各日金额 |
+
+CTR 与 SAR 分别判断；同一交易可以同时需要两种报告。FinCEN 2025-10-09 SAR FAQ 指出，接近 CTR 门槛的交易本身不足以构成必须提交 SAR 的依据。参见 [[https://bsaaml.ffiec.gov/manual/Appendices/08][FFIEC：Structuring]]、[[https://www.fincen.gov/resources/statutes-regulations/guidance/frequently-asked-questions-regarding-suspicious-activity][FinCEN：SAR FAQs]]、[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]。
+
+* Identification and Filing — 身份核实与申报
+:PROPERTIES:
+:CUSTOM_ID: ctr-filing
+:END:
+
+1. 识别并归集实际现金交易，核对原始流水、交易类型、营业日、网点及适用豁免。
+2. 在完成应报告交易前，核实实际经办人的姓名及地址；记录代办主体的身份、账户号码及适用的 SSN/TIN 等。将实际用于身份核实的证件类型、号码等具体信息填入报告，不能仅写“已知客户”。依据 [[https://www.ecfr.gov/current/title-31/section-1010.312][31 CFR 1010.312]]；开户身份核实另见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
+3. 填写 FinCEN Form 112：Part I 交易相关人员；Part II 交易日期、现金金额与类别；Part III 交易发生地点；Part IV 申报机构。内部应保存逐笔金额及时间用于核对，但表格不要求逐笔填写时间。多笔交易适用时标记 Multiple transactions；已知经办人的普通同日归集不应仅因存在多笔交易就选择特定的 Aggregated transactions 标记。
+4. 在交易发生后的 15 个自然日内，通过 [[https://bsaefiling.fincen.gov/][BSA E-Filing System]] 提交报告，并核对回执及 BSA ID。6 月 3 日发生应报告交易，截止日期为 6 月 18 日。
+5. 若已受理报告出现错误，选择 Correct/amend prior report，填写原报告 14 位 BSA ID（无法取得时按 FinCEN 指引填 14 个零），重新提交完整报告，取得新 BSA ID；内部记录变更原因。标准 CTR 表格没有独立的更正原因叙述字段。
+6. 首次提交被拒绝时，修正后仍按首次报告重报，法定期限不会自动延长。发现历史漏报及时补报；系统性或大量错误按具体情形联系 FinCEN 和监管机构。
+
+教学案例：Sarah Johnson 上午 9:15 存入 6,300 美元，下午 2:40 再存入 4,200 美元。两笔属于同一营业日，累计现金存款 10,500 美元。柜员核实身份、归集并保存底层记录，按实际情况填写完整 Form 112 的 Cash In 存款金额 10,500 美元。资金来源、用途调查按适用尽调及风险政策处理，不是每一份 CTR 的独立必填项。
+
+* Recordkeeping — 记录保存与审计
+:PROPERTIES:
+:CUSTOM_ID: ctr-records
+:END:
+
+| 记录 | 用途及保存要求 |
+|------+----------------|
+| 原始及更正后的 CTR 副本 | 各自从报告之日起至少保存五年 |
+| FinCEN 申报回执、BSA ID | 证明受理、关联申报时间及更正版本；与对应报告归档 |
+| 交易流水、柜员工作记录、账户对账单 | 复算归集金额及报告内容；按适用法规和机构政策保存 |
+| 客户身份核实记录 | 证明主体身份及核实依据；按适用法规保存 |
+| 更正记录 | 保留错误字段、变更前后信息、原因、操作人与时间 |
+
+并非所有支持材料均适用 CTR 副本的统一起算日，也不存在 CTR 普遍强制保存证件复印件的要求。BSA E-Filing System 不提供已申报历史报告正文的档案管理功能，机构必须自行保存报告副本。审计应能从申报报告反向追溯到原始交易、复算金额、确认主体关系并验证是否及时申报。依据 [[https://www.ecfr.gov/current/title-31/section-1010.306][31 CFR 1010.306]]、[[https://www.ecfr.gov/current/title-31/section-1010.430][1010.430]]。
+
+* 参考资料与相关笔记
+
+- [[https://www.coursera.org/learn/currency-transaction-reports-us/home/welcome][Coursera / SkillUp：Currency Transaction Reports - US]]
+- [[https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/05][FFIEC：Currency Transaction Reporting]]
+- [[https://www.fincen.gov/frequently-asked-questions-regarding-fincen-currency-transaction-report-ctr][FinCEN CTR FAQs]]：更正、回执及档案管理。
+- [[https://bsaefiling.fincen.gov/resources/XMLUserGuide_FinCENCTR.pdf][FinCEN Form 112 填报指南]]
+- [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]
+- [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]
