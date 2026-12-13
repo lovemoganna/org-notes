@@ -120,4 +120,3 @@ CTR 与 SAR 分别判断；同一交易可以同时需要两种报告。FinCEN 2
 - [[https://www.fincen.gov/frequently-asked-questions-regarding-fincen-currency-transaction-report-ctr][FinCEN CTR FAQs]]：更正、回执及档案管理。
 - [[https://bsaefiling.fincen.gov/resources/XMLUserGuide_FinCENCTR.pdf][FinCEN Form 112 填报指南]]
 - [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]
-- [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]
