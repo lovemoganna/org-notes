@@ -12,15 +12,22 @@
 
 PEP/HIO 是客户风险属性，不是制裁身份。身份类别、身份有效期和强化尽调状态应分别判断。基础尽调见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML 体系、客户尽调与交易监控]]；名单身份核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
 
-课程来源：[[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]。
-
 * PEP 与 HIO 的身份、关联和控制期限
+:PROPERTIES:
+:CUSTOM_ID: pep-identity
+:END:
 
 ** 主体定义
+:PROPERTIES:
+:CUSTOM_ID: pep-identity-01
+:END:
 
 PEP（Politically Exposed Person，政治公众人物）可能因公共权力及资源接触而面临较高贿赂、腐败或滥用公共资金风险；HIO（Head of an International Organization）指国际组织负责人。〔补〕加拿大 HIO 指条约设立的国际组织或该组织设立机构的负责人；FATF 的国际组织 PEP 范围还包括董事、副董事及其他承担相当高级职能的人员，不能混用定义。
 
 ** 身份有效期与法域差异
+:PROPERTIES:
+:CUSTOM_ID: pep-identity-02
+:END:
 
 加拿大的五年规则仅适用于本国 PEP 和 HIO 的身份期限，不适用于外国 PEP，也不是统一 EDD 期限。例：加拿大本国官员于 2022 年 1 月离任，身份期限至 2027 年 1 月；外国大使于 2021 年 3 月离任，仍属于外国 PEP。
 
@@ -33,6 +40,9 @@ PEP（Politically Exposed Person，政治公众人物）可能因公共权力及
 FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的高级管理层批准、采取合理措施核实资金与财富来源并强化持续监控；对本国及国际组织 PEP，在较高风险业务关系中实施相应措施。FATF 不设统一离任失效期，应评估残余影响力、原职务级别与政治关联。美国银行 CDD Rule 不普遍强制 PEP 筛查或所有 PEP 额外 EDD；特定私人银行账户涉及外国高级政治人物（SFPF）时另有强化审查要求。
 
 ** 家庭成员与密切关联人员
+:PROPERTIES:
+:CUSTOM_ID: pep-identity-03
+:END:
 
 | 关系 | 加拿大身份认定 |
 |------+----------------|
@@ -44,14 +54,20 @@ FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的
 加拿大法定家庭成员还包括父母、配偶或同居伴侣的父母、兄弟姐妹。外国 PEP 的家庭成员和密切关联人员按高风险管理；本国 PEP/HIO 的家庭成员和密切关联人员依据风险评估决定强化措施。对适用关系核查 SOF、SOW，取得规定的高级管理层批准并强化监控。
 
 ** EDD 风险复核与解除条件
+:PROPERTIES:
+:CUSTOM_ID: pep-identity-04
+:END:
 
 身份到期或关系变化只触发风险复核，不自动解除 EDD。
 
 1. 核实职务离任、关系变化及其证据。
 2. 评估残余影响力、关联人员、商业利益、SOF/SOW、实际交易及未解决疑点。
-3. 按适用法域和内部审批确定新评级、控制措施及下次复核时间。
+3. 按适用法域和内部审批确定新评级、控制措施及下次复核时间。发现可疑资金活动时，另按 [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与申报条件]] 评估报告义务，不因政治身份直接申报。
 
 * 何时检查 PEP 身份？
+:PROPERTIES:
+:CUSTOM_ID: pep-triggers
+:END:
 
 | 触发事件 | 对应阶段 | 目的 |
 |----------+----------+------|
@@ -61,11 +77,14 @@ FATF 第 12 项建议：对外国 PEP 客户或受益所有人，取得适用的
 
 加拿大适用账户类业务在开户、定期监控及发现达到合理怀疑程度的新事实时采取合理措施认定 PEP/HIO；部分业务另有特定交易触发要求。已经确认的终身身份无须反复认定，但客户风险、关系及资金活动仍须持续评估。美国银行按风险为本程序确定筛查和复核方式；名单更新可触发工程重筛。〔补〕商业 PEP 数据库只是身份线索，不能代替尽调：核对职务、任职时间、国家、本人或受益所有人身份及关联依据；未命中数据库并不能证明不存在 PEP 身份。参见 [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Peps-r12-r22.html][FATF PEP 指南]]。
 
-
 美国银行客户身份及受益所有人核实的基础流程，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
 
 * 参考资料
+:PROPERTIES:
+:CUSTOM_ID: pep-references
+:END:
 
+- [[https://www.coursera.org/learn/name-screening-reporting-obligations/home/welcome][Coursera — Name Screening and Reporting Obligations - US]]
 - [[https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html][FATF Recommendations]]：第 10、12、15 项建议及相关解释性说明。
 - [[https://www.fatf-gafi.org/en/publications/fatfrecommendations/documents/peps-r12-r22.html][FATF Guidance: Politically Exposed Persons]]：不同类型 PEP 的风险管理要求。
 - [[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/20][FFIEC：PEP 风险管理]]。
