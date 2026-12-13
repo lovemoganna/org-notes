@@ -10,18 +10,35 @@
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 可疑交易调查与 FinCEN Form 111 申报
 [[file:../../../note-assets/65a17b83-99e7-46b8-ae25-533669e5ef87/sar-cover.png]]
 
-STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估及报告可疑交易的合规机制。美国 BSA 体系的正式报告名称为 SAR（Suspicious Activity Report，可疑活动报告），使用 FinCEN Form 111。申报不要求证明犯罪成立。
+STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估及报告可疑交易的合规机制。美国 BSA（Bank Secrecy Act，银行保密法）体系的正式报告名称为 SAR（Suspicious Activity Report，可疑活动报告），使用 FinCEN（美国金融犯罪执法网络）Form 111。申报不要求证明犯罪成立。
+
+| 查询问题 | 章节 |
+|----------+------|
+| 异常与可疑如何区分？ | [[#sar-suspicion][1 合理怀疑]]、[[#sar-framework][2 调查框架]] |
+| 未遂交易、风险指标怎么判？ | [[#sar-transactions][3 交易分类]]、[[#sar-red-flags][4 风险指标]] |
+| 何时申报、如何留档？ | [[#sar-reporting][5 申报要求]]、[[#sar-workflow][6 调查与申报流程]] |
+| 如何与客户沟通？ | [[#sar-confidentiality][7 禁止泄密]] |
+| 如何区分 CTR 与 SAR？ | [[#sar-ctr][8 现金交易报告]] |
+| 如何演练与复习？ | [[#sar-cases][9 案例]]、[[#sar-quiz][10 综合练习]] |
 
 * Suspicion Threshold — 合理怀疑
+:PROPERTIES:
+:CUSTOM_ID: sar-suspicion
+:END:
 
-法定可疑判断采用 Knows, Suspects, or Has Reason to Suspect（知道、怀疑或有理由怀疑）。金融机构应根据可核实事实形成判断，而不是把单个告警或风险标签直接认定为违法证据。一般可疑类型包括：
+法定可疑判断采用 Knows, Suspects, or Has Reason to Suspect（知道、怀疑或有理由怀疑）。单个告警或风险标签不足以证明违法。一般可疑类型包括：
 
 - 涉及犯罪所得，或意图隐瞒资金来源、性质、归属及控制关系。
 - 涉嫌规避 BSA 要求，例如为规避报告义务而拆分交易。
 - 缺乏明显商业或合法目的，或行为与客户预期不符，检查可用事实后仍无合理解释（按适用机构规则）。
-- 对适用 MSB，利用该机构协助犯罪活动也是法定可疑类型。
+- 对适用 MSB（Money Services Business，货币服务企业），利用该机构协助犯罪活动也是法定可疑类型。
+
+异常活动（Unusual Activity）需要核查；达到合理怀疑且满足适用申报条件时提交 SAR。已知违法或需立即关注的情形按适用规则升级。执法机构提出问询或开展调查本身不证明客户犯罪，也不自动产生申报义务。
 
 * Facts, Context and Indicators — 调查判断框架
+:PROPERTIES:
+:CUSTOM_ID: sar-framework
+:END:
 
 | 维度 | 调查问题 | 可用证据 |
 |------+----------+----------|
@@ -29,9 +46,40 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 | Context（业务背景） | 是否符合客户正常行为与业务目的？ | 客户画像、历史活动、业务性质、解释及凭证 |
 | Indicators（风险指标） | 哪些事实支持可疑假设？ | 身份、行为、交易异常及关联关系 |
 
-根据实际行动区分普通咨询与尝试交易；未完成的交易仍可能触发 SAR。身份差异与授权核实见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][CIP：客户身份识别]]；名单告警的证据核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]]；政治身份与强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
+区分已核实事实、客户陈述和调查推断。身份差异与授权核实见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][CIP：客户身份识别]]；名单告警的证据核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]]；政治身份与强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
+
+* Transaction Classification — 交易行为分类
+:PROPERTIES:
+:CUSTOM_ID: sar-transactions
+:END:
+
+| 类型 | 判断标准 | 示例 |
+|------+----------+------|
+| Inquiry（咨询） | 尚未采取具体交易行动 | 询问汇款限额、费用或可接受证件 |
+| Attempted Transaction（未遂交易） | 已采取具体交易行动但未完成 | 填写汇款单后取消；提供收款人信息后在资金来源问询处停止；发起线上汇款后撤销 |
+| Completed Transaction（已完成交易） | 交易已完成 | 已入账的现金存款 |
+
+未完成的交易仍可能触发 SAR。询问如何规避验证可成为风险线索，但不能仅凭咨询认定已尝试交易。
+
+* Red Flags — 风险指标
+:PROPERTIES:
+:CUSTOM_ID: sar-red-flags
+:END:
+
+| 编号 | 类别 | 典型表现 | 核查要点 |
+|------+------+----------+----------|
+| RF01 | Customer Identity（身份） | 证件疑似篡改、出生日期或地址冲突、受益所有权不透明 | 核验可靠来源；身份真实性存疑时暂停办理 |
+| RF02 | Customer Behavior（行为） | 第三方代答或指挥、回避资金来源问询、施压绕过审核 | 核实客户自主意愿、真实目的及解释一致性 |
+| RF03 | Transaction Patterns（交易） | 反复接近现金申报门槛、交易量突增、循环资金流 | 核查历史基线、归集记录、实际用途与对手方关系 |
+| RF04 | MSB-Specific Signals（货币服务业） | 拒绝身份验证并愿付额外费用、无关第三方票据、大量破旧小额纸币 | 核实身份、资金来源、付款授权及票据用途 |
+| RF05 | Geographic / Counterparty Risk（地区与对手方） | 新增高风险地区或陌生供应商、缺乏商业关系 | 核查实际经营、合同、交易对手及资金流向 |
+
+客户紧张、证件差异、现金量增加均可能存在非犯罪解释。第三方指挥也可能意味着客户正在遭受诈骗。单纯支票兑现业务本身不属于美国联邦 MSB 强制 SAR 类别，仍须遵守其他适用法律与必要的验证要求，也可依法自愿报告。〔补〕见 [[https://www.ecfr.gov/current/title-31/section-1022.320][31 CFR 1022.320]] 与 [[https://bsaaml.ffiec.gov/manual/Appendices/07][FFIEC 风险指标]]。
 
 * Bank and MSB Reporting — 银行与货币服务企业申报要求〔补〕
+:PROPERTIES:
+:CUSTOM_ID: sar-reporting
+:END:
 
 | 项目 | Bank（银行） | MSB（货币服务企业） |
 |------+--------------+----------------------|
@@ -39,20 +87,139 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 | 交易状态 | 已完成或尝试进行 | 已完成或尝试进行 |
 | 申报起算 | 初次发现可能构成申报依据的事实 | 初次发现可能构成申报依据的事实 |
 | 申报期限 | 30 个自然日；初次发现时未识别嫌疑人的特定情形可延至最多 60 日 | 30 个自然日；无同等一般延期条款 |
-| 申报及保存 | Form 111；报告与支持材料保存五年 | Form 111；报告与支持材料保存五年 |
+| 申报及保存 | Form 111；自提交日起保存报告与支持材料五年 | Form 111；自提交日起保存报告与支持材料五年 |
 | 保密 | 禁止违规披露 SAR 或揭示其存在的信息 | 同左 |
 
 金额门槛不是单独的可疑判断标准。银行审慎监管规则还包括内部人员涉嫌犯罪滥用职权不限金额、可识别嫌疑人涉嫌犯罪累计至少 5,000 美元、无论能否识别嫌疑人涉嫌犯罪累计至少 25,000 美元等情形（例如 12 CFR 21.11）；特定汇票或旅行支票发行机构依据清算记录识别的可疑交易适用至少 5,000 美元门槛。低于强制门槛也可以依法自愿申报。加密资产交易所是否属于美国 MSB，取决于实际业务、管辖范围与适用规定，不因平台名称直接确定。
 
-* Confidentiality — 保密及禁止泄密
+* SAR Workflow — 调查与申报流程
+:PROPERTIES:
+:CUSTOM_ID: sar-workflow
+:END:
 
-SAR 及会揭示其存在的信息受保密规则约束，不能向交易相关人违规披露（Tipping Off）。正常客户尽调或必要的事实核查不等于披露 SAR；沟通应遵循机构权限和政策，不向客户确认已提交或拟提交报告。合法监管或执法披露依适用规则执行。
+| 步骤 | 阶段 | 操作及交付结果 |
+|------+------+----------------|
+| 01 | Initial Assessment（初步评估） | 识别指标，核查账户历史、交易模式与客户画像 |
+| 02 | Documentation（调查记录） | 记录客观事实、客户解释、调查发现及支持性材料 |
+| 03 | Decision（报告决策） | 由授权人员判断可疑性及法定报告条件；必要时升级 BSA Officer（BSA 合规负责人） |
+| 04 | Filing（申报） | 填写 SAR，复核身份、金额、时间线与叙述，按期通过 BSA E-Filing 提交 |
+| 05 | Retention（归档） | 保存报告副本、回执、支持材料及审核记录 |
+| 06 | Ongoing Monitoring（持续监控） | 评估后续活动，判断是否需提交持续性可疑活动报告 |
+
+发现需要立即关注的违法活动时，应依适用规则立即通知有权执法机关，同时按期提交 SAR。提交 SAR 不自动产生冻结或关闭账户义务。
+
+** SAR Narrative — 报告叙述
+
+| 要素 | 内容 |
+|------+------|
+| Who | 涉事主体、账户及相关人员 |
+| What | 可疑活动、交易状态及已核实事实 |
+| When | 交易日期、时间线及持续周期 |
+| Where | 交易渠道、机构及相关地区 |
+| Why | 可疑判断依据及未能合理解释的疑点 |
+| How | 行为模式、资金流及关联交易 |
+| How Much | 涉及金额与可核对的累计金额 |
+
+复核时对照原始业务记录，避免以未经证实的犯罪定性替代事实和分析。
+
+** Record Keeping — 记录保存
+
+| 记录 | 用途 |
+|------+------|
+| 已提交 SAR 副本 | 证明实际申报内容 |
+| FinCEN 申报确认或回执 | 证明提交时间与申报状态，作为审计凭据 |
+| 支持材料原件或等效业务记录 | 支持报告事实及调查结论，如开户材料、CDD 记录、交易日志、邮件与调查笔记 |
+
+法律明确要求保存 SAR 副本及支持材料；回执是重要审计凭据。支持材料由机构内部留存，按合法请求提供；无需把所有证据上传申报系统。〔补〕见 [[https://www.fincen.gov/resources/statutes-regulations/guidance/suspicious-activity-report-supporting-documentation][FinCEN 支持性材料指引]]。档案应按案件编号可检索，防止未经授权的访问、修改、删除及泄露。
+
+* Confidentiality — 保密及禁止泄密
+:PROPERTIES:
+:CUSTOM_ID: sar-confidentiality
+:END:
+
+SAR 及会揭示其存在的信息受保密规则约束，不能向交易相关人违规披露（Tipping Off）。沟通应遵循机构权限和政策，不向客户确认已提交或拟提交报告。合法监管或执法披露依适用规则执行。
+
+| 场景 | 适当回应 | 避免披露 |
+|------+----------+----------|
+| 电汇延迟 | 说明真实审核状态与可告知的处理流程 | SAR 申报及敏感内部调查信息 |
+| 资金来源核查 | 指明需核实的交易及所需证明材料 | 申报决定、敏感调查细节 |
+| 日常余额查询 | 完成标准身份验证后提供可查询余额 | 内部升级及 SAR 信息 |
+| 疑似诈骗 | 说明核实的交易风险并提醒客户防诈骗 | 能揭示 SAR 存在的信息 |
+| 执法相关问询 | 按授权及适用法律处理 | 未经授权的执法调查信息 |
+
+不虚构审核原因或进度。无法确定可披露范围时，记录事实并咨询授权合规人员。〔补〕2026 年监管联合声明明确，SAR 保密不禁止银行与客户讨论潜在欺诈、可疑交易本身或拟关闭账户的事实，只要不揭示 SAR 存在。见 [[https://www.fdic.gov/news/financial-institution-letters/2026/joint-statement-suspicious-activity-report-confidentiality][FDIC SAR 保密联合声明]]。
+
+Safe Harbor（安全港）是对符合规定的报告披露及未通知涉事人员所提供的法律责任豁免，不是所有账户限制措施的免责条款。依据 [[https://uscode.house.gov/us/usc/119-124/t31/s5318/][31 U.S.C. 5318(g)(3)]]。
 
 * Relationship to CTR — 与现金交易报告的关系
+:PROPERTIES:
+:CUSTOM_ID: sar-ctr
+:END:
 
-CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活动报告标准。两者不能相互替代，可对同一活动同时适用。OFAC 冻结或拒绝交易的报告义务另行判断，见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。现金归集、报告更正和保存实务见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]；持续监控、客户背景分析和案件升级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]。
+CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活动报告标准。两者不能相互替代，可对同一活动同时适用。Structuring 指为规避法定报告要求而安排交易，不等同于所有拆分交易。接近 CTR 门槛的交易本身不足以强制申报 SAR；应结合归集、历史模式、资金来源与其他事实判断是否有理由怀疑规避意图。OFAC 冻结或拒绝交易的报告义务另行判断，见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。现金归集、报告更正和保存实务见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]；持续监控、客户背景分析和案件升级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]。
+
+* Case Study — 可疑活动情景练习
+:PROPERTIES:
+:CUSTOM_ID: sar-cases
+:END:
+
+** 学费现金支付：异常得到合理解释
+
+大学收费员接待国际学生：携带 3,000 美元现金，实际应缴学费 2,988 美元；身份信息与学校系统一致，奖学金信件已存档，正值学费缴纳周。现金支付与业务背景相符，未见反复拆分、解释矛盾或规避验证。记录事实并按制度处理，不因现金本身认定可疑。普通大学收费部门并不因该业务自动属于美国 SAR 强制申报主体；适用其他现金报告义务须另行判断。
+
+** 餐馆现金存款与境外汇款咨询
+
+一位经营当地小餐馆的常客近一个月每周存入 9,500 美元现金。本次再次存款，并咨询向腐败风险较高的国家汇款，提及陌生新供应商，表现紧张。
+
+| 观察 | 风险假设 | 核查动作 |
+|------+------+----------|
+| 反复存入 9,500 美元 | 可能规避 CTR | 核查同日归集、历史存款、现金营业收入及交易安排 |
+| 交易模式近期变化 | 偏离历史行为基线 | 核对营业规模、季节性变化及财务记录 |
+| 高风险地区及新供应商 | 对手方风险、商业关系不明 | 核查供应商身份、采购合同、发票及汇款用途 |
+| 表现紧张 | 辅助行为风险线索 | 客观记录，不以眼神或情绪认定犯罪 |
+
+餐馆属于现金密集型企业，现金收入可能有正常商业解释。境外汇款尚停留在咨询阶段。初步决定是记录风险线索并内部升级；是否申报取决于调查证据及适用报告条件。见 [[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/26][FFIEC：现金密集型企业]]。
+
+** 课程交互反馈
+
+| 轮次 | 练习问题 | 作答与反馈 |
+|------+----------+------------|
+| C01 | 初步评估餐馆客户 | 识别潜在拆分、行为变化及地区风险；课程确认应进一步调查 |
+| C02 | 如何迁移至加密交易所 | 识别异常充提、无交易活动快速出金及解释不一致；课程认可风险模式的迁移 |
+| C03 | 已升级案件，客户查询余额 | 正常验证身份并提供余额，不泄露 SAR 或内部升级信息；课程确认保持正常沟通 |
+| C04 | 为什么禁止泄密 | 保护报告保密性及执法取证，避免潜在嫌疑人转移资产或销毁证据 |
+
+** Crypto Exchange Application — 交易所风险调查〔补〕
+
+| 线索 | 核查重点 |
+|------+----------|
+| 重复小额充提 | 归集客户及相关账户交易，核查是否有规避适用控制的依据 |
+| 休眠账户突然大额充值后快速提现且缺少实质交易 | 核查业务目的、资金来源、账户历史与链上资金流 |
+| 高风险地区或风险实体关联 | 核实实体归属、关联证据及适用管辖范围 |
+| 资金来源或交易用途解释不一致 | 比较客户说明、KYC（身份识别）、链上记录与凭证 |
+
+* Knowledge Check — 综合练习参考答案
+:PROPERTIES:
+:CUSTOM_ID: sar-quiz
+:END:
+
+| 题号 | 情景 | 答案 | 判断依据 |
+|------+------+------+----------|
+| Q01 | 已内部标记的电汇延迟 | B | 说明正常审核流程，不泄露受保护信息 |
+| Q02 | 开户目的回答含糊、回避眼神 | B | 客观记录并按制度升级审查 |
+| Q03 | 照片证件及有效期疑似篡改 | A | 暂停开户并进一步验证 |
+| Q04 | 休眠账户突然多来源大额周转账 | D | 标记偏离历史基线的交易 |
+| Q05 | 日期金额、家庭紧急解释、略低 CTR 门槛 | C | 分别属于事实、背景、潜在风险指标 |
+| Q06 | 已申报 SAR 的审计档案 | D | 保存报告副本、回执及支持材料 |
+| Q07 | 填写汇款单并出示证件后取消 | B | 属于未遂交易 |
+| Q08 | 仅询问限额与手续费 | A | 属于咨询 |
+| Q09 | 支票兑现拒绝身份验证、愿付高额手续费 | A | 拒绝绕过必要验证，记录风险行为 |
+| Q10 | 仅表现紧张，缺乏其他异常依据 | B | 记录客观行为并按风险继续观察 |
 
 * 参考资料
+:PROPERTIES:
+:CUSTOM_ID: sar-references
+:END:
 
 - [[https://www.coursera.org/learn/suspicious-transaction-reporting-str-us/home/welcome][Coursera / SkillUp：Suspicious Transaction Reporting (STR) - US]]
 - [[https://www.ecfr.gov/current/title-31/section-1020.320][31 CFR 1020.320：银行 SAR]]
@@ -61,3 +228,5 @@ CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活
 - [[https://www.fincen.gov/money-services-business-msb-suspicious-activity-reporting][FinCEN：MSB Suspicious Activity Reporting]]
 - [[https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04][FFIEC：Suspicious Activity Reporting]]
 - [[https://bsaefiling.fincen.gov/][BSA E-Filing System]]
+- [[https://bsaaml.ffiec.gov/manual/Appendices/08][FFIEC：Structuring]]
+- [[https://www.fincen.gov/system/files/2025-10/SAR-FAQs-October-2025.pdf][FinCEN：SAR FAQs，2025-10-09]]
