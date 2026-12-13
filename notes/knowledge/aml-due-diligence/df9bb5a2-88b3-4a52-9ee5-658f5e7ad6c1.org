@@ -8,7 +8,7 @@
 #+WIKI_STATUS: published
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt AML体系、客户尽调、交易监控与合规治理
-[[file:../../../note-assets/df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1/aml-module1-cover.webp]]
+[[file:../../../note-assets/df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1/aml-cover.png]]
 
 AML 业务的基本路径：建立客户画像 → 识别异常行为 → 核实风险线索 → 采取适当控制并判断报告义务。以下美国银行规则与 FATF 国际标准分别适用；案例为教学情境。
 
@@ -170,6 +170,8 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 〔补〕美国适用 SAR 义务的 MSB（Money Services Business，货币服务业务）按 [[https://www.ecfr.gov/current/title-31/section-1022.320][31 CFR 1022.320]] 通常以至少 2,000 USD 的可疑交易或归集金额为门槛（适用例外除外），包括尝试交易；并非银行的 5,000 USD。虚拟资产交易所是否属于 money transmitter 等 MSB 类型，须按业务模式、管辖范围与豁免判断，不能按平台名称判断。参见 [[https://www.fincen.gov/money-services-business-msb-suspicious-activity-reporting][FinCEN MSB SAR]]。
 
 OFAC 冻结与拒绝交易报告不同于 FinCEN SAR、CTR，具体触发条件与报告期限见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance：制裁冻结、拒绝交易与监管报告]]。
+
+报告实务分为两篇独立笔记：[[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]（现金归集、申报、更正及记录保存）；[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]（合理怀疑、银行与 MSB 的申报边界及保密）。
 
 * 在加密货币交易所如何应用〔补〕
 
