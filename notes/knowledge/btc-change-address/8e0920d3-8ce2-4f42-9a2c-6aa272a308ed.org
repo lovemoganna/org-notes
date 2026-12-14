@@ -19,7 +19,7 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 例如，使用 0.01000000 BTC 支付 0.00300000 BTC，扣除 0.00001000 BTC 手续费，剩余 0.00699000 BTC。
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 付款和找零是同一笔交易的两个输出。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/01-change.png]]
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/01-mechanism.png]]
 
 付款和找零是同一笔交易的两个输出。
 
@@ -37,20 +37,55 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 
 找零没有固定的金额大小。应结合以下线索，判断哪个输出更可能回到原钱包。
 
-| 线索 | 怎样判断 | 局限 |
-|------+----------+------|
-| 已知实体 | 如果一个输出确属独立外部服务，优先调查另一个输出 | 两个输出也可能都是外部付款；标签也可能出错 |
-| 最优找零（Optimal Change） | 多输入交易中，唯一小于最小输入的输出可能是找零 | 单输入、多个候选或钱包主动归集 UTXO 时不能据此判断 |
-| 金额规律 | 规整金额可能是付款，非规整金额可能是余款 | 付款和找零都可能是任意金额 |
-| 地址类型 | 与输入使用相同的脚本类型的输出值得优先调查 | 钱包可以混用脚本类型，相同类型也不代表同一钱包 |
-| 地址使用历史 | 对比首次出现的输出与已有收款历史的输出 | 收款人也能生成新地址，反复收款不证明归属 |
-| 后续花费 | 检查候选是否与已知同钱包地址共同花费 | 协作交易、服务型钱包归集或证据不足时不能机械合并 |
+
+*** 方法一：识别已知实体
+
+如果一个输出确属独立外部服务，优先调查另一个输出。两个输出也可能都是外部付款，实体标签也可能错误。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 已知实体识别：未知输出只是找零候选。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/03-known-entity.png]]
+
+*** 方法二：最优找零
+
+多输入交易中，若只有一个输出小于最小输入，可优先检查该输出。钱包主动归集 UTXO 时可能不适用。
 
 最优找零为什么有效？假设输入分别为 0.00010000 BTC 和 0.00060000 BTC，输出分别为 0.00065000 BTC 和 0.00004000 BTC，手续费为 0.00001000 BTC。
 
 若较大输出是付款，单笔输入不够，必须同时使用两笔。若较小输出是付款，只用第一笔输入便足够，没有必要额外花费第二笔。正常选币倾向减少不必要的输入，因此较小输出更像找零。
 
 两种假设都满足金额守恒，所以减法只能核对金额，不能证明输出用途。单输入交易的两个输出通常都小于输入，也不能使用最优找零规则区分。
+
+真实交易图解见 2.3。
+
+*** 方法三：观察金额规律
+
+预先确定的付款金额有时较规整，找零则可能是不规则的余款。付款也可以不规整，找零也可以是整数，因此金额只能辅助判断。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 找零可能大于付款金额。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/05-round-amount.png]]
+
+*** 方法四：比较地址类型
+
+钱包可能沿用相同的锁定脚本类型。比较输入与输出的实际脚本类型，不能只看地址前缀，也不能因类型相同就认定归属。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 比较输入和候选输出的地址类型。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/06-script-type.png]]
+
+*** 方法五：查看地址使用历史
+
+钱包经常生成新的找零地址。可比较首次出现的输出与已有收款历史的输出，但收款人同样能生成新地址，反复收款也不能证明归属。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 对比首次出现的地址与重复收款地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/07-address-history.png]]
+
+*** 方法六：核查后续共同输入
+
+查看候选地址后来与谁一起花费。若另一输入已有可靠的同钱包控制证据，共同花费可以补强找零假设。先排除 CoinJoin、PayJoin 等协作交易及独立服务归集。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 共同输入支持共同控制推断，但不是单独的证明。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/08-co-spend.png]]
+
+*** 补充：连续找零与批量付款
 
 还可沿连续找零链（Peeling Chain）检查后续交易。例如，钱包每次支付一小笔金额，剩余资金进入另一个地址，再参与下一笔类似交易。连续出现一致的交易结构可以支持找零假设；不能只因较大输出继续转账，就直接归并。见 [[https://www.chainalysis.com/glossary/address-clustering/][Chainalysis 地址聚类]]。
 
@@ -63,7 +98,7 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 按 Tx Hash（交易哈希）分组。同一个哈希下的多条记录可能只是同一笔交易的不同输出，应打开完整交易，查看全部输入、输出和手续费。
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 实际交易列表重绘：两条出金记录共享同一个哈希。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/02-transfer-screening.png]]
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/02-screening.png]]
 
 实际交易列表重绘：两条出金记录共享同一个哈希。
 
@@ -116,7 +151,7 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 点击 [[https://mempool.space/tx/fd3a7d7ec705e7b2d80ac75009d3b77580fab48a76525918496347f964de7e2d][交易哈希]]，查看真实输入和输出。
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/03-optimal-change.png]]
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/04-optimal-change.png]]
 
 第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
 
@@ -132,6 +167,9 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 - =3QNFmLzj3hg1V1um1X6UtE4Xq1ZbFvdkWE=
 
 原集群有 3 个地址，新集群有 4 个，累计 7 个候选地址。此时尚未将两组合并。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 每次合并都要检查新增地址涉及的交易。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/09-expand.png]]
 
 ** 2.4 第三轮：自动预测为何仍需核验？（累计 8 个）
 
@@ -168,7 +206,7 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 这里只有一个输出，没有独立的找零输出；现有证据也不足以支持该收款地址属于原钱包，因此停止合并这条路径。
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/04-recursion.png]]
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/10-stop.png]]
 
 发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
 
