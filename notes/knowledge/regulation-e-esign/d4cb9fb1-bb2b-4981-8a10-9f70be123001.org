@@ -8,6 +8,9 @@
 #+INGEST_ID: be12c6fe-218a-4eb6-a02a-c5a39f0a8d2d
 #+WIKI_STATUS: published
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt Regulation E 与 ESIGN 电子资金转账及消费者保护
+[[file:../../../note-assets/d4cb9fb1-bb2b-4981-8a10-9f70be123001/regulation-e-esign-cover.png]]
+
 Regulation E 规定哪些电子资金转账受保护、损失如何分配、金融机构如何调查和披露。ESIGN 解决法定文件如何以电子形式签署和交付。两者均不替代 BSA/AML 义务。
 
 * 01. 课程导航
