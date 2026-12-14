@@ -1,0 +1,60 @@
+#+TITLE: Electronic Fund Transfers (Regulation E) with ESIGN：电子资金转账与消费者保护
+#+WIKI_ID: d4cb9fb1-bb2b-4981-8a10-9f70be123001
+#+CATEGORY: Consumer Compliance
+#+FILETAGS: :RegulationE:ESIGN:EFT:ConsumerProtection:
+#+DATE: 2026-12-13
+#+SOURCE: 用户提供 Coursera — Electronic Fund Transfers (Regulation E) with ESIGN 课程阅读、活动与测验；12 CFR Part 1005；15 U.S.C. §§ 7001, 7006
+#+INGEST_ID: be12c6fe-218a-4eb6-a02a-c5a39f0a8d2d
+#+WIKI_STATUS: published
+
+Regulation E 规定哪些电子资金转账受保护、损失如何分配、金融机构如何调查和披露。ESIGN 解决法定文件如何以电子形式签署和交付。两者均不替代 BSA/AML 义务。
+
+* 01. 课程导航
+| 实务问题 | 专题 |
+|----------+------|
+| ATM、ACH、支票和电汇如何分类？ | [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123002][01 EFT Scope and Key Terms]] |
+| 盗刷后谁承担损失，何时退款？ | [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123003][02 Consumer Liability and Error Resolution]] |
+| 何时提供账单、通知和保存记录？ | [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123004][03 Disclosures and Recordkeeping]] |
+| 电子签名和电子同意有何区别？ | [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123005][04 ESIGN and E-consent]] |
+| 如何建立、修改和停止自动扣款？ | [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123006][05 Recurring Payment Authorization]] |
+
+* 02. 法定时限速查
+以下为 Regulation E Subpart A 一般规则；预付账户、跨境汇款及其他特殊账户另有规则。
+| 时限 | 事件及起点 |
+|------+------------|
+| 1 工作日 | 确认差错后纠正 |
+| 2 工作日 | 知悉访问工具遗失或被盗后及时报告；临时贷记后通知 |
+| 3 工作日 | 调查结束后告知结果；计划扣款前消费者提出止付 |
+| 5 工作日 | 临时贷记撤回后适用的特定支付保护 |
+| 10 工作日 | 一般调查或临时贷记期限 |
+| 10 自然日 | 适用的浮动金额扣款提前通知 |
+| 14 自然日 | 机构依法要求的口头止付书面确认 |
+| 20 工作日 | 首次存款后 30 日内发生的 EFT 初始调查或临时贷记 |
+| 21 自然日 | 特定不利条款变更提前通知 |
+| 45 自然日 | 一般延长调查上限 |
+| 60 自然日 | 自相关账单发送起的一般差错通知期限 |
+| 90 自然日 | 符合条件的特殊交易延长调查上限 |
+| 至少 2 年 | 自依法应披露或采取行动之日起保存履职证据 |
+
+* 03. 与 AML / Fraud 的关系
+| 机制 | 独立判断 |
+|------+----------|
+| CIP | 客户身份是否得到合理确认？ |
+| Fraud / EFT dispute | 实际交易是否获得授权？是否发生差错？ |
+| SAR | 是否达到合理怀疑及适用报告条件？ |
+| ESIGN | 法定书面文件的电子交付是否满足要求？ |
+
+身份真实、PIN 正确或设备一致均不能单独证明交易授权。消费者争议与 SAR 判断可并行；不得因为 AML 调查尚未完成就当然停止适用的 Regulation E 计时。SAR 保密要求仍独立适用。
+
+- [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：客户尽调与交易监控]]
+- [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][CIP：身份核实与账户授权]]
+- [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与报告]]
+- [[wiki:bc2f861e-13cf-4d93-b257-f70285a8b291][身份欺诈：身份、控制与交易意图]]
+
+* 04. 将规则转为内部控制〔补〕
+在适用业务中，统一首次申诉时间、争议金额、授权状态、调查截止时间、临时贷记、资金纠正及通知证据等字段。指标可采用超期率、重复问询率、资金纠正准确率和记录完整率。对交易所借鉴这些流程时，应先确认管辖范围、账户性质、支付渠道与责任主体，不能将美国银行的法定责任和时限直接套用于所有链上交易。
+
+* 05. 监管原文
+- [[https://www.consumerfinance.gov/rules-policy/regulations/1005/][CFPB：Regulation E]]
+- [[https://www.law.cornell.edu/uscode/text/15/7001][15 U.S.C. § 7001]]
+- [[https://www.consumerfinance.gov/compliance/compliance-resources/deposit-accounts-resources/electronic-fund-transfers/electronic-fund-transfers-faqs/][CFPB：EFT FAQs]]

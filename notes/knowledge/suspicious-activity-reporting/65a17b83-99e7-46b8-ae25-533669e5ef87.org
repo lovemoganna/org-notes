@@ -21,7 +21,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 | 如何区分 CTR 与 SAR？ | [[#sar-ctr][8 现金交易报告]] |
 | 如何演练与复习？ | [[#sar-cases][9 案例]]、[[#sar-quiz][10 综合练习]] |
 
-* Suspicion Threshold — 合理怀疑
+* 01. Suspicion Threshold — 合理怀疑
 :PROPERTIES:
 :CUSTOM_ID: sar-suspicion
 :END:
@@ -35,7 +35,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 异常活动（Unusual Activity）需要核查；达到合理怀疑且满足适用申报条件时提交 SAR。已知违法或需立即关注的情形按适用规则升级。执法机构提出问询或开展调查本身不证明客户犯罪，也不自动产生申报义务。
 
-* Facts, Context and Indicators — 调查判断框架
+* 02. Facts, Context and Indicators — 调查判断框架
 :PROPERTIES:
 :CUSTOM_ID: sar-framework
 :END:
@@ -48,7 +48,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 区分已核实事实、客户陈述和调查推断。身份差异与授权核实见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][CIP：客户身份识别]]；名单告警的证据核查见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]]；政治身份与强化尽调见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
 
-* Transaction Classification — 交易行为分类
+* 03. Transaction Classification — 交易行为分类
 :PROPERTIES:
 :CUSTOM_ID: sar-transactions
 :END:
@@ -61,7 +61,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 未完成的交易仍可能触发 SAR。询问如何规避验证可成为风险线索，但不能仅凭咨询认定已尝试交易。
 
-* Red Flags — 风险指标
+* 04. Red Flags — 风险指标
 :PROPERTIES:
 :CUSTOM_ID: sar-red-flags
 :END:
@@ -76,7 +76,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 客户紧张、证件差异、现金量增加均可能存在非犯罪解释。第三方指挥也可能意味着客户正在遭受诈骗。单纯支票兑现业务本身不属于美国联邦 MSB 强制 SAR 类别，仍须遵守其他适用法律与必要的验证要求，也可依法自愿报告。〔补〕见 [[https://www.ecfr.gov/current/title-31/section-1022.320][31 CFR 1022.320]] 与 [[https://bsaaml.ffiec.gov/manual/Appendices/07][FFIEC 风险指标]]。
 
-* Bank and MSB Reporting — 银行与货币服务企业申报要求〔补〕
+* 05. Bank and MSB Reporting — 银行与货币服务企业申报要求〔补〕
 :PROPERTIES:
 :CUSTOM_ID: sar-reporting
 :END:
@@ -92,7 +92,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 金额门槛不是单独的可疑判断标准。银行审慎监管规则还包括内部人员涉嫌犯罪滥用职权不限金额、可识别嫌疑人涉嫌犯罪累计至少 5,000 美元、无论能否识别嫌疑人涉嫌犯罪累计至少 25,000 美元等情形（例如 12 CFR 21.11）；特定汇票或旅行支票发行机构依据清算记录识别的可疑交易适用至少 5,000 美元门槛。低于强制门槛也可以依法自愿申报。加密资产交易所是否属于美国 MSB，取决于实际业务、管辖范围与适用规定，不因平台名称直接确定。
 
-* SAR Workflow — 调查与申报流程
+* 06. SAR Workflow — 调查与申报流程
 :PROPERTIES:
 :CUSTOM_ID: sar-workflow
 :END:
@@ -108,7 +108,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 发现需要立即关注的违法活动时，应依适用规则立即通知有权执法机关，同时按期提交 SAR。提交 SAR 不自动产生冻结或关闭账户义务。
 
-** SAR Narrative — 报告叙述
+** 06.01 SAR Narrative — 报告叙述
 
 | 要素 | 内容 |
 |------+------|
@@ -122,7 +122,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 复核时对照原始业务记录，避免以未经证实的犯罪定性替代事实和分析。
 
-** Record Keeping — 记录保存
+** 06.02 Record Keeping — 记录保存
 
 | 记录 | 用途 |
 |------+------|
@@ -132,7 +132,7 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 
 法律明确要求保存 SAR 副本及支持材料；回执是重要审计凭据。支持材料由机构内部留存，按合法请求提供；无需把所有证据上传申报系统。〔补〕见 [[https://www.fincen.gov/resources/statutes-regulations/guidance/suspicious-activity-report-supporting-documentation][FinCEN 支持性材料指引]]。档案应按案件编号可检索，防止未经授权的访问、修改、删除及泄露。
 
-* Confidentiality — 保密及禁止泄密
+* 07. Confidentiality — 保密及禁止泄密
 :PROPERTIES:
 :CUSTOM_ID: sar-confidentiality
 :END:
@@ -151,23 +151,23 @@ SAR 及会揭示其存在的信息受保密规则约束，不能向交易相关�
 
 Safe Harbor（安全港）是对符合规定的报告披露及未通知涉事人员所提供的法律责任豁免，不是所有账户限制措施的免责条款。依据 [[https://uscode.house.gov/us/usc/119-124/t31/s5318/][31 U.S.C. 5318(g)(3)]]。
 
-* Relationship to CTR — 与现金交易报告的关系
+* 08. Relationship to CTR — 与现金交易报告的关系
 :PROPERTIES:
 :CUSTOM_ID: sar-ctr
 :END:
 
 CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活动报告标准。两者不能相互替代，可对同一活动同时适用。Structuring 指为规避法定报告要求而安排交易，不等同于所有拆分交易。接近 CTR 门槛的交易本身不足以强制申报 SAR；应结合归集、历史模式、资金来源与其他事实判断是否有理由怀疑规避意图。OFAC 冻结或拒绝交易的报告义务另行判断，见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。现金归集、报告更正和保存实务见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]；持续监控、客户背景分析和案件升级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]。
 
-* Case Study — 可疑活动情景练习
+* 09. Case Study — 可疑活动情景练习
 :PROPERTIES:
 :CUSTOM_ID: sar-cases
 :END:
 
-** 学费现金支付：异常得到合理解释
+** 09.01 学费现金支付：异常得到合理解释
 
 大学收费员接待国际学生：携带 3,000 美元现金，实际应缴学费 2,988 美元；身份信息与学校系统一致，奖学金信件已存档，正值学费缴纳周。现金支付与业务背景相符，未见反复拆分、解释矛盾或规避验证。记录事实并按制度处理，不因现金本身认定可疑。普通大学收费部门并不因该业务自动属于美国 SAR 强制申报主体；适用其他现金报告义务须另行判断。
 
-** 餐馆现金存款与境外汇款咨询
+** 09.02 餐馆现金存款与境外汇款咨询
 
 一位经营当地小餐馆的常客近一个月每周存入 9,500 美元现金。本次再次存款，并咨询向腐败风险较高的国家汇款，提及陌生新供应商，表现紧张。
 
@@ -180,16 +180,16 @@ CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活
 
 餐馆属于现金密集型企业，现金收入可能有正常商业解释。境外汇款尚停留在咨询阶段。初步决定是记录风险线索并内部升级；是否申报取决于调查证据及适用报告条件。见 [[https://bsaaml.ffiec.gov/manual/RisksAssociatedWithMoneyLaunderingAndTerroristFinancing/26][FFIEC：现金密集型企业]]。
 
-** 课程交互反馈
+** 09.03 情景判断
 
 | 轮次 | 练习问题 | 作答与反馈 |
 |------+----------+------------|
-| C01 | 初步评估餐馆客户 | 识别潜在拆分、行为变化及地区风险；课程确认应进一步调查 |
-| C02 | 如何迁移至加密交易所 | 识别异常充提、无交易活动快速出金及解释不一致；课程认可风险模式的迁移 |
-| C03 | 已升级案件，客户查询余额 | 正常验证身份并提供余额，不泄露 SAR 或内部升级信息；课程确认保持正常沟通 |
+| C01 | 初步评估餐馆客户 | 识别潜在拆分、行为变化及地区风险 |
+| C02 | 如何迁移至加密交易所 | 识别异常充提、无交易活动快速出金及解释不一致 |
+| C03 | 已升级案件，客户查询余额 | 正常验证身份并提供余额，不泄露 SAR 或内部升级信息 |
 | C04 | 为什么禁止泄密 | 保护报告保密性及执法取证，避免潜在嫌疑人转移资产或销毁证据 |
 
-** Crypto Exchange Application — 交易所风险调查〔补〕
+** 09.04 Crypto Exchange Application — 交易所风险调查〔补〕
 
 | 线索 | 核查重点 |
 |------+----------|
@@ -198,7 +198,7 @@ CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活
 | 高风险地区或风险实体关联 | 核实实体归属、关联证据及适用管辖范围 |
 | 资金来源或交易用途解释不一致 | 比较客户说明、KYC（身份识别）、链上记录与凭证 |
 
-* Knowledge Check — 综合练习参考答案
+* 10. Knowledge Check — 综合练习参考答案
 :PROPERTIES:
 :CUSTOM_ID: sar-quiz
 :END:
@@ -216,7 +216,9 @@ CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活
 | Q09 | 支票兑现拒绝身份验证、愿付高额手续费 | A | 拒绝绕过必要验证，记录风险行为 |
 | Q10 | 仅表现紧张，缺乏其他异常依据 | B | 记录客观行为并按风险继续观察 |
 
-* 参考资料
+消费者报告未授权 EFT 时，须分别判断差错处理义务与 SAR 报告条件；详见 [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123003][Regulation E：消费者责任与差错调查]]。
+
+* 11. 参考资料
 :PROPERTIES:
 :CUSTOM_ID: sar-references
 :END:

@@ -19,7 +19,7 @@
 | 企业股东、控制人与签字人怎么查？ | [[#cip-entities][4 企业及相关人员]] |
 | 审计要保留什么、保存多久？ | [[#cip-records][8 记录保存]] |
 
-* CIP Fundamentals — 基础与监管范围
+* 01. CIP Fundamentals — 基础与监管范围
 :PROPERTIES:
 :CUSTOM_ID: cip-basics
 :END:
@@ -36,7 +36,7 @@ Customer Identification Program（CIP，客户身份识别程序）是美国银�
 
 BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例如核查资金来源（SOF）、财富来源（SOW）及强化持续监控。AML 体系与风险评级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations]]。
 
-* CIP Triggers — 触发条件
+* 02. CIP Triggers — 触发条件
 :PROPERTIES:
 :CUSTOM_ID: cip-triggers
 :END:
@@ -55,7 +55,7 @@ BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例
 
 货币兑换不存在统一的 3,000 USD CIP 门槛。资金转账记录规则见 [[https://www.ecfr.gov/current/title-31/section-1010.410][31 CFR 1010.410]]。
 
-* Identity Verification — 信息收集与核实
+* 03. Identity Verification — 信息收集与核实
 :PROPERTIES:
 :CUSTOM_ID: cip-verification
 :END:
@@ -81,7 +81,7 @@ BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例
 
 案例：客户同时提交过期驾驶执照与有效护照。核实有效护照并记录采用的证件；按政策记录过期证件未被采纳的原因。
 
-* Beneficial Ownership — 企业及相关人员
+* 04. Beneficial Ownership — 企业及相关人员
 :PROPERTIES:
 :CUSTOM_ID: cip-entities
 :END:
@@ -102,7 +102,7 @@ ABC Import LLC 有三名所有人及一名外部 CFO。取得股权结构，识�
 
 〔补〕FinCEN 2026-02-13 的 Account Opening Exceptive Relief Order 允许适用机构选择不在每次为同一法人客户新开户时重复识别和核实受益所有人，而在首次开户、既有资料可靠性受到合理质疑或持续尽调需要时执行。参见 [[https://www.fincen.gov/resources/statutes-and-regulations/cdd-rule-faqs][FinCEN CDD Rule FAQs（2026-05-06 更新）]]。此项豁免不等于取消受益所有权核查。
 
-* CIP Workflow — 执行流程
+* 05. CIP Workflow — 执行流程
 :PROPERTIES:
 :CUSTOM_ID: cip-workflow
 :END:
@@ -120,7 +120,7 @@ ABC Import LLC 有三名所有人及一名外部 CFO。取得股权结构，识�
 
 PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身份，也不自动触发美国银行 EDD；特定私人银行账户另有高级外国政治人物强化审查要求。详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
 
-* Verification Failure — 异常处置
+* 06. Verification Failure — 异常处置
 :PROPERTIES:
 :CUSTOM_ID: cip-failure
 :END:
@@ -140,12 +140,12 @@ PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身
 
 〔补〕依据 [[https://www.ecfr.gov/current/title-31/section-1020.220][31 CFR 1020.220(a)(2)(iii)]]，银行须在书面程序中明确：何时拒绝开户、核实期间允许账户使用的条件、核实最终失败后何时关闭账户，以及何时按适用规定提交 SAR（Suspicious Activity Report，可疑活动报告）。报告判断见 [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与报告条件]]。
 
-* Case Studies — 案例演练
+* 07. Case Studies — 案例演练
 :PROPERTIES:
 :CUSTOM_ID: cip-cases
 :END:
 
-** 地址差异：Alex Chen
+** 07.01 地址差异：Alex Chen
 :PROPERTIES:
 :CUSTOM_ID: cip-address-case
 :END:
@@ -170,7 +170,7 @@ PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身
 
 判断分支：地址差异得到合理解释且独立证据足以确认身份时，按政策继续开户；仍有重大差异无法解释时，继续核查或升级；出现伪造、冒用迹象时，进入欺诈调查。
 
-* Recordkeeping — 记录保存
+* 08. Recordkeeping — 记录保存
 :PROPERTIES:
 :CUSTOM_ID: cip-records
 :END:
@@ -185,7 +185,9 @@ PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身
 
 文件描述包括证件类型、识别号码、签发地、签发日及到期日（如有）。CIP 不普遍强制保存证件扫描件；按机构风险政策决定。操作人员、日期、审批依据与证据位置有助于独立复核，但不要将内部最佳实践全部写成该条法规逐项强制要求。交易记录与 OFAC 记录另有适用保存期限；应报告现金交易的经办人身份核实与归档见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][CTR：身份核实与申报]]。
 
-* 参考资料
+身份核实不等于交易授权核实；电子签署、未授权 EFT 争议与消费者保护见 [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123001][Regulation E & ESIGN]]。
+
+* 09. 参考资料
 
 - [[https://www.coursera.org/learn/customer-identification-program-us/home/welcome][Coursera / SkillUp：Customer Identification Program - US]]，课程阅读及案例。
 - [[https://www.ecfr.gov/current/title-31/section-1020.100][31 CFR 1020.100]]：客户与账户定义。

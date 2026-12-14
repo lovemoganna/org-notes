@@ -20,7 +20,7 @@ AML 工作路径：建立客户画像 → 识别异常行为 → 调查 → 处�
 | 何时申报？ | [[#aml-reports][11 SAR 与 CTR]] |
 | 如何迁移到交易所？ | [[#aml-exchange][12 交易所应用]]、[[#aml-case][13 Global Imports 案例]] |
 
-* AML 的目的与工作体系
+* 01. AML 的目的与工作体系
 :PROPERTIES:
 :CUSTOM_ID: aml-purpose
 :END:
@@ -31,7 +31,7 @@ AML（Anti-Money Laundering，反洗钱）是一套识别、防范、调查并�
 
 BSA（Bank Secrecy Act，《银行保密法》）是美国反洗钱监管的重要法律基础。
 
-* BSA/AML Program 五大支柱
+* 02. BSA/AML Program 五大支柱
 :PROPERTIES:
 :CUSTOM_ID: aml-pillars
 :END:
@@ -46,7 +46,7 @@ BSA（Bank Secrecy Act，《银行保密法》）是美国反洗钱监管的重�
 
 Written Policies & Procedures（书面政策和程序）是内部控制的组成部分。独立测试不必由外部机构完成，内部独立审计也可承担此职责；频率应依据风险及适用监管要求确定，并非所有银行都有统一固定周期。
 
-* AML Governance（治理与升级）
+* 03. AML Governance（治理与升级）
 :PROPERTIES:
 :CUSTOM_ID: aml-governance
 :END:
@@ -60,7 +60,7 @@ Written Policies & Procedures（书面政策和程序）是内部控制的组成
 
 〔补〕独立测试人员不应审计自己的工作。美国银行职责依据 [[https://bsaaml.ffiec.gov/manual/ProgramStructures/01][FFIEC Management and Oversight]]；交易所按适用牌照和授权体系确定报告审批权。
 
-* Risk-Based Approach（风险为本方法）
+* 04. Risk-Based Approach（风险为本方法）
 :PROPERTIES:
 :CUSTOM_ID: aml-rba
 :END:
@@ -84,7 +84,7 @@ Written Policies & Procedures（书面政策和程序）是内部控制的组成
 
 评级不是固定身份标签。实际交易与客户画像出现显著偏差时，应重新评估风险及控制措施。
 
-* KYC、CDD 与 EDD 的区别
+* 05. KYC、CDD 与 EDD 的区别
 :PROPERTIES:
 :CUSTOM_ID: aml-kyc-cdd-edd
 :END:
@@ -101,7 +101,7 @@ Written Policies & Procedures（书面政策和程序）是内部控制的组成
 
 KYC 是 CDD 的基础，EDD 是较高风险情形下强化 CDD 的措施，并非三个互不相干的审批阶段。
 
-* CDD：建立客户画像并持续验证
+* 06. CDD：建立客户画像并持续验证
 :PROPERTIES:
 :CUSTOM_ID: aml-cdd
 :END:
@@ -117,7 +117,7 @@ FATF 第 10 项建议要求的 CDD 措施：
 
 CDD 不只是开户触发：新建业务关系、达到适用门槛的偶发交易、出现洗钱或恐怖融资疑点、既有身份资料真实性或充分性存疑时均应评估尽调义务。按 FATF 第 10 项建议，无法完成适用的必要 CDD 时，应按当地实施规则拒绝建立业务关系、拒绝执行交易，或终止既有关系，并考虑提交 STR；不能把材料未齐直接写成已证实洗钱。
 
-* EDD：风险较高时进一步查证
+* 07. EDD：风险较高时进一步查证
 :PROPERTIES:
 :CUSTOM_ID: aml-edd
 :END:
@@ -132,7 +132,7 @@ CDD 不只是开户触发：新建业务关系、达到适用门槛的偶发交�
 
 PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO：身份、关联人员及强化尽调]]。
 
-* 客户风险评级（Customer Risk Rating）
+* 08. 客户风险评级（Customer Risk Rating）
 :PROPERTIES:
 :CUSTOM_ID: aml-rating
 :END:
@@ -148,7 +148,7 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 
 评级记录至少保留风险因素、证据、规则版本、人工调整理由及复核触发条件；客户行为变化时重新评估。
 
-* Ongoing Monitoring（持续监控）与告警调查
+* 09. Ongoing Monitoring（持续监控）与告警调查
 :PROPERTIES:
 :CUSTOM_ID: aml-monitoring
 :END:
@@ -172,7 +172,7 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 
 交易监控识别行为异常；名单筛查识别主体与名单的关联。身份核实、误报排除、升级及临界告警的审计记录，详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening：名单筛查、匹配核查与审核决策]]。
 
-* AML Documentation（调查记录）
+* 10. AML Documentation（调查记录）
 :PROPERTIES:
 :CUSTOM_ID: aml-documentation
 :END:
@@ -189,7 +189,7 @@ PEP/HIO 的身份期限、关联关系、复核触发及强化尽调边界，详
 | Rationale（依据） | 哪项适用政策或报告标准支持本次决定 |
 | Action（处置） | 关闭、持续观察、升级或评估报告；由谁执行 |
 
-* SAR 与 CTR：报告的触发逻辑
+* 11. SAR 与 CTR：报告的触发逻辑
 :PROPERTIES:
 :CUSTOM_ID: aml-reports
 :END:
@@ -210,7 +210,7 @@ OFAC 冻结与拒绝交易报告不同于 FinCEN SAR、CTR，具体触发条件�
 
 报告实务：[[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]（现金归集、申报、更正及记录保存）；[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]（合理怀疑、银行与 MSB 的申报边界及保密）。
 
-* 在加密货币交易所如何应用〔补〕
+* 12. 在加密货币交易所如何应用〔补〕
 :PROPERTIES:
 :CUSTOM_ID: aml-exchange
 :END:
@@ -230,12 +230,12 @@ OFAC 冻结与拒绝交易报告不同于 FinCEN SAR、CTR，具体触发条件�
 
 RFI（Request for Information）是获取补充信息的手段，不等同于 EDD。链上风险标签、交易异常和 PEP 身份均不能单独证明洗钱。STR 的判断应依据适用的可疑标准，不必等待犯罪事实得到司法确认。
 
-* 案例实战：Global Imports LLC
+* 13. 案例实战：Global Imports LLC
 :PROPERTIES:
 :CUSTOM_ID: aml-case
 :END:
 
-** 已知事实
+** 13.01 已知事实
 :PROPERTIES:
 :CUSTOM_ID: aml-case-01
 :END:
@@ -250,7 +250,7 @@ Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；
 
 已知入账共 38,500 美元；转出的是全部账户余额，不能据此认定转出额为 38,500 美元。缺少出入金间隔，不能计算资金停留时长；国家、资金来源及对手方关系须进一步核实。
 
-** 风险识别与调查优先级
+** 13.02 风险识别与调查优先级
 :PROPERTIES:
 :CUSTOM_ID: aml-case-02
 :END:
@@ -267,7 +267,7 @@ Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；
 
 保存交易明细，按上表核查客户画像及交易对手；重要疑点仍未排除时，升级合规负责人评估 SAR 及其他适用措施。
 
-** 迁移到加密货币交易所
+** 13.03 迁移到加密货币交易所
 :PROPERTIES:
 :CUSTOM_ID: aml-case-03
 :END:
@@ -276,7 +276,9 @@ Global Imports LLC 开户 90 天，申报业务为进口和销售手工陶器；
 
 美国银行客户身份核实的触发条件、证据要求及核实失败处置，见 [[wiki:bd501f34-13ad-47ad-935b-9c835d861f42][Customer Identification Program (CIP)：美国银行客户身份识别与异常处置]]。
 
-* 参考资料
+消费者 EFT 争议与 AML 告警调查是不同义务：交易授权、消费者责任和调查时限见 [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123001][Regulation E & ESIGN]]。
+
+* 14. 参考资料
 :PROPERTIES:
 :CUSTOM_ID: aml-references
 :END:

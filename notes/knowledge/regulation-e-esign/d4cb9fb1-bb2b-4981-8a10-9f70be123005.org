@@ -1,0 +1,43 @@
+#+TITLE: ESIGN and E-consent：电子签名与电子交付同意
+#+WIKI_ID: d4cb9fb1-bb2b-4981-8a10-9f70be123005
+#+CATEGORY: Consumer Compliance
+#+FILETAGS: :RegulationE:ESIGN:EFT:ConsumerProtection:
+#+DATE: 2026-12-13
+#+SOURCE: 用户提供 Coursera — Electronic Fund Transfers (Regulation E) with ESIGN 课程阅读、活动与测验；12 CFR Part 1005；15 U.S.C. §§ 7001, 7006
+#+INGEST_ID: be12c6fe-218a-4eb6-a02a-c5a39f0a8d2d
+#+WIKI_STATUS: published
+
+* 01. ESIGN 的法律作用
+ESIGN（Electronic Signatures in Global and National Commerce Act）于 2000 年颁布。不能仅因合同、签名或记录采用电子形式而否定法律效力。法律不取消 Regulation E 原有内容和期限要求。
+
+| 概念 | 判断问题 |
+|------+----------|
+| Electronic Signature | 与记录关联的电子声音、符号或过程，签署人是否有签署意愿？ |
+| Electronic Record | 通过电子方式创建、发送、接收或保存的记录 |
+| E-consent | 消费者是否主动同意以电子形式接收法定书面披露？ |
+| Payment Authorization | 消费者是否允许特定扣款？ |
+
+* 02. 有效电子交付同意
+1. 同意前清楚披露电子交付范围、纸质文件权利或选项、撤回权及程序、可能费用和后果、如何更新联系方式。
+2. 告知访问和保存文件所需软硬件。
+3. 消费者以电子方式同意或确认同意，该过程合理证明其能访问实际提供的电子格式。
+4. 按法定内容、时限提供文件，保留同意和交付证据。
+5. 在合理期限内落实撤回；技术要求变化造成无法访问或保存的重大风险时，依法重新披露并取得电子确认。
+
+* 03. 六种情景判定
+| 情景 | 判断 |
+|------+------|
+| 事前披露后打开样本 PDF、输入其中验证码、主动同意 | 可满足访问能力验证与同意，仍须覆盖全部法定披露 |
+| 网站继续使用即视为同意，未主动确认 | 无效 |
+| 只知道有同意复选框，不知披露与访问验证情况 | 信息不足 |
+| App 事前披露、主动勾选、电子签名、发送邮件 | 课程选有效；实务仍核实实际文件格式的访问能力 |
+| 回复 YES，未告知技术要求和撤回权利 | 无效 |
+| 柜台平板签字，未说明交付方式和授权副本 | 信息不足；若提供纸质副本，不需要为纸质交付取得电子同意 |
+
+* 04. 易错点
+电子签名与法定书面文件电子交付分别判断。电子交付同意缺陷不当然导致整个合同无效（§ 7001(c)(3)）。撤回电子同意不追溯否定此前合规交付的文件，也不取消付款授权。电话口头同意本身不能满足法定电子确认及访问能力要求。200 名客户后来不能打开 PDF 的课程案例，应核查初始同意和技术变更情况，不直接断言历史合同失效。
+
+* 05. 依据与关联
+- [[https://www.law.cornell.edu/uscode/text/15/7001][15 U.S.C. § 7001]]；[[https://www.law.cornell.edu/uscode/text/15/7006][15 U.S.C. § 7006 Definitions]]
+- [[https://www.consumerfinance.gov/rules-policy/regulations/1005/4/][§ 1005.4 General disclosure requirements]]
+- [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123001][Regulation E & ESIGN 课程总览]]；[[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123006][定期付款电子授权]]
