@@ -55,7 +55,12 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 
 两种假设都满足金额守恒，所以减法只能核对金额，不能证明输出用途。单输入交易的两个输出通常都小于输入，也不能使用最优找零规则区分。
 
-真实交易图解见 2.3。
+以下是本次实战的真实交易图，完整操作见 2.3。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/04-optimal-change.png]]
+
+第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
 
 *** 方法三：观察金额规律
 
@@ -110,9 +115,17 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 
 每次合并地址都可能发现新的交易。调查时维护三份记录：已纳入集群的地址、尚未检查的交易、已检查的交易及判断依据。新增地址涉及的交易应加入待查记录；已查哈希通常不重复处理，新证据改变判断时再复核。
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 每次合并都要检查新增地址涉及的交易。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/09-expand.png]]
+
 如果遇到独立外部收款方、没有独立找零输出且缺少自转证据、未花费的 UTXO 或无法区分的候选，可以暂停该分支，记录原因。
 
 停止整个调查之前，必须在明确的调查范围和数据时点内检查全部待查交易，并确认每个相关候选都有合并、排除或存疑的理由。复核后没有新的合理合并对象，才算结束本轮分析。余额为零或自动检测结束都不是充分条件。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/10-stop.png]]
+
+发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
 
 参考：[[https://www.chainalysis.com/glossary/address-clustering/][Chainalysis 地址聚类]]；[[https://citp.github.io/BlockSci/reference/heuristics/change.html][BlockSci 找零启发式及唯一候选规则]]。
 
@@ -124,6 +137,9 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 ** 2.1 建立初始集群
 
 在 Reactor 搜索 =3E5tapbsHMFRsn1o3ynxbn9nzi4y8gTntp=，打开 Overview。初始 Addresses 为 1，实体为 Unknown，暴露图主要显示交易所。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 实战起点：确认初始集群有一个地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-00-start.png]]
 
 点击 =Trace through=。弹窗显示 Found 0 input addresses、Found 1 output address。点击 =Merge clusters= 后，Addresses 显示 3。
 
@@ -144,16 +160,14 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 
 Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设；该候选随后与 =3B4BEvNC...= 共同花费，解释了为什么候选集群包含两个地址。共同花费本身不能单独证明候选属于原始钱包。实操中三个地址已合并。
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第一轮：识别已知实体与找零候选，累计三个地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-01.png]]
+
 ** 2.3 第二轮：从多笔交易中定位候选（累计 7 个）
 
 合并后 Overview 不再显示自动找零入口。打开 Transfers，找到 2024-08-30 04:07 UTC 的两条 Sent 记录，金额约为 270.14 美元和 1.63 美元。它们的 Tx Hash 相同，属于同一笔交易（参见基础知识中的筛选图）。
 
 点击 [[https://mempool.space/tx/fd3a7d7ec705e7b2d80ac75009d3b77580fab48a76525918496347f964de7e2d][交易哈希]]，查看真实输入和输出。
-
-#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/04-optimal-change.png]]
-
-第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
 
 两笔输入合计 0.00461643 BTC，两笔输出合计 0.00460260 BTC，手续费为 0.00001383 BTC。
 
@@ -168,8 +182,8 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 
 原集群有 3 个地址，新集群有 4 个，累计 7 个候选地址。此时尚未将两组合并。
 
-#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 每次合并都要检查新增地址涉及的交易。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/09-expand.png]]
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第二轮：最优找零候选，累计七个地址，尚未合并。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-02.png]]
 
 ** 2.4 第三轮：自动预测为何仍需核验？（累计 8 个）
 
@@ -180,6 +194,9 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 两个输出都大于最小输入 0.00002760 BTC，最优找零规则无法区分。自动检测提出较大的输出，后续支付行为也与找零链相符，但地址归属仍是推断。
 
 点击 Merge clusters 后，新集群包含 5 个地址。按住 Command（Mac）选中左右节点，按 M 合并两组，得到 8 个候选地址。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第三轮：自动检测提出较大输出，合并为八个地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-03.png]]
 
 ** 2.5 第四至第六轮：继续手动找零
 
@@ -193,11 +210,20 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 
 9 月 28 日：约 16 美元的输出属于 Fulkin Lookup 标签，约 499.67 美元的未知输出 =bc1q35k...= 更像找零。它包含 1 个地址，合并后的 Overview 显示 9。这个例子说明找零也可能是较大的输出。
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第四轮：排查大额找零候选，合并后九个地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-04.png]]
+
 9 月 29 日：约 450.23 美元的输出有已知服务标签，优先调查约 50.31 美元的 =bc1qjt6vr...=。其所属集群 =35qmdA8...= 有 2 个地址，合并后累计 11 个。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第五轮：后续共同输入与新增两个地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-05.png]]
 
 10 月 2 日：输入分别为 0.00076549 BTC 和 0.00097022 BTC。扣除已知实体的付款 0.00131300 BTC 和手续费 0.00001153 BTC，剩余 0.00041118 BTC。余款小于最小输入，两个线索指向同一个候选。点击约 25.04 美元的输出，将 =bc1qdkx8...= 添加到图中。
 
 预计最终合并后有 12 个地址。目前只确认最后一个候选已打开，未取得最终合并或课程提交成功的截图。
+
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第六轮：两个线索指向找零候选，预计十二个地址。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-06.png]]
 
 ** 2.6 为什么在这里停止？
 
@@ -205,10 +231,8 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 
 这里只有一个输出，没有独立的找零输出；现有证据也不足以支持该收款地址属于原钱包，因此停止合并这条路径。
 
-#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
-[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/10-stop.png]]
-
-发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 终止判断：停止当前分支，再复核其他待查交易。
+[[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/practice-07-stop.png]]
 
 这个分支结束不代表整个集群已查完。案例中还出现约 2.05 美元和 1.81 美元的未知来源入金，以及其他未知外部输出。正式调查仍需逐一核查这些交易，不能因为候选数量达到 12 就停止。
 
