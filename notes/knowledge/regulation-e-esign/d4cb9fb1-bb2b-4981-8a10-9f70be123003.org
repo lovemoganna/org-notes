@@ -1,4 +1,5 @@
 #+TITLE: Consumer Liability and Error Resolution：消费者责任与差错调查
+#+OPTIONS: num:nil
 #+WIKI_ID: d4cb9fb1-bb2b-4981-8a10-9f70be123003
 #+CATEGORY: Consumer Compliance
 #+FILETAGS: :RegulationE:ESIGN:EFT:ConsumerProtection:Fraud:

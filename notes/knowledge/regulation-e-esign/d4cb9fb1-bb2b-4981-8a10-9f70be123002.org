@@ -1,4 +1,5 @@
 #+TITLE: EFT Scope and Key Terms：电子资金转账适用范围与术语
+#+OPTIONS: num:nil
 #+WIKI_ID: d4cb9fb1-bb2b-4981-8a10-9f70be123002
 #+CATEGORY: Consumer Compliance
 #+FILETAGS: :RegulationE:ESIGN:EFT:ConsumerProtection:

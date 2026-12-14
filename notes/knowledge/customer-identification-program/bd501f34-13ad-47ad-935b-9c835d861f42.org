@@ -1,4 +1,5 @@
 #+TITLE: Customer Identification Program (CIP)：美国银行客户身份识别与异常处置
+#+OPTIONS: num:nil
 #+WIKI_ID: bd501f34-13ad-47ad-935b-9c835d861f42
 #+CATEGORY: AML
 #+FILETAGS: :AML:CIP:KYC:CDD:BeneficialOwnership:AuditTrail:

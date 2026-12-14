@@ -1,4 +1,5 @@
 #+TITLE: AML Program Foundations：反洗钱体系、客户尽调与交易监控
+#+OPTIONS: num:nil
 #+WIKI_ID: df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1
 #+CATEGORY: AML
 #+FILETAGS: :AML:KYC:CDD:EDD:
