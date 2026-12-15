@@ -29,6 +29,8 @@ SAFE Act 监管住宅抵押贷款发起人（Mortgage Loan Originator，MLO）�
 
 G 的覆盖范围还包括特定银行子公司、Farm Credit System 贷款机构、符合条件的非联邦保险信用合作社等（§ 1007.101(c)）。不能仅凭机构名称判断。
 
+州级 MLO 的持证判定、准入教育考试、NMLS 申请与持续合规见 [[wiki:54de7f97-1b65-49af-8fd7-9502de6b2418][Regulation H：州级抵押贷款从业许可与持续合规]]。
+
 * 02. MLO Definition：岗位认定与豁免
 :PROPERTIES:
 :CUSTOM_ID: definition
