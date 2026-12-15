@@ -21,7 +21,7 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 付款和找零是同一笔交易的两个输出。
 [[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/01-mechanism.png]]
 
-付款和找零是同一笔交易的两个输出。
+本例中，付款和找零分别对应一个交易输出。
 
 总输入 = 总输出 + 手续费。手续费是输入与输出的差额，不是第三个普通输出。
 
@@ -55,12 +55,10 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 
 两种假设都满足金额守恒，所以减法只能核对金额，不能证明输出用途。单输入交易的两个输出通常都小于输入，也不能使用最优找零规则区分。
 
-以下是本次实战的真实交易图，完整操作见 2.3。
+第二轮实战中，只有 0.00002760 BTC 小于最小输入，完整操作见 2.3。
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
 [[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/04-optimal-change.png]]
-
-第二轮实际交易：只有 0.00002760 BTC 小于最小输入。
 
 *** 方法三：观察金额规律
 
@@ -124,8 +122,6 @@ UTXO（Unspent Transaction Output，未花费交易输出）就像钱包里一�
 
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
 [[file:../../../note-assets/8e0920d3-8ce2-4f42-9a2c-6aa272a308ed/10-stop.png]]
-
-发现候选就核实并补充待查交易，没有充分证据就记录原因；所有交易检查完毕后才停止。
 
 参考：[[https://www.chainalysis.com/glossary/address-clustering/][Chainalysis 地址聚类]]；[[https://citp.github.io/BlockSci/reference/heuristics/change.html][BlockSci 找零启发式及唯一候选规则]]。
 
@@ -236,7 +232,7 @@ Reactor 的 Binance 实体标签与另一输出的金额特征支持找零假设
 
 这个分支结束不代表整个集群已查完。案例中还出现约 2.05 美元和 1.81 美元的未知来源入金，以及其他未知外部输出。正式调查仍需逐一核查这些交易，不能因为候选数量达到 12 就停止。
 
-扩展后的集群显示 Fraud shop 暴露，而原始地址只显示交易所暴露。地址聚类能补充风险画像，但风险标签和启发式归属不能单独证明犯罪。 FATF 的[[https://www.fatf-gafi.org/en/publications/Methodsandtrends/Virtual-assets-red-flag-indicators.html][虚拟资产风险指标报告]]要求结合客户、业务和交易背景理解风险指标。实际交易所调查还应区分直接交易与间接暴露，并用客户资料和交易记录核验。该报告不是找零地址识别技术标准。
+扩展后的集群显示 Fraud shop 暴露，而原始地址只显示交易所暴露。地址聚类能补充风险画像，但风险标签和启发式归属不能单独证明犯罪。FATF 的[[https://www.fatf-gafi.org/en/publications/Methodsandtrends/Virtual-assets-red-flag-indicators.html][虚拟资产风险指标报告]]要求结合客户、业务和交易背景理解风险指标。实际交易所调查还应区分直接交易与间接暴露，并用客户资料和交易记录核验。该报告不是找零地址识别技术标准。
 
 ** 2.7 独立练习
 
