@@ -11,13 +11,13 @@
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt Regulation H 州级许可、住宅抵押贷款与消费者保护
 [[file:../../../note-assets/54de7f97-1b65-49af-8fd7-9502de6b2418/safe-act-regulation-h-cover.png]]
 
-Regulation H 规定各州住宅抵押贷款发起人（Mortgage Loan Originator，MLO）的最低许可标准。先判断人员是否需要许可，再核验其准入条件、目标州授权及持续合规状态。受覆盖金融机构员工的联邦注册见 [[wiki:b65149a7-13be-4d03-9c35-69cd3a1e83af][Regulation G：联邦注册与机构合规]]。
+办理住宅抵押贷款发起业务前，个人必须具备适用的从业资格。州级抵押贷款发起人（Mortgage Loan Originator，MLO）按 [[#scope][02 持证判定]]、[[#eligibility][03 准入条件]]、[[#workflows][04 NMLS 申请及续期]]、[[#states][05 州级要求]] 核验资格；持证后的日常管理见 [[#controls][06 持续监管]]。受覆盖金融机构员工的联邦注册见 [[wiki:b65149a7-13be-4d03-9c35-69cd3a1e83af][Regulation G：联邦注册与机构合规]]。
 
 * 01. Regulatory Framework：监管框架
 :PROPERTIES:
 :CUSTOM_ID: framework
 :END:
-2008 年 SAFE Act（Secure and Fair Enforcement for Mortgage Licensing Act）建立全国最低许可与注册标准，减少跨州监管漏洞、抵押贷款欺诈和消费者损失。Regulation H（12 CFR Part 1008）规定州级许可制度的最低要求；Regulation G（Part 1007）规定受覆盖金融机构 MLO 的联邦注册。各州可实施更严格的标准。
+2008 年 SAFE Act（Secure and Fair Enforcement for Mortgage Licensing Act）为住宅抵押贷款发起人建立全国最低资格标准。Regulation H（12 CFR Part 1008）规范州级许可，各州可增加要求；Regulation G（Part 1007）规范受覆盖金融机构 MLO 的联邦注册。
 
 NMLS（Nationwide Multistate Licensing System & Registry）管理唯一身份编号、许可申请、注册、续期及变更记录；州监管机构负责州级许可审批及执法。消费者可通过 [[https://www.nmlsconsumeraccess.org/][NMLS Consumer Access]] 核验许可及公开监管记录。
 
@@ -30,7 +30,7 @@ NMLS（Nationwide Multistate Licensing System & Registry）管理唯一身份编
 1. 同时接收住宅抵押贷款申请（直接或间接），并为报酬或利益提供或协商具体贷款条款。
 2. 或向公众宣称能够或将开展第 1 项业务（Holding Out）。
 
-具体报价、协商利率、受第三方利益驱动推荐特定贷款人或条款均可能构成第二项行为要素。单独接收申请或提供条款不必然满足联邦一般 AND 判定；州法可更严格，例如 Texas Finance Code § 180.002(19) 采用 OR 判定。独立承包商处理或审核贷款还适用专门规则。
+提供具体报价、协商利率、受第三方利益驱动推荐特定贷款人或条款，均可能构成第 1 项中的提供或协商条款行为。联邦一般规则要求接收申请与有偿提供或协商条款同时成立；州法可更严格，例如 Texas Finance Code § 180.002(19) 采用 OR 判定。独立承包商另见下表。
 
 ** 2.2 人员及业务边界
 | 实际场景 | 判定 |
@@ -46,13 +46,15 @@ NMLS（Nationwide Multistate Licensing System & Registry）管理唯一身份编
 | 房屋所有者偶尔为出售自有房产提供卖方融资 | 按商业性、经常性及州法判断 |
 | 仅依法从事房地产经纪且未从贷款相关方获得报酬 | 按法定排除条件判断 |
 | 对外广告宣称可以提供贷款发起服务 | 核查 Holding Out 及相应许可 |
-Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application）。持证判断不能仅依据岗位名称、是否直接接触客户或资金来源。见 [[https://www.consumerfinance.gov/rules-policy/regulations/1008/103/][§ 1008.103]] 与 Part 1008 附录 A–D。
+Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application）。按实际职责而非岗位名称判断。见 [[https://www.consumerfinance.gov/rules-policy/regulations/1008/103/][§ 1008.103]] 与 Part 1008 附录 A–D。
 
 * 03. Pre-Licensing Requirements：准入条件
 :PROPERTIES:
 :CUSTOM_ID: eligibility
 :END:
 ** 3.1 许可前教育（PE）与资格考试
+PE（Pre-Licensing Education）为许可前教育，CE（Continuing Education）为持证后的继续教育。
+
 | 教育主题 | PE 最低学时 | CE 年度最低学时 |
 |----------+-------------+-----------------|
 | 联邦法律法规 | 3 | 3 |
@@ -60,7 +62,7 @@ Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application�
 | 非传统抵押贷款产品 | 2 | 2 |
 | 其他认可课程（可包含州法） | 12 | 1 |
 | 合计 | 20 | 8 |
-课程须获 NMLS 认可。SAFE MLO Test 合格分数为 75%，涵盖联邦抵押贷款法规、州级通用内容、贷款业务知识及职业道德（包括 TILA、RESPA 等）。NMLS 不要求考前先完成 PE，但签发许可前须满足教育条件。
+课程须获 NMLS 认可。SAFE MLO Test 合格分数为 75%，考查联邦抵押贷款法规（包括 TILA、RESPA）、州级通用规则、贷款业务和职业道德。教育与考试均须在签发许可前完成，考试前不必先修完 PE。
 | 考试情形 | 处理 |
 |----------+------|
 | 首次或第二次未通过 | 至少等待 30 天再考 |
@@ -79,7 +81,7 @@ Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application�
 | 欺诈、不诚实、背信、洗钱类重罪 | 不受 7 年期限限制 |
 | 品格及一般适格性 | 能够诚实、公平、高效经营 |
 依法赦免或消除记录的定罪本身不影响资格，仍应依适用法规审核。一般信用逾期并非自动拒绝；财务责任标准由州监管机构制定。
-教学案例：5 年前一般重罪不符合联邦最低准入条件；10 年前抵押贷款欺诈或洗钱重罪原则上仍不符合；信用逾期需进一步评估。考试通过不能替代背景审查。
+例如，5 年前一般重罪与 10 年前抵押贷款欺诈或洗钱重罪原则上均不符合准入标准；信用逾期则需按州财务责任标准评估。
 
 ** 3.3 Financial Safeguards：资金保障
 § 1008.105(f) 要求按州规定获得净资产或保证债券（Surety Bond）保障，或向州级基金缴款。联邦不设统一金额。保证债券是第三方担保机制，不等于保证金或保费；符合法定及债券索赔条件时可用于赔偿，担保人通常可追偿。区分个人许可、机构许可与雇主担保覆盖。
@@ -90,11 +92,10 @@ Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application�
 :END:
 ** 4.1 初次申请
 1. 创建或关联个人 NMLS 账户与唯一 ID，选择目标州及许可证类型。
-2. 填写 MU4：法定姓名、SSN、地址、雇佣历史及适用披露事项。
+2. 填写 MU4：法定姓名、社会安全号码（SSN）、地址、雇佣历史及适用披露事项。
 3. 授权获取信用报告，提交指纹及州级证明；确认 PE、考试及资金保障要求。
 4. 按州规定建立雇主 Sponsorship（从业关联与担保关系），完成真实性确认（Attestation）并缴费。
-5. 处理州监管机构发出的 License Item 或补件要求，核实实际从业授权生效后再开放权限。
-教学案例：Jamie 已披露结清的税收留置权（Tax Lien），但缺解除文件。补齐凭证、核实监管复核结果及有效授权；不能把提交成功当作许可获批。
+5. 处理州监管机构发出的待办事项（License Item），确认许可及从业授权生效后再开放业务权限。例如，已结清税收留置权（Tax Lien）但缺解除文件，应补交解除凭证并等待监管复核。
 | 表格 | 对象 |
 |------+------|
 | MU1 | 机构申请与维护 |
@@ -110,8 +111,7 @@ Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application�
 | 姓名或地址变更 | 更新身份及联系资料，附所需证明 |
 | 刑事、民事、监管或纪律事项 | 按 MU4 披露范围及州级时限申报并提供材料 |
 | 保证债券变更 | 按州要求更新担保覆盖及记录 |
-许多州采用 30 日申报期限，也有更短要求。Texas SML 对适用重大变更有 10 日期限。逾期披露可能构成独立违规；不能认定所有迟报都是虚假陈述。
-教学案例：Derek 更换雇主后延迟披露应申报的刑事指控；Priya 迁居未更新地址，监管通知退回。分别核查是否有申报义务、期限及提交证据，评估并整改。
+监管机构依赖最新 NMLS 记录判断持证人是否持续符合资格。按州规定的期限申报，Texas SML 的 MU4 重大变更须在 10 日内更新，不能等到年度续期。逾期披露可能单独构成违规，但不必然属于虚假陈述。换雇主并出现应披露的刑事指控时，分别更新雇佣与披露记录；迁居导致通知退回时，立即核查联系信息并补报。
 
 ** 4.3 续期与恢复
 | 项目 | Renewal（续期） | Reinstatement（恢复） |
@@ -121,8 +121,13 @@ Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application�
 | 教育 | 完成适用年度 CE | 补足历史欠缺学时及其他要求 |
 | 其他 | 信息确认、担保状态、费用、审批 | 可能增加费用或审查；并非一律重考 |
 | 权限 | 有效授权期间可以从业 | 授权失效期间停止受监管业务 |
-续期前核查学分已入账、未处理 License Item、个人与雇主记录、州级附加条件、Attestation、费用及最终审批。CE 学分不得跨年结转，不得在同年或连续年度重复同一课程满足要求。首次获证当年已完成 PE 等情形，按适用 NMLS 与州规则判断 CE 例外。
-教学案例：Alex 在 12 月 28 日尚缺 2 小时 CE，续期可能受阻。Tom 错过得州续期，不代表必须重考；先核查恢复窗口、学分缺口及适用要求。授权失效时停止发起业务，并将存量业务交由有资格人员处理。
+续期操作：
+1. 查询 NMLS 许可状态及目标州的续期检查表，确认截止日和继续教育要求。
+2. 完成认可 CE 并确认学分入账。NMLS 建议 12 月 5 日前完成，州监管机构可能要求更早；课程机构上报学分可能需要 7 天。
+3. 核对雇佣、联系及纪律处分记录，处理未结 License Item，确认担保及其他州级条件。
+4. 提交真实性确认、续期申请及费用，跟踪审批并核验授权状态。
+
+CE 仅计入修读当年，不得跨年结转，同年或连续年度不得重复同一课程满足要求。按 NMLS 统一 CE 政策，获证当年达到联邦 PE 合规条件的 MLO 当年免修 CE，另核查州要求。12 月 28 日尚缺 2 小时 CE 可能来不及续期；错过得州续期并非一律重考，先查恢复窗口和适用条件。授权失效期间停止发起业务，存量业务交由有资格人员处理。
 
 ** 4.4 Temporary Authority：临时从业授权
 符合条件的联邦注册 MLO 转入州持牌机构，或州持牌 MLO 申请另一州许可，可在申请期间依法开展业务。核查 [[https://mortgage.nationwidelicensingsystem.org/knowledge/Products/nmls/pubs/policyGuide/reference/policyGuide/maps/topics/nmlsPG_TA_FAQ.html][NMLS Temporary Authority FAQ]]：通常要求此前连续联邦注册一年或州许可 30 天、目标州持牌机构雇佣及担保、提交所需背景材料、无规定的不适格事项，并核验授权开始及终止条件。普通首次申请者并非均可适用。
@@ -142,7 +147,7 @@ Form 1003 为统一住宅贷款申请表（Uniform Residential Loan Application�
 | New Jersey | 20 | 4 | 12（含 2 小时州法） |
 | Kansas | 20 | 0 | 8 |
 | Colorado | 20 | 2 | 8 |
-以上学时取自 NMLS 州级教育要求表（2026 年 12 月核对）。California DRE 的 PE 为 20、CE 为 8 小时；州法课程可能包含在总学时内。Colorado 与 Kansas 的 CE 均为 8 小时；Colorado 的 2 小时州法是 PE 组成。全国考试已包含 Uniform State Content，不能将州级教育要求当作单独考试要求。
+来源：NMLS 州级教育要求表（2026 年 12 月核对）。州法课时不一定增加总学时：California DFPI 的 CE 总计仍为 8 小时，其中 1 小时为州法；Colorado 的 2 小时州法属于 PE，不是额外 CE。California DRE 的 PE 为 20、CE 为 8 小时。全国考试已包含州级通用内容（Uniform State Content），不等于逐州单独考试。
 
 ** 5.1 资金保障及机构监管实例
 California Financing Law 下，雇用 MLO 且发放住宅抵押贷款的相关机构最低净资产为 250,000 美元；仅撮合该类贷款的经纪机构为 50,000 美元。相关持牌机构的保证债券覆盖其雇佣 MLO，按上一年度发起规模采用 25,000、50,000、100,000、200,000 美元等额度。实际边界查 [[https://dfpi.ca.gov/financial-services-industries/requirements-after-a-finance-lenders-license-has-been-issued/][DFPI 资金保障规则]]；不能将机构金额套用于所有个人。Colorado 的有效从业 MLO 还需维持保证债券及 E&O（错误与遗漏责任保险）覆盖。
@@ -153,10 +158,9 @@ California Financing Law 下，雇用 MLO 且发放住宅抵押贷款的相关�
 :CUSTOM_ID: controls
 :END:
 保存许可申请与审批、考试和教育证明、变更申报、背景调查授权、雇佣担保、监管往来及整改证据。NMLS 记录不代替机构保存其未收录的支持材料。保存期限取决于记录类型及适用法规，不存在 Regulation H 统一的 3–5 年保存期限。
-教学案例：Rachel 准备检查时发现团队只有 NMLS 学分记录，缺少监管要求的课程细节及证明。核查法定保存范围，向提供商补齐档案，并落实材料保管责任。
+若仅有 NMLS 学分记录而缺少监管要求的课程细节或证明，向课程机构补齐档案，指定保管责任人。
 
 ** 6.1 机构控制矩阵〔补〕
-以下为内部控制设计，不是联邦统一强制检查表或实际生产测试结果。
 | 编号 | 触发条件 | 控制动作 | 验收证据 |
 |------+----------+----------+----------|
 | H01 | 新人或职责变化 | 识别适用许可、豁免及目标州 | 岗位判断与授权依据 |
@@ -168,7 +172,7 @@ California Financing Law 下，雇用 MLO 且发放住宅抵押贷款的相关�
 | H07 | 保证债券或净资产不足 | 核验适用额度、有效期及覆盖关系 | 担保凭证、财务证明 |
 | H08 | 档案缺失 | 补齐材料并复核保存机制 | 完整性核查记录 |
 | H09 | 许可恢复 | 核验当前有效授权后恢复权限 | 状态与恢复日志 |
-控制目标：无证发起笔数为 0；监控按期续期率、变更逾期率、学时缺口、授权错配及整改完成率。发现失效人员办理贷款，先阻断权限，再核查失效期间业务、消费者影响、监管报告义务和控制根因；恢复许可不消除既往违规。
+内部监控指标：无证发起笔数（目标为 0）、按期续期率、变更逾期率、学时缺口、授权错配及整改完成率。发现无证发起业务时，先阻断权限，再评估历史业务、消费者影响及监管报告义务；许可恢复不消除既往违规。
 
 * 07. Regulatory References：法规与操作入口
 :PROPERTIES:
