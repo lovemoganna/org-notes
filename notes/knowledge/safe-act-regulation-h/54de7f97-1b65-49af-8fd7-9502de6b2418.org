@@ -130,7 +130,14 @@ PE（Pre-Licensing Education）为许可前教育，CE（Continuing Education）
 CE 仅计入修读当年，不得跨年结转，同年或连续年度不得重复同一课程满足要求。按 NMLS 统一 CE 政策，获证当年达到联邦 PE 合规条件的 MLO 当年免修 CE，另核查州要求。12 月 28 日尚缺 2 小时 CE 可能来不及续期；错过得州续期并非一律重考，先查恢复窗口和适用条件。授权失效期间停止发起业务，存量业务交由有资格人员处理。
 
 ** 4.4 Temporary Authority：临时从业授权
-符合条件的联邦注册 MLO 转入州持牌机构，或州持牌 MLO 申请另一州许可，可在申请期间依法开展业务。核查 [[https://mortgage.nationwidelicensingsystem.org/knowledge/Products/nmls/pubs/policyGuide/reference/policyGuide/maps/topics/nmlsPG_TA_FAQ.html][NMLS Temporary Authority FAQ]]：通常要求此前连续联邦注册一年或州许可 30 天、目标州持牌机构雇佣及担保、提交所需背景材料、无规定的不适格事项，并核验授权开始及终止条件。普通首次申请者并非均可适用。
+符合条件的联邦注册 MLO 转入州持牌机构，或州持牌 MLO 申请另一州许可，可以在完成教育和考试之前依法发起贷款。普通首次申请者不因此获得临时授权。
+
+按 [[https://mortgage.nationwidelicensingsystem.org/knowledge/Products/nmls/pubs/policyGuide/reference/policyGuide/maps/topics/nmlsPG_TA_FAQ.html][NMLS Temporary Authority FAQ]] 核验以下条件：
+- 此前连续联邦注册一年或连续持有州许可 30 天；从原注册或许可结束到新雇主提交 Sponsorship 请求的中断不得超过 14 个自然日。
+- 受雇于目标州持牌抵押贷款机构，属于 W-2 员工而非 1099 独立承包商；雇主已提交 Sponsorship 请求。
+- 已提交目标州许可申请（MU4）及所需背景调查资料；无许可申请被拒、许可被吊销或暂停、停止令或其他妨碍目标州获证的刑事定罪。
+
+符合条件的申请人提交许可申请及法定背景资料时，临时授权开始。以下事项最先发生时授权结束：撤回申请、监管机构拒绝或通知拟拒绝申请、取得正式许可，或申请提交满 120 天时仍被 NMLS 标为不完整。机构应核验当前授权状态；授权结束且未取得正式许可时，停止贷款发起业务。
 
 * 05. State-Specific Requirements：州级差异
 :PROPERTIES:
