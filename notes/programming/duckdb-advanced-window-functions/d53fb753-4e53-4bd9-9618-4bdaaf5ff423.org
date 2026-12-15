@@ -18,7 +18,14 @@ GROUP BY 汇总后不保留原始明细；窗口函数可在每条记录旁计�
 RANK 允许并列且下一名次跳号；DENSE_RANK 允许并列但名次连续。
 
 #+begin_src sql :exports code
-SELECT id,pay_month,salary,rank() OVER(ORDER BY salary DESC) AS r,dense_rank() OVER(ORDER BY salary DESC) AS dr FROM demo_salary_history ORDER BY salary DESC,id,pay_month;
+SELECT
+    id,
+    pay_month,
+    salary,
+    rank() OVER (ORDER BY salary DESC) AS r,
+    dense_rank() OVER (ORDER BY salary DESC) AS dr
+FROM demo_salary_history
+ORDER BY salary DESC, id, pay_month;
 #+end_src
 
 预期结果：7000 和 6500 名次为 1、2；两个 6000 均为 3；5800 的 RANK 为 5、DENSE_RANK 为 4。
@@ -28,7 +35,12 @@ SELECT id,pay_month,salary,rank() OVER(ORDER BY salary DESC) AS r,dense_rank() O
 NTILE 将排序后的记录尽量均匀分到 N 个桶。它按记录数量分组，不保证每个桶的金额范围相同，也可能拆开并列值。
 
 #+begin_src sql :exports code
-SELECT name,salary,ntile(2) OVER(ORDER BY salary DESC,id) AS bucket FROM demo_employees ORDER BY bucket,salary DESC;
+SELECT
+    name,
+    salary,
+    ntile(2) OVER (ORDER BY salary DESC, id) AS bucket
+FROM demo_employees
+ORDER BY bucket, salary DESC;
 #+end_src
 
 预期结果：Bob 和 Charlie 为第 1 桶，Alice 为第 2 桶。
@@ -38,7 +50,12 @@ SELECT name,salary,ntile(2) OVER(ORDER BY salary DESC,id) AS bucket FROM demo_em
 PERCENT_RANK 为 (RANK-1)/(记录数-1)，单条记录的结果为 0。排序方向决定越大还是越小代表靠前。
 
 #+begin_src sql :exports code
-SELECT name,salary,percent_rank() OVER(ORDER BY salary) AS pr FROM demo_employees ORDER BY salary;
+SELECT
+    name,
+    salary,
+    percent_rank() OVER (ORDER BY salary) AS pr
+FROM demo_employees
+ORDER BY salary;
 #+end_src
 
 预期结果：Alice 0、Charlie 0.5、Bob 1。
@@ -48,7 +65,12 @@ SELECT name,salary,percent_rank() OVER(ORDER BY salary) AS pr FROM demo_employee
 CUME_DIST 表示排序后位于当前记录及其并列组之前或同组的记录比例。
 
 #+begin_src sql :exports code
-SELECT name,salary,cume_dist() OVER(ORDER BY salary) AS cd FROM demo_employees ORDER BY salary;
+SELECT
+    name,
+    salary,
+    cume_dist() OVER (ORDER BY salary) AS cd
+FROM demo_employees
+ORDER BY salary;
 #+end_src
 
 预期结果：Alice 1/3、Charlie 2/3、Bob 1。与 PERCENT_RANK 的定义不同。
@@ -58,13 +80,19 @@ SELECT name,salary,cume_dist() OVER(ORDER BY salary) AS cd FROM demo_employees O
 FIRST_VALUE、LAST_VALUE 可获取期初和期末工资；要取全组首末值，显式指定完整窗口，而非默认截至当前排序位置的窗口。
 
 #+begin_src sql :exports code
-SELECT id,pay_month,salary,
-       first_value(salary) OVER w AS first_salary,
-       last_value(salary) OVER w AS last_salary
+SELECT
+    id,
+    pay_month,
+    salary,
+    first_value(salary) OVER w AS first_salary,
+    last_value(salary) OVER w AS last_salary
 FROM demo_salary_history
-WINDOW w AS (PARTITION BY id ORDER BY pay_month
-             ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
-ORDER BY id,pay_month;
+WINDOW w AS (
+    PARTITION BY id
+    ORDER BY pay_month
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+)
+ORDER BY id, pay_month;
 #+end_src
 
 预期结果：Alice 三条记录的 first_salary 均为 4500、last_salary 均为 5000。
@@ -77,10 +105,17 @@ ORDER BY id,pay_month;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f06-cumulative.png]]
 
 #+begin_src sql :exports code
-SELECT event_id,change_amount,
-       sum(change_amount) OVER(PARTITION BY id ORDER BY event_at,event_id
-          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_change
-FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+SELECT
+    event_id,
+    change_amount,
+    sum(change_amount) OVER (
+        PARTITION BY id
+        ORDER BY event_at, event_id
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS cumulative_change
+FROM demo_events
+WHERE id=1
+ORDER BY event_at, event_id;
 #+end_src
 
 预期结果：Alice 累计变化为 100、300、250、550、450。
@@ -90,10 +125,14 @@ FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
 窗口 SUM 可以在每行保留明细时得到分母；不要使用 GROUP BY 折叠掉需要展示的员工记录。
 
 #+begin_src sql :exports code
-SELECT name,dept,salary,
-       salary/nullif(sum(salary) OVER(PARTITION BY dept),0) AS dept_share,
-       salary/nullif(sum(salary) OVER(),0) AS all_share
-FROM demo_employees ORDER BY id;
+SELECT
+    name,
+    dept,
+    salary,
+    salary/nullif(sum(salary) OVER (PARTITION BY dept), 0) AS dept_share,
+    salary/nullif(sum(salary) OVER (), 0) AS all_share
+FROM demo_employees
+ORDER BY id;
 #+end_src
 
 预期结果：Alice 部门占比约 45.45%，全公司占比约 27.78%；Bob 部门占比 100%。
@@ -103,10 +142,17 @@ FROM demo_employees ORDER BY id;
 使用明确的窗口边界计算近期指标。对于历史工资，最近两条月度记录不必然等同于连续两个月，须先检查月份是否完整。
 
 #+begin_src sql :exports code
-SELECT id,pay_month,salary,
-       avg(salary) OVER(PARTITION BY id ORDER BY pay_month
-          ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS moving_avg
-FROM demo_salary_history ORDER BY id,pay_month;
+SELECT
+    id,
+    pay_month,
+    salary,
+    avg(salary) OVER (
+        PARTITION BY id
+        ORDER BY pay_month
+        ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+    ) AS moving_avg
+FROM demo_salary_history
+ORDER BY id, pay_month;
 #+end_src
 
 预期结果：Alice 移动平均为 4500、4650、4900。窗口起点只有一条记录，不自动补齐。
@@ -119,10 +165,17 @@ FROM demo_salary_history ORDER BY id,pay_month;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f10-window-frames.png]]
 
 #+begin_src sql :exports code
-SELECT event_id,event_at,change_amount,
-       sum(change_amount) OVER(ORDER BY event_at,event_id
-         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS last_three_sum
-FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+SELECT
+    event_id,
+    event_at,
+    change_amount,
+    sum(change_amount) OVER (
+        ORDER BY event_at, event_id
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS last_three_sum
+FROM demo_events
+WHERE id=1
+ORDER BY event_at, event_id;
 #+end_src
 
 预期结果：截至 11:00，最近三笔记录为 09:00 的 -50、10:20 的 300 和 11:00 的 -100，净变动为 -50 + 300 - 100 = 150。
@@ -132,10 +185,17 @@ FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
 最近一小时流水的统计范围由事件时间决定，而不是固定记录数。RANGE BETWEEN INTERVAL 1 HOUR PRECEDING AND CURRENT ROW 包含时间边界内的全部记录。使用带偏移的 RANGE 时，ORDER BY 需要一个能够进行距离计算的表达式。
 
 #+begin_src sql :exports code
-SELECT event_id,event_at,change_amount,
-       sum(change_amount) OVER(ORDER BY event_at
-         RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW) AS last_hour_sum
-FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+SELECT
+    event_id,
+    event_at,
+    change_amount,
+    sum(change_amount) OVER (
+        ORDER BY event_at
+        RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW
+    ) AS last_hour_sum
+FROM demo_events
+WHERE id=1
+ORDER BY event_at, event_id;
 #+end_src
 
 预期结果：截至 11:00，窗口从 10:00 开始，只包含 10:20 的 300 和 11:00 的 -100，净变动为 200。09:00 的 -50 虽然属于最近三笔，却已超出一小时范围。正好位于起点的事件也纳入窗口；同一时间戳的并列事件均会参与计算。
@@ -146,11 +206,22 @@ LAG 取得员工上一笔事件时间，再用时间戳相减和 EPOCH 计算实
 
 #+begin_src sql :exports code
 WITH prev AS (
-  SELECT *,lag(event_at) OVER(PARTITION BY id ORDER BY event_at,event_id) AS previous_at
-  FROM demo_events
+    SELECT
+        *,
+        lag(event_at) OVER (
+            PARTITION BY id
+            ORDER BY event_at, event_id
+        ) AS previous_at
+    FROM demo_events
 )
-SELECT event_id,id,event_at,previous_at,epoch(event_at-previous_at)/60 AS gap_minutes
-FROM prev ORDER BY id,event_at,event_id;
+SELECT
+    event_id,
+    id,
+    event_at,
+    previous_at,
+    epoch(event_at-previous_at)/60 AS gap_minutes
+FROM prev
+ORDER BY id, event_at, event_id;
 #+end_src
 
 预期结果：Alice 的相邻间隔依次 NULL、20、40、80、40 分钟；Bob 与 Charlie 没有前序记录。
@@ -161,11 +232,19 @@ FROM prev ORDER BY id,event_at,event_id;
 
 #+begin_src sql :exports code
 WITH prev AS (
- SELECT *,lag(salary) OVER(PARTITION BY id ORDER BY pay_month) AS last_salary
- FROM demo_salary_history
+    SELECT
+        *,
+        lag(salary) OVER (PARTITION BY id ORDER BY pay_month) AS last_salary
+    FROM demo_salary_history
 )
-SELECT id,pay_month,salary,last_salary,(salary-last_salary)/nullif(last_salary,0) AS growth_rate
-FROM prev ORDER BY id,pay_month;
+SELECT
+    id,
+    pay_month,
+    salary,
+    last_salary,
+    (salary-last_salary)/nullif(last_salary, 0) AS growth_rate
+FROM prev
+ORDER BY id, pay_month;
 #+end_src
 
 预期结果：Alice 的 8 月环比 NULL，9 月约 6.67%，10 月约 4.17%。
@@ -175,10 +254,17 @@ FROM prev ORDER BY id,pay_month;
 余额等于期初余额加累计净变动。示例中 Alice 期初余额为 1000。
 
 #+begin_src sql :exports code
-SELECT event_id,event_at,change_amount,
-       1000 + sum(change_amount) OVER(ORDER BY event_at,event_id
-         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS balance
-FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
+SELECT
+    event_id,
+    event_at,
+    change_amount,
+    1000 + sum(change_amount) OVER (
+        ORDER BY event_at, event_id
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS balance
+FROM demo_events
+WHERE id=1
+ORDER BY event_at, event_id;
 #+end_src
 
 预期结果：1100、1300、1250、1550、1450。真实余额重建须确认期初余额并覆盖手续费、划转等全部变动。
@@ -192,17 +278,35 @@ FROM demo_events WHERE id=1 ORDER BY event_at,event_id;
 
 #+begin_src sql :exports code
 WITH prev AS (
- SELECT *,lag(event_at) OVER(PARTITION BY id ORDER BY event_at,event_id) AS previous_at
- FROM demo_events
+    SELECT
+        *,
+        lag(event_at) OVER (
+            PARTITION BY id
+            ORDER BY event_at, event_id
+        ) AS previous_at
+    FROM demo_events
 ), boundaries AS (
- SELECT *,CASE WHEN previous_at IS NULL OR event_at-previous_at > INTERVAL '60 minutes'
-               THEN 1 ELSE 0 END AS new_session
- FROM prev
+    SELECT
+        *,
+        CASE
+            WHEN previous_at IS NULL OR event_at-previous_at > INTERVAL '60 minutes'
+            THEN 1
+            ELSE 0
+        END AS new_session
+    FROM prev
 )
-SELECT id,event_id,event_at,new_session,
-       sum(new_session) OVER(PARTITION BY id ORDER BY event_at,event_id
-          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_no
-FROM boundaries ORDER BY id,event_at,event_id;
+SELECT
+    id,
+    event_id,
+    event_at,
+    new_session,
+    sum(new_session) OVER (
+        PARTITION BY id
+        ORDER BY event_at, event_id
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS session_no
+FROM boundaries
+ORDER BY id, event_at, event_id;
 #+end_src
 
 预期结果：Alice 会话编号 1、1、1、2、2；Bob 和 Charlie 分别为自己的第 1 个会话。60 分钟是教学假设，不是业务通用阈值。
@@ -215,8 +319,12 @@ FROM boundaries ORDER BY id,event_at,event_id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f15-latest.png]]
 
 #+begin_src sql :exports code
-SELECT id,pay_month,salary FROM demo_salary_history
-QUALIFY row_number() OVER(PARTITION BY id ORDER BY pay_month DESC)=1
+SELECT
+    id,
+    pay_month,
+    salary
+FROM demo_salary_history
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY pay_month DESC)=1
 ORDER BY id;
 #+end_src
 
