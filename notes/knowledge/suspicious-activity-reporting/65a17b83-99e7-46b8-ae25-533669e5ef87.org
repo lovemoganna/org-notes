@@ -11,7 +11,7 @@
 #+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt 可疑交易调查与 FinCEN Form 111 申报
 [[file:../../../note-assets/65a17b83-99e7-46b8-ae25-533669e5ef87/sar-cover.png]]
 
-STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估及报告可疑交易的合规机制。美国 BSA（Bank Secrecy Act，银行保密法）体系的正式报告名称为 SAR（Suspicious Activity Report，可疑活动报告），使用 FinCEN（美国金融犯罪执法网络）Form 111。申报不要求证明犯罪成立。
+可疑交易报告机制（Suspicious Transaction Reporting）包括识别、评估和报告可疑交易。美国 BSA（Bank Secrecy Act，银行保密法）体系使用 SAR（Suspicious Activity Report，可疑活动报告）这一正式报告名称，通过 FinCEN（美国金融犯罪执法网络）Form 111 申报。申报不要求证明犯罪成立。
 
 | 查询问题 | 章节 |
 |----------+------|
@@ -82,7 +82,9 @@ STR（Suspicious Transaction Reporting，可疑交易报告）指识别、评估
 :CUSTOM_ID: sar-reporting
 :END:
 
-| 项目 | Bank（银行） | MSB（货币服务企业） |
+下表的 MSB 栏仅适用于 31 CFR 1022.320(a)(1) 规定的强制申报业务，并非所有货币服务业务。
+
+| 项目 | Bank（银行） | 适用强制申报的 MSB（货币服务企业） |
 |------+--------------+----------------------|
 | 一般可疑交易门槛 | 涉及或归集至少 5,000 美元 | 涉及或归集至少 2,000 美元 |
 | 交易状态 | 已完成或尝试进行 | 已完成或尝试进行 |
