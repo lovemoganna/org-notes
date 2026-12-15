@@ -8,6 +8,9 @@
 #+INGEST_ID: 7af5e3b2-7657-4998-aae7-e71d8c63f5fd
 #+WIKI_STATUS: published
 
+#+ATTR_HTML: :width 100% :style max-width:100%;height:auto;display:block;margin:0 auto :alt Regulation H 州级许可、住宅抵押贷款与消费者保护
+[[file:../../../note-assets/54de7f97-1b65-49af-8fd7-9502de6b2418/safe-act-regulation-h-cover.png]]
+
 Regulation H 规定各州住宅抵押贷款发起人（Mortgage Loan Originator，MLO）的最低许可标准。先判断人员是否需要许可，再核验其准入条件、目标州授权及持续合规状态。受覆盖金融机构员工的联邦注册见 [[wiki:b65149a7-13be-4d03-9c35-69cd3a1e83af][Regulation G：联邦注册与机构合规]]。
 
 * 01. Regulatory Framework：监管框架
