@@ -21,6 +21,7 @@ WHERE 按业务条件保留记录；编写条件时明确边界值、NULL 和运
 等值、不等值、大小比较适用于语义兼容的类型；应避免依赖隐式类型转换。
 
 #+begin_src sql :exports code
+-- 以薪资 6000 为比较基准，分别判断相等、不等和达标
 SELECT
     name,
     salary,
@@ -44,6 +45,7 @@ ORDER BY id;
 AND 要求全部条件成立，OR 要求至少一个成立，NOT 取反。示例保留达标的 Sales 员工及非 Sales 员工。
 
 #+begin_src sql :exports code
+-- 保留达标的销售部员工以及非销售部员工
 SELECT *
 FROM demo_employees
 WHERE (dept='Sales' AND salary>=6000)
@@ -58,6 +60,7 @@ ORDER BY id;
 BETWEEN 包含下界和上界，因此可以筛选 5000 至 6000（含两端）的工资。对于时间戳，连续周期通常使用 >= 起点和 < 下一周期起点，避免边界事件被重复统计。
 
 #+begin_src sql :exports code
+-- 筛选薪资在 5000 至 6000 之间的员工，含两个端点
 SELECT
     name,
     salary
@@ -73,6 +76,7 @@ ORDER BY id;
 IN 用于命中固定列表，NOT IN 用于排除固定列表。若集合来源可能含 NULL，须先处理。
 
 #+begin_src sql :exports code
+-- 只保留销售部或技术部员工，同时排除员工 2
 SELECT name
 FROM demo_employees
 WHERE dept IN ('Sales', 'Tech')
@@ -87,6 +91,7 @@ ORDER BY id;
 LIKE 中 % 匹配任意长度字符串，_ 匹配一个字符；ILIKE 按适用区域设置进行不区分大小写匹配。
 
 #+begin_src sql :exports code
+-- 匹配以 a 开头的姓名（忽略大小写）或符合 Ch_rlie 单字符模式的姓名
 SELECT name
 FROM demo_employees
 WHERE name ILIKE 'a%'
@@ -101,6 +106,7 @@ ORDER BY id;
 使用 IS NULL 或 IS NOT NULL 检查缺失，不要使用 = NULL。
 
 #+begin_src sql :exports code
+-- 找出原始薪资缺失或无法转换为整数的记录
 SELECT
     id,
     raw_salary,
@@ -116,6 +122,7 @@ WHERE try_cast(raw_salary AS INTEGER) IS NULL;
 普通等值比较遇到 NULL 时可能得到 UNKNOWN。IS DISTINCT FROM 明确将两个 NULL 判为相同，将只有一边为 NULL 判为不同，因此适合比较更新前后的字段值。
 
 #+begin_src sql :exports code
+-- 比较新旧薪资是否变化；将两个 NULL 视为相同
 SELECT
     old_salary,
     new_salary,
@@ -135,8 +142,10 @@ FROM (
 EXISTS 判断子查询是否有匹配记录，不会因多条匹配而重复员工；NOT EXISTS 判断不存在。
 
 #+begin_src sql :exports code
+-- 查找至少发生过一次负金额变化的员工
 SELECT e.name
 FROM demo_employees e
+-- 只判断有无符合条件的事件，不复制员工记录
 WHERE EXISTS (
     SELECT 1
     FROM demo_events v
@@ -153,12 +162,15 @@ ORDER BY e.id;
 SQL 的逻辑判断允许 TRUE、FALSE 和 UNKNOWN。WHERE 只保留 TRUE。当括号形式的 NOT IN 列表含 NULL 时，未匹配的值可能得到 UNKNOWN 而被过滤掉；需要排除名单时，应先明确空值如何处理。
 
 #+begin_src sql :exports code
+-- 对照含 NULL 的排除名单与按员工编号判断不存在匹配的结果
 SELECT
     id,
+    -- 名单含 NULL 时可能产生 UNKNOWN
     id NOT IN (2, NULL) AS not_in,
     NOT EXISTS (
         SELECT 1
         FROM (VALUES (2), (NULL)) b(blocked_id)
+        -- 只排除能够匹配到的员工编号
         WHERE b.blocked_id=e.id
     ) AS safe_exclusion
 FROM demo_employees e
@@ -172,6 +184,7 @@ ORDER BY id;
 AND 优先于 OR。要求所有结果都属于 Sales 时，将可替代条件放进括号，避免 OR 绕过部门条件。
 
 #+begin_src sql :exports code
+-- 对照带括号与不带括号的筛选条件，观察员工 2 的归属差异
 SELECT
     name,
     dept='Sales' AND (salary>=6000 OR id=2) AS intended,
