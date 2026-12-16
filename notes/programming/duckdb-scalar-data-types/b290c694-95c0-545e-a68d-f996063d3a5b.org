@@ -7,7 +7,7 @@
 #+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
 #+WIKI_STATUS: published
 
-按业务含义、精度、取值范围与时间语义选择字段类型。
+按业务含义、精度、取值范围与时间语义选择字段类型。LIST、ARRAY、STRUCT、MAP、UNION 和 JSON 见 [[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][复杂数据类型]]。
 
 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
 
