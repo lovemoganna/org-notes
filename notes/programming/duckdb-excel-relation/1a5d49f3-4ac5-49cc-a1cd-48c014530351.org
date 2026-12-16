@@ -1,4 +1,4 @@
-#+TITLE: DuckDB SQL：从 Excel 到 Relation（全景教程）
+#+TITLE: DuckDB SQL：从 Excel 到 Relation（知识体系总索引）
 #+WIKI_ID: 1a5d49f3-4ac5-49cc-a1cd-48c014530351
 #+CATEGORY: DuckDB / SQL
 #+FILETAGS: :duckdb:sql:excel:relation:
@@ -7,2894 +7,1433 @@
 #+INGEST_ID: 5f874c69-a105-4e6b-a5d9-537e56720d2e
 #+WIKI_STATUS: published
 
-本教程面向 Excel 用户，介绍如何用 DuckDB SQL 查询、筛选、汇总和关联 Relation（关系数据），以及管理连接和数据库对象。主教程含 98 段 SQL；126 个实用案例另见各专题。
+本系列面向 Excel 用户，介绍如何用 DuckDB SQL 查询、筛选、汇总和关联 Relation（关系数据），以及管理连接和数据库对象。原全景教程的 98 段 SQL 已按 15 个知识专题组织；126 个实用案例另见配套专题。
 
 写查询前先确定结果需要保留哪些行、哪些字段，以及每行代表什么。
 
+* 专题导航
+
+按知识职责选择文章。每个 M 编号只归属一个专题；各专题保留原配图、Excel 类比、业务场景、带中文注释的 SQL 和原结果。旧章节定位见下方索引。
+
+| 序号 | 专题 | 原知识点 | 原 SQL | 学习重点 |
+|------+------+----------+--------+----------|
+| 01 | [[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]] | M01–M05、M64、M67 | 7 | SELECT、VALUES、FROM、别名、序列与抽样 |
+| 02 | [[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][基础数据类型]] | M06–M13、M20–M23 | 15 | 字段语义、精度、时间、NULL 与类型检查 |
+| 03 | [[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][复杂数据类型]] | M14–M19 | 7 | LIST、ARRAY、STRUCT、MAP、UNION、JSON |
+| 04 | [[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][数据类型转换]] | M24–M26 | 3 | CAST、TRY_CAST、:: 与转换失败 |
+| 05 | [[wiki:66067b27-4a41-57b3-a049-23832bcce02a][条件判断与派生字段]] | M27–M30 | 4 | CASE、业务分类及缺失值处理 |
+| 06 | [[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]] | M31–M36、M74–M75 | 8 | WHERE、HAVING、QUALIFY、排序、分页、去重 |
+| 07 | [[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][分组与聚合]] | M37–M44 | 8 | GROUP BY、基础指标与条件聚合 |
+| 08 | [[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][窗口函数与时序分析]] | M45–M50 | 6 | OVER、排名、LAG、LEAD |
+| 09 | [[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]] | M51–M54、M68–M70、M77 | 8 | 八种 JOIN 的保留范围、基数、时间匹配 |
+| 10 | [[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][纵向追加与集合运算]] | M55–M60、M76 | 7 | UNION、INTERSECT、EXCEPT、ALL、BY NAME |
+| 11 | [[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][CTE、子查询与递归]] | M61–M63、M71 | 4 | 分步查询、中间结果与递归终止 |
+| 12 | [[wiki:9f8fac7b-932f-5e69-ab75-7611c113f16b][行列重塑与透视]] | M72–M73 | 2 | PIVOT、UNPIVOT |
+| 13 | [[wiki:25d17348-5017-48c7-b48c-3af6e165f441][外部数据读写]] | M65–M66；H01–H12 | 2 | CSV、Parquet、Excel、JSON 与导出回读 |
+| 14 | [[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][连接与会话级对象]] | M78–M86 | 9 | 临时对象、参数查询、ATTACH、USE、名称解析 |
+| 15 | [[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][数据库与持久化对象]] | M87–M94 | 8 | 持久表、视图、宏、Schema、序列、索引与类型 |
+
 * 阅读与执行约束
+:PROPERTIES:
+:CUSTOM_ID: section-a4fcdf1336b7
+:END:
 先学 SELECT、FROM、WHERE、GROUP BY，再学 JOIN、窗口、集合运算及对象生命周期。页面目录按章节编号；M01–M94 是固定的 SQL 小节检索号，可直接搜索。独立专题继续使用 A01–I10 等原有案例号。
 read_csv/read_parquet 示例依赖本地 fixtures 文件。CREATE/ATTACH 示例可能修改连接状态；在独立会话中练习。跨连接持久化实验需要磁盘数据库。
 
-** 实用专题与共享练习
 
+** 实用专题与共享练习
+:PROPERTIES:
+:CUSTOM_ID: section-6277022c79ce
+:END:
 专题练习先打开 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]，在独立内存连接中执行初始化。文件读写使用独立目录，写入示例使用临时表。
 
-* 查看/选择数据
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-01-overview.png]]
+* 原章节与图解检索
 
-** 查看/选择数据 · 浏览整表数据网格
-*M01* · SELECT Statement (全量查询语句)。SQL 入口：SELECT ...。
+按旧章节和原 M 编号定位；以下图解为文字链接，完整讲解、原结果表和代码均在对应专题。
 
-发起完整查询并返回结果 Relation；对应在 Excel 中打开工作表直接查看全部网格数据。
+** 查看/选择数据
+:PROPERTIES:
+:CUSTOM_ID: section-ee0d847953b5
+:END:
+
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-01-overview.png][查看原图]]
+
+*** 查看/选择数据 · 浏览整表数据网格
+:PROPERTIES:
+:CUSTOM_ID: section-3637bceab2e6
+:END:
+
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M01 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 01｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-01-select.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-01-select.png][小节 01｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 预览模拟员工表的全部字段和记录，先了解数据结构
-SELECT *
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-   (2, 'Bob', 'Tech', 7000)
-) t(id, name, dept, salary);
-#+end_src
+*** 查看/选择数据 · 选取特定几列（隐藏无关列）
+:PROPERTIES:
+:CUSTOM_ID: section-918d7c76162c
+:END:
 
-** 查看/选择数据 · 选取特定几列（隐藏无关列）
-*M02* · Projection / SELECT Clause (列级投影)。SQL 入口：SELECT col1, col2 FROM ...。
-
-对应在 Excel 中隐藏不需要的列或仅复制目标列；SQL 在 SELECT 子句按需指定输出列表达式。
-
-仅选择已有字段或计算普通标量表达式时，行数不变；可以减少输出列或新增计算列。聚合、去重或展开列表则可能改变行数。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M02 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 02｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-02-select-columns.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-02-select-columns.png][小节 02｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 只输出员工姓名和薪资，原始编号不进入查询结果
-SELECT name, salary
-FROM (
-  VALUES (1, 'Alice', 5000),
-   (2, 'Bob', 7000)
-) t(id, name, salary);
-#+end_src
+*** 查看/选择数据 · 手工录入静态小表格
+:PROPERTIES:
+:CUSTOM_ID: section-3b2ca66bf1bb
+:END:
 
-** 查看/选择数据 · 手工录入静态小表格
-*M03* · VALUES Clause (固定行构造器)。SQL 入口：VALUES (...), (...)。
-
-类似在 Excel 空白网格手工录入 3~5 行数据。VALUES 可以直接返回这些行，也可以作为 FROM 的数据源或 INSERT INTO 的输入；它本身不会创建临时表。
-
-VALUES 无需外部数据源，可构造 N 行 M 列的测试数据。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M03 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 03｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-03-values.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-03-values.png][小节 03｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 直接构造三条员工部门记录，不依赖外部表
-VALUES (1, 'Alice', 'Sales'), (2, 'Bob', 'Tech'), (3, 'Charlie', 'Sales');
-#+end_src
+*** 查看/选择数据 · 指定数据源（切换引用表）
+:PROPERTIES:
+:CUSTOM_ID: section-6a7f1a47315f
+:END:
 
-** 查看/选择数据 · 指定数据源（切换引用表）
-*M04* · FROM Clause (数据源子句)。SQL 入口：FROM relation。
-
-类似在 Excel 中指定公式引用的工作表或数据透视表的数据源。FROM 指定当前查询从哪些表、视图、子查询或表函数读取数据。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M04 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 04｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-04-from.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-04-from.png][小节 04｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 从临时关系 t 读取字段 x，体验数据源与字段的对应关系
-SELECT x
-FROM (
-  VALUES (1),
-   (2)
-) AS t(x);
-#+end_src
+*** 本节归纳：选择数据源与输出字段
+:PROPERTIES:
+:CUSTOM_ID: section-2a6a1ac54a90
+:END:
 
-** 本节归纳：选择数据源与输出字段
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-projection.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-projection.png]]
+** 关系命名与别名
+:PROPERTIES:
+:CUSTOM_ID: section-1f77426e3157
+:END:
 
-图中的 VALUES 输出字段采用便于理解的示意名称，实际未指定别名时，字段名称由 DuckDB 自动生成。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-02-overview.png][查看原图]]
 
-FROM 决定数据从哪里来，SELECT 决定结果展示哪些字段。VALUES 可以在没有外部表时直接构造测试数据，便于验证查询逻辑。单纯选取字段不会减少记录数；如果希望只查看某些记录，还需要后面介绍的 WHERE 或抽样方法。
+*** 关系命名与别名 · 简化引用名称（区域简写）
+:PROPERTIES:
+:CUSTOM_ID: section-ecf233f0e1eb
+:END:
 
-| 操作 | 改变什么 |
-|------+----------|
-| FROM | 输入数据源 |
-| VALUES | 构造指定行列的输入数据 |
-| SELECT * | 保留全部输入字段 |
-| SELECT name, salary | 只保留指定字段 |
-
-* 关系命名与别名
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-02-overview.png]]
-
-** 关系命名与别名 · 简化引用名称（区域简写）
-*M05* · Table Alias / AS alias (关系别名)。SQL 入口：FROM (...) AS t(col)。
-
-对应在 Excel 中给长引用区域或公式设置名称框简写；在当前查询内为复杂数据源或字段快速绑定局部短别名。
-
-别名只在当前查询有效，不改变数据。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M05 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 05｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-05-as-alias.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-05-as-alias.png][小节 05｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 将临时关系命名为 t，通过 t.name 明确字段所属关系
-SELECT t.name
-FROM (
-  VALUES ('Alice'),
-   ('Bob')
-) AS t(name);
-#+end_src
+*** 本节归纳：别名的作用范围
+:PROPERTIES:
+:CUSTOM_ID: section-b735a8d5cc4e
+:END:
 
-** 本节归纳：别名的作用范围
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aliases.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aliases.png]]
+** 数据类型（Data Types）
+:PROPERTIES:
+:CUSTOM_ID: section-083d27f989cf
+:END:
 
-图中的 t.name 表示带表别名的字段引用，查询实际输出的字段名称为 name。
-
-表别名为查询中的数据源提供一个局部名称，列别名为输出字段命名。示例中的 t(name) 让后续表达式可以使用 t.name 引用数据；它不会重命名数据库中的原始表，也不会改变记录数。涉及多张表时，明确使用表别名还能区分来自不同数据源的同名字段。
-
-* 数据类型（Data Types）
-
-DuckDB 的字段类型决定允许存储的值和运算方式。
-
-例如整数 5000 可参与数值汇总，文本 '5000' 则需先确认能否转换为数值；显示相同不等于类型相同。
-
-本章使用员工薪资模拟数据；结果表为依据官方语义推导的预期结果，未在 DuckDB 中原样执行。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][基础数据类型]]、[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][复杂数据类型]]。
 
 #+CAPTION: 数据类型教学图解
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-intro.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-intro.png][数据类型教学图解]]
 
-#+begin_src sql :exports code
--- 构造统一的员工示例数据：编号、姓名、部门和薪资
-SELECT *
-FROM (
-    VALUES
-        (1, 'Alice',   'Sales', 5000),
-        (2, 'Bob',     'Tech',  7000),
-        (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary);
-#+end_src
+*** Integer Types · 整数类型
+:PROPERTIES:
+:CUSTOM_ID: section-1e525b8d54c0
+:END:
 
-| id (INTEGER) | name (VARCHAR) | dept (VARCHAR) | salary (INTEGER) |
-|----------+----------+----------+----------|
-| 1 | Alice | Sales | 5000 |
-| 2 | Bob | Tech | 7000 |
-| 3 | Charlie | Sales | 6000 |
-
-** Integer Types · 整数类型
-
-*M06*
-
-整数用于存储没有小数部分的数值，例如员工编号、人数和交易笔数。固定宽度整数的主要区别是取值范围与存储空间。
-
-| 类型 | 字节数 | 最小值 | 最大值 |
-|----------+----------+----------+----------|
-| TINYINT | 1 | -128 | 127 |
-| SMALLINT | 2 | -32768 | 32767 |
-| INTEGER | 4 | -2^31 | 2^31 - 1 |
-| BIGINT | 8 | -2^63 | 2^63 - 1 |
-| HUGEINT | 16 | -2^127 | 2^127 - 1 |
-
-无符号整数 UTINYINT、USMALLINT、UINTEGER、UBIGINT、UHUGEINT 分别使用 1、2、4、8、16 字节，范围从 0 到对应位宽可表示的最大无符号整数。变长整数 BIGNUM 可保存超出 HUGEINT 范围的大整数，但仍有表示上限。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M06 · 基础数据类型]]。
 
 #+CAPTION: Integer Types · 整数类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-01-integer.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-01-integer.png][Integer Types · 整数类型]]
 
-#+begin_src sql :exports code
--- 分别用小整数和普通整数表示员工编号与薪资
-SELECT
-    name,
-    -- 员工编号（小整数）
-    id::TINYINT AS employee_id,
-    -- 薪资金额（整数）
-    salary::INTEGER AS salary
-FROM (
-    VALUES
-        (1, 'Alice',   5000),
-        (2, 'Bob',     7000),
-        (3, 'Charlie', 6000)
-) t(id, name, salary);
-#+end_src
+*** Fixed-point Numbers · 定点小数
+:PROPERTIES:
+:CUSTOM_ID: section-a2f57cdbe27a
+:END:
 
-| name | employee_id (TINYINT) | salary (INTEGER) |
-|----------+----------+----------|
-| Alice | 1 | 5000 |
-| Bob | 2 | 7000 |
-| Charlie | 3 | 6000 |
-
-当前员工编号只有 1、2、3，TINYINT 足以存储；薪资超出 TINYINT 范围，可以使用 INTEGER。实际建表还应考虑未来数据规模，而不是仅根据现有样本选择最小类型。
-
-** Fixed-point Numbers · 定点小数
-
-*M07*
-
-DECIMAL（别名 NUMERIC）用于精确表示指定范围内的十进制数值，适合工资、余额和费用。DECIMAL(precision, scale) 中 precision 为总位数，scale 为小数点后的位数。DECIMAL(10, 2) 最多容纳八位整数和两位小数。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M07 · 基础数据类型]]。
 
 #+CAPTION: Fixed-point Numbers · 定点小数
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-02-decimal.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-02-decimal.png][Fixed-point Numbers · 定点小数]]
 
-#+begin_src sql :exports code
--- 将薪资转为精度 10、保留两位小数的定点数
-SELECT
-    name,
-    salary,
-    salary::DECIMAL(10, 2) AS salary_decimal
-FROM (
-    VALUES
-        ('Alice',   5000),
-        ('Bob',     7000),
-        ('Charlie', 6000)
-) t(name, salary);
-#+end_src
+*** Floating-point Numbers · 浮点数
+:PROPERTIES:
+:CUSTOM_ID: section-5e37f546f253
+:END:
 
-| name | salary | salary_decimal |
-|----------+----------+----------|
-| Alice | 5000 | 5000.00 |
-| Bob | 7000 | 7000.00 |
-| Charlie | 6000 | 6000.00 |
-
-Excel 设置小数位数通常改变显示格式；DuckDB 的 DECIMAL 则约束数值范围和小数精度。DuckDB 涉及定点小数的除法会使用近似浮点运算，因此仍须明确最终计算和舍入规则。
-
-** Floating-point Numbers · 浮点数
-
-*M08*
-
-FLOAT 和 DOUBLE 使用近似方式表示数值，适合比例、统计指标和科学计算。它们不能精确表示所有十进制小数。FLOAT 使用 4 字节，通常约有 6 至 7 位有效数字；DOUBLE 使用 8 字节，通常约有 15 至 16 位有效数字。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M08 · 基础数据类型]]。
 
 #+CAPTION: Floating-point Numbers · 浮点数
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-03-floating-point.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-03-floating-point.png][Floating-point Numbers · 浮点数]]
+[[wiki:7df67520-fcac-4c02-8be1-4bbca571652f][数值计算与精度处理]]
 
-#+begin_src sql :exports code
--- 以浮点奖金率计算员工奖金金额，注意浮点值的近似性
-SELECT
-    name,
-    salary,
-    -- 奖金率（浮点数）
-    bonus_rate::DOUBLE AS bonus_rate,
-    -- 按薪资与奖金率计算奖金
-    salary * bonus_rate::DOUBLE AS bonus
-FROM (
-    VALUES
-        ('Alice',   5000, 0.10),
-        ('Bob',     7000, 0.15),
-        ('Charlie', 6000, 0.12)
-) t(name, salary, bonus_rate);
-#+end_src
+*** Text Types · 文本类型
+:PROPERTIES:
+:CUSTOM_ID: section-72665932009c
+:END:
 
-| name | salary | bonus_rate | bonus（约） |
-|----------+----------+----------+----------|
-| Alice | 5000 | 0.10 | 500 |
-| Bob | 7000 | 0.15 | 1050 |
-| Charlie | 6000 | 0.12 | 720 |
-
-例如，两个 DOUBLE 值 0.1 和 0.2 相加可能得到 0.30000000000000004，而合适精度的 DECIMAL 可以精确表示 0.3。若用于正式薪资结算，应选择符合业务精度的数值类型并规定舍入规则。
-
-延伸阅读：[[wiki:7df67520-fcac-4c02-8be1-4bbca571652f][数值计算与精度处理]]，舍入、取整、安全除法和异常数值处理。
-
-** Text Types · 文本类型
-
-*M09*
-
-VARCHAR 用于存储可变长度字符串，TEXT、STRING、CHAR、BPCHAR 是其别名。原有员工姓名和部门属于文本类型。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M09 · 基础数据类型]]。
 
 #+CAPTION: Text Types · 文本类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-04-text.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-04-text.png][Text Types · 文本类型]]
+[[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][文本处理与字符串清洗]]
 
-#+begin_src sql :exports code
--- 检查姓名与部门名称在 DuckDB 中实际推断出的类型
-SELECT
-    name,
-    dept,
-    typeof(name) AS name_type,
-    typeof(dept) AS dept_type
-FROM (
-    VALUES
-        ('Alice',   'Sales'),
-        ('Bob',     'Tech'),
-        ('Charlie', 'Sales')
-) t(name, dept);
-#+end_src
+*** Boolean Types · 布尔类型
+:PROPERTIES:
+:CUSTOM_ID: section-c1158a900a8e
+:END:
 
-| name | dept | name_type | dept_type |
-|----------+----------+----------+----------|
-| Alice | Sales | VARCHAR | VARCHAR |
-| Bob | Tech | VARCHAR | VARCHAR |
-| Charlie | Sales | VARCHAR | VARCHAR |
-
-如果员工编号需要保留五位字符，'00001' 应保存为文本，而不是整数 1。银行卡号、UID 等主要用于识别或匹配的字段，即使由数字组成，也通常适合 VARCHAR。
-
-延伸阅读：[[wiki:e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2][文本处理与字符串清洗]]，截取、拆分、清洗、正则及前导零处理。
-
-** Boolean Types · 布尔类型
-
-*M10*
-
-BOOLEAN 表示条件是否成立。TRUE 表示真，FALSE 表示假，NULL 表示未知。假设需要判断员工薪资是否达到 6000。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M10 · 基础数据类型]]。
 
 #+CAPTION: Boolean Types · 布尔类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-05-boolean.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-05-boolean.png][Boolean Types · 布尔类型]]
 
-#+begin_src sql :exports code
--- 判断员工薪资是否达到 6000，输出布尔结果
-SELECT
-    name,
-    salary,
-    salary >= 6000 AS qualified
-FROM (
-    VALUES
-        ('Alice',   5000),
-        ('Bob',     7000),
-        ('Charlie', 6000)
-) t(name, salary);
-#+end_src
+*** Date & Time Types · 日期与时间类型
+:PROPERTIES:
+:CUSTOM_ID: section-2026b4045d8d
+:END:
 
-| name | salary | qualified (BOOLEAN) |
-|----------+----------+----------|
-| Alice | 5000 | FALSE |
-| Bob | 7000 | TRUE |
-| Charlie | 6000 | TRUE |
-
-比较表达式本身就返回布尔值。如果只需要记录条件是否成立，不必再通过 CASE WHEN 将结果转换为 Yes 或 No。
-
-** Date & Time Types · 日期与时间类型
-
-*M11*
-
-按业务需要选择日期、日内时间、时间戳或带时区的时间戳，并确定所需精度。
-
-| 类型 | 用途 | 示例 |
-|----------+----------+----------|
-| DATE | 日历日期 | 2026-10-01 |
-| TIME | 日内时间 | 09:00:00 |
-| TIMETZ | 带偏移的日内时间 | 09:00:00+08 |
-| TIME_NS | 纳秒精度日内时间 | 09:00:00.123456789 |
-| TIMESTAMP | 不带时区的日期时间 | 2026-10-01 09:00:00 |
-| TIMESTAMPTZ | 明确的时间点 | 2026-10-01 09:00:00+00 |
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M11 · 基础数据类型]]。
 
 #+CAPTION: Date & Time Types · 日期与时间类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-06-date-time.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-06-date-time.png][Date & Time Types · 日期与时间类型]]
 
-#+begin_src sql :exports code
--- 分别用日期和日内时间表示员工入职日及签到时刻
-SELECT *
-FROM (
-    VALUES
-        ('Alice',   DATE '2026-10-01', TIME '09:00:00'),
-        ('Bob',     DATE '2026-10-05', TIME '09:15:00'),
-        ('Charlie', DATE '2026-10-10', TIME '08:45:00')
-) t(name, hire_date, checkin_time);
-#+end_src
+*** Interval Types · 时间间隔
+:PROPERTIES:
+:CUSTOM_ID: section-2a77df2073fe
+:END:
 
-| name | hire_date (DATE) | checkin_time (TIME) |
-|----------+----------+----------|
-| Alice | 2026-10-01 | 09:00:00 |
-| Bob | 2026-10-05 | 09:15:00 |
-| Charlie | 2026-10-10 | 08:45:00 |
-
-TIMESTAMP 同时记录日期和时间。
-
-#+begin_src sql :exports code
--- 将完整签到日期与时刻放在同一时间戳字段，并检查其类型
-SELECT
-    name,
-    checkin_at,
-    typeof(checkin_at) AS data_type
-FROM (
-    VALUES
-        ('Alice',   TIMESTAMP '2026-10-01 09:00:00'),
-        ('Bob',     TIMESTAMP '2026-10-05 09:15:00'),
-        ('Charlie', TIMESTAMP '2026-10-10 08:45:00')
-) t(name, checkin_at);
-#+end_src
-
-| 类型 | 精度 | 时间部分示意 |
-|----------+----------+----------|
-| TIMESTAMP_NS | 纳秒 | 09:00:00.123456789 |
-| TIMESTAMP | 微秒 | 09:00:00.123456 |
-| TIMESTAMP_MS | 毫秒 | 09:00:00.123 |
-| TIMESTAMP_S | 秒 | 09:00:00 |
-
-TIMESTAMPTZ 存储明确的时间点，而不是输入时的时区名称；显示结果受当前连接时区设置影响。跨时区业务应明确输入和输出的时区口径。
-
-** Interval Types · 时间间隔
-
-*M12*
-
-INTERVAL 用于表示时间间隔，而非具体日期或时间点。假设员工试用期为三个月，可以根据入职日期计算预计转正时间。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M12 · 基础数据类型]]。
 
 #+CAPTION: Interval Types · 时间间隔
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-07-interval.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-07-interval.png][Interval Types · 时间间隔]]
+[[wiki:8a84eb3c-c50b-454d-97e7-608b62581a12][日期与时间处理]]
 
-#+begin_src sql :exports code
--- 将入职日与三个月试用期相加，推算转正日期
-SELECT
-    name,
-    hire_date,
-    -- 试用期时长
-    INTERVAL '3 months' AS probation_period,
-    -- 推算转正日期
-    hire_date + INTERVAL '3 months' AS regular_date
-FROM (
-    VALUES
-        ('Alice',   DATE '2026-10-01'),
-        ('Bob',     DATE '2026-10-05'),
-        ('Charlie', DATE '2026-10-10')
-) t(name, hire_date);
-#+end_src
+*** Enum Types · 枚举类型
+:PROPERTIES:
+:CUSTOM_ID: section-cf82c4fe231b
+:END:
 
-| name | hire_date | regular_date (TIMESTAMP) |
-|----------+----------+----------|
-| Alice | 2026-10-01 | 2027-01-01 00:00:00 |
-| Bob | 2026-10-05 | 2027-01-05 00:00:00 |
-| Charlie | 2026-10-10 | 2027-01-10 00:00:00 |
-
-DATE 与 INTERVAL 相加返回 TIMESTAMP。三个月并不等同于固定 90 天，月份间隔按照日历计算。
-
-延伸阅读：[[wiki:8a84eb3c-c50b-454d-97e7-608b62581a12][日期与时间处理]]，提取年月日时分秒、时间格式化、周期截断、时差和时区转换。
-
-** Enum Types · 枚举类型
-
-*M13*
-
-某些文本字段的取值范围相对固定，例如业务状态、部门和风险等级。ENUM 可以定义允许存储的成员。当前员工样本仅包含 Sales 和 Tech 两个部门。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M13 · 基础数据类型]]。
 
 #+CAPTION: Enum Types · 枚举类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-08-enum.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-08-enum.png][Enum Types · 枚举类型]]
 
-#+begin_src sql :exports code
--- 将部门值限制在 Sales 和 Tech 两种枚举成员中
-SELECT
-    name,
-    dept::ENUM('Sales', 'Tech') AS dept
-FROM (
-    VALUES
-        ('Alice',   'Sales'),
-        ('Bob',     'Tech'),
-        ('Charlie', 'Sales')
-) t(name, dept);
-#+end_src
+*** List Types · 可变长度列表
+:PROPERTIES:
+:CUSTOM_ID: section-55be4af32607
+:END:
 
-| 输入值 | VARCHAR | ENUM('Sales', 'Tech') |
-|----------+----------+----------|
-| Sales | 允许 | 允许 |
-| Tech | 允许 | 允许 |
-| Finance | 允许 | 转换失败 |
-| Unknown | 允许 | 转换失败 |
-
-这里使用匿名枚举。如果多个表需要复用同一枚举，可在 Catalog 中使用 CREATE TYPE 定义命名类型。
-
-** List Types · 可变长度列表
-
-*M14*
-
-LIST 保存有序、同类型的元素，每条记录的列表长度可以不同。
-
-示例将当前薪资作为最近一次记录。
+[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][M14 · 复杂数据类型]]。
 
 #+CAPTION: List Types · 可变长度列表
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-09-list.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-09-list.png][List Types · 可变长度列表]]
 
-#+begin_src sql :exports code
--- 每名员工的历史薪资存为可变长度列表，记录数可以不同
-SELECT *
-FROM (
-    VALUES
-        ('Alice',   [4500, 5000]),
-        ('Bob',     [6000, 6500, 7000]),
-        ('Charlie', [6000])
-) t(name, salary_history);
-#+end_src
+*** Array Types · 固定长度数组
+:PROPERTIES:
+:CUSTOM_ID: section-c840140d131d
+:END:
 
-| name | salary_history (INTEGER[]) | 元素数 |
-|----------+----------+----------|
-| Alice | [4500, 5000] | 2 |
-| Bob | [6000, 6500, 7000] | 3 |
-| Charlie | [6000] | 1 |
-
-DuckDB 的 LIST 下标从 1 开始，可以提取第一个历史薪资。
-
-#+begin_src sql :exports code
--- 从每名员工的薪资历史列表取第一条记录
-SELECT
-    name,
-    salary_history[1] AS first_salary
-FROM (
-    VALUES
-        ('Alice',   [4500, 5000]),
-        ('Bob',     [6000, 6500, 7000]),
-        ('Charlie', [6000])
-) t(name, salary_history);
-#+end_src
-
-| name | first_salary |
-|----------+----------|
-| Alice | 4500 |
-| Bob | 6000 |
-| Charlie | 6000 |
-
-LIST 可以保留员工粒度并保存多个历史数值。如果薪资明细需要独立记录月份、跨员工汇总或频繁更新，单独建立历史明细表通常更合适。
-
-** Array Types · 固定长度数组
-
-*M15*
-
-ARRAY 和 LIST 都保存同类型的有序元素，但 ARRAY 要求每个非空数组值具有预先定义的固定长度。假设所有员工现在都具有完整的三个月薪资记录。
+[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][M15 · 复杂数据类型]]。
 
 #+CAPTION: Array Types · 固定长度数组
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-10-array.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-10-array.png][Array Types · 固定长度数组]]
 
-#+begin_src sql :exports code
--- 将每名员工的三条薪资记录转为固定长度为 3 的整数数组
-SELECT
-    name,
-    salary_history::INTEGER[3] AS salary_history
-FROM (
-    VALUES
-        ('Alice',   [4500, 4800, 5000]),
-        ('Bob',     [6000, 6500, 7000]),
-        ('Charlie', [5500, 5800, 6000])
-) t(name, salary_history);
-#+end_src
+*** Struct Types · 结构体
+:PROPERTIES:
+:CUSTOM_ID: section-ce3d1a0c2771
+:END:
 
-| name | salary_history (INTEGER[3]) |
-|----------+----------|
-| Alice | [4500, 4800, 5000] |
-| Bob | [6000, 6500, 7000] |
-| Charlie | [5500, 5800, 6000] |
-
-| 比较维度 | LIST | ARRAY |
-|----------+----------+----------|
-| 元素类型 | 相同 | 相同 |
-| 长度 | 可变 | 固定 |
-| 声明示例 | INTEGER[] | INTEGER[3] |
-
-只有在业务明确要求固定数量元素时才选择 ARRAY，否则可以使用 LIST。
-
-** Struct Types · 结构体
-
-*M16*
-
-LIST 和 ARRAY 要求内部元素使用同一类型。如果需要将部门和薪资等具有不同类型的命名字段组合为一个值，可以使用 STRUCT。
+[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][M16 · 复杂数据类型]]。
 
 #+CAPTION: Struct Types · 结构体
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-11-struct.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-11-struct.png][Struct Types · 结构体]]
 
-#+begin_src sql :exports code
--- 将部门和薪资打包成有命名字段的员工结构体
-SELECT
-    name,
-    struct_pack(
-        dept := dept,
-        salary := salary
-    ) AS employee_info
-FROM (
-    VALUES
-        ('Alice',   'Sales', 5000),
-        ('Bob',     'Tech',  7000),
-        ('Charlie', 'Sales', 6000)
-) t(name, dept, salary);
-#+end_src
+*** Map Types · 键值映射
+:PROPERTIES:
+:CUSTOM_ID: section-c71316bcb518
+:END:
 
-| name | employee_info |
-|----------+----------|
-| Alice | {'dept': 'Sales', 'salary': 5000} |
-| Bob | {'dept': 'Tech', 'salary': 7000} |
-| Charlie | {'dept': 'Sales', 'salary': 6000} |
-
-employee_info 的类型为 STRUCT(dept VARCHAR, salary INTEGER)。同一 STRUCT 列中的内部字段名称和类型一致，但不同内部字段可以具有不同类型。使用 employee_info.salary 可以访问结构体中的薪资。
-
-** Map Types · 键值映射
-
-*M17*
-
-MAP 可以保存键值对。与 STRUCT 不同，MAP 的不同记录可以拥有不同的键。这里沿用基本薪资和预计奖金，假设 Charlie 的奖金项目尚未录入。
+[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][M17 · 复杂数据类型]]。
 
 #+CAPTION: Map Types · 键值映射
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-12-map.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-12-map.png][Map Types · 键值映射]]
 
-#+begin_src sql :exports code
--- 按薪酬项目名称保存金额；不同员工可以具有不同项目
-SELECT *
-FROM (
-    VALUES
-        ('Alice',   MAP(['base', 'bonus'], [5000, 500])),
-        ('Bob',     MAP(['base', 'bonus'], [7000, 1050])),
-        ('Charlie', MAP(['base'], [6000]))
-) t(name, compensation);
-#+end_src
+*** Union Types · 联合类型
+:PROPERTIES:
+:CUSTOM_ID: section-2ac0d7953d18
+:END:
 
-| name | compensation (MAP(VARCHAR, INTEGER)) |
-|----------+----------|
-| Alice | {base=5000, bonus=500} |
-| Bob | {base=7000, bonus=1050} |
-| Charlie | {base=6000} |
-
-MAP 的键必须使用统一类型，值也必须使用统一类型，但键和值可以使用不同类型；每个 MAP 值内部的键不能重复。compensation['bonus'] 用于获取奖金，键不存在时返回 NULL，而非零。
-
-** Union Types · 联合类型
-
-*M18*
-
-UNION 类型允许一个字段在预先定义的多个候选类型中保存其中一种类型的值，并通过标签记录当前成员。沿用异常员工 David 的 N/A 薪资记录。
+[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][M18 · 复杂数据类型]]。
 
 #+CAPTION: Union Types · 联合类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-13-union.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-13-union.png][Union Types · 联合类型]]
 
-#+begin_src sql :exports code
--- 让薪资字段容纳整数与 N/A 文本，通过标签区分当前成员类型
-SELECT
-    name,
-    salary_value,
-    union_tag(salary_value) AS value_type
-FROM (
-    VALUES
-        ('Alice',
-         union_value(num := 5000)::UNION(num INTEGER, txt VARCHAR)),
-        ('Bob',
-         union_value(num := 7000)::UNION(num INTEGER, txt VARCHAR)),
-        ('Charlie',
-         union_value(num := 6000)::UNION(num INTEGER, txt VARCHAR)),
-        ('David',
-         union_value(txt := 'N/A')::UNION(num INTEGER, txt VARCHAR))
-) t(name, salary_value);
-#+end_src
+*** JSON Types · JSON 数据类型
+:PROPERTIES:
+:CUSTOM_ID: section-3c8bc78d636a
+:END:
 
-| name | salary_value | value_type |
-|----------+----------+----------|
-| Alice | 5000 | num |
-| Bob | 7000 | num |
-| Charlie | 6000 | num |
-| David | N/A | txt |
-
-union_tag() 返回成员标签，union_extract(salary_value, 'num') 提取数值成员。清洗薪资时通常统一正常数值、单独处理异常；此处 UNION 是类型而非集合运算。
-
-** JSON Types · JSON 数据类型
-
-*M19*
-
-JSON 适合保存接口响应、事件日志和半结构化业务属性。DuckDB 通过 JSON 扩展提供相关类型与函数。
+[[wiki:659f4942-53f2-5f88-a9eb-f9b2010ab052][M19 · 复杂数据类型]]。
 
 #+CAPTION: JSON Types · JSON 数据类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-14-json.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-14-json.png][JSON Types · JSON 数据类型]]
+[[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][嵌套数据的访问与展开]]
 
-#+begin_src sql :exports code
--- 将员工的部门和薪资打包后序列化为 JSON
-SELECT
-    name,
-    to_json(
-        struct_pack(
-            dept := dept,
-            salary := salary
-        )
-    ) AS employee_json
-FROM (
-    VALUES
-        ('Alice',   'Sales', 5000),
-        ('Bob',     'Tech',  7000),
-        ('Charlie', 'Sales', 6000)
-) t(name, dept, salary);
-#+end_src
+*** UUID Types · 通用唯一标识符
+:PROPERTIES:
+:CUSTOM_ID: section-f36a00f1049c
+:END:
 
-| name | employee_json |
-|----------+----------|
-| Alice | {"dept":"Sales","salary":5000} |
-| Bob | {"dept":"Tech","salary":7000} |
-| Charlie | {"dept":"Sales","salary":6000} |
-
-STRUCT 的内部字段名称和类型具有明确约束；JSON 则允许不同记录保存不同的合法 JSON 结构。已明确字段结构且频繁参与计算的对象可优先考虑 STRUCT；外部接口载荷可使用 JSON。
-
-延伸阅读：[[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][嵌套数据的访问与展开]]，LIST、STRUCT、MAP 和 JSON 的访问及展开。
-
-** UUID Types · 通用唯一标识符
-
-*M20*
-
-UUID 是一种 128 位标识符类型，适用于多个系统之间需要独立生成标识符的场景。保留员工原编号，再生成 UUID 字段。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M20 · 基础数据类型]]。
 
 #+CAPTION: UUID Types · 通用唯一标识符
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-15-uuid.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-15-uuid.png][UUID Types · 通用唯一标识符]]
 
-#+begin_src sql :exports code
--- 为员工生成 UUID 标识；每次调用可能产生新值
-SELECT
-    id,
-    name,
-    uuid() AS employee_uuid
-FROM (
-    VALUES
-        (1, 'Alice'),
-        (2, 'Bob'),
-        (3, 'Charlie')
-) t(id, name);
-#+end_src
+*** Binary Types · 二进制类型
+:PROPERTIES:
+:CUSTOM_ID: section-fcad92abd703
+:END:
 
-| id | name | UUID 格式示意（非查询实测结果） |
-|----------+----------+----------|
-| 1 | Alice | 550e8400-e29b-41d4-a716-446655440001 |
-| 2 | Bob | 550e8400-e29b-41d4-a716-446655440002 |
-| 3 | Charlie | 550e8400-e29b-41d4-a716-446655440003 |
-
-uuid() 每次调用都会生成新的随机 UUID；长期标识应持久化保存，而不是每次查询时重新生成。
-
-** Binary Types · 二进制类型
-
-*M21*
-
-BLOB 保存原始字节序列，例如文件和二进制载荷。BIT（别名 BITSTRING）保存由 0 和 1 组成的位字符串。假设三位权限标记依次表示查询、修改和导出权限。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M21 · 基础数据类型]]。
 
 #+CAPTION: Binary Types · 二进制类型
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-16-binary.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-16-binary.png][Binary Types · 二进制类型]]
 
-#+begin_src sql :exports code
--- 将姓名编码为二进制数据，并把权限文本转为位串
-SELECT
-    name,
-    encode(name) AS name_blob,
-    permission::BIT AS permission_bits
-FROM (
-    VALUES
-        ('Alice',   '101'),
-        ('Bob',     '111'),
-        ('Charlie', '100')
-) t(name, permission);
-#+end_src
+*** NULL Values · 缺失值
+:PROPERTIES:
+:CUSTOM_ID: section-7ac753be607c
+:END:
 
-| name | permission_bits | 查询 | 修改 | 导出 |
-|----------+----------+----------+----------+----------|
-| Alice | 101 | 1 | 0 | 1 |
-| Bob | 111 | 1 | 1 | 1 |
-| Charlie | 100 | 1 | 0 | 0 |
-
-encode(name) 将姓名转换为 UTF-8 字节序列，结果为 BLOB；权限字符串转换为 BIT。权限位的业务含义由使用者定义，BIT 类型本身不执行权限控制。
-
-** NULL Values · 缺失值
-
-*M22*
-
-NULL 表示未知或缺失状态，不等于零、空字符串或 FALSE。这里复用 David 薪资尚未确认的场景。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M22 · 基础数据类型]]。
 
 #+CAPTION: NULL Values · 缺失值
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-17-null.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-17-null.png][NULL Values · 缺失值]]
 
-#+begin_src sql :exports code
--- 标记薪资是否缺失，并演示将缺失值替换为 0 的计算结果
-SELECT
-    name,
-    salary,
-    -- 标记原始薪资是否缺失
-    salary IS NULL AS salary_missing,
-    -- 用零替代缺失值，仅用于本示例的处理口径
-    COALESCE(salary, 0) AS salary_filled
-FROM (
-    VALUES
-        ('Alice',   5000),
-        ('Bob',     7000),
-        ('Charlie', 6000),
-        ('David',   NULL)
-) t(name, salary);
-#+end_src
+*** Type Inspection · 数据类型检查
+:PROPERTIES:
+:CUSTOM_ID: section-8ae680f8144c
+:END:
 
-| name | salary | salary_missing | salary_filled |
-|----------+----------+----------+----------|
-| Alice | 5000 | FALSE | 5000 |
-| Bob | 7000 | FALSE | 7000 |
-| Charlie | 6000 | FALSE | 6000 |
-| David | NULL | TRUE | 0 |
-
-| 统计方式 | 参与统计人数 | 平均薪资 |
-|----------+----------+----------|
-| 保留 NULL（AVG 忽略 NULL） | 3 | 6000 |
-| 替换为 0 后统计 | 4 | 4500 |
-
-IS NULL 判断是否缺失，COALESCE 返回首个非 NULL 值。将未知薪资替换为零会改变统计口径，因此是否填充应由业务规则决定。
-
-** Type Inspection · 数据类型检查
-
-*M23*
-
-typeof() 检查表达式类型；DESCRIBE 检查表、视图或查询结果的字段结构。
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][M23 · 基础数据类型]]。
 
 #+CAPTION: Type Inspection · 数据类型检查
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-18-inspection.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-18-inspection.png][Type Inspection · 数据类型检查]]
 
-#+begin_src sql :exports code
--- 检查姓名与薪资的实际类型，而不只凭显示形式判断
-SELECT
-    name,
-    salary,
-    typeof(name) AS name_type,
-    typeof(salary) AS salary_type
-FROM (
-    VALUES
-        ('Alice',   5000),
-        ('Bob',     7000),
-        ('Charlie', 6000)
-) t(name, salary);
-#+end_src
+*** Completeness Summary · 完整性归纳总结
+:PROPERTIES:
+:CUSTOM_ID: section-48aa17a59265
+:END:
 
-| name | salary | name_type | salary_type |
-|----------+----------+----------+----------|
-| Alice | 5000 | VARCHAR | INTEGER |
-| Bob | 7000 | VARCHAR | INTEGER |
-| Charlie | 6000 | VARCHAR | INTEGER |
-
-#+begin_src sql :exports code
--- 查看模拟员工查询的字段名称、类型等结构信息
-DESCRIBE
-SELECT *
-FROM (
-    VALUES
-        (1, 'Alice',   'Sales', 5000),
-        (2, 'Bob',     'Tech',  7000),
-        (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary);
-#+end_src
-
-| column_name | column_type |
-|----------+----------|
-| id | INTEGER |
-| name | VARCHAR |
-| dept | VARCHAR |
-| salary | INTEGER |
-
-DESCRIBE 返回字段结构，而不是原始员工记录；上表只展示其两个主要字段。DuckDB 还具有 INTEGER_LITERAL、STRING_LITERAL 等特殊字面量类型及相应绑定规则，不能直接等同于最终字段类型。
-
-** Completeness Summary · 完整性归纳总结
+[[wiki:b290c694-95c0-545e-a68d-f996063d3a5b][基础数据类型]]。
 
 #+CAPTION: 数据类型教学图解
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-summary.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-summary.png][数据类型教学图解]]
+[[https://duckdb.org/docs/stable/sql/data_types/overview.html][Data Types]]、[[https://duckdb.org/docs/stable/sql/data_types/numeric.html][Numeric Types]]、[[https://duckdb.org/docs/stable/sql/data_types/time.html][Time Types]]、[[https://duckdb.org/docs/stable/sql/data_types/timestamp.html][Timestamp Types]]、[[https://duckdb.org/docs/stable/sql/data_types/enum.html][Enum Types]]、[[https://duckdb.org/docs/stable/sql/data_types/struct.html][Struct Types]]、[[https://duckdb.org/docs/stable/sql/data_types/map.html][Map Types]]、[[https://duckdb.org/docs/stable/sql/data_types/union.html][Union Types]]、[[https://duckdb.org/docs/stable/sql/data_types/literal_types.html][Literal Types]]、[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]、[[https://duckdb.org/docs/stable/sql/statements/describe.html][DESCRIBE]]
 
-选择类型应根据字段的业务含义、取值范围、精度、时间语义和数据结构，而不是仅依据当前的显示形式。
+** 数据类型转换（Data Type Conversion）
+:PROPERTIES:
+:CUSTOM_ID: section-6a92feec4dd8
+:END:
 
-| 业务需求 | 建议类型 | 选择依据 |
-|----------+----------+----------|
-| 员工编号、交易笔数 | INTEGER、BIGINT | 整数范围 |
-| 工资、余额、交易金额 | DECIMAL | 十进制精度 |
-| 比例、统计指标 | DOUBLE | 近似计算 |
-| 姓名、UID、钱包地址 | VARCHAR | 保留原始字符串 |
-| 条件是否成立 | BOOLEAN | 逻辑判断 |
-| 固定业务分类 | ENUM | 限定取值 |
-| 业务日期 | DATE | 日历日期 |
-| 业务事件发生时间 | TIMESTAMP、TIMESTAMPTZ | 时间精度及时间点语义 |
-| 处理时长、持仓周期 | INTERVAL | 时间间隔 |
-| 可变数量的同类元素 | LIST | 元素数量可变 |
-| 固定数量的同类元素 | ARRAY | 元素数量固定 |
-| 明确字段定义的对象 | STRUCT | 内部结构固定 |
-| 动态键字典 | MAP | 键值映射 |
-| 多种候选类型之一 | UNION | 成员标签 |
-| 接口响应、事件日志 | JSON | 半结构化数据 |
-| 跨系统标识 | UUID | 唯一标识需求 |
-| 文件内容、原始字节 | BLOB | 二进制存储 |
-| 权限标记、位序列 | BIT | 位字符串 |
+[[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][数据类型转换]]。
 
-字段类型不符合计算要求时，使用 CAST、TRY_CAST 或双冒号转换。
+*** CAST · 显式类型转换
+:PROPERTIES:
+:CUSTOM_ID: section-f8224588e44c
+:END:
 
-官方参考：[[https://duckdb.org/docs/stable/sql/data_types/overview.html][Data Types]]、[[https://duckdb.org/docs/stable/sql/data_types/numeric.html][Numeric Types]]、[[https://duckdb.org/docs/stable/sql/data_types/time.html][Time Types]]、[[https://duckdb.org/docs/stable/sql/data_types/timestamp.html][Timestamp Types]]、[[https://duckdb.org/docs/stable/sql/data_types/enum.html][Enum Types]]、[[https://duckdb.org/docs/stable/sql/data_types/struct.html][Struct Types]]、[[https://duckdb.org/docs/stable/sql/data_types/map.html][Map Types]]、[[https://duckdb.org/docs/stable/sql/data_types/union.html][Union Types]]、[[https://duckdb.org/docs/stable/sql/data_types/literal_types.html][Literal Types]]、[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]、[[https://duckdb.org/docs/stable/sql/statements/describe.html][DESCRIBE]]。
-
-* 数据类型转换（Data Type Conversion）
-
-计算、筛选、排序及关联前，先确认字段类型。
-
-Excel 或 CSV 导入的薪资 5000 可能被识别为 VARCHAR；文本与 INTEGER 的比较、排序和计算行为不同。
-
-示例仅将薪资改为文本，姓名、部门及金额不变。
-
-| name    | dept  | salary |
-|---------+-------+--------|
-| Alice   | Sales |   5000 |
-| Bob     | Tech  |   7000 |
-| Charlie | Sales |   6000 |
-
-** CAST · 显式类型转换
-
-*M24* · Explicit Type Casting（显式类型转换）。SQL 入口：=CAST(expression AS data_type)=。
-
-对应 Excel 中使用 VALUE() 将文本形式的数字转换为数值。DuckDB 还允许指定目标类型，例如 INTEGER、DECIMAL、DATE 或 VARCHAR。
-
-将文本薪资转换为整数后再统计。
+[[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][M24 · 数据类型转换]]。
 
 #+CAPTION: CAST · 显式类型转换
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-cast.png]]
-
-#+begin_src sql :exports code
--- 将文本薪资转为整数，为后续数值计算准备数据
-SELECT
-    name,
-    dept,
-    salary,
-    CAST(salary AS INTEGER) AS salary_int
-FROM (
-    VALUES
-        ('Alice',   'Sales', '5000'),
-        ('Bob',     'Tech',  '7000'),
-        ('Charlie', 'Sales', '6000')
-) t(name, dept, salary);
-#+end_src
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-cast.png][CAST · 显式类型转换]]
 
 #+CAPTION: CAST 转换前后对照（预期结果）
-| name    | dept  | salary (VARCHAR) | salary_int (INTEGER) |
-|---------+-------+------------------+----------------------|
-| Alice   | Sales | '5000'           |                 5000 |
-| Bob     | Tech  | '7000'           |                 7000 |
-| Charlie | Sales | '6000'           |                 6000 |
+| [[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][查看专题中的原对照表]] |
 
-本例保留原始薪资列，并新增整数类型的 salary_int 列。查询中的 CAST 改变表达式在结果中的类型，不会修改原始数据表的字段定义。
+*** TRY_CAST · 容错类型转换
+:PROPERTIES:
+:CUSTOM_ID: section-e94696aa8512
+:END:
 
-** TRY_CAST · 容错类型转换
-
-*M25* · Error-tolerant Casting（容错类型转换）。SQL 入口：=TRY_CAST(expression AS data_type)=。
-
-外部文件可能混入 N/A 等非数字文本。直接使用 CAST 转换这些值会导致查询报错。如果希望保留其他正常记录，可以使用 TRY_CAST，无法转换的值返回 NULL。
-
-David 的薪资 N/A 模拟转换失败。
+[[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][M25 · 数据类型转换]]。
 
 #+CAPTION: TRY_CAST · 容错类型转换
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-try-cast.png]]
-
-#+begin_src sql :exports code
--- 转换文本薪资；无法转成整数的 N/A 返回 NULL
-SELECT
-    name,
-    dept,
-    salary,
-    -- 无效文本不终止整批查询
-    TRY_CAST(salary AS INTEGER) AS salary_int
-FROM (
-    VALUES
-        ('Alice',   'Sales', '5000'),
-        ('Bob',     'Tech',  '7000'),
-        ('Charlie', 'Sales', '6000'),
-        ('David',   'Tech',  'N/A')
-) t(name, dept, salary);
-#+end_src
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-try-cast.png][TRY_CAST · 容错类型转换]]
 
 #+CAPTION: TRY_CAST 转换前后对照（预期结果）
-| name    | dept  | salary (VARCHAR) | salary_int (INTEGER) |
-|---------+-------+------------------+----------------------|
-| Alice   | Sales | '5000'           |                 5000 |
-| Bob     | Tech  | '7000'           |                 7000 |
-| Charlie | Sales | '6000'           |                 6000 |
-| David   | Tech  | 'N/A'            | NULL                 |
+| [[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][查看专题中的原对照表]] |
 
-| 相同输入 | CAST | TRY_CAST |
-|----------+------+----------|
-| '5000'   | 5000 | 5000     |
-| 'N/A'    | 查询报错 | NULL |
+*** Double Colon · 类型转换简写
+:PROPERTIES:
+:CUSTOM_ID: section-c5125a619ff5
+:END:
 
-这类似于 Excel 中结合 IFERROR() 与 VALUE() 处理转换错误，但 NULL 不代表数据问题已经解决。SUM 和 AVG 会忽略 NULL，因此应检查转换失败的记录，避免统计结果与实际情况产生偏差。
-
-** Double Colon · 类型转换简写
-
-*M26* · Shorthand Casting Syntax（类型转换简写）。SQL 入口：=expression::data_type=。
-
-DuckDB 支持使用双冒号简化显式类型转换。目标类型相同时，它与 CAST 的转换行为一致。
+[[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][M26 · 数据类型转换]]。
 
 #+CAPTION: Double Colon · 类型转换简写
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-double-colon.png]]
-
-#+begin_src sql :exports code
--- 用双冒号简写将文本薪资转换为整数
-SELECT
-    name,
-    dept,
-    salary,
-    salary::INTEGER AS salary_int
-FROM (
-    VALUES
-        ('Alice',   'Sales', '5000'),
-        ('Bob',     'Tech',  '7000'),
-        ('Charlie', 'Sales', '6000')
-) t(name, dept, salary);
-#+end_src
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-double-colon.png][Double Colon · 类型转换简写]]
 
 #+CAPTION: 两种写法的对照（预期结果）
-| 标准 SQL 写法 | DuckDB 简写 | 预期转换结果 |
-|---------------+-------------+--------------|
-| CAST('5000' AS INTEGER) | '5000'::INTEGER | 5000 |
-| CAST('7000' AS INTEGER) | '7000'::INTEGER | 7000 |
-| CAST('6000' AS INTEGER) | '6000'::INTEGER | 6000 |
+| [[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][查看专题中的原对照表]] |
 
-如果 SQL 需要在不同数据库之间迁移，优先使用标准 CAST 写法。如果主要使用 DuckDB，可以根据阅读习惯选择双冒号简写。
+*** 本节归纳：数据类型转换
+:PROPERTIES:
+:CUSTOM_ID: section-e835d86efc80
+:END:
 
-** 本节归纳：数据类型转换
+[[wiki:f494d7ab-97af-50b2-a12a-8fdffb78fbcf][数据类型转换]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-type-conversion-overview.png][查看原图]]
+[[https://duckdb.org/docs/stable/sql/expressions/cast.html][DuckDB — Casting]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-type-conversion-overview.png]]
+** 条件判断与派生字段
+:PROPERTIES:
+:CUSTOM_ID: section-04c947d0cf5b
+:END:
 
-| 对比维度 | CAST | TRY_CAST | 双冒号（::） |
-|----------+------+----------+--------------|
-| 功能 | 显式转换 | 容错转换 | 显式转换简写 |
-| 转换成功 | 目标类型值 | 目标类型值 | 目标类型值 |
-| 转换失败 | 查询报错 | NULL | 查询报错 |
-| 成功执行后的行数（本节 SELECT 示例） | 不变 | 不变 | 不变 |
-| 标准 SQL 写法 | 是 | 否 | 否 |
-| 适用场景 | 严格转换 | 外部数据清洗 | 简化表达式 |
-
-常见类型转换场景：
-
-| 原始类型 | 目标类型 | 表达式示例 | 用途 |
-|----------+----------+------------+------|
-| VARCHAR | INTEGER | CAST(salary AS INTEGER) | 文本薪资转整数 |
-| VARCHAR | DECIMAL | CAST(salary AS DECIMAL(18,2)) | 金额计算 |
-| VARCHAR | DATE | CAST(hire_date AS DATE) | 日期筛选与计算 |
-| INTEGER | VARCHAR | CAST(id AS VARCHAR) | 统一关联字段类型 |
-| INTEGER | DOUBLE | CAST(salary AS DOUBLE) | 浮点数计算 |
-
-表中的 hire_date 与 id 仅说明转换场景，不是本节新增字段。转换前检查前导零、精度和无效值。
-
-官方参考：[[https://duckdb.org/docs/stable/sql/expressions/cast.html][DuckDB — Casting]]。
-
-本节三个 SQL 示例的输出均为依据官方语义推导的预期结果，尚未在 DuckDB 环境原样执行。
-
-* 条件判断与派生字段
-
-CASE 可根据原字段生成分类、标签等计算值，例如按薪资区间划分等级。
-
-对应 Excel 的 IF、IFS 和 SWITCH。示例沿用原员工与薪资数据。
-
-图中仅展示相关字段；实际结果保留 id、name、dept、salary 并新增计算字段。聚合示意图可能分行显示指标，实际输出为一行多列，以结果表为准。
+[[wiki:66067b27-4a41-57b3-a049-23832bcce02a][条件判断与派生字段]]。
 
 #+CAPTION: 概括图｜条件判断与派生字段：保留明细，计算薪资等级
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-conditional-expressions.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-conditional-expressions.png][概括图｜条件判断与派生字段：保留明细，计算薪资等级]]
 
-** 条件判断与派生字段 · 二元条件判断（IF）
-*M27* · CASE Expression（条件表达式）。SQL 入口：CASE WHEN condition THEN a ELSE b END。
+*** 条件判断与派生字段 · 二元条件判断（IF）
+:PROPERTIES:
+:CUSTOM_ID: section-8289b990e7f4
+:END:
 
-假设需要判断员工的薪资是否达到 6000。达到标准的员工返回 Yes，否则返回 No。在 Excel 中，如果 D 列是薪资字段，可以在 E2 输入公式，再向下填充：=IF(D2>=6000,"Yes","No")=。
-
-结果为 3 行 5 列，新增 qualified。
+[[wiki:66067b27-4a41-57b3-a049-23832bcce02a][M27 · 条件判断与派生字段]]。
 
 #+CAPTION: 小节 68｜二元条件判断
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-68-case-if.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-68-case-if.png][小节 68｜二元条件判断]]
 
-#+begin_src sql :exports code
--- 以薪资 6000 为门槛，给每名员工标记是否达标
-SELECT *,
-  CASE
-    WHEN salary >= 6000 THEN 'Yes'
-    ELSE 'No'
-  END AS qualified
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-         (2, 'Bob', 'Tech', 7000),
-         (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary)
-ORDER BY id;
-#+end_src
+*** 条件判断与派生字段 · 多条件分支（IFS）
+:PROPERTIES:
+:CUSTOM_ID: section-594d99f81095
+:END:
 
-预期结果：
-
-| id | name | dept | salary | qualified |
-|--------+--------+--------+--------+--------|
-| 1 | Alice | Sales | 5000 | No |
-| 2 | Bob | Tech | 7000 | Yes |
-| 3 | Charlie | Sales | 6000 | Yes |
-
-只有一个条件时，也可以在 SELECT 中使用 =IF(salary >= 6000, 'Yes', 'No') AS qualified=，与此例中的 CASE 表达式等价。
-
-** 条件判断与派生字段 · 多条件分支（IFS）
-*M28* · Searched CASE Expression（搜索式条件表达式）。SQL 入口：CASE WHEN ... THEN ... WHEN ... THEN ... ELSE ... END。
-
-| 薪资范围 | 薪资等级 |
-|--------+--------|
-| 7000 及以上 | High |
-| 6000 及以上，不足 7000 | Medium |
-| 不足 6000 | Low |
-
-Excel 公式：=IFS(D2>=7000,"High",D2>=6000,"Medium",TRUE,"Low")=。DuckDB 按书写顺序匹配条件，返回第一个成立条件对应的值。
-
-结果保留原行，新增 salary_level。
+[[wiki:66067b27-4a41-57b3-a049-23832bcce02a][M28 · 条件判断与派生字段]]。
 
 #+CAPTION: 小节 69｜按顺序匹配薪资区间（薪资非 NULL）
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-69-case-ifs.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-69-case-ifs.png][小节 69｜按顺序匹配薪资区间（薪资非 NULL）]]
 
-#+begin_src sql :exports code
--- 根据薪资从高到低依次判断高、中、低档，先命中先返回
-SELECT *,
-  CASE
-    -- 优先判断最高档
-    WHEN salary >= 7000 THEN 'High'
-    -- 未达到最高档，再判断中档
-    WHEN salary >= 6000 THEN 'Medium'
-    ELSE 'Low'
-  END AS salary_level
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-         (2, 'Bob', 'Tech', 7000),
-         (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary)
-ORDER BY id;
-#+end_src
+*** 条件判断与派生字段 · 枚举值映射（SWITCH）
+:PROPERTIES:
+:CUSTOM_ID: section-2605469f81bd
+:END:
 
-预期结果：
-
-| id | name | dept | salary | salary_level |
-|--------+--------+--------+--------+--------|
-| 1 | Alice | Sales | 5000 | Low |
-| 2 | Bob | Tech | 7000 | High |
-| 3 | Charlie | Sales | 6000 | Medium |
-
-如果将 salary >= 6000 放在第一个 WHEN 中，那么薪资达到 7000 的 Bob 也会被归为 Medium。多个条件存在重叠时，应优先匹配更严格的条件，或者明确写出互不重叠的取值区间。
-
-** 条件判断与派生字段 · 枚举值映射（SWITCH）
-*M29* · Simple CASE Expression（简单条件表达式）。SQL 入口：CASE expr WHEN value THEN result ... ELSE result END。
-
-固定值映射可使用简单 CASE，例如 Sales 对应 S、Tech 对应 T。Excel 公式：=SWITCH(C2,"Sales","S","Tech","T","Other")=。
-
-结果保留部门名称，新增 dept_code。
+[[wiki:66067b27-4a41-57b3-a049-23832bcce02a][M29 · 条件判断与派生字段]]。
 
 #+CAPTION: 小节 70｜部门编码映射
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-70-case-switch.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-70-case-switch.png][小节 70｜部门编码映射]]
 
-#+begin_src sql :exports code
--- 将 Sales 与 Tech 映射为部门代码，其他部门归为 Other
-SELECT *,
-  CASE dept
-    WHEN 'Sales' THEN 'S'
-    WHEN 'Tech' THEN 'T'
-    ELSE 'Other'
-  END AS dept_code
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-         (2, 'Bob', 'Tech', 7000),
-         (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary)
-ORDER BY id;
-#+end_src
+*** 条件判断与派生字段 · 缺失值判断与处理
+:PROPERTIES:
+:CUSTOM_ID: section-1976b9564740
+:END:
 
-预期结果：
-
-| id | name | dept | salary | dept_code |
-|--------+--------+--------+--------+--------|
-| 1 | Alice | Sales | 5000 | S |
-| 2 | Bob | Tech | 7000 | T |
-| 3 | Charlie | Sales | 6000 | S |
-
-简单 CASE 适用于等值匹配。涉及数值范围或者多个字段的组合判断时，使用搜索式 CASE。
-
-** 条件判断与派生字段 · 缺失值判断与处理
-*M30* · NULL Handling（空值处理）。SQL 入口：CASE WHEN expr IS NULL THEN ... END。
-
-新增 David，部门 Sales，薪资 NULL。NULL 与 6000 比较不会得到 TRUE；直接套用二元判断会误标为 No。
-
-Excel 中可以先判断单元格是否为空，再进行薪资判断：=IF(ISBLANK(D2),"Unknown",IF(D2>=6000,"Yes","No"))=。SQL 应使用 IS NULL，而非 =salary = NULL= 判断缺失值。
-
-结果保留 4 行，区分达标、未达标与未知。
+[[wiki:66067b27-4a41-57b3-a049-23832bcce02a][M30 · 条件判断与派生字段]]。
 
 #+CAPTION: 小节 71｜将未知薪资与未达标区分开
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-71-case-null.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-71-case-null.png][小节 71｜将未知薪资与未达标区分开]]
+[[https://duckdb.org/docs/stable/sql/expressions/case.html][CASE Expression]]、[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]
 
-#+begin_src sql :exports code
--- 先识别未知薪资，再判断是否达标，避免把缺失当成不达标
-SELECT *,
-  CASE
-    -- 缺失薪资单独分类
-    WHEN salary IS NULL THEN 'Unknown'
-    WHEN salary >= 6000 THEN 'Yes'
-    ELSE 'No'
-  END AS qualified
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-         (2, 'Bob', 'Tech', 7000),
-         (3, 'Charlie', 'Sales', 6000),
-         (4, 'David', 'Sales', NULL)
-) t(id, name, dept, salary)
-ORDER BY id;
-#+end_src
+*** 本节归纳：如何选择条件表达式
+:PROPERTIES:
+:CUSTOM_ID: section-830aeb9d3040
+:END:
 
-预期结果：
+[[wiki:66067b27-4a41-57b3-a049-23832bcce02a][条件判断与派生字段]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-case-choices.png][查看原图]]
 
-| id | name | dept | salary | qualified |
-|--------+--------+--------+--------+--------|
-| 1 | Alice | Sales | 5000 | No |
-| 2 | Bob | Tech | 7000 | Yes |
-| 3 | Charlie | Sales | 6000 | Yes |
-| 4 | David | Sales | NULL | Unknown |
+** 筛选与行过滤
+:PROPERTIES:
+:CUSTOM_ID: section-d62f68524cff
+:END:
 
-如果没有任何 WHEN 条件成立，而且省略了 ELSE，CASE 将返回 NULL。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-03-overview.png][查看原图]]
 
-如果只需要替换缺失值，可以使用 =COALESCE(salary, 0)= 或 =IFNULL(salary, 0)=。两者在薪资为 NULL 时返回 0。但未知薪资不等于零薪资；将其替换为零会改变平均薪资的计算结果，只有业务规则允许时才这样处理。
+*** 筛选与行过滤 · 基础行过滤（多条件勾选）
+:PROPERTIES:
+:CUSTOM_ID: section-68593978bdde
+:END:
 
-官方参考：[[https://duckdb.org/docs/stable/sql/expressions/case.html][CASE Expression]]；[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]。
-
-** 本节归纳：如何选择条件表达式
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-case-choices.png]]
-
-当目标是为每条记录计算一个值，而不是删除记录时，可以使用 CASE。二元判断适合两种结果，多条件分支适合区间分类，简单 CASE 适合固定值映射。薪资未知时要先识别 NULL，避免把缺失数据误归为未达标；这些计算放在 SELECT 中并保留原字段，才会形成新增列。
-
-| 业务目标 | 合适的写法 |
-|----------+------------|
-| 判断薪资是否达标 | CASE WHEN 或 IF |
-| 划分薪资等级 | 多个 WHEN，按顺序匹配 |
-| 转换部门编码 | Simple CASE |
-| 区分未知薪资 | IS NULL |
-| 按条件统计 | 将 CASE 放入聚合函数，或使用 FILTER |
-
-* 筛选与行过滤
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-03-overview.png]]
-
-** 筛选与行过滤 · 基础行过滤（多条件勾选）
-*M31* · WHERE Clause (行级前置过滤)。SQL 入口：WHERE condition。
-
-对应在 Excel 自动筛选中勾选条件或设定区间；在执行任何聚合汇总前剔除不符合要求的底层明细行。
-
-过滤后行数不超过原行数，列结构不变。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M31 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 06｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-06-where.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-06-where.png][小节 06｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 只保留薪资不低于 6000 的员工记录
-SELECT *
-FROM (
-  VALUES (1, 'Alice', 5000),
-   (2, 'Bob', 7000)
-) t(id, name, salary)
-WHERE salary >= 6000;
-#+end_src
+*** 筛选与行过滤 · 汇总指标过滤（透视表值筛选）
+:PROPERTIES:
+:CUSTOM_ID: section-3256552e76ec
+:END:
 
-** 筛选与行过滤 · 汇总指标过滤（透视表值筛选）
-*M32* · HAVING Clause (聚合组后置过滤)。SQL 入口：HAVING aggregate_condition。
-
-类似 Excel 透视表值筛选，例如部门总薪资 > 8000；HAVING 在聚合后过滤分组。
-
-过滤后组数不超过聚合结果原组数。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M32 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 07｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-07-having.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-07-having.png][小节 07｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按部门汇总薪资，再保留薪资总额超过 8000 的部门
-SELECT dept, SUM(salary) AS total
-FROM (
-  VALUES ('Sales', 5000),
-   ('Sales', 6000),
-   ('Tech', 7000)
-) t(dept, salary)
-GROUP BY dept
-HAVING SUM(salary) > 8000;
-#+end_src
+*** 筛选与行过滤 · 排名位次筛选（每组前 N 名）
+:PROPERTIES:
+:CUSTOM_ID: section-5141543e3318
+:END:
 
-** 筛选与行过滤 · 排名位次筛选（每组前 N 名）
-*M33* · QUALIFY Clause (窗口专用过滤)。SQL 入口：QUALIFY window_condition。
-
-QUALIFY 根据窗口结果过滤记录，例如保留各部门第一名，无需再包一层子查询。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M33 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 08｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-08-qualify.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-08-qualify.png][小节 08｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 分别在每个部门按薪资降序编号，只保留组内第一名
-SELECT *
-FROM (
-  VALUES ('Alice', 'Sales', 5000),
-   ('Charlie', 'Sales', 6000),
-   ('Bob', 'Tech', 7000)
-) t(name, dept, salary)
--- 窗口排名后只保留每个部门第一行
-QUALIFY ROW_NUMBER() OVER (PARTITION BY dept
-  ORDER BY salary DESC) = 1;
-#+end_src
+*** 本节归纳：在什么阶段筛选记录
+:PROPERTIES:
+:CUSTOM_ID: section-3a4158cea90d
+:END:
 
-** 本节归纳：在什么阶段筛选记录
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-filtering-stages.png][查看原图]]
+[[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][条件筛选与比较运算]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-filtering-stages.png]]
+** 排序与取前 N 行
+:PROPERTIES:
+:CUSTOM_ID: section-1ac905551acb
+:END:
 
-三种过滤子句的差别在于判断对象。WHERE 在聚合前筛选员工明细，HAVING 根据汇总结果筛选部门，QUALIFY 根据窗口计算结果筛选员工。它们在各自阶段保留符合条件的记录或分组；如果需要保留全部员工并标记是否达标，则应使用 SELECT 中的 CASE。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-04-overview.png][查看原图]]
 
-| 条件涉及什么 | 使用 |
-|--------------+------|
-| 员工薪资达到 6000 | WHERE |
-| 部门薪资总额超过 8000 | HAVING |
-| 员工在部门内排名第一 | QUALIFY |
+*** 排序与取前 N 行 · 确定性展示次序（升序/降序）
+:PROPERTIES:
+:CUSTOM_ID: section-042f4d355333
+:END:
 
-延伸阅读：[[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][条件筛选与比较运算]]，比较运算、区间及名单筛选、NULL 和条件优先级。
-
-* 排序与取前 N 行
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-04-overview.png]]
-
-** 排序与取前 N 行 · 确定性展示次序（升序/降序）
-*M34* · ORDER BY Clause (排序子句)。SQL 入口：ORDER BY col [ASC|DESC]。
-
-对应在 Excel“数据 - 排序”并设置主要与次要关键字；改变输出行的展示顺序，不改变行数与列结构。
-
-排序不改变行数；排序键并列时需额外键保证确定性。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M34 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 09｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-09-order-by.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-09-order-by.png][小节 09｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按员工编号升序展示结果，不依赖原数据输入顺序
-SELECT *
-FROM (
-  VALUES (2, 'Bob'),
-   (1, 'Alice')
-) t(id, name)
-ORDER BY id ASC;
-#+end_src
+*** 排序与取前 N 行 · 截取最高/头部数据（Top N）
+:PROPERTIES:
+:CUSTOM_ID: section-b3bcb1e3a496
+:END:
 
-** 排序与取前 N 行 · 截取最高/头部数据（Top N）
-*M35* · LIMIT Clause (行数限制子句)。SQL 入口：LIMIT n [OFFSET m]。
-
-类似 Excel 取前 10 项；LIMIT 限制返回行数，排名需要 ORDER BY。
-
-最多返回 n 行。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M35 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 10｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-10-limit.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-10-limit.png][小节 10｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按薪资从高到低排序，取薪资最高的两条记录
-SELECT *
-FROM (
-  VALUES ('Alice', 5000),
-   ('Bob', 7000),
-   ('Charlie', 6000)
-) t(name, salary)
-ORDER BY salary DESC
-LIMIT 2;
-#+end_src
+*** 本节归纳：排序与截取的区别
+:PROPERTIES:
+:CUSTOM_ID: section-c758d2cd1ac9
+:END:
 
-** 本节归纳：排序与截取的区别
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sort-limit.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sort-limit.png]]
+** 消除重复
+:PROPERTIES:
+:CUSTOM_ID: section-4ca85927840e
+:END:
 
-ORDER BY 只确定展示顺序，LIMIT 限制返回数量。要获取薪资最高的两位员工，应先按薪资降序排序，再取两行；单独使用 LIMIT 不能保证取到最高薪资。如果薪资相同且需要稳定选出特定员工，还应补充能够区分并列记录的排序字段。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-05-overview.png][查看原图]]
 
-* 消除重复
+*** 消除重复 · 提取唯一不重复清单
+:PROPERTIES:
+:CUSTOM_ID: section-0136dae1a84c
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-05-overview.png]]
-
-** 消除重复 · 提取唯一不重复清单
-*M36* · DISTINCT Clause (结果集去重)。SQL 入口：SELECT DISTINCT col1, ...。
-
-对应在 Excel 中点击“删除重复项”或动态数组公式 =UNIQUE()；剔除完全相同的冗余行，仅保留唯一行组合。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M36 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 11｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-11-distinct.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-11-distinct.png][小节 11｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 从重复出现的部门记录中生成唯一部门清单
-SELECT DISTINCT dept
-FROM (
-  VALUES ('Sales'),
-   ('Tech'),
-   ('Sales'),
-   ('Tech')
-) t(dept);
-#+end_src
+*** 本节归纳：先确定什么算重复
+:PROPERTIES:
+:CUSTOM_ID: section-10da64feed83
+:END:
 
-** 本节归纳：先确定什么算重复
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-columns.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-columns.png]]
+** 分类汇总与聚合
+:PROPERTIES:
+:CUSTOM_ID: section-581f72bc8dcc
+:END:
 
-DISTINCT 根据 SELECT 中的全部输出表达式判断两行是否重复。本例只选取 dept，因此只保留 Sales 和 Tech 两个部门；如果同时选取 name，同一部门的不同员工仍可分别保留。需要按员工 ID 去重并选择一条完整记录时，应使用后文的 DISTINCT ON 或窗口排名，并明确保留规则。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][分组与聚合]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-06-overview.png][查看原图]]
 
-* 分类汇总与聚合
+*** 分类汇总与聚合 · 按维度折叠（透视表行标签）
+:PROPERTIES:
+:CUSTOM_ID: section-e4d55934ae65
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-06-overview.png]]
-
-** 分类汇总与聚合 · 按维度折叠（透视表行标签）
-*M37* · GROUP BY Clause (分组子句)。SQL 入口：GROUP BY expr。
-
-对应在 Excel 透视表中将维度拖入“行区域”；将输入 Relation 依指定字段折叠为多个相互独立的聚合分组。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M37 · 分组与聚合]]。
 
 #+CAPTION: 小节 12｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-12-group-by.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-12-group-by.png][小节 12｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 以部门作为分组维度，每个部门返回一行
-SELECT dept
-FROM (
-  VALUES ('Sales'),
-   ('Sales'),
-   ('Tech')
-) t(dept)
-GROUP BY dept;
-#+end_src
+*** 分类汇总与聚合 · 统计行数/非空计数
+:PROPERTIES:
+:CUSTOM_ID: section-c499912598e8
+:END:
 
-** 分类汇总与聚合 · 统计行数/非空计数
-*M38* · COUNT Aggregate Function (计数聚合函数)。SQL 入口：COUNT(*) / COUNT(col)。
-
-类似 Excel =COUNTA() 或透视表计数；COUNT(*) 统计行数，COUNT(col) 统计非 NULL 值。
-
-无 GROUP BY 时返回一行统计结果。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M38 · 分组与聚合]]。
 
 #+CAPTION: 小节 13｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-13-count.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-13-count.png][小节 13｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按部门统计员工记录数；示例中每行代表一名员工
-SELECT dept, COUNT(*) AS head_count
-FROM (
-  VALUES ('Sales', 5000),
-   ('Sales', 6000),
-   ('Tech', 7000)
-) t(dept, salary)
-GROUP BY dept;
-#+end_src
+*** 分类汇总与聚合 · 数值累加求和
+:PROPERTIES:
+:CUSTOM_ID: section-571829e193a1
+:END:
 
-** 分类汇总与聚合 · 数值累加求和
-*M39* · SUM Aggregate Function (求和聚合函数)。SQL 入口：SUM(expr)。
-
-对应在 Excel 中使用 =SUM() 公式或透视表求和；对全表或分组内的数值列进行累加折叠计算。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M39 · 分组与聚合]]。
 
 #+CAPTION: 小节 14｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-14-sum.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-14-sum.png][小节 14｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按部门汇总员工薪资总额
-SELECT dept, SUM(salary) AS total_salary
-FROM (
-  VALUES ('Sales', 5000),
-   ('Sales', 6000),
-   ('Tech', 7000)
-) t(dept, salary)
-GROUP BY dept;
-#+end_src
+*** 分类汇总与聚合 · 计算算术平均值
+:PROPERTIES:
+:CUSTOM_ID: section-489cd23cb03e
+:END:
 
-** 分类汇总与聚合 · 计算算术平均值
-*M40* · AVG Aggregate Function (均值聚合函数)。SQL 入口：AVG(expr)。
-
-对应在 Excel 中使用 =AVERAGE() 公式；计算指定列非空数值的平均水平，自动忽略 NULL 空值。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M40 · 分组与聚合]]。
 
 #+CAPTION: 小节 15｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-15-avg.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-15-avg.png][小节 15｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按部门计算员工平均薪资
-SELECT dept, AVG(salary) AS avg_salary
-FROM (
-  VALUES ('Sales', 5000),
-   ('Sales', 6000),
-   ('Tech', 7000)
-) t(dept, salary)
-GROUP BY dept;
-#+end_src
+*** 分类汇总与聚合 · 提取组内/全表极小值
+:PROPERTIES:
+:CUSTOM_ID: section-f77cc4dedc22
+:END:
 
-** 分类汇总与聚合 · 提取组内/全表极小值
-*M41* · MIN Aggregate Function (极小值聚合函数)。SQL 入口：MIN(expr)。
-
-对应在 Excel 中使用 =MIN() 公式；扫描组内或整表记录，返回对应字段数值、日期或文本的最小值。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M41 · 分组与聚合]]。
 
 #+CAPTION: 小节 16｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-16-min.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-16-min.png][小节 16｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 找出各部门最低薪资金额
-SELECT dept, MIN(salary) AS min_sal
-FROM (
-  VALUES ('Sales', 5000),
-   ('Sales', 6000),
-   ('Tech', 7000)
-) t(dept, salary)
-GROUP BY dept;
-#+end_src
+*** 分类汇总与聚合 · 提取组内/全表极大值
+:PROPERTIES:
+:CUSTOM_ID: section-c8d31d563bd1
+:END:
 
-** 分类汇总与聚合 · 提取组内/全表极大值
-*M42* · MAX Aggregate Function (极大值聚合函数)。SQL 入口：MAX(expr)。
-
-对应在 Excel 中使用 =MAX() 公式；扫描组内或整表记录，返回对应字段数值、日期或文本的最大值。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M42 · 分组与聚合]]。
 
 #+CAPTION: 小节 17｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-17-max.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-17-max.png][小节 17｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 找出各部门最高薪资金额
-SELECT dept, MAX(salary) AS max_sal
-FROM (
-  VALUES ('Sales', 5000),
-   ('Sales', 6000),
-   ('Tech', 7000)
-) t(dept, salary)
-GROUP BY dept;
-#+end_src
+*** 分类汇总与聚合 · 条件聚合（SUMIF、COUNTIF、AVERAGEIF）
+:PROPERTIES:
+:CUSTOM_ID: section-f06bd22ee18c
+:END:
 
-** 分类汇总与聚合 · 条件聚合（SUMIF、COUNTIF、AVERAGEIF）
-*M43* · Conditional Aggregation（条件聚合）。SQL 入口：aggregate_function(CASE WHEN ... THEN ... END)。
-
-CASE 也可作为聚合函数参数，例如只统计薪资达到 6000 的员工人数、总额及平均值。
-
-在 Excel 中，可以直接使用以下公式：
-
-#+begin_example
-=COUNTIF(D2:D4,">=6000")
-=SUMIF(D2:D4,">=6000",D2:D4)
-=AVERAGEIF(D2:D4,">=6000",D2:D4)
-#+end_example
-
-SQL 中的 CASE 先确定每条记录提供什么值，再由 COUNT、SUM 和 AVG 完成统计。薪资低于 6000 的员工返回 NULL，这些 NULL 不参与上述三个聚合函数的计算。
-
-3 条明细汇总为一行三个指标。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M43 · 分组与聚合]]。
 
 #+CAPTION: 小节 72｜条件聚合及 NULL 的作用
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-72-case-aggregate.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-72-case-aggregate.png][小节 72｜条件聚合及 NULL 的作用]]
 
-#+begin_src sql :exports code
--- 只统计薪资达标员工的人数、薪资总额及平均薪资
-SELECT
-  -- 达标人数
-  COUNT(CASE WHEN salary >= 6000 THEN 1 END) AS qualified_count,
-  -- 达标员工薪资合计
-  SUM(CASE WHEN salary >= 6000 THEN salary END) AS qualified_total,
-  -- 达标员工平均薪资
-  AVG(CASE WHEN salary >= 6000 THEN salary END) AS qualified_avg
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-         (2, 'Bob', 'Tech', 7000),
-         (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary);
-#+end_src
+*** 分类汇总与聚合 · 聚合函数局部过滤（FILTER）
+:PROPERTIES:
+:CUSTOM_ID: section-caffe01bda00
+:END:
 
-预期结果：
-
-| qualified_count | qualified_total | qualified_avg |
-|--------+--------+--------|
-| 2 | 13000 | 6500 |
-
-NULL 和 0 对聚合结果的影响不同。以下两种写法使用相同的条件，但平均值的统计范围不同：
-
-| AVG 中的 CASE 表达式 | 聚合输入 | 计算结果 |
-|--------+--------+--------|
-| 省略 ELSE | NULL、7000、6000 | 6500 |
-| ELSE 0 | 0、7000、6000 | 约 4333.33 |
-
-统计达标员工的平均薪资时，应使用第一种写法。第二种写法把未达标员工按零薪资纳入平均值分母。类似地，COUNT(CASE WHEN ... THEN 1 ELSE 0 END) 会统计所有记录，因为 COUNT 统计的是非 NULL 值，而不是值为 1 的记录。
-
-当没有记录满足条件时，上述 COUNT 返回 0，SUM 和 AVG 返回 NULL。
-
-** 分类汇总与聚合 · 聚合函数局部过滤（FILTER）
-*M44* · FILTER Clause（聚合函数过滤子句）。SQL 入口：aggregate_function(expr) FILTER (WHERE condition)。
-
-同一查询需统计全部薪资总额及达标员工的三个指标。若用 WHERE 统一过滤，全部薪资总额也会被改变。
-
-FILTER 只限制当前聚合函数的输入，不影响同一查询中的其他聚合函数。
-
-3 条明细汇总为一行，各聚合函数使用自己的筛选条件。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][M44 · 分组与聚合]]。
 
 #+CAPTION: 小节 73｜同一输入 Relation 的不同聚合范围
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-73-aggregate-filter.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-73-aggregate-filter.png][小节 73｜同一输入 Relation 的不同聚合范围]]
+[[https://duckdb.org/docs/stable/sql/query_syntax/filter.html][FILTER Clause]]
 
-#+begin_src sql :exports code
--- 保留全体薪资总额，同时单独计算达标员工的三项指标
-SELECT
-  -- 全体薪资合计
-  SUM(salary) AS total_salary,
-  -- 只统计达标记录数
-  COUNT(*) FILTER (WHERE salary >= 6000) AS qualified_count,
-  SUM(salary) FILTER (WHERE salary >= 6000) AS qualified_total,  -- 达标薪资合计
-  AVG(salary) FILTER (WHERE salary >= 6000) AS qualified_avg     -- 达标平均薪资
-FROM (
-  VALUES (1, 'Alice', 'Sales', 5000),
-         (2, 'Bob', 'Tech', 7000),
-         (3, 'Charlie', 'Sales', 6000)
-) t(id, name, dept, salary);
-#+end_src
+*** 条件表达式与过滤子句的区别
+:PROPERTIES:
+:CUSTOM_ID: section-7dc178f0f6eb
+:END:
 
-预期结果：
-
-| total_salary | qualified_count | qualified_total | qualified_avg |
-|--------+--------+--------+--------|
-| 18000 | 2 | 13000 | 6500 |
-
-本例中，CASE WHEN 与 FILTER 可以实现相同的条件统计。如果只需要限制聚合函数的输入范围，FILTER 更直接；如果需要根据条件返回不同的值再计算，则适合使用 CASE。
-
-两者并非对所有聚合函数都等价。例如 LIST() 不会自动忽略 CASE 产生的 NULL，而 FILTER 可以直接排除不满足条件的记录。
-
-官方参考：[[https://duckdb.org/docs/stable/sql/query_syntax/filter.html][FILTER Clause]]。
-
-** 条件表达式与过滤子句的区别
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][分组与聚合]]。
 
 #+CAPTION: 概括图｜条件计算与过滤的区别
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-conditional-comparison.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-conditional-comparison.png][概括图｜条件计算与过滤的区别]]
 
-| SQL 语法 | 适用场景 | 员工表中的示例 |
-|--------+--------+--------|
-| CASE WHEN | 根据条件计算字段值 | 生成员工薪资等级 |
-| WHERE | 筛选聚合前的明细记录 | 保留薪资达到 6000 的员工 |
-| HAVING | 筛选聚合后的分组 | 保留薪资总额超过 8000 的部门 |
-| QUALIFY | 根据窗口函数结果筛选记录 | 保留各部门薪资最高的员工 |
-| FILTER | 限制单个聚合函数的输入范围 | 统计达标员工的薪资总额 |
+*** 本节归纳：明细粒度与统计口径
+:PROPERTIES:
+:CUSTOM_ID: section-9ac181726944
+:END:
 
-CASE 是计算值的表达式，本身不删除记录；在 SELECT 中用 AS 命名时形成结果列。
+[[wiki:dc3338ce-b3e9-5849-aaa0-e78854ca11e1][分组与聚合]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-scope.png][查看原图]]
+[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]
 
-CASE 还可用于 WHERE、GROUP BY、ORDER BY 等位置，或者作为函数参数。最终 Relation 的结构如何变化，取决于使用表达式的查询操作。
+** 组内排名与时序分析
+:PROPERTIES:
+:CUSTOM_ID: section-9d72d844762a
+:END:
 
-** 本节归纳：明细粒度与统计口径
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][窗口函数与时序分析]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-07-overview.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-scope.png]]
+*** 组内排名与时序分析 · 声明窗口分析上下文
+:PROPERTIES:
+:CUSTOM_ID: section-c6dd9992f4d8
+:END:
 
-GROUP BY 决定每条汇总记录代表哪个分组，聚合函数决定每组计算什么指标。
-
-COUNT(*) 统计记录数，COUNT(salary) 只统计非空薪资；SUM、AVG、MIN 和 MAX 根据非空薪资计算总额、均值和极值。
-
-不分组时，本例的三个员工形成一条汇总记录；按部门分组则分别统计 Sales 和 Tech。需要在同一结果中保留不同统计范围时，使用条件聚合或 FILTER，而不是用 WHERE 统一删掉明细。
-
-| 分析问题 | 粒度或统计口径 |
-|----------+----------------|
-| 每个部门有多少员工 | GROUP BY dept，COUNT(*) |
-| 每个部门平均薪资 | GROUP BY dept，AVG(salary) |
-| 全部员工与达标员工的薪资总额 | 无 GROUP BY，分别使用 SUM 和带 FILTER 的 SUM |
-
-延伸阅读：[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]，去重计数、加权平均、分位数及多层汇总。
-
-* 组内排名与时序分析
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-07-overview.png]]
-
-** 组内排名与时序分析 · 声明窗口分析上下文
-*M45* · OVER Clause (窗口子句)。SQL 入口：function() OVER (...)。
-
-OVER 定义窗口函数的分区、排序和窗口范围；类似 Excel 公式引用指定范围。
-
-窗口计算本身不折叠明细。
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][M45 · 窗口函数与时序分析]]。
 
 #+CAPTION: 小节 18｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-18-over.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-18-over.png][小节 18｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按薪资升序计算累计薪资，同时保留每名员工的原始记录
-SELECT name, salary, SUM(salary) OVER (
-  ORDER BY salary) AS run_sum
-FROM (
-  VALUES ('Alice', 5000),
-   ('Bob', 7000)
-) t(name, salary);
-#+end_src
+*** 组内排名与时序分析 · 窗口规则命名与复用
+:PROPERTIES:
+:CUSTOM_ID: section-72f929d7b471
+:END:
 
-** 组内排名与时序分析 · 窗口规则命名与复用
-*M46* · WINDOW Clause (命名窗口子句)。SQL 入口：WINDOW w AS (...)。
-
-WINDOW 命名可重复使用的窗口规则，类似 Excel 命名区域。
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][M46 · 窗口函数与时序分析]]。
 
 #+CAPTION: 小节 19｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-19-window.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-19-window.png][小节 19｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 为累计和与累计平均复用相同的薪资排序窗口
-SELECT name, SUM(salary) OVER w, AVG(salary) OVER w
-FROM (
-  VALUES ('Alice', 5000),
-   ('Bob', 7000)
-) t(name, salary)
-WINDOW w AS (
-  ORDER BY salary);
-#+end_src
+*** 组内排名与时序分析 · 连续自然序号（组内流水号）
+:PROPERTIES:
+:CUSTOM_ID: section-518bafb74150
+:END:
 
-** 组内排名与时序分析 · 连续自然序号（组内流水号）
-*M47* · ROW_NUMBER Window Function (行号窗口函数)。SQL 入口：ROW_NUMBER() OVER (...)。
-
-ROW_NUMBER 按组内排序从 1 开始编号；类似 Excel 填充序号。
-
-每组内序号唯一；不代表物理存储顺序。
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][M47 · 窗口函数与时序分析]]。
 
 #+CAPTION: 小节 20｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-20-row-number.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-20-row-number.png][小节 20｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按部门独立编号，薪资较高者排在前面
-SELECT name, dept, ROW_NUMBER() OVER (PARTITION BY dept
-  ORDER BY salary DESC) AS seq
-FROM (
-  VALUES ('Alice', 'Sales', 5000),
-   ('Charlie', 'Sales', 6000),
-   ('Bob', 'Tech', 7000)
-) t(name, dept, salary);
-#+end_src
+*** 组内排名与时序分析 · 业务名次（支持同分跳号）
+:PROPERTIES:
+:CUSTOM_ID: section-dd75dd16e617
+:END:
 
-** 组内排名与时序分析 · 业务名次（支持同分跳号）
-*M48* · RANK Window Function (排名窗口函数)。SQL 入口：RANK() OVER (...)。
-
-类似 Excel =RANK.EQ()；并列记录共享名次，下一名次跳号，例如 1、1、3。
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][M48 · 窗口函数与时序分析]]。
 
 #+CAPTION: 小节 21｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-21-rank.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-21-rank.png][小节 21｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按薪资排名，同薪资共享名次，后续名次可能跳号
-SELECT name, salary, RANK() OVER (
-  ORDER BY salary DESC) AS rank_no
-FROM (
-  VALUES ('Alice', 6000),
-   ('Bob', 7000),
-   ('Charlie', 6000)
-) t(name, salary);
-#+end_src
+*** 组内排名与时序分析 · 抓取上期数值做增量环比
+:PROPERTIES:
+:CUSTOM_ID: section-824e71f92a3a
+:END:
 
-** 组内排名与时序分析 · 抓取上期数值做增量环比
-*M49* · LAG Window Function (前行取值窗口函数)。SQL 入口：LAG(col, offset) OVER (...)。
-
-类似 Excel 引用上一行计算差值 =C3-C2；LAG 按窗口排序读取前 offset 条记录的值。
-
-越界且未指定默认值时返回 NULL。
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][M49 · 窗口函数与时序分析]]。
 
 #+CAPTION: 小节 22｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-22-lag.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-22-lag.png][小节 22｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按薪资排序，取上一条记录的薪资并计算相邻差额（非时间环比）
-SELECT name, salary, LAG(salary) OVER (
-  ORDER BY salary) AS prev_sal, salary - LAG(salary) OVER (
-  ORDER BY salary) AS diff
-FROM (
-  VALUES ('Alice', 5000),
-   ('Charlie', 6000),
-   ('Bob', 7000)
-) t(name, salary);
-#+end_src
+*** 组内排名与时序分析 · 抓取下期数值做前瞻比对
+:PROPERTIES:
+:CUSTOM_ID: section-387afba9d472
+:END:
 
-** 组内排名与时序分析 · 抓取下期数值做前瞻比对
-*M50* · LEAD Window Function (后行取值窗口函数)。SQL 入口：LEAD(col, offset) OVER (...)。
-
-类似 Excel 引用下一行 =C3-C4；LEAD 按窗口排序读取后 offset 条记录的值，不预测尚未发生的数据。
-
-越界且未指定默认值时返回 NULL。
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][M50 · 窗口函数与时序分析]]。
 
 #+CAPTION: 小节 23｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-23-lead.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-23-lead.png][小节 23｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按薪资顺序获取下一条记录的薪资，用于相邻值对照
-SELECT name, salary, LEAD(salary) OVER (
-  ORDER BY salary) AS next_sal
-FROM (
-  VALUES ('Alice', 5000),
-   ('Charlie', 6000),
-   ('Bob', 7000)
-) t(name, salary);
-#+end_src
+*** 本节归纳：窗口计算与普通聚合
+:PROPERTIES:
+:CUSTOM_ID: section-0b0e39da687c
+:END:
 
-** 本节归纳：窗口计算与普通聚合
+[[wiki:63c8f6e0-b610-52e1-a54a-dd71efd9ccfc][窗口函数与时序分析]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-window.png][查看原图]]
+[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-window.png]]
+** 横向关联与匹配 (JOIN)
+:PROPERTIES:
+:CUSTOM_ID: section-dff66a28b631
+:END:
 
-普通聚合将一组明细压缩为一条汇总记录，窗口函数则在保留明细的情况下为每条记录计算结果。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png][查看原图]]
 
-OVER 定义分区、排序和窗口范围，WINDOW 可以为重复使用的窗口规则命名。
+*** 横向关联与匹配 (JOIN) · 仅保留双方完全匹配记录
+:PROPERTIES:
+:CUSTOM_ID: section-a3f4d2746a73
+:END:
 
-ROW_NUMBER 为每条记录分配独立序号，RANK 允许并列；LAG 和 LEAD 取得排序中的前一条和后一条记录，不能自动理解业务时间间隔。
-
-例如，要得到每个部门薪资最高的员工，可使用 ROW_NUMBER 并结合 QUALIFY；要保留所有并列第一名，则可改用 RANK。
-
-延伸阅读：[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]，累计值、移动窗口、环比和连续事件划分。
-
-* 横向关联与匹配 (JOIN)
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png]]
-
-** 横向关联与匹配 (JOIN) · 仅保留双方完全匹配记录
-*M51* · INNER JOIN (内连接)。SQL 入口：a INNER JOIN b ON cond。
-
-类似 Power Query 的内部联接。INNER JOIN 只返回满足关联条件的行组合；任一侧未匹配的记录不进入结果。本例按键等值匹配，ON 也可以指定其他比较条件。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M51 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 24｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-24-inner-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-24-inner-join.png][小节 24｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 以员工编号关联奖金，只保留两侧都有对应记录的员工
-SELECT l.id, l.name, r.bonus
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) l(id, name)
-INNER JOIN (
-  VALUES (2, 800),
-   (3, 500)
-) r(id, bonus) USING (id);  -- 共同员工编号作为关联键
-#+end_src
+*** 横向关联与匹配 (JOIN) · 跨表匹配补充属性（查表补列）
+:PROPERTIES:
+:CUSTOM_ID: section-7d5152227244
+:END:
 
-** 横向关联与匹配 (JOIN) · 跨表匹配补充属性（查表补列）
-*M52* · LEFT JOIN (左外连接)。SQL 入口：a LEFT JOIN b ON cond。
-
-类似 Excel =XLOOKUP() 或 =VLOOKUP() 补列。LEFT JOIN 保留左表每条记录，未匹配的右表字段为 NULL。
-
-右表键重复可能使左表一行扩为多行。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M52 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 25｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-25-left-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-25-left-join.png][小节 25｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 保留左侧全部员工，右侧没有奖金记录时返回 NULL
-SELECT l.id, l.name, r.bonus
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) l(id, name)
--- 左侧员工不会因缺少奖金记录而被删除
-LEFT JOIN (
-  VALUES (2, 800)
-) r(id, bonus) USING (id);
-#+end_src
+*** 横向关联与匹配 (JOIN) · 反向对齐（保留右表全量）
+:PROPERTIES:
+:CUSTOM_ID: section-e9a809213e37
+:END:
 
-** 横向关联与匹配 (JOIN) · 反向对齐（保留右表全量）
-*M53* · RIGHT JOIN (右外连接)。SQL 入口：a RIGHT JOIN b ON cond。
-
-RIGHT JOIN 保留右表每条记录，未匹配的左表字段为 NULL。适合以名单表为基准对齐明细。
-
-左表键重复可能使右表一行扩为多行。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M53 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 26｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-26-right-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-26-right-join.png][小节 26｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 保留右侧全部部门记录，员工姓名无匹配时返回 NULL
-SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept
-FROM (
-  VALUES (1, 'Alice')
-) l(id, name)
-RIGHT JOIN (
-  VALUES (1, 'Sales'),
-   (2, 'Tech')
-) r(id, dept) USING (id);
-#+end_src
-
-** 横向关联与匹配 (JOIN) · 保留双方匹配及未匹配记录
+*** 横向关联与匹配 (JOIN) · 保留双方匹配及未匹配记录
 :PROPERTIES:
 :CUSTOM_ID: section-ee9dbc36ad8c
 :END:
-*M54* · FULL JOIN (全外连接)。SQL 入口：a FULL JOIN b ON cond。
 
-类似 Power Query 完全外部联接；保留所有匹配组合和双方未匹配的记录，缺失侧字段为 NULL。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M54 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 27｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-27-full-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-27-full-join.png][小节 27｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 保留两侧所有员工编号，分别补齐可匹配的姓名与部门
-SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept  -- 编号取非空一侧
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) l(id, name)
-FULL JOIN (
-  VALUES (2, 'Tech'),
-   (3, 'HR')
-) r(id, dept) USING (id);
-#+end_src
+*** 本节归纳：选择保留哪一侧的数据
+:PROPERTIES:
+:CUSTOM_ID: section-c99cee7100a1
+:END:
 
-** 本节归纳：选择保留哪一侧的数据
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-types.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-types.png]]
+** 纵向追加与集合计算
+:PROPERTIES:
+:CUSTOM_ID: section-830054e42ecc
+:END:
 
-JOIN 根据关联条件将两张表的记录配对。INNER JOIN 只保留成功匹配的记录；LEFT JOIN 保留左表的每条记录，未匹配的右表字段为 NULL；RIGHT JOIN 与之相反；FULL JOIN 保留双方的未匹配记录及成功配对的记录。员工表查补部门属性通常以员工表为左表，便于发现缺失属性。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][纵向追加与集合运算]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-09-overview.png][查看原图]]
 
-| 需要保留的记录 | 连接方式 |
-|----------------+----------|
-| 双方成功匹配的记录 | INNER JOIN |
-| 左表全部记录 | LEFT JOIN |
-| 右表全部记录 | RIGHT JOIN |
-| 双方全部记录 | FULL JOIN |
+*** 纵向追加与集合计算 · 多表纵向堆叠并全局去重
+:PROPERTIES:
+:CUSTOM_ID: section-1484155b8044
+:END:
 
-保留左表不等于输出行数必然等于左表行数。如果右表同一个关联键对应多条记录，一条员工记录会匹配多次。连接后应核对关联键的唯一性和结果行数。
-
-* 纵向追加与集合计算
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-09-overview.png]]
-
-** 纵向追加与集合计算 · 多表纵向堆叠并全局去重
-*M55* · UNION (并集去重)。SQL 入口：q1 UNION q2。
-
-对应在 Excel 中复制多张月度表上下粘贴合并并点击“删除重复项”；纵向合并多个查询结果集并剔除完全重复行。
-
-结果行数不超过两表行数之和。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M55 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 28｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-28-union.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-28-union.png][小节 28｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 合并两批员工记录，删除完全相同的结果行
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name)
-UNION
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (3, 'Charlie')
-) u(id, name);
-#+end_src
-
-** 纵向追加与集合计算 · UNION ALL（保留重复行）
+*** 纵向追加与集合计算 · UNION ALL（保留重复行）
 :PROPERTIES:
 :CUSTOM_ID: section-13455356f5f9
 :END:
-*M56* · UNION ALL (并集保留重复)。SQL 入口：q1 UNION ALL q2。
 
-类似 Power Query 追加查询；纵向合并结果并保留重复行。
-
-结果行数等于两表行数之和。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M56 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 29｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-29-union-all.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-29-union-all.png][小节 29｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 合并两批员工记录，同时保留重复出现的员工行
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name)
-UNION ALL
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (3, 'Charlie')
-) u(id, name);
-#+end_src
+*** 纵向追加与集合计算 · 提取两表共同记录（求交集）
+:PROPERTIES:
+:CUSTOM_ID: section-a4032540b395
+:END:
 
-** 纵向追加与集合计算 · 提取两表共同记录（求交集）
-*M57* · INTERSECT (交集去重)。SQL 入口：q1 INTERSECT q2。
-
-对应在 Excel 中比对两张名单筛选出两边均有的人员；仅保留同时存在于两个查询结果中的唯一行记录。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M57 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 30｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-30-intersect.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-30-intersect.png][小节 30｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 找出两批员工记录中完全相同的行
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name)
-INTERSECT
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (3, 'Charlie')
-) u(id, name);
-#+end_src
+*** 纵向追加与集合计算 · 提取共有行且保留频次
+:PROPERTIES:
+:CUSTOM_ID: section-e24ed35f6e6f
+:END:
 
-** 纵向追加与集合计算 · 提取共有行且保留频次
-*M58* · INTERSECT ALL (交集保留重复)。SQL 入口：q1 INTERSECT ALL q2。
-
-INTERSECT ALL 按两侧同一行的最小出现次数保留记录，适合带重复次数的核对。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M58 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 31｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-31-except.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-31-except.png][小节 31｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 求两批记录的交集，保留双方共有的重复次数
-SELECT *
-FROM (
-  VALUES (1),
-   (1),
-   (2)
-) t(x)
-INTERSECT ALL
-SELECT *
-FROM (
-  VALUES (1),
-   (1),
-   (1),
-   (3)
-) u(x);
-#+end_src
+*** 纵向追加与集合计算 · 提取左表独有项（核对差异丢件）
+:PROPERTIES:
+:CUSTOM_ID: section-6722fccdb391
+:END:
 
-** 纵向追加与集合计算 · 提取左表独有项（核对差异丢件）
-*M59* · EXCEPT (差集去重)。SQL 入口：q1 EXCEPT q2。
-
-对应在 Excel 中比对找出“A表有但B表没有”的差异人员清单；从左查询中剔除右查询出现的记录并去重。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M59 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 32｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-32-intersect-all.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-32-intersect-all.png][小节 32｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 找出左侧员工清单中有、右侧清单中没有的完整记录
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob'),
-   (3, 'Charlie')
-) t(id, name)
-EXCEPT
-SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) u(id, name);
-#+end_src
+*** 纵向追加与集合计算 · 账目核对（按频次扣减找差）
+:PROPERTIES:
+:CUSTOM_ID: section-9485c9634aae
+:END:
 
-** 纵向追加与集合计算 · 账目核对（按频次扣减找差）
-*M60* · EXCEPT ALL (差集保留重复)。SQL 入口：q1 EXCEPT ALL q2。
-
-EXCEPT ALL 按整行出现次数相减，例如左表出库 2 次、右表入库 1 次，结果保留 1 次。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M60 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 33｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-33-except-all.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-33-except-all.png][小节 33｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按行的出现次数从左侧扣除右侧记录，保留未被抵消的记录
-SELECT *
-FROM (
-  VALUES (1),
-   (1),
-   (2),
-   (3)
-) t(x)
-EXCEPT ALL
-SELECT *
-FROM (
-  VALUES (1),
-   (2)
-) u(x);
-#+end_src
+*** 本节归纳：集合与重复次数
+:PROPERTIES:
+:CUSTOM_ID: section-4aa5b4edd78b
+:END:
 
-** 本节归纳：集合与重复次数
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][纵向追加与集合运算]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-set-operations.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-set-operations.png]]
+** 模块化分步与中间结果
+:PROPERTIES:
+:CUSTOM_ID: section-7b79f0b1b186
+:END:
 
-图中的数字取自本章的集合运算示例，并以相同输入对比是否保留重复次数。结果按数值排列仅为便于比较；SQL 查询若没有指定 ORDER BY，不保证展示顺序。
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][CTE、子查询与递归]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-10-overview.png][查看原图]]
 
-纵向操作关注的是哪些记录应进入结果，而不是给记录补充属性。普通 UNION、INTERSECT 和 EXCEPT 按整行值进行集合计算，会消除重复项；带 ALL 的版本保留相应的重复次数。
+*** 模块化分步与中间结果 · 声明式公用表表达式入口
+:PROPERTIES:
+:CUSTOM_ID: section-fc86dc52ea7d
+:END:
 
-追加明细时通常使用 UNION ALL；核对重复订单或资金流水时，如果重复次数本身有业务含义，应选择带 ALL 的交集或差集。
-
-| 目标 | 消除重复 | 保留频次 |
-|------+----------+----------|
-| 合并两侧记录 | UNION | UNION ALL |
-| 保留共同记录 | INTERSECT | INTERSECT ALL |
-| 找出左侧差异 | EXCEPT | EXCEPT ALL |
-
-普通集合运算按列位置对齐，需先确认两侧字段的业务含义相同；列顺序不同的情况见后面的 BY NAME 示例。
-
-* 模块化分步与中间结果
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-10-overview.png]]
-
-** 模块化分步与中间结果 · 声明式公用表表达式入口
-*M61* · WITH Clause (WITH 子句)。SQL 入口：WITH cte AS (...) SELECT ...。
-
-WITH 声明一个或多个命名的中间查询，供同一语句后续引用。类似 Excel 分步计算。
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][M61 · CTE、子查询与递归]]。
 
 #+CAPTION: 小节 34｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-34-with.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-34-with.png][小节 34｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 将临时结果命名为 cte，再从它读取并排序
-WITH cte(x) AS (
-  VALUES (1),
-   (2)
-)
-SELECT *
-FROM cte
-ORDER BY x;
-#+end_src
+*** 模块化分步与中间结果 · 命名辅助工作表（链式编排）
+:PROPERTIES:
+:CUSTOM_ID: section-eb02875f9442
+:END:
 
-** 模块化分步与中间结果 · 命名辅助工作表（链式编排）
-*M62* · CTE (公用表表达式 / CTE)。SQL 入口：WITH cte_a AS (...), cte_b AS (...) ...。
-
-类似 Excel 的辅助工作表；CTE 将复杂查询拆成具名中间步骤。
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][M62 · CTE、子查询与递归]]。
 
 #+CAPTION: 小节 35｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-35-cte.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-35-cte.png][小节 35｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 把模拟高薪员工清单命名为 high_pay，再按部门统计人数
-WITH high_pay AS (
-  SELECT *
-  FROM (
-    VALUES ('Bob', 'Tech', 7000), ('David', 'Tech', 8000)
-) t(name, dept, salary)
-)
-SELECT dept, COUNT(*)
-FROM high_pay
-GROUP BY dept;
-#+end_src
+*** 模块化分步与中间结果 · 公式嵌套（内联瞬时计算）
+:PROPERTIES:
+:CUSTOM_ID: section-5765dbdb3caa
+:END:
 
-** 模块化分步与中间结果 · 公式嵌套（内联瞬时计算）
-*M63* · Subquery (子查询 / 内联临时关系)。SQL 入口：FROM (SELECT ...) AS sub。
-
-类似 Excel 嵌套公式 =INDEX(MATCH())；子查询的结果供外层查询使用。
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][M63 · CTE、子查询与递归]]。
 
 #+CAPTION: 小节 36｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-36-subquery.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-36-subquery.png][小节 36｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 先在子查询筛选薪资达标记录，再对筛选后的薪资求平均
-SELECT AVG(salary) AS avg_sal
-FROM (
-  SELECT salary
-  FROM (
-    VALUES (5000), (7000), (8000)
-) t(salary)
-  WHERE salary >= 6000
-) s;
-#+end_src
+*** 本节归纳：中间查询如何组织
+:PROPERTIES:
+:CUSTOM_ID: section-624fd5ab4b59
+:END:
 
-** 本节归纳：中间查询如何组织
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][CTE、子查询与递归]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-cte-subquery.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-cte-subquery.png]]
+** 原生动态表生成
+:PROPERTIES:
+:CUSTOM_ID: section-e89b660a164a
+:END:
 
-WITH 用于声明一个或多个 CTE，使后续查询能够引用具名的中间结果；FROM 中的子查询则把局部计算直接交给外层查询。本例可以先筛选高薪员工，再按部门统计人数，也可以先筛选薪资后计算平均值。选择 CTE 主要为了明确步骤、便于复用和检查，不能仅凭使用 CTE 就推断一定发生物理落盘或性能提升。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-11-overview.png][查看原图]]
 
-* 原生动态表生成
+*** 原生动态表生成 · 自动生成序列网格（序列填充）
+:PROPERTIES:
+:CUSTOM_ID: section-0aa2ab095141
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-11-overview.png]]
-
-** 原生动态表生成 · 自动生成序列网格（序列填充）
-*M64* · Table Function Call (表函数调用)。SQL 入口：FROM range(n)。
-
-对应在 Excel 中使用“编辑 - 填充 - 序列”或动态数组公式 =SEQUENCE()；直接调用表函数生成结构化数据源。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M64 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 37｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-37-range.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-37-range.png][小节 37｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 生成从 0 开始、不包含 3 的连续整数序列
-SELECT *
-FROM range(3) t(x);
-#+end_src
+*** 本节归纳：生成数据与读取数据的区别
+:PROPERTIES:
+:CUSTOM_ID: section-fd348d2e3e04
+:END:
 
-** 本节归纳：生成数据与读取数据的区别
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-generate-read.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-generate-read.png]]
+** 外部文件直读
+:PROPERTIES:
+:CUSTOM_ID: section-cb1da3a31c50
+:END:
 
-range 作为表函数使用时，可以直接生成一列整数序列，不需要事先建立数据表。本例 range(3) 产生 0、1、2 三个值，终点 3 不包含在结果中。适合构造序号、测试数据和规则化序列；如果需要读取已经存在的员工记录，则应指定实际数据源。
+[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][外部数据读写]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-12-overview.png][查看原图]]
 
-* 外部文件直读
+*** 外部文件直读 · 直接解析 CSV 文件
+:PROPERTIES:
+:CUSTOM_ID: section-72b18fea584c
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-12-overview.png]]
-
-** 外部文件直读 · 直接解析 CSV 文件
-*M65* · read_csv Table Function (CSV 表函数读取)。SQL 入口：FROM read_csv('file.csv')。
-
-read_csv 直接读取本地或可访问的远程 CSV 并推断字段类型，无需预先建表。
+[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][M65 · 外部数据读写]]。
 
 #+CAPTION: 小节 38｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-38-read-csv.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-38-read-csv.png][小节 38｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 直接查询指定 CSV 文件，无需先建立持久表
-SELECT *
-FROM read_csv('fixtures/users.csv');
-#+end_src
+*** 外部文件直读 · 直接解析分析型 Parquet 列存
+:PROPERTIES:
+:CUSTOM_ID: section-bdb7d41fc90a
+:END:
 
-** 外部文件直读 · 直接解析分析型 Parquet 列存
-*M66* · read_parquet Table Function (Parquet 列存表函数读取)。SQL 入口：FROM read_parquet('file.parquet')。
-
-read_parquet 支持列裁剪及谓词下推；实际读取范围取决于文件结构和查询条件。
+[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][M66 · 外部数据读写]]。
 
 #+CAPTION: 小节 39｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-39-read-parquet.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-39-read-parquet.png][小节 39｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 直接查询 Parquet 文件中的列式数据
-SELECT *
-FROM read_parquet('fixtures/users.parquet');
-#+end_src
+*** 本节归纳：文件格式与查询结果
+:PROPERTIES:
+:CUSTOM_ID: section-6e5c30258a88
+:END:
 
-** 本节归纳：文件格式与查询结果
+[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][外部数据读写]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-csv-parquet.png][查看原图]]
+[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][数据导入与导出]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-csv-parquet.png]]
+** 查看/选择数据
+:PROPERTIES:
+:CUSTOM_ID: section-0ffd4646946e
+:END:
 
-read_csv 和 read_parquet 都可在 FROM 中提供可查询的 Relation，无需先创建永久表。CSV 是文本格式，读取时应关注分隔符、表头与字段类型；Parquet 保存列式结构及类型信息，适合按列读取和分析。两者返回的数据仍可使用 SELECT、WHERE 和 GROUP BY；文件路径、列名和类型应以实际数据为准。需要跨连接保存查询结果时，应另行创建持久表。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-01-overview.png][查看原图]]
 
-延伸阅读：[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][数据导入与导出]]，Excel 直读、字段类型控制、导出与回读。
+*** 查看/选择数据 · 随机抽样预览（大表快速摸底）
+:PROPERTIES:
+:CUSTOM_ID: section-0f93fff44eb5
+:END:
 
-* 查看/选择数据
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-01-overview.png]]
-
-** 查看/选择数据 · 随机抽样预览（大表快速摸底）
-*M67* · SAMPLE Clause (抽样子句)。SQL 入口：USING SAMPLE n [ROWS|%]。
-
-USING SAMPLE 在 FROM/JOIN 后、WHERE/聚合前抽样；与按条件筛选或按顺序截取不同。
-
-列结构不变，样本行数取决于采样方式及参数。
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][M67 · 数据来源与基础查询]]。
 
 #+CAPTION: 小节 40｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-40-using-sample.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-40-using-sample.png][小节 40｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 从 100 条序列记录中随机抽取 5 行用于快速观察
-SELECT *
-FROM range(100) t(x) USING SAMPLE 5 ROWS;
-#+end_src
+*** 本节归纳：抽样、过滤与截取
+:PROPERTIES:
+:CUSTOM_ID: section-d6886ad9cb68
+:END:
 
-** 本节归纳：抽样、过滤与截取
+[[wiki:5c8ac1e4-b9e6-5794-aa37-ec1672c9e517][数据来源与基础查询]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sample-filter.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sample-filter.png]]
+** 横向关联与匹配 (JOIN)
+:PROPERTIES:
+:CUSTOM_ID: section-dcc372d40e2b
+:END:
 
-USING SAMPLE 用于快速观察数据的一部分，本例从 100 条序列记录中抽取 5 条。WHERE 根据业务条件决定哪些记录符合要求，ORDER BY 配合 LIMIT 可以选出指定顺序中的前几条。抽样不是筛选特定业务对象的替代方法，样本结果也不能直接当作全量统计结果。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png][查看原图]]
 
-* 横向关联与匹配 (JOIN)
+*** 横向关联与匹配 (JOIN) · 生成全部组合（笛卡尔积）
+:PROPERTIES:
+:CUSTOM_ID: section-6b8411658c01
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png]]
-
-** 横向关联与匹配 (JOIN) · 生成全部组合（笛卡尔积）
-*M68* · CROSS JOIN (交叉连接)。SQL 入口：a CROSS JOIN b。
-
-CROSS JOIN 不使用匹配条件，返回两表全部行组合。
-
-左表 L 行、右表 R 行时返回 L×R 行。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M68 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 41｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-41-cross-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-41-cross-join.png][小节 41｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 生成左侧数字和右侧字母的全部组合，每个数字匹配每个字母
-SELECT *
-FROM (
-  VALUES (1),
-   (2)
-) a(x)
-CROSS JOIN (
-  VALUES ('A'),
-   ('B')
-) b(y);
-#+end_src
+*** 横向关联与匹配 (JOIN) · 只判断右表是否存在匹配
+:PROPERTIES:
+:CUSTOM_ID: section-6474d754cb5c
+:END:
 
-** 横向关联与匹配 (JOIN) · 只判断右表是否存在匹配
-*M69* · SEMI JOIN (半连接)。SQL 入口：a SEMI JOIN b USING(key)。
-
-类似 Excel 使用 MATCH/XMATCH 判断名单是否命中；SEMI JOIN 仅保留有匹配的左表行和左表列。
-
-每条左表行最多保留一次。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M69 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 42｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-42-semi-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-42-semi-join.png][小节 42｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 只返回在右侧也出现过的左侧编号，不引入右侧字段
-SELECT *
-FROM (
-  VALUES (1),
-   (2),
-   (3)
-) a(id)
-SEMI JOIN (
-  VALUES (2),
-   (3)
-) b(id) USING (id);
-#+end_src
+*** 横向关联与匹配 (JOIN) · 只保留右表不存在的记录
+:PROPERTIES:
+:CUSTOM_ID: section-cb45626a7992
+:END:
 
-** 横向关联与匹配 (JOIN) · 只保留右表不存在的记录
-*M70* · ANTI JOIN (反连接)。SQL 入口：a ANTI JOIN b USING(key)。
-
-ANTI JOIN 仅保留右表不存在匹配的左表行和左表列；不同于 EXCEPT 的整行集合差。
-
-结果行数不超过左表行数。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M70 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 43｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-43-anti-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-43-anti-join.png][小节 43｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 只返回在右侧没有对应记录的左侧编号
-SELECT *
-FROM (
-  VALUES (1),
-   (2),
-   (3)
-) a(id)
-ANTI JOIN (
-  VALUES (2),
-   (3)
-) b(id) USING (id);
-#+end_src
+*** 本节归纳：生成组合与存在性判断
+:PROPERTIES:
+:CUSTOM_ID: section-429b7c652cce
+:END:
 
-** 本节归纳：生成组合与存在性判断
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-matching.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-matching.png]]
+** 模块化分步与中间结果
+:PROPERTIES:
+:CUSTOM_ID: section-9f4ae6be625d
+:END:
 
-图中并排展示两侧输入字段，CROSS JOIN 的四种组合并非按显示行号配对。
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][CTE、子查询与递归]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-10-overview.png][查看原图]]
 
-前面的 INNER JOIN 和外连接用于配对记录，外连接还可以保留指定侧的未匹配记录。本节介绍三种不同的关联需求。CROSS JOIN 生成所有组合，本例两侧各两条记录，因此得到四种组合。SEMI JOIN 判断右表是否存在匹配，ANTI JOIN 判断是否不存在匹配；两者只保留左表字段，右表重复键也不会使左表记录因匹配而扩张。
+*** 模块化分步与中间结果 · 递归展开层级 / 路径
+:PROPERTIES:
+:CUSTOM_ID: section-0ce27792fb0b
+:END:
 
-| 需求 | 使用 |
-|------+------|
-| 生成所有组合 | CROSS JOIN |
-| 找出存在匹配的左表记录 | SEMI JOIN |
-| 找出没有匹配的左表记录 | ANTI JOIN |
-
-* 模块化分步与中间结果
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-10-overview.png]]
-
-** 模块化分步与中间结果 · 递归展开层级 / 路径
-*M71* · Recursive CTE (递归公用表表达式)。SQL 入口：WITH RECURSIVE cte AS (...)。
-
-递归 CTE 在递归项引用自身，可处理层级、路径或迭代计算；必须明确终止条件。
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][M71 · CTE、子查询与递归]]。
 
 #+CAPTION: 小节 44｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-44-with-recursive.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-44-with-recursive.png][小节 44｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 以 1 为起点逐次加 1，直到 3 为止，演示递归展开
-WITH RECURSIVE t(n) AS (
-  -- 递归起始记录
-  VALUES (1)
-  UNION ALL
-  -- 生成下一条记录
-  SELECT n + 1
-  FROM t
-  -- 递归终止条件
-  WHERE n < 3
-)
-SELECT *
-FROM t;
-#+end_src
+*** 本节归纳：递归计算的适用边界
+:PROPERTIES:
+:CUSTOM_ID: section-6f2c3bf3b0dc
+:END:
 
-** 本节归纳：递归计算的适用边界
+[[wiki:ee596f5d-dd0a-56b1-acd5-d11d6df3f918][CTE、子查询与递归]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-recursive-cte.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-recursive-cte.png]]
+** 行列重塑与透视
+:PROPERTIES:
+:CUSTOM_ID: section-3d277e45e4fa
+:END:
 
-普通 CTE 适合预先确定的有限个查询步骤，递归 CTE 适合后续结果依赖前一次计算的场景。本例从 1 开始，每轮加 1，满足 n 小于 3 时才继续，最终生成 1、2、3。处理真实层级或路径时，需要明确初始记录、递归规则和停止条件，并考虑循环关系，避免递归无法终止。
+[[wiki:9f8fac7b-932f-5e69-ab75-7611c113f16b][行列重塑与透视]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-13-overview.png][查看原图]]
 
-* 行列重塑与透视
+*** 行列重塑与透视 · 长表转宽表（动态透视）
+:PROPERTIES:
+:CUSTOM_ID: section-3782a7a96fbf
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-13-overview.png]]
-
-** 行列重塑与透视 · 长表转宽表（动态透视）
-*M72* · PIVOT Statement (透视语句)。SQL 入口：PIVOT dataset ON ... USING ...。
-
-类似 Excel 数据透视表的列字段和值汇总；PIVOT 将类别值展开成列，并按指定规则聚合。
+[[wiki:9f8fac7b-932f-5e69-ab75-7611c113f16b][M72 · 行列重塑与透视]]。
 
 #+CAPTION: 小节 45｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-45-pivot.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-45-pivot.png][小节 45｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按 item 分组，把季度取值转成列并汇总对应金额
-WITH s(item, q, amt) AS (
-  VALUES ('A', 'Q1', 10),
-   ('A', 'Q2', 20)
-)
-SELECT *
-FROM (
-  -- 季度取值成为输出列
-  PIVOT s ON q USING SUM(amt)
-  GROUP BY item
-);
-#+end_src
+*** 行列重塑与透视 · 宽表转长表（列堆叠）
+:PROPERTIES:
+:CUSTOM_ID: section-191a4b910ee9
+:END:
 
-** 行列重塑与透视 · 宽表转长表（列堆叠）
-*M73* · UNPIVOT Statement (逆透视语句)。SQL 入口：UNPIVOT dataset ON ... INTO NAME ... VALUE ...。
-
-类似 Power Query 取消透视列；UNPIVOT 将多列堆叠为名称列和值列。聚合后的透视结果不一定能无损恢复明细。
+[[wiki:9f8fac7b-932f-5e69-ab75-7611c113f16b][M73 · 行列重塑与透视]]。
 
 #+CAPTION: 小节 46｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-46-unpivot.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-46-unpivot.png][小节 46｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 将季度金额列 q1、q2 展开成季度名称与金额两列
-WITH s(id, q1, q2) AS (
-  VALUES (1, 10, 20)
-)
-SELECT *
-FROM (
-  -- 将原季度列名及金额转成行
-  UNPIVOT s ON q1,
-  q2 INTO NAME quarter VALUE amount
-);
-#+end_src
+*** 本节归纳：长表和宽表如何转换
+:PROPERTIES:
+:CUSTOM_ID: section-4221ef4509ee
+:END:
 
-** 本节归纳：长表和宽表如何转换
+[[wiki:9f8fac7b-932f-5e69-ab75-7611c113f16b][行列重塑与透视]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pivot-unpivot.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pivot-unpivot.png]]
+** 排序与取前 N 行
+:PROPERTIES:
+:CUSTOM_ID: section-eecb11e0e388
+:END:
 
-PIVOT 将某个字段的不同取值变成列，并按指定规则聚合；UNPIVOT 将多个列的名称和值拆成行。本例中，季度 Q1 和 Q2 可以从记录变成两列，也可以将 q1、q2 展开为 quarter 与 amount。两者都改变结果的结构，但并不总能无损互逆：如果透视时已经求和，原始明细无法仅凭汇总结果恢复。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-04-overview.png][查看原图]]
 
-* 排序与取前 N 行
+*** 排序与取前 N 行 · 分页跳过前 N 行
+:PROPERTIES:
+:CUSTOM_ID: section-ef1bd081a1d8
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-04-overview.png]]
-
-** 排序与取前 N 行 · 分页跳过前 N 行
-*M74* · OFFSET Clause (结果偏移子句)。SQL 入口：OFFSET n。
-
-OFFSET 跳过结果中的指定行数，通常与 ORDER BY、LIMIT 配合分页。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M74 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 47｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-47-offset.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-47-offset.png][小节 47｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 先按 x 排序，再跳过第一行，返回接下来的两行
-SELECT x
-FROM (
-  VALUES (1),
-   (2),
-   (3)
-) t(x)
-ORDER BY x
-LIMIT 2
-OFFSET 1;
-#+end_src
+*** 本节归纳：分页的起点与数量
+:PROPERTIES:
+:CUSTOM_ID: section-d1792c2943c5
+:END:
 
-** 本节归纳：分页的起点与数量
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pagination.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pagination.png]]
+** 消除重复
+:PROPERTIES:
+:CUSTOM_ID: section-59bc4be67771
+:END:
 
-OFFSET 决定跳过多少条记录，LIMIT 决定接下来返回多少条记录。本例将 1、2、3 排序后跳过第一条，返回 2 和 3。分页需要稳定的 ORDER BY，否则不同查询可能无法连续覆盖同一批数据；当数据在两次查询之间发生变化时，页间也可能出现遗漏或重复。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-05-overview.png][查看原图]]
 
-* 消除重复
+*** 消除重复 · 按键保留排序第一条
+:PROPERTIES:
+:CUSTOM_ID: section-7fd6927059c4
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-05-overview.png]]
-
-** 消除重复 · 按键保留排序第一条
-*M75* · DISTINCT ON Clause (按键保留单行)。SQL 入口：SELECT DISTINCT ON (key) ... ORDER BY ...。
-
-DISTINCT ON 按业务键保留一条记录；ORDER BY 决定保留哪条。普通 DISTINCT 按全部选中字段去重。
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][M75 · 筛选、排序与去重]]。
 
 #+CAPTION: 小节 48｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-48-distinct-on.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-48-distinct-on.png][小节 48｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按 k 分组保留 v 最小的一行；排序规则决定保留哪条
-SELECT DISTINCT ON (k) k, v
-FROM (
-  VALUES ('a', 2),
-   ('a', 1),
-   ('b', 3)
-) t(k, v)
-ORDER BY k, v;
-#+end_src
+*** 本节归纳：整行去重与按键选行
+:PROPERTIES:
+:CUSTOM_ID: section-b4ae2f0a642d
+:END:
 
-** 本节归纳：整行去重与按键选行
+[[wiki:b6b9a586-aae5-5e34-a555-00038686c432][筛选、排序与去重]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-on.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-on.png]]
+** 纵向追加与集合计算
+:PROPERTIES:
+:CUSTOM_ID: section-629400bb734d
+:END:
 
-DISTINCT 判断全部选中字段的组合是否重复，DISTINCT ON 则针对指定键保留一条符合排序规则的记录。本例中 a 对应 2 和 1，按 k、v 升序排序后保留 a 对应的 1，而 b 保留 3。去重前应明确业务键及需要保留哪条记录；如果排序字段仍然并列，结果的选择可能不稳定。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][纵向追加与集合运算]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-09-overview.png][查看原图]]
 
-* 纵向追加与集合计算
+*** 纵向追加与集合计算 · 按列名对齐追加
+:PROPERTIES:
+:CUSTOM_ID: section-fc5d32db3e90
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-09-overview.png]]
-
-** 纵向追加与集合计算 · 按列名对齐追加
-*M76* · UNION [ALL] BY NAME (按列名纵向合并)。SQL 入口：q1 UNION [ALL] BY NAME q2。
-
-UNION BY NAME 按列名对齐，列顺序或数量不同时可合并；缺失列补 NULL。
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][M76 · 纵向追加与集合运算]]。
 
 #+CAPTION: 小节 49｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-49-union-all-by-name.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-49-union-all-by-name.png][小节 49｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 按字段名称合并两条结果，另一侧缺少的字段填 NULL
-SELECT 1 AS a
-UNION ALL BY NAME
-SELECT 2 AS b;
-#+end_src
+*** 本节归纳：按列位置还是列名对齐
+:PROPERTIES:
+:CUSTOM_ID: section-0c61a89f8237
+:END:
 
-** 本节归纳：按列位置还是列名对齐
+[[wiki:0ad5417d-a192-5f98-a9c9-96eba055cb0f][纵向追加与集合运算]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-union-by-name.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-union-by-name.png]]
+** 横向关联与匹配 (JOIN)
+:PROPERTIES:
+:CUSTOM_ID: section-95dcff4dc487
+:END:
 
-普通 UNION ALL 要求两侧输出列数相同，并按位置对应；UNION ALL BY NAME 根据列名对应，缺失字段补 NULL，同时保留重复记录。本例两侧分别只有 a 和 b，合并结果有两列、两行。适合合并字段有增减的数据批次，但列名相同并不保证业务口径一致，追加前仍应核对类型和含义。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png][查看原图]]
 
-* 横向关联与匹配 (JOIN)
+*** 横向关联与匹配 (JOIN) · 时序最近值匹配
+:PROPERTIES:
+:CUSTOM_ID: section-ef516f350213
+:END:
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png]]
-
-** 横向关联与匹配 (JOIN) · 时序最近值匹配
-*M77* · ASOF JOIN (时序近邻连接)。SQL 入口：a ASOF [LEFT] JOIN b ON equality AND inequality。
-
-ASOF JOIN 为每条左表记录寻找满足不等式方向的最近右表记录，适合关联历史价格、状态等。
-
-每条左表行最多匹配一条右表记录。
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][M77 · 横向关联与匹配]]。
 
 #+CAPTION: 小节 50｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-50-asof-left-join.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-50-asof-left-join.png][小节 50｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 为每个左侧时点匹配右侧不晚于它的最近时点；无匹配仍保留左侧行
-SELECT l.t, r.v
-FROM (
-  VALUES (5),
-   (10)
-) l(t)
-ASOF
-LEFT JOIN (
-  VALUES (3, 'a'),
-   (8, 'b')
-) r(t, v) ON l.t >= r.t  -- 右侧匹配时点不得晚于左侧
-ORDER BY l.t;
-#+end_src
+*** 本节归纳：按时间选取最近的历史记录
+:PROPERTIES:
+:CUSTOM_ID: section-ace1eda37a8b
+:END:
 
-** 本节归纳：按时间选取最近的历史记录
+[[wiki:f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d][横向关联与匹配]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-asof-equality.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-asof-equality.png]]
+** Connection：会话级能力
+:PROPERTIES:
+:CUSTOM_ID: section-b76692574953
+:END:
 
-图中左右时间列分别表示两个输入 Relation，显示顺序不代表已经建立匹配关系。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][连接与会话级对象]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-14-overview.png][查看原图]]
 
-普通等值连接要求关联键相等，ASOF JOIN 则可以按不等式选择最近的一条匹配记录。本例 l.t 为 5 时匹配 r.t 为 3 的 a，为 10 时匹配 8 的 b。ASOF LEFT JOIN 保留未找到历史匹配的左表记录，并以 NULL 表示右表缺失。用于关联历史价格、状态或配置时，应明确时间方向，以及相同时间戳存在多条记录时的处理规则。
-
-* Connection：会话级能力
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-14-overview.png]]
-
-下列临时对象随当前连接生命周期管理，不能将它们当成磁盘持久化资产。
-
-** 临时表 · 保存会话内中间结果
+*** 临时表 · 保存会话内中间结果
 :PROPERTIES:
 :CUSTOM_ID: section-a83f2b020652
 :END:
-*M78* · Temporary Table (连接级临时表)。SQL 入口：CREATE TEMP TABLE。
 
-临时表在当前连接内保存数据，可供后续查询使用；关闭连接后删除，不是持久表。
-
-临时表位于 temp.main。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M78 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 51｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-51-create-temp-table.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-51-create-temp-table.png][小节 51｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 在当前会话中保存员工样本为临时表，再读取验证
-CREATE TEMP TABLE tt AS SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name);
+*** 临时查询别名 · 动态命名区域复用 (会话级虚拟逻辑)
+:PROPERTIES:
+:CUSTOM_ID: section-5181503a014e
+:END:
 
-SELECT *
-FROM tt
-ORDER BY id;
-#+end_src
-
-** 临时查询别名 · 动态命名区域复用 (会话级虚拟逻辑)
-*M79* · Temporary View (连接级临时视图)。SQL 入口：CREATE TEMP VIEW。
-
-临时视图保存查询定义，引用时执行查询，不物化保存查询结果。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M79 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 52｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-52-create-temp-view.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-52-create-temp-view.png][小节 52｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 在当前会话中保存可复用的员工查询定义，再通过视图读取
-CREATE TEMP VIEW tv AS SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name);
+*** 会话自定义函数 · 临时 LAMBDA 标量计算 (统一会话公式)
+:PROPERTIES:
+:CUSTOM_ID: section-a885f77bc771
+:END:
 
-SELECT *
-FROM tv
-ORDER BY id;
-#+end_src
-
-** 会话自定义函数 · 临时 LAMBDA 标量计算 (统一会话公式)
-*M80* · Temporary Scalar Macro (连接级临时标量宏)。SQL 入口：CREATE TEMP MACRO。
-
-临时标量宏复用返回单一值的表达式，类似 Excel LAMBDA；连接关闭后删除。
-
-标量宏可用于 SELECT 或 WHERE，不直接返回 Relation。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M80 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 53｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-53-create-temp-macro.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-53-create-temp-macro.png][小节 53｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 定义临时标量宏，将薪资乘以 1.1 并计算示例总额
-CREATE TEMP MACRO add_tax(p) AS p * 1.1;
+*** 参数化动态表 · 溢出数组动态生成 (会话级表函数)
+:PROPERTIES:
+:CUSTOM_ID: section-2df79444048c
+:END:
 
-SELECT name, add_tax(salary) AS total
-FROM (
-  VALUES ('Alice', 5000)
-) t(name, salary);
-#+end_src
-
-** 参数化动态表 · 溢出数组动态生成 (会话级表函数)
-*M81* · Temporary Table Macro (连接级临时表宏)。SQL 入口：CREATE TEMP MACRO ... AS TABLE。
-
-临时表宏接收参数并返回 Relation，连接关闭后删除。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M81 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 54｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-54-create-temp-macro-as-table.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-54-create-temp-macro-as-table.png][小节 54｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 定义可接受部门参数的临时表宏，查询 Sales 部门员工
-CREATE TEMP MACRO get_dept(d) AS TABLE
-SELECT *
-FROM (
-  VALUES ('Sales', 'Alice'),
-   ('Tech', 'Bob')
-) t(dept, name)
-WHERE dept = d;
+*** 会话级自增编号 · 临时流水号生成器 (Excel 无直接对应)
+:PROPERTIES:
+:CUSTOM_ID: section-32280a8b1e2d
+:END:
 
-SELECT *
-FROM get_dept('Sales');
-#+end_src
-
-** 会话级自增编号 · 临时流水号生成器 (Excel 无直接对应)
-*M82* · Temporary Sequence (连接级临时序列)。SQL 入口：CREATE TEMP SEQUENCE。
-
-临时序列仅在当前连接有效，用于生成测试主键、批次号或临时编号。
-
-nextval() 每次返回一个 BIGINT 标量。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M82 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 55｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-55-create-temp-sequence.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-55-create-temp-sequence.png][小节 55｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 创建会话级序列，从 1 开始生成流水编号
-CREATE TEMP SEQUENCE tmp_seq START 1;
+*** 参数化重复查询 · 预编译查询模板复用
+:PROPERTIES:
+:CUSTOM_ID: section-849b1724e478
+:END:
 
-SELECT nextval('tmp_seq') AS id;
-#+end_src
-
-** 参数化重复查询 · 预编译查询模板复用
-*M83* · Prepared Statement (连接级预备语句)。SQL 入口：PREPARE / EXECUTE / DEALLOCATE。
-
-PREPARE 注册具名参数化 SQL，EXECUTE 代入参数执行，DEALLOCATE 释放预备语句。
-
-EXECUTE 才执行查询并返回结果。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M83 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 56｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-56-prepare-execute.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-56-prepare-execute.png][小节 56｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 预先定义带员工编号下限的查询，传入 2 执行后释放查询
-PREPARE q AS SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name)
--- 将编号下限留给执行时传参
-WHERE id >= $1;
+*** 挂载多个数据库文件 · 跨库查询 / 数据搬运
+:PROPERTIES:
+:CUSTOM_ID: section-7e69527cee1e
+:END:
 
--- 以 2 为实际查询下限
-EXECUTE q(2);
-
-DEALLOCATE q;
-#+end_src
-
-** 挂载多个数据库文件 · 跨库查询 / 数据搬运
-*M84* · Attached Database (会话级附加数据库)。SQL 入口：ATTACH / DETACH。
-
-ATTACH 挂载另一个数据库文件并命名 Catalog，可跨库查询或搬运数据；挂载定义不跨会话持久化。
-
-DETACH 移除挂载。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M84 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 57｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-57-attach-detach.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-57-attach-detach.png][小节 57｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 挂载独立的内存数据库 aux，建表、读取并解除挂载
-ATTACH ':memory:' AS aux;
+*** 切换默认数据库 / Schema · 省略全限定名
+:PROPERTIES:
+:CUSTOM_ID: section-d1b470793251
+:END:
 
-CREATE TABLE aux.t(i INTEGER);
-
-SELECT *
-FROM aux.t;
-
-DETACH aux;
-#+end_src
-
-** 切换默认数据库 / Schema · 省略全限定名
-*M85* · Default Database / Schema (会话级默认命名空间)。SQL 入口：USE catalog[.schema]。
-
-USE 切换未限定名称的默认数据库和 Schema，不创建对象。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M85 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 58｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-58-use-catalog-schema.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-58-use-catalog-schema.png][小节 58｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 在附加数据库中建立 Schema 并切换默认命名空间，再用短表名创建表
-ATTACH ':memory:' AS aux2;
+*** 跨多个 Catalog / Schema 查名 · 控制对象解析优先级
+:PROPERTIES:
+:CUSTOM_ID: section-a599e2230177
+:END:
 
-CREATE SCHEMA aux2.s;
-
-USE aux2.s;
-
-CREATE TABLE t(i INTEGER);
-#+end_src
-
-** 跨多个 Catalog / Schema 查名 · 控制对象解析优先级
-*M86* · Catalog Search Path (会话级搜索路径)。SQL 入口：SET search_path。
-
-search_path 可包含多个名称解析位置，决定未限定对象名的查找顺序；USE 切换默认上下文。
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][M86 · 连接与会话级对象]]。
 
 #+CAPTION: 小节 59｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-59-set-search-path.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-59-set-search-path.png][小节 59｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 挂载两个数据库，并指定未限定对象名的查找路径
-ATTACH ':memory:' AS db1;
+*** 本节归纳：会话内复用与对象生命周期
+:PROPERTIES:
+:CUSTOM_ID: section-0120f4be5f82
+:END:
 
-ATTACH ':memory:' AS db2;
+[[wiki:515b0f4d-5e73-5377-a34a-075beaf963f5][连接与会话级对象]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-session-objects.png][查看原图]]
 
-SET search_path = 'db1,db2';
-#+end_src
+** Database Catalog：库级持久化对象
+:PROPERTIES:
+:CUSTOM_ID: section-a2e0b783c880
+:END:
 
-** 本节归纳：会话内复用与对象生命周期
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][数据库与持久化对象]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-15-overview.png][查看原图]]
 
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-session-objects.png]]
+*** 高频｜持久化数据落盘 · 保存为正式工作表 (跨连接全局共享)
+:PROPERTIES:
+:CUSTOM_ID: section-19ac1874dd94
+:END:
 
-本节的 SQL 不只是计算 Relation，还会改变当前连接中的对象或环境。临时表保存中间数据，临时视图保存查询定义，标量宏复用值计算规则，表宏根据参数返回 Relation；序列生成编号，PREPARE 复用参数化语句。ATTACH 和 DETACH 管理数据库挂载，USE 与 search_path 改变后续对象名称的解析环境。
-
-| 需求 | 对应能力 |
-|------+----------|
-| 保存会话内的中间结果 | TEMP TABLE |
-| 复用查询逻辑 | TEMP VIEW |
-| 复用计算或参数化数据集 | TEMP MACRO |
-| 生成临时编号 | TEMP SEQUENCE |
-| 重复运行参数化查询 | PREPARE、EXECUTE |
-| 管理访问范围及名称解析 | ATTACH、DETACH、USE、search_path |
-
-临时对象不应当作跨连接的正式数据资产；数据库挂载和名称解析也不等于把数据复制到另一个数据库。需要长期保留对象时，应使用下一节介绍的 Catalog 对象，并在磁盘数据库中验证。
-
-* Database Catalog：库级持久化对象
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-15-overview.png]]
-
-以下示例须用磁盘数据库并重新建立连接，才能验证真实持久化属性。
-
-** 高频｜持久化数据落盘 · 保存为正式工作表 (跨连接全局共享)
-*M87* · Table (持久化物理基表)。SQL 入口：CREATE TABLE。
-
-CREATE TABLE 在磁盘数据库中创建持久表，类似将 Excel 工作表保存到文件；表归属指定 Schema。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M87 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 60｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-60-create-table.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-60-create-table.png][小节 60｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 将模拟员工记录保存为普通表，再按编号读取
-CREATE TABLE t AS SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) v(id, name);
-
-SELECT *
-FROM t
-ORDER BY id;
-#+end_src
-
-** 持久视图 · 保存查询定义（Power Query 仅创建连接）
+*** 持久视图 · 保存查询定义（Power Query 仅创建连接）
 :PROPERTIES:
 :CUSTOM_ID: section-8f6bb38861e3
 :END:
-*M88* · View (持久化逻辑视图)。SQL 入口：CREATE VIEW。
 
-CREATE VIEW 持久保存查询定义，引用时读取当前底层数据；不额外保存查询结果。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M88 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 61｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-61-create-view.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-61-create-view.png][小节 61｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 保存员工查询定义为普通视图，再读取其结果
-CREATE VIEW v AS SELECT *
-FROM (
-  VALUES (1, 'Alice'),
-   (2, 'Bob')
-) t(id, name);
+*** 全局业务公式 · 加载项 Add-in 自定义标量函数 (全局复用)
+:PROPERTIES:
+:CUSTOM_ID: section-b1d8a263dbbb
+:END:
 
-SELECT *
-FROM v
-ORDER BY id;
-#+end_src
-
-** 全局业务公式 · 加载项 Add-in 自定义标量函数 (全局复用)
-*M89* · Scalar Macro (持久化标量宏)。SQL 入口：CREATE MACRO。
-
-CREATE MACRO 将标量计算规则保存到 Catalog，重新连接同一数据库仍可调用。
-
-标量宏不直接返回 Relation。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M89 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 62｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-62-create-macro.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-62-create-macro.png][小节 62｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 定义可复用的奖金计算宏，按薪资的 15% 计算奖金
-CREATE MACRO bonus_calc(s) AS s * 0.15;
+*** 参数化报表生成器 · 全局动态行集生成 (库级表宏)
+:PROPERTIES:
+:CUSTOM_ID: section-0fc3b78b5c2a
+:END:
 
-SELECT name, bonus_calc(salary) AS bonus
-FROM (
-  VALUES ('Alice', 5000)
-) t(name, salary);
-#+end_src
-
-** 参数化报表生成器 · 全局动态行集生成 (库级表宏)
-*M90* · Table Macro (持久化表宏)。SQL 入口：CREATE MACRO ... AS TABLE。
-
-CREATE MACRO ... AS TABLE 保存参数化查询；调用时返回 Relation，供后续查询复用。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M90 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 63｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-63-create-macro-as-table.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-63-create-macro-as-table.png][小节 63｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 定义接受最低薪资参数的表宏，只返回达到门槛的员工
-CREATE MACRO filter_by_min_sal(ms) AS TABLE
-SELECT *
-FROM (
-  VALUES ('Alice', 5000),
-   ('Bob', 7000)
-) t(name, salary)
-WHERE salary >= ms;
+*** 对象分组与命名空间 · 按业务域隔离同名对象
+:PROPERTIES:
+:CUSTOM_ID: section-df8313302193
+:END:
 
-SELECT *
-FROM filter_by_min_sal(6000);
-#+end_src
-
-** 对象分组与命名空间 · 按业务域隔离同名对象
-*M91* · Schema (持久化命名空间)。SQL 入口：CREATE SCHEMA。
-
-CREATE SCHEMA 创建持久命名空间以组织表、视图、序列、宏等对象，默认 Schema 为 main。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M91 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 64｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-64-create-schema.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-64-create-schema.png][小节 64｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 创建 analytics 命名空间，并在其中建立表 t
-CREATE SCHEMA analytics;
+*** 持久自增编号 · 全局流水号 / 主键编号
+:PROPERTIES:
+:CUSTOM_ID: section-6e84afa3dc58
+:END:
 
-CREATE TABLE analytics.t(i INTEGER);
-#+end_src
-
-** 持久自增编号 · 全局流水号 / 主键编号
-*M92* · Sequence (持久化序列)。SQL 入口：CREATE SEQUENCE。
-
-CREATE SEQUENCE 保存 BIGINT 序列，可用 nextval()/currval() 取值，常用于 DEFAULT 编号。
-
-nextval() 推进序列并返回标量。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M92 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 65｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-65-create-sequence.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-65-create-sequence.png][小节 65｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 建立普通序列，从 1 开始生成编号
-CREATE SEQUENCE id_seq START 1;
+*** 高选择性点查加速 · 唯一性约束辅助
+:PROPERTIES:
+:CUSTOM_ID: section-02847416e05c
+:END:
 
-SELECT nextval('id_seq') AS id;
-#+end_src
-
-** 高选择性点查加速 · 唯一性约束辅助
-*M93* · Index (持久化二级索引)。SQL 入口：CREATE [UNIQUE] INDEX。
-
-ART 索引可支持高选择性点查，实际是否使用由优化器决定；UNIQUE INDEX 约束重复值。
-
-索引不改变查询的逻辑结果。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M93 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 66｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-66-create-index.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-66-create-index.png][小节 66｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 为员工编号建立索引，以支持适用的高选择性查询；该索引不是唯一约束
-CREATE TABLE idx_demo(id INTEGER, name VARCHAR);
+*** 统一业务字段类型 · 枚举 / STRUCT / UNION 复用
+:PROPERTIES:
+:CUSTOM_ID: section-33ebe010254f
+:END:
 
-CREATE INDEX idx_demo_id ON idx_demo(id);
-#+end_src
-
-** 统一业务字段类型 · 枚举 / STRUCT / UNION 复用
-*M94* · User-Defined Type (持久化自定义类型)。SQL 入口：CREATE TYPE。
-
-CREATE TYPE 定义可复用类型，例如 ENUM、STRUCT、UNION 或类型别名。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][M94 · 数据库与持久化对象]]。
 
 #+CAPTION: 小节 67｜SQL 运算机制与中文注释
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-67-create-type.png]]
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-67-create-type.png][小节 67｜SQL 运算机制与中文注释]]
 
-#+begin_src sql :exports code
--- 定义可复用的情绪枚举类型，并将其用于人员表的状态字段
-CREATE TYPE mood AS ENUM('happy', 'sad');
+*** 本节归纳：长期保存数据、规则与结构
+:PROPERTIES:
+:CUSTOM_ID: section-7ba248660170
+:END:
 
-CREATE TABLE people(id INTEGER, state mood);
-#+end_src
-
-** 本节归纳：长期保存数据、规则与结构
-
-[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-catalog-objects.png]]
-
-持久表保存数据，持久视图保存查询定义，宏保存可复用的计算或查询逻辑。Schema 组织对象名称，Sequence 管理编号，Index 为特定查询或唯一性约束提供支持，自定义类型统一字段允许的取值或结构。这些对象服务于不同需求，不能因为都通过 CREATE 声明就视为同一类存储方式。
-
-| 需要长期保留什么 | 对应对象 |
-|------------------+----------|
-| 实际数据 | TABLE |
-| 查询定义 | VIEW |
-| 参数化计算规则或数据集 | MACRO、TABLE MACRO |
-| 对象命名空间 | SCHEMA |
-| 编号生成规则 | SEQUENCE |
-| 索引结构 | INDEX |
-| 字段类型定义 | TYPE |
-
-普通 CREATE INDEX 不会自动强制唯一性，只有明确创建 UNIQUE INDEX 才具有相应约束。验证持久化应使用磁盘数据库，关闭原连接、重新连接，再检查对象是否仍存在及能否正常使用。仅在内存数据库中完成 CREATE 不能证明跨连接持久化。
-
-延伸阅读：[[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][数据写入、更新与维护]]，新增、更新、删除、冲突处理、事务和完整性约束。
+[[wiki:b58804ae-57b1-54ec-a7a7-27266759f28b][数据库与持久化对象]]。
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-catalog-objects.png][查看原图]]
+[[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][数据写入、更新与维护]]
 
 * 验收边界
+:PROPERTIES:
+:CUSTOM_ID: section-2e135028c911
+:END:
 原始 67 段 SQL 未声明已运行；条件判断及条件聚合 6 段用 SQLite 3.46.1 等价查询核对结果。类型转换 3 段和数据类型 22 段按 DuckDB 官方语义给出预期结果，未在 DuckDB 中原样执行。
 
 九篇实用专题的 126 个案例已在 DuckDB 1.4.3 中独立执行并通过结果断言。完整 SQL、样本生成脚本与验收记录见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。主教程 98 段 SQL 不在此次实用专题测试范围内。
+
