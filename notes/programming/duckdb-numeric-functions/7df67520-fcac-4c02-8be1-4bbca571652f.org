@@ -42,7 +42,9 @@ ROUND 舍入到指定小数位；ROUND_EVEN 在中间值选取末位为偶数的
 #+begin_src sql :exports code
 -- 对照普通舍入、偶数舍入及保留两位小数的结果
 SELECT
+    -- 正数恰在中点时向上舍入，本例得到 3
     round(2.5::DECIMAL(3, 1), 0) AS standard_round,
+    -- 恰在中点时选相邻偶数，本例得到 2
     round_even(2.5, 0) AS even_round,
     round(3.14159, 2) AS two_places;
 #+end_src
@@ -104,7 +106,9 @@ ORDER BY event_id;
 -- 计算薪资可拆成多少个 3000 的完整单位，以及剩余金额
 SELECT
     salary,
+    -- 可分成的完整金额单位数
     salary // 3000 AS whole_units,
+    -- 不足一个单位的剩余金额
     salary % 3000 AS remainder
 FROM demo_employees
 ORDER BY id;
@@ -207,6 +211,7 @@ ORDER BY id;
 SELECT
     name,
     salary,
+    -- 以基准薪资为分母，而不是实际薪资
     (salary-6000)/nullif(6000, 0) AS change_rate,
     -- 零分母转为 NULL，避免无意义的比率
     salary/nullif(0, 0) AS undefined_rate
