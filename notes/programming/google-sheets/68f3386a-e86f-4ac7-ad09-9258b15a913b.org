@@ -90,7 +90,11 @@ VLOOKUP 能读懂旧工作簿中常见的结构。它从范围第一列找键，
 =QUERY(A1:E7,"select C,sum(E) group by C order by sum(E) desc label sum(E) '合计'",1)
 #+end_example
 
-引号内按 C 列地区分组，用 sum(E) 合计 E 列，再按合计降序排。外层最后一个 1 指输入里有一行表头。输出也有表头，因此用 INDEX 取第一条地区数据时，行号填 2。标准 QUERY 是 Google Sheets 的写法。转给 Excel 用户时，可以交付数据透视表或按地区使用 SUMIFS。
+引号内按 C 列地区分组，用 sum(E) 合计 E 列，再按合计降序排列。
+
+外层最后一个 1 指输入里有一行表头。输出也有表头，因此用 INDEX 取第一条地区数据时，行号填 2。
+
+标准 QUERY 是 Google Sheets 的写法。转给 Excel 用户时，可以交付数据透视表或按地区使用 SUMIFS。
 
 * 独立练习
 
