@@ -1568,8 +1568,8 @@ SELECT
   SUM(salary) AS total_salary,
   -- 只统计达标记录数
   COUNT(*) FILTER (WHERE salary >= 6000) AS qualified_count,
-  SUM(salary) FILTER (WHERE salary >= 6000) AS qualified_total,
-  AVG(salary) FILTER (WHERE salary >= 6000) AS qualified_avg
+  SUM(salary) FILTER (WHERE salary >= 6000) AS qualified_total,  -- 达标薪资合计
+  AVG(salary) FILTER (WHERE salary >= 6000) AS qualified_avg     -- 达标平均薪资
 FROM (
   VALUES (1, 'Alice', 'Sales', 5000),
          (2, 'Bob', 'Tech', 7000),
@@ -1778,8 +1778,7 @@ FROM (
 INNER JOIN (
   VALUES (2, 800),
    (3, 500)
--- 共同员工编号作为关联键
-) r(id, bonus) USING (id);
+) r(id, bonus) USING (id);  -- 共同员工编号作为关联键
 #+end_src
 
 ** 横向关联与匹配 (JOIN) · 跨表匹配补充属性（查表补列）
@@ -1840,8 +1839,7 @@ RIGHT JOIN (
 
 #+begin_src sql :exports code
 -- 保留两侧所有员工编号，分别补齐可匹配的姓名与部门
--- 选取两侧实际存在的员工编号
-SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept
+SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept  -- 编号取非空一侧
 FROM (
   VALUES (1, 'Alice'),
    (2, 'Bob')
@@ -2484,8 +2482,7 @@ ASOF
 LEFT JOIN (
   VALUES (3, 'a'),
    (8, 'b')
--- 限制右侧匹配时点不晚于左侧
-) r(t, v) ON l.t >= r.t
+) r(t, v) ON l.t >= r.t  -- 右侧匹配时点不得晚于左侧
 ORDER BY l.t;
 #+end_src
 
