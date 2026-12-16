@@ -85,7 +85,11 @@
 :CUSTOM_ID: sanctions-reporting-01
 :END:
 
-加拿大旧 Terrorist Property Report（TPR）已被 Listed Person or Entity Property Report（LPEPR）取代，覆盖恐怖主义和受制裁财产；已产生财产披露义务时无需等待交易发生。另有向指定机构披露的要求时须分别履行。美国 OFAC 冻结、拒绝报告与 FinCEN [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR]]、[[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][CTR]] 各有独立触发条件，同一事件可能产生多类报告。银行遇到需立即处理的可疑活动还应按要求立即通知执法机关，不应等待常规 SAR。OFAC 冻结及拒绝报告通过 [[https://ofac.treasury.gov/ofac-reporting-system][OFAC Reporting System（ORS）]] 提交，并附相关证据。报告时钟以法定触发事件为起点，不以内部工单创建时间替代；记录截止时间、提交时间、报告编号及回执。
+加拿大旧 Terrorist Property Report（TPR）已被 Listed Person or Entity Property Report（LPEPR）取代，覆盖恐怖主义和受制裁财产；已产生财产披露义务时无需等待交易发生。另有向指定机构披露的要求时须分别履行。
+
+美国 OFAC 冻结、拒绝报告与 FinCEN [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR]]、[[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][CTR]] 各有独立触发条件，同一事件可能产生多类报告。银行遇到需立即处理的可疑活动还应按要求立即通知执法机关，不应等待常规 SAR。
+
+OFAC 冻结及拒绝报告通过 [[https://ofac.treasury.gov/ofac-reporting-system][OFAC Reporting System（ORS）]] 提交，并附相关证据。报告时钟以法定触发事件为起点，不以内部工单创建时间替代；记录截止时间、提交时间、报告编号及回执。
 
 〔补〕按现行 [[https://www.ecfr.gov/current/title-31/section-501.601][31 CFR 501.601]]，除另有规定，受 OFAC 规则约束的交易记录至少保存至交易后 10 年（包括按许可执行的交易）；冻结财产记录保存整个冻结期间及解冻后至少 10 年。该期限不能与 BSA 的其他记录保存期限混用。
 
