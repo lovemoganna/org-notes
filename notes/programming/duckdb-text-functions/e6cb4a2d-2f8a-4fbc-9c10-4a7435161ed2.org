@@ -135,9 +135,9 @@ CONCAT 直接拼接多个值，CONCAT_WS 在各值之间插入指定分隔符，
 -- 用姓名与部门生成三种展示或组合文本
 SELECT
     name,
-    concat(name, ' (',dept,')') AS label,
-    concat_ws('-',dept,name) AS key_text,
-    name || ':' || dept AS detail
+    concat(name, ' (',dept,')') AS label,  -- 姓名（部门）展示标签
+    concat_ws('-',dept,name) AS key_text,  -- 部门-姓名组合文本
+    name || ':' || dept AS detail          -- 姓名:部门明细
 FROM demo_employees
 ORDER BY id;
 #+end_src
@@ -152,8 +152,8 @@ SPLIT_PART 接收文本、分隔符和从 1 开始的段号，例如从邮箱提
 -- 按 @ 拆分邮箱，分别取得本地名和域名
 SELECT
     id,
-    split_part(email,'@',1) AS local_name,
-    split_part(email,'@',2) AS domain
+    split_part(email,'@',1) AS local_name,  -- @ 前的邮箱本地名
+    split_part(email,'@',2) AS domain       -- @ 后的域名
 FROM demo_dirty
 ORDER BY id;
 #+end_src
@@ -214,8 +214,8 @@ STARTS_WITH 与 ENDS_WITH 适用于固定前后缀。
 -- 检查员工编码是否以 000 开头，并检查邮箱是否属于指定域名
 SELECT
     id,
-    starts_with(employee_code,'000') AS prefix_ok,
-    ends_with(email,'@example.com') AS domain_ok
+    starts_with(employee_code,'000') AS prefix_ok,  -- 编码前缀是否符合要求
+    ends_with(email,'@example.com') AS domain_ok    -- 邮箱后缀是否匹配
 FROM demo_dirty
 ORDER BY id;
 #+end_src
