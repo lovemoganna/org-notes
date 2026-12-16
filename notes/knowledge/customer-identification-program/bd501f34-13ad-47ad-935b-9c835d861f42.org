@@ -27,7 +27,9 @@
 
 Customer Identification Program（CIP，客户身份识别程序）是美国银行依据 BSA（Bank Secrecy Act，《银行保密法》）建立的书面身份识别与核实程序，属于 AML 合规项目的一部分。银行应采用与账户、开户渠道、可获得的信息及客户群风险相匹配的核实措施。
 
-CIP 核实客户的真实身份；CDD（Customer Due Diligence）了解实体的所有人、控制人、业务目的及风险；EDD（Enhanced Due Diligence）进一步调查较高风险能否解释和控制。Authorization Verification 核实谁有权操作账户，Sanctions Screening 则判断是否涉及适用的制裁禁止或冻结义务。
+CIP 核实客户的真实身份；CDD（Customer Due Diligence）了解实体的所有人、控制人、业务目的及风险；EDD（Enhanced Due Diligence）进一步调查较高风险能否解释和控制。
+
+Authorization Verification 核实谁有权操作账户，Sanctions Screening 则判断是否涉及适用的制裁禁止或冻结义务。
 
 BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例如核查资金来源（SOF）、财富来源（SOW）及强化持续监控。AML 体系与风险评级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations]]。
 
@@ -38,15 +40,26 @@ BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例
 
 〔补〕依据 [[https://www.ecfr.gov/current/title-31/section-1020.100][31 CFR 1020.100]]，核心触发条件是建立新的客户账户关系。存款、信贷及保管箱等正式银行服务属于账户范畴，适用法定排除或例外的除外。
 
-| 场景 | 判断 |
-|------+------|
-| 新客户开户 | 原则上执行 CIP |
-| 已有账户的客户再次开户 | 银行已能合理确认真实身份时，无须重复完整 CIP |
-| 新增账户共同所有人 | 建立新的账户关系，原则上执行 CIP |
-| 新增企业账户授权签字人 | 核查授权及相关身份风险，不自动等同于新客户开户 |
-| 现有企业所有权或控制权变化 | 按适用 CDD 更新相关资料 |
-| 查询余额、咨询费用或产品 | 不自动触发 CIP；涉及私密信息时可能需要身份认证 |
-| 单次电汇达到 3,000 USD | 可能适用资金转账记录及 Travel Rule，并非 CIP 门槛 |
+*新客户开户*。
+原则上执行 CIP。
+
+*已有账户的客户再次开户*。
+银行已能合理确认真实身份时，无须重复完整 CIP。
+
+*新增账户共同所有人*。
+建立新的账户关系，原则上执行 CIP。
+
+*新增企业账户授权签字人*。
+核查授权及相关身份风险，不自动等同于新客户开户。
+
+*现有企业所有权或控制权变化*。
+按适用 CDD 更新相关资料。
+
+*查询余额、咨询费用或产品*。
+不自动触发 CIP；涉及私密信息时可能需要身份认证。
+
+*单次电汇达到 3,000 USD*。
+可能适用资金转账记录及 Travel Rule，并非 CIP 门槛。
 
 货币兑换不存在统一的 3,000 USD CIP 门槛。资金转账记录规则见 [[https://www.ecfr.gov/current/title-31/section-1010.410][31 CFR 1010.410]]。
 
@@ -87,7 +100,9 @@ BDD（Basic Due Diligence）指标准尽调；EDD 根据风险加深调查，例
 
 ABC Import LLC 有三名所有人及一名外部 CFO。取得股权结构，识别持股达到 25% 的自然人，并核实 CFO 的控制职责及授权关系。
 
-〔补〕FinCEN 2026-02-13 的 Account Opening Exceptive Relief Order 允许适用机构选择不在每次为同一法人客户新开户时重复识别和核实受益所有人，而在首次开户、既有资料可靠性受到合理质疑或持续尽调需要时执行。参见 [[https://www.fincen.gov/resources/statutes-and-regulations/cdd-rule-faqs][FinCEN CDD Rule FAQs（2026-05-06 更新）]]。此项豁免不等于取消受益所有权核查。
+〔补〕FinCEN 2026-02-13 的 Account Opening Exceptive Relief Order 允许适用机构选择不在每次为同一法人客户新开户时重复识别和核实受益所有人，而在首次开户、既有资料可靠性受到合理质疑或持续尽调需要时执行。参见 [[https://www.fincen.gov/resources/statutes-and-regulations/cdd-rule-faqs][FinCEN CDD Rule FAQs（2026-05-06 更新）]]。
+
+此项豁免不等于取消受益所有权核查。
 
 * 05. CIP Workflow — 执行流程
 :PROPERTIES:
@@ -103,7 +118,9 @@ ABC Import LLC 有三名所有人及一名外部 CFO。取得股权结构，识�
 
 储蓄账户案例：Emily Carter 提供四项必要身份信息；工作人员 Alex 核验驾照及认证系统结果，确认 OFAC 筛查未命中，保存相关证据后开户。
 
-〔补〕开户前须提供适当的客户告知。身份核实可在开户后的合理期限内完成；银行政策可以要求更早完成。CIP 法规指定政府恐怖主义名单与 OFAC 制裁义务不同，OFAC 筛查可整合在开户工作流。潜在名单命中不等于真实命中：核对身份标识，确认适用制裁项目及许可或豁免，再决定处置。详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]] 和 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。
+〔补〕开户前须提供适当的客户告知。身份核实可在开户后的合理期限内完成；银行政策可以要求更早完成。CIP 法规指定政府恐怖主义名单与 OFAC 制裁义务不同，OFAC 筛查可整合在开户工作流。
+
+潜在名单命中不等于真实命中：核对身份标识，确认适用制裁项目及许可或豁免，再决定处置。详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]] 和 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。
 
 PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身份，也不自动触发美国银行 EDD；特定私人银行账户另有高级外国政治人物强化审查要求。详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
 
@@ -155,7 +172,11 @@ Alex Chen 的证件地址与申报地址位于不同城市，其他身份信息�
 
 美国银行 CIP 的客户身份信息至少保存至销户后 5 年，信用卡账户从销户或休眠后起算。身份证明文件的描述、非文件或额外核实的方法与结果、重大身份信息差异及解决方式，均自记录生成后至少保存 5 年。
 
-文件描述包括证件类型、识别号码、签发地、签发日及到期日（如有）。CIP 不普遍强制保存证件扫描件；按机构风险政策决定。操作人员、日期、审批依据与证据位置有助于独立复核，但不要将内部最佳实践全部写成该条法规逐项强制要求。交易记录与 OFAC 记录另有适用保存期限；应报告现金交易的经办人身份核实与归档见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][CTR：身份核实与申报]]。
+文件描述包括证件类型、识别号码、签发地、签发日及到期日（如有）。
+
+CIP 不普遍强制保存证件扫描件；按机构风险政策决定。操作人员、日期、审批依据与证据位置有助于独立复核，但不要将内部最佳实践全部写成该条法规逐项强制要求。
+
+交易记录与 OFAC 记录另有适用保存期限；应报告现金交易的经办人身份核实与归档见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][CTR：身份核实与申报]]。
 
 身份核实不等于交易授权核实；电子签署、未授权 EFT 争议与消费者保护见 [[wiki:d4cb9fb1-bb2b-4981-8a10-9f70be123001][Regulation E & ESIGN]]。
 
