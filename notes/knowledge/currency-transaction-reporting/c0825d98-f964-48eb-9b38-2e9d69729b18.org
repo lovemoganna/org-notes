@@ -34,14 +34,20 @@
 | 支票存入账户、纯电汇、银行卡支付、账户间转账 | 本身不涉及现金，不因金额触发银行 CTR |
 | 12,000 美元支票存入，返还 200 美元现金 | 实际现金流出为 200 美元，不以支票面额判断 |
 
-例如：无豁免时，现金购买 11,000 美元汇票须申报；存入 15,000 美元支票不触发现金申报。部分政府机构、符合规定的企业等可适用银行豁免规则，并非现金密集型企业一律豁免。依据 [[https://www.ecfr.gov/current/title-31/section-1010.311][31 CFR 1010.311]]、[[https://www.ecfr.gov/current/title-31/section-1020.315][1020.315]]。
+例如：无豁免时，现金购买 11,000 美元汇票须申报；存入 15,000 美元支票不触发现金申报。
+
+部分政府机构、符合规定的企业等可适用银行豁免规则，并非现金密集型企业一律豁免。依据 [[https://www.ecfr.gov/current/title-31/section-1010.311][31 CFR 1010.311]]、[[https://www.ecfr.gov/current/title-31/section-1020.315][1020.315]]。
 
 * Aggregation — 交易归集
 :PROPERTIES:
 :CUSTOM_ID: ctr-aggregate
 :END:
 
-当银行已知多笔现金交易由同一人或代表同一人进行时，同一营业日内的现金流入（Cash In）与现金流出（Cash Out）分别归集；任一方向超过门槛即按规则报告。银行所有美国境内网点纳入同一机构范围。夜间、周末和节假日收到的存款，按下一营业日处理。不是滚动 24 小时，也不能将不同营业日简单合计；现金流入与流出不得相互抵销。依据 [[https://www.ecfr.gov/current/title-31/section-1010.313][31 CFR 1010.313]]。
+当银行已知多笔现金交易由同一人或代表同一人进行时，同一营业日内的现金流入（Cash In）与现金流出（Cash Out）分别归集；任一方向超过门槛即按规则报告。
+
+银行所有美国境内网点纳入同一机构范围。夜间、周末和节假日收到的存款，按下一营业日处理。
+
+不是滚动 24 小时，也不能将不同营业日简单合计；现金流入与流出不得相互抵销。依据 [[https://www.ecfr.gov/current/title-31/section-1010.313][31 CFR 1010.313]]。
 
 ** 归集案例
 
@@ -82,7 +88,9 @@
 | 同日三个网点合计 16,500 美元 | 同机构且已知主体关系时须申报 | 网点选择原因与客户历史 |
 | 三名员工跨两日合计 29,100 美元 | 按各营业日实际分布判断，不能只看两日合计 | 确认代办关系与各日金额 |
 
-CTR 与 SAR 分别判断；同一交易可以同时需要两种报告。FinCEN 2025-10-09 SAR FAQ 指出，接近 CTR 门槛的交易本身不足以构成必须提交 SAR 的依据。参见 [[https://bsaaml.ffiec.gov/manual/Appendices/08][FFIEC：Structuring]]、[[https://www.fincen.gov/resources/statutes-regulations/guidance/frequently-asked-questions-regarding-suspicious-activity][FinCEN：SAR FAQs]]、[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]。
+CTR 与 SAR 分别判断；同一交易可以同时需要两种报告。
+
+FinCEN 2025-10-09 SAR FAQ 指出，接近 CTR 门槛的交易本身不足以构成必须提交 SAR 的依据。参见 [[https://bsaaml.ffiec.gov/manual/Appendices/08][FFIEC：Structuring]]、[[https://www.fincen.gov/resources/statutes-regulations/guidance/frequently-asked-questions-regarding-suspicious-activity][FinCEN：SAR FAQs]]、[[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][Suspicious Activity Report (SAR)：美国可疑活动报告与合理怀疑]]。
 
 * Identification and Filing — 身份核实与申报
 :PROPERTIES:
@@ -111,7 +119,11 @@ CTR 与 SAR 分别判断；同一交易可以同时需要两种报告。FinCEN 2
 | 客户身份核实记录 | 证明主体身份及核实依据；按适用法规保存 |
 | 更正记录 | 保留错误字段、变更前后信息、原因、操作人与时间 |
 
-并非所有支持材料均适用 CTR 副本的统一起算日，也不存在 CTR 普遍强制保存证件复印件的要求。BSA E-Filing System 不提供已申报历史报告正文的档案管理功能，机构必须自行保存报告副本。审计应能从申报报告反向追溯到原始交易、复算金额、确认主体关系并验证是否及时申报。依据 [[https://www.ecfr.gov/current/title-31/section-1010.306][31 CFR 1010.306]]、[[https://www.ecfr.gov/current/title-31/section-1010.430][1010.430]]。
+并非所有支持材料均适用 CTR 副本的统一起算日，也不存在 CTR 普遍强制保存证件复印件的要求。
+
+BSA E-Filing System 不提供已申报历史报告正文的档案管理功能，机构必须自行保存报告副本。
+
+审计应能从申报报告反向追溯到原始交易、复算金额、确认主体关系并验证是否及时申报。依据 [[https://www.ecfr.gov/current/title-31/section-1010.306][31 CFR 1010.306]]、[[https://www.ecfr.gov/current/title-31/section-1010.430][1010.430]]。
 
 * 参考资料与相关笔记
 
