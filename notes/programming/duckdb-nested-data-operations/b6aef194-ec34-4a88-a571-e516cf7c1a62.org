@@ -18,6 +18,7 @@ LIST 或 JSON 中的多个值可能保存在同一条记录内。根据输出需
 LIST_EXTRACT 与方括号下标访问等价，索引从 1 开始；负数从末尾查找，无需展开列表。
 
 #+begin_src sql :exports code
+-- 从每名员工的薪资历史中取第一条和最后一条记录
 SELECT
     name,
     list_extract(salary_history, 1) AS first_salary,
@@ -33,6 +34,7 @@ ORDER BY id;
 LENGTH 对 LIST 计算元素数量，包括值为 NULL 的元素位置。NULL 列表与空列表并不相同。
 
 #+begin_src sql :exports code
+-- 统计每名员工的薪资历史列表包含多少条记录
 SELECT
     name,
     length(salary_history) AS records
@@ -47,6 +49,7 @@ ORDER BY id;
 LIST_CONTAINS 检查是否存在等于目标值的元素。NULL 不是可用普通等值测试判断的值。
 
 #+begin_src sql :exports code
+-- 判断员工的薪资历史中是否出现过 6000
 SELECT
     name,
     list_contains(salary_history, 6000) AS contains_6000
@@ -61,6 +64,7 @@ ORDER BY id;
 LIST_DISTINCT 会移除重复值和 NULL，但不保证保留原顺序。若结果要按工资升序展示，应再调用 LIST_SORT；若业务必须保留原始顺序，则需要其他去重方法。
 
 #+begin_src sql :exports code
+-- 将当前薪资追加到历史列表，再去重并按金额排序
 SELECT
     name,
     list_sort(list_distinct(list_concat(salary_history, [salary]))) AS distinct_sorted
@@ -75,6 +79,7 @@ ORDER BY id;
 LIST_SUM、LIST_AVG 在每条记录内部计算指标，不会改变员工粒度。
 
 #+begin_src sql :exports code
+-- 对每名员工的薪资历史列表计算合计和平均值
 SELECT
     name,
     list_sum(salary_history) AS total,
@@ -93,6 +98,7 @@ UNNEST 将列表每个元素展开为一行，员工姓名随元素重复；空�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/g06-unnest.png]]
 
 #+begin_src sql :exports code
+-- 将每名员工的薪资历史展开为多条记录，员工姓名随每个元素保留
 SELECT
     name,
     unnest(salary_history) AS historical_salary
@@ -107,6 +113,7 @@ ORDER BY id, historical_salary;
 STRUCT 的字段名称及类型是结构定义的一部分。已知字段名时，用 STRUCT_EXTRACT 或点语法直接访问；与 MAP 不同，查询未定义的 STRUCT 字段通常会报错，而不是表示缺键。
 
 #+begin_src sql :exports code
+-- 从员工结构体中分别提取部门和薪资
 SELECT
     name,
     struct_extract(employee_info, 'dept') AS dept_extracted,
@@ -122,6 +129,7 @@ ORDER BY id;
 MAP_KEYS 和 MAP_VALUES 分别返回键列表和值列表；方括号按键访问，缺失键返回 NULL。
 
 #+begin_src sql :exports code
+-- 查看薪酬映射的键、值及 bonus 对应的金额
 SELECT
     name,
     map_keys(compensation) AS keys_list,
@@ -141,9 +149,11 @@ JSON_EXTRACT 返回 JSON 值，JSON_EXTRACT_STRING 返回文本。JSONPath 中�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/g09-indexing.png]]
 
 #+begin_src sql :exports code
+-- 先将员工信息转为 JSON，再分别按 JSON 值和文本提取薪资与部门
 WITH docs AS (
     SELECT
         name,
+        -- 将结构体转换为 JSON，作为后续路径查询的输入
         to_json(employee_info) AS j
     FROM demo_nested
 )
@@ -162,6 +172,7 @@ ORDER BY name;
 JSON_VALID 可以检查原始文本是否构成合法 JSON。使用异常记录演示，避免直接将任意文本 CAST 为 JSON。
 
 #+begin_src sql :exports code
+-- 检查四条原始文本是否符合 JSON 格式，不直接解析无效文本
 SELECT
     id,
     json_valid(raw_json) AS valid_json
@@ -182,6 +193,7 @@ ORDER BY id;
 JSON_KEYS 用于观察对象键，JSON_TYPE 用于识别某个 JSON 节点的类型。
 
 #+begin_src sql :exports code
+-- 查看员工 JSON 包含的字段及薪资字段的 JSON 类型
 WITH docs AS (
     SELECT
         name,
@@ -203,6 +215,7 @@ ORDER BY name;
 JSON_TRANSFORM（别名 FROM_JSON）按给定结构一次提取并转换多个字段，返回 STRUCT 或 LIST，避免逐字段重复转换。
 
 #+begin_src sql :exports code
+-- 按指定字段类型将 JSON 转为结构体，并读取部门与薪资
 WITH docs AS (
     SELECT
         name,
@@ -211,6 +224,7 @@ WITH docs AS (
 ), typed AS (
     SELECT
         name,
+        -- 将部门与薪资分别转为文本和整数
         json_transform(j, '{"dept":"VARCHAR","salary":"INTEGER"}') AS info
     FROM docs
 )
@@ -235,6 +249,7 @@ SELECT
 JSON_EACH 遍历当前层，JSON_TREE 递归遍历整个 JSON 树。它们是表函数，展开可能使行数增大。
 
 #+begin_src sql :exports code
+-- 展开员工 1 的 JSON：先遍历顶层字段，再递归查看完整路径
 WITH docs AS (
     SELECT
         name,
@@ -247,6 +262,7 @@ SELECT
     p.key,
     p.value,
     p.type
+-- 按当前 JSON 对象展开顶层键值
 FROM docs, LATERAL json_each(j) p
 ORDER BY p.key;
 
@@ -258,6 +274,7 @@ WITH docs AS (
 SELECT
     t.fullkey,
     t.type
+-- 递归遍历 JSON 路径
 FROM docs, LATERAL json_tree(j) t
 ORDER BY t.id;
 #+end_src
@@ -269,6 +286,7 @@ ORDER BY t.id;
 LIST_FILTER 保留满足 lambda 条件的元素，LIST_TRANSFORM 对每个元素应用表达式。使用官方推荐的 lambda x: ... 写法；旧版 DuckDB 的 lambda 语法可能不同。
 
 #+begin_src sql :exports code
+-- 在每名员工的薪资列表内保留达标金额，并另生成金额翻倍的列表
 SELECT
     name,
     list_filter(salary_history, lambda x: x>=6000) AS qualifying,
