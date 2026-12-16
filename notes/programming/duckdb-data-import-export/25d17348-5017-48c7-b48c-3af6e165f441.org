@@ -13,10 +13,52 @@
 
 先生成练习文件，从练习目录启动 DuckDB；导出示例还需要共享初始化。初始化及生成脚本见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
 
-本篇 12 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+下文 H01–H12 的 12 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 #+CAPTION: 读取、核查、导出及回读（H01、H07 至 H09）
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/h-import-export.png]]
+
+M65–M66 为原全景教程的基础示例，需准备对应 fixtures 文件；本次迁移未重新执行。H01–H12 沿用原实跑记录。
+
+* 外部文件直读
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-12-overview.png]]
+
+** 外部文件直读 · 直接解析 CSV 文件
+*M65* · read_csv Table Function (CSV 表函数读取)。SQL 入口：FROM read_csv('file.csv')。
+
+read_csv 直接读取本地或可访问的远程 CSV 并推断字段类型，无需预先建表。
+
+*小节 38｜SQL 运算机制与中文注释*
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-38-read-csv.png]]
+
+#+begin_src sql :exports code
+-- 直接查询指定 CSV 文件，无需先建立持久表
+SELECT *
+FROM read_csv('fixtures/users.csv');
+#+end_src
+
+** 外部文件直读 · 直接解析分析型 Parquet 列存
+*M66* · read_parquet Table Function (Parquet 列存表函数读取)。SQL 入口：FROM read_parquet('file.parquet')。
+
+read_parquet 支持列裁剪及谓词下推；实际读取范围取决于文件结构和查询条件。
+
+*小节 39｜SQL 运算机制与中文注释*
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-39-read-parquet.png]]
+
+#+begin_src sql :exports code
+-- 直接查询 Parquet 文件中的列式数据
+SELECT *
+FROM read_parquet('fixtures/users.parquet');
+#+end_src
+
+** 本节归纳：文件格式与查询结果
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-csv-parquet.png]]
+
+read_csv 和 read_parquet 都可在 FROM 中提供可查询的 Relation，无需先创建永久表。CSV 是文本格式，读取时应关注分隔符、表头与字段类型；Parquet 保存列式结构及类型信息，适合按列读取和分析。两者返回的数据仍可使用 SELECT、WHERE 和 GROUP BY；文件路径、列名和类型应以实际数据为准。需要跨连接保存查询结果时，应另行创建持久表。
+
+进阶练习见下文 H01–H12：Excel 直读、字段类型控制、导出与回读。
 
 * H01 · 直接读取 Excel 文件
 
