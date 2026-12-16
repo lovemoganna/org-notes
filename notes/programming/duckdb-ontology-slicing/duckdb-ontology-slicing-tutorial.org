@@ -138,9 +138,9 @@ ORDER BY
 
 | 本体概念 | 对应内容                            |
 |----------+-------------------------------------|
-| 对象类型 | =User, =FiatTransaction=               |
+| 对象类型 | =User=, =FiatTransaction=               |
 | 对象实例 | Alice Chen 的用户记录、具体交易订单 |
-| 对象属性 | =UID, =amount, =status=                 |
+| 对象属性 | =UID=, =amount=, =status=                 |
 | 对象关系 | 用户拥有交易记录                    |
 
 **** Step 3 认识切片
@@ -263,8 +263,6 @@ SELECT 'Bob Miller' AS user_name
 
 完整数据始终保留。我们只是根据当前用户，挑选相关对象和关系。严格来说，这仍是基于 SQL 的局部子图查询，还不是自动语义本体切片系统。
 
-那接下来该做什么？
-
 ** References
 *** 术语
 | 术语     | 概念                 | 一句人话                               |
@@ -274,4 +272,3 @@ SELECT 'Bob Miller' AS user_name
 | 本体切片 | Ontology Slicing    | 根据问题，只取相关的局部知识               |
 | 本体投影 | Ontology Projection | 把局部知识转换成 SQL、图解或其他可使用的形式 |
 
-用现在的 炼化 Skill 把上面的输出内容优化一轮，以 org mode 的语法整理输出。
