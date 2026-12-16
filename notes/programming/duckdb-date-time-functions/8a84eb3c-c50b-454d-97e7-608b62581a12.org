@@ -21,6 +21,7 @@ YEAR、MONTH、DAY、HOUR、MINUTE、SECOND 分别提取数字成分，不改变
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a01-date-part.png]]
 
 #+begin_src sql :exports code
+-- 将员工签到时间拆为年、月、日、时、分、秒，便于按时间维度分析
 SELECT name, checkin_at,
        year(checkin_at) AS y, month(checkin_at) AS m,
        day(checkin_at) AS d, hour(checkin_at) AS h,
@@ -47,6 +48,7 @@ SELECT year(ts) AS y, month(ts) AS m, day(ts) AS d,
 EXTRACT 是标准 SQL 语法；DATE_PART 用字符串指定成分。两者均可提取年份、月份等数值。
 
 #+begin_src sql :exports code
+-- 从签到时间提取年、月、秒，对照两种通用提取写法
 SELECT name, extract(year FROM checkin_at) AS y,
        date_part('month', checkin_at) AS m,
        extract(second FROM checkin_at) AS s
@@ -60,7 +62,10 @@ FROM demo_employees ORDER BY id;
 统计周内分布时，先确定星期编号从哪一天开始。DAYOFWEEK 以周日为 0，ISODOW 以周一为 1。WEEK 返回 ISO 周数，QUARTER 返回季度编号；跨年周归属见 A18。
 
 #+begin_src sql :exports code
+-- 从入职日期提取星期、季度和 ISO 周；注意两种星期编号起点不同
+-- 星期日为 0
 SELECT name, dayofweek(hire_date) AS dow,
+       -- 星期一为 1，星期日为 7
        isodow(hire_date) AS iso_dow, quarter(hire_date) AS q,
        week(hire_date) AS iso_week
 FROM demo_employees ORDER BY id;
@@ -81,6 +86,7 @@ FROM demo_employees ORDER BY id;
 CURRENT_DATE、NOW()、CURRENT_TIMESTAMP 使用事务开始时间，同一事务内截止时间一致。
 
 #+begin_src sql :exports code
+-- 获取当前日期及事务时间，作为动态统计基准
 SELECT current_date AS today, now() AS as_of,
        current_timestamp AS transaction_time;
 #+end_src
@@ -92,6 +98,7 @@ SELECT current_date AS today, now() AS as_of,
 YEAR 等只返回单个数字；转换为 DATE 或 TIME 可保留完整日期或日内时间，并继续进行相应运算。
 
 #+begin_src sql :exports code
+-- 将签到时间拆成日期与日内时间两个独立字段
 SELECT name, checkin_at::DATE AS checkin_date,
        checkin_at::TIME AS checkin_time
 FROM demo_employees ORDER BY id;
@@ -104,6 +111,7 @@ FROM demo_employees ORDER BY id;
 STRFTIME 将时间格式化为字符串；%m 表示月份，%M 表示分钟，区分大小写。
 
 #+begin_src sql :exports code
+-- 将签到时间格式化为报表月份和时钟文本
 SELECT name, strftime(checkin_at, '%Y-%m') AS report_month,
        strftime(checkin_at, '%H:%M:%S') AS clock_text
 FROM demo_employees ORDER BY id;
@@ -116,7 +124,9 @@ FROM demo_employees ORDER BY id;
 从 Excel 或 CSV 读取的日期可能是文本，例如 05/10/2026。STRPTIME 根据指定格式将文本解析为时间戳；若原始数据包含 invalid，严格解析会报错。TRY_STRPTIME 返回 NULL，因此可以保留正常记录并单独检查异常行。
 
 #+begin_src sql :exports code
+-- 将原始签到文本转为时间戳，无效格式返回 NULL
 SELECT id, raw_checkin,
+       -- 格式不符时返回 NULL，避免整批查询报错
        try_strptime(raw_checkin, '%d/%m/%Y %H:%M:%S') AS parsed_at
 FROM demo_dirty ORDER BY id;
 -- 严格解析的单条正常示例
@@ -133,6 +143,7 @@ SELECT strptime('05/10/2026 09:15:00', '%d/%m/%Y %H:%M:%S');
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a08-date-period.png]]
 
 #+begin_src sql :exports code
+-- 按月初归集签到记录数，并查看每次签到所属的整点
 SELECT date_trunc('month', checkin_at) AS month_start,
        count(*) AS employees
 FROM demo_employees GROUP BY 1 ORDER BY 1;
@@ -147,6 +158,7 @@ FROM demo_employees ORDER BY id;
 用 DATE_TRUNC 找到月初，用 LAST_DAY 得到当月最后一个日期。按月筛选时间戳时优先使用左闭右开区间。
 
 #+begin_src sql :exports code
+-- 根据入职日期确定该月的起止日期
 SELECT name, date_trunc('month', hire_date)::DATE AS month_start,
        last_day(hire_date) AS month_end
 FROM demo_employees ORDER BY id;
@@ -159,6 +171,7 @@ FROM demo_employees ORDER BY id;
 日期可以与 INTERVAL 相加或相减。DATE_ADD 是日期加间隔的函数写法。三个月是日历月份，不一定是 90 天。
 
 #+begin_src sql :exports code
+-- 以入职日期推算三个月试用期结束日及入职前七天的日期
 SELECT name, hire_date,
        date_add(hire_date, INTERVAL '3 months') AS probation_end,
        hire_date - INTERVAL '7 days' AS precheck_at
@@ -175,6 +188,7 @@ DATE_DIFF 统计跨越单位边界的次数；DATE_SUB 统计经过的完整单�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/a11-date-difference.png]]
 
 #+begin_src sql :exports code
+-- 对照跨月边界次数、完整月数和实际任职间隔
 SELECT date_diff('month', DATE '2026-10-31', DATE '2026-11-01') AS boundary_count,
        date_sub('month', DATE '2026-10-31', DATE '2026-11-01') AS complete_months,
        age(DATE '2027-01-01', DATE '2026-10-01') AS tenure;
@@ -187,6 +201,7 @@ SELECT date_diff('month', DATE '2026-10-31', DATE '2026-11-01') AS boundary_coun
 如果要计算事件实际相隔多少分钟，先用结束时间减去开始时间，得到 INTERVAL，再通过 EPOCH 换算为总秒数。总秒数除以 60 得到分钟，除以 3600 得到小时，保留不足一个单位的部分。
 
 #+begin_src sql :exports code
+-- 从开始和结束时间计算实际经过的间隔，并换算为秒、分、小时
 WITH pair AS (
   SELECT TIMESTAMP '2026-10-05 09:15:00' AS start_at,
          TIMESTAMP '2026-10-05 10:45:30' AS end_at
@@ -205,6 +220,7 @@ FROM pair;
 接口常使用自 1970-01-01 起的 Unix 时间戳。EPOCH 以秒为单位，EPOCH_MS 以毫秒为单位，TO_TIMESTAMP 接收秒数并返回带时区的时间点。时间单位必须先从接口说明确认；13 位毫秒值需要先除以 1000。
 
 #+begin_src sql :exports code
+-- 将签到时间转换为 Unix 秒和毫秒，再将毫秒还原为 UTC 时间
 SELECT name, epoch(checkin_at) AS unix_seconds,
        epoch_ms(checkin_at) AS unix_milliseconds,
        to_timestamp(epoch_ms(checkin_at)/1000.0) AT TIME ZONE 'UTC' AS utc_clock
@@ -218,6 +234,7 @@ FROM demo_employees ORDER BY id;
 同一个时刻在上海和 UTC 时区具有不同的钟面时间。对不带时区的 TIMESTAMP 使用 AT TIME ZONE，是在解释该钟面属于哪个地区；对 TIMESTAMPTZ 使用 AT TIME ZONE，是将同一时间点转换为另一个地区的钟面。先解释时间来源，再转换显示时区。
 
 #+begin_src sql :exports code
+-- 把无时区签到时间解释为上海当地时间，再转换为 UTC
 SELECT name, checkin_at,
        (checkin_at AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'UTC' AS utc_at,
        timezone('UTC', checkin_at AT TIME ZONE 'Asia/Shanghai') AS utc_again
@@ -231,6 +248,7 @@ FROM demo_employees ORDER BY id;
 TIME_BUCKET 可将时间归入指定宽度的桶，例如每 15 分钟或每 5 分钟。明确起点，避免业务窗口与默认网格不一致。
 
 #+begin_src sql :exports code
+-- 按指定起点将员工 1 的事件划入每十五分钟的固定区间
 SELECT event_id, event_at,
        time_bucket(INTERVAL '15 minutes', event_at,
                    TIMESTAMP '2026-10-01 00:00:00') AS bucket_start
@@ -244,8 +262,11 @@ FROM demo_events WHERE id=1 ORDER BY event_at;
 查询最近一段时间需要明确截止时刻及时间字段所用的时区。下面先固定观察时点验证边界，再展示以 NOW() 为截止时刻的实时查询。采用包含起点但不包含终点的区间，避免相邻统计周期重复计算同一事件。
 
 #+begin_src sql :exports code
+-- 以固定统计时点演示过去两小时筛选，再展示实时过去二十四小时的写法
 WITH params AS (SELECT TIMESTAMP '2026-10-01 11:00:00' AS as_of)
 SELECT event_id, event_at FROM demo_events, params
+-- 时间窗口包含起点
+-- 排除统计时点本身，避免相邻区间重复
 WHERE event_at >= as_of - INTERVAL '2 hours' AND event_at < as_of
 ORDER BY event_at;
 -- 实时场景（假设事件时间存储为 UTC 的无时区时间戳）
@@ -261,12 +282,15 @@ WHERE event_at >= (now() AT TIME ZONE 'UTC') - INTERVAL '24 hours'
 如果某一天没有入职记录，直接按日期 GROUP BY 不会返回那一天。使用 GENERATE_SERIES 先构造完整日期序列，再与每日汇总 LEFT JOIN，才能让没有记录的日期也出现在结果中。
 
 #+begin_src sql :exports code
+-- 先生成连续日期，再关联每日入职人数，缺失日期补零
 WITH days AS (
+  -- 构建完整日期轴
   SELECT d::DATE AS day FROM generate_series(DATE '2026-10-01', DATE '2026-10-05', INTERVAL '1 day') t(d)
 ), daily AS (
   SELECT hire_date AS day, count(*) AS n FROM demo_employees GROUP BY 1
 )
 SELECT days.day, coalesce(n,0) AS hires
+-- 保留没有入职记录的日期
 FROM days LEFT JOIN daily USING (day) ORDER BY day;
 #+end_src
 
@@ -277,6 +301,7 @@ FROM days LEFT JOIN daily USING (day) ORDER BY day;
 ISO 周所属的年可能不是普通日历年。周报分组应使用 ISOYEAR 与 WEEK 或 YEARWEEK，而不是 YEAR 与 WEEK 的机械拼接。
 
 #+begin_src sql :exports code
+-- 用跨年日期对照自然年和 ISO 周所属年份
 SELECT d, year(d) AS calendar_year, isoyear(d) AS iso_year,
        week(d) AS iso_week, yearweek(d) AS iso_yearweek
 FROM (VALUES (DATE '2027-01-01'), (DATE '2027-01-04')) t(d);
