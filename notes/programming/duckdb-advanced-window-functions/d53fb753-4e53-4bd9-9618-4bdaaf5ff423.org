@@ -18,6 +18,7 @@ GROUP BY 汇总后不保留原始明细；窗口函数可在每条记录旁计�
 RANK 允许并列且下一名次跳号；DENSE_RANK 允许并列但名次连续。
 
 #+begin_src sql :exports code
+-- 按薪资从高到低排名，对比并列后跳号与不跳号
 SELECT
     id,
     pay_month,
@@ -35,6 +36,7 @@ ORDER BY salary DESC, id, pay_month;
 NTILE 将排序后的记录尽量均匀分到 N 个桶。它按记录数量分组，不保证每个桶的金额范围相同，也可能拆开并列值。
 
 #+begin_src sql :exports code
+-- 按薪资将员工划为两组，编号用于稳定处理同薪资记录
 SELECT
     name,
     salary,
@@ -50,6 +52,7 @@ ORDER BY bucket, salary DESC;
 PERCENT_RANK 为 (RANK-1)/(记录数-1)，单条记录的结果为 0。排序方向决定越大还是越小代表靠前。
 
 #+begin_src sql :exports code
+-- 计算员工薪资在升序排名中的相对位置
 SELECT
     name,
     salary,
@@ -65,6 +68,7 @@ ORDER BY salary;
 CUME_DIST 表示排序后位于当前记录及其并列组之前或同组的记录比例。
 
 #+begin_src sql :exports code
+-- 计算薪资不高于当前员工的记录比例（含同薪资记录）
 SELECT
     name,
     salary,
@@ -80,6 +84,7 @@ ORDER BY salary;
 FIRST_VALUE、LAST_VALUE 可获取期初和期末工资；要取全组首末值，显式指定完整窗口，而非默认截至当前排序位置的窗口。
 
 #+begin_src sql :exports code
+-- 按员工划分完整薪资历史窗口，取首月和末月薪资
 SELECT
     id,
     pay_month,
@@ -88,8 +93,10 @@ SELECT
     last_value(salary) OVER w AS last_salary
 FROM demo_salary_history
 WINDOW w AS (
+    -- 不同员工的薪资历史互不混算
     PARTITION BY id
     ORDER BY pay_month
+    -- 窗口覆盖该员工全部月份
     ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
 )
 ORDER BY id, pay_month;
@@ -105,12 +112,14 @@ ORDER BY id, pay_month;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f06-cumulative.png]]
 
 #+begin_src sql :exports code
+-- 只看员工 1，按事件时间与编号累计资金变化
 SELECT
     event_id,
     change_amount,
     sum(change_amount) OVER (
         PARTITION BY id
         ORDER BY event_at, event_id
+        -- 从首条事件累计到当前事件
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
     ) AS cumulative_change
 FROM demo_events
@@ -125,6 +134,7 @@ ORDER BY event_at, event_id;
 窗口 SUM 可以在每行保留明细时得到分母；不要使用 GROUP BY 折叠掉需要展示的员工记录。
 
 #+begin_src sql :exports code
+-- 分别计算员工薪资占本部门和全体薪资总额的比例
 SELECT
     name,
     dept,
@@ -142,6 +152,7 @@ ORDER BY id;
 使用明确的窗口边界计算近期指标。对于历史工资，最近两条月度记录不必然等同于连续两个月，须先检查月份是否完整。
 
 #+begin_src sql :exports code
+-- 每名员工按月份计算当前月与前一条记录的平均薪资
 SELECT
     id,
     pay_month,
@@ -165,6 +176,7 @@ ORDER BY id, pay_month;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f10-window-frames.png]]
 
 #+begin_src sql :exports code
+-- 只看员工 1，累加当前及前两条事件的变化金额
 SELECT
     event_id,
     event_at,
@@ -185,6 +197,7 @@ ORDER BY event_at, event_id;
 最近一小时流水的统计范围由事件时间决定，而不是固定记录数。RANGE BETWEEN INTERVAL 1 HOUR PRECEDING AND CURRENT ROW 包含时间边界内的全部记录。使用带偏移的 RANGE 时，ORDER BY 需要一个能够进行距离计算的表达式。
 
 #+begin_src sql :exports code
+-- 只看员工 1，累加截至当前事件最近一小时内的变化金额
 SELECT
     event_id,
     event_at,
@@ -205,9 +218,11 @@ ORDER BY event_at, event_id;
 LAG 取得员工上一笔事件时间，再用时间戳相减和 EPOCH 计算实际经过的分钟数，而不是跨越分钟边界的次数。
 
 #+begin_src sql :exports code
+-- 先找到每名员工上一条事件的时间，再计算相邻事件间隔（分钟）
 WITH prev AS (
     SELECT
         *,
+        -- 同一员工上一条事件时间
         lag(event_at) OVER (
             PARTITION BY id
             ORDER BY event_at, event_id
@@ -219,6 +234,7 @@ SELECT
     id,
     event_at,
     previous_at,
+    -- 将时间差从秒换算为分钟
     epoch(event_at-previous_at)/60 AS gap_minutes
 FROM prev
 ORDER BY id, event_at, event_id;
@@ -231,6 +247,7 @@ ORDER BY id, event_at, event_id;
 月环比应以本月数值减去上月数值，再除以上月数值。LAG 取得排序后的前一条记录，NULLIF 处理零分母；如果某个月缺失，前一条记录可能不是上月，必须先补齐月份或检查间隔。
 
 #+begin_src sql :exports code
+-- 先取同一员工上期薪资，再计算本期相对上期的增长率
 WITH prev AS (
     SELECT
         *,
@@ -254,6 +271,7 @@ ORDER BY id, pay_month;
 余额等于期初余额加累计净变动。示例中 Alice 期初余额为 1000。
 
 #+begin_src sql :exports code
+-- 以 1000 为期初余额，按事件顺序累加金额变化
 SELECT
     event_id,
     event_at,
@@ -277,6 +295,7 @@ ORDER BY event_at, event_id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f14-sessions.png]]
 
 #+begin_src sql :exports code
+-- 根据相邻事件间隔划分会话，再累计会话边界形成会话编号
 WITH prev AS (
     SELECT
         *,
@@ -300,6 +319,7 @@ SELECT
     event_id,
     event_at,
     new_session,
+    -- 累计会话起点，得到会话编号
     sum(new_session) OVER (
         PARTITION BY id
         ORDER BY event_at, event_id
@@ -319,11 +339,13 @@ ORDER BY id, event_at, event_id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/f15-latest.png]]
 
 #+begin_src sql :exports code
+-- 按员工分组，只保留月份最新的一条薪资记录
 SELECT
     id,
     pay_month,
     salary
 FROM demo_salary_history
+-- 窗口排名完成后筛选每组首行
 QUALIFY row_number() OVER (PARTITION BY id ORDER BY pay_month DESC)=1
 ORDER BY id;
 #+end_src
