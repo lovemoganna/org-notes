@@ -21,6 +21,7 @@
 LEFT 从字符串左端获取指定数量字符，适合识别固定前缀。
 
 #+begin_src sql :exports code
+-- 提取员工姓名开头的两个字符，生成姓名前缀
 SELECT
     name,
     left(name, 2) AS prefix
@@ -35,6 +36,7 @@ ORDER BY id;
 RIGHT 从字符串右端提取字符，常用于编号尾号等信息。
 
 #+begin_src sql :exports code
+-- 从原始员工编码右侧取两位，生成编号后缀
 SELECT
     id,
     right(employee_code, 2) AS suffix
@@ -49,6 +51,7 @@ ORDER BY id;
 SUBSTRING 的普通起始位置从 1 开始，第三个参数是截取长度。
 
 #+begin_src sql :exports code
+-- 从员工编码第 4 个字符起截取两位，观察固定位置提取
 SELECT
     id,
     substring(employee_code, 4, 2) AS suffix
@@ -63,6 +66,7 @@ ORDER BY id;
 LENGTH 对 VARCHAR 计算字符数量。不要把字符数与 UTF-8 字节数混为一谈。
 
 #+begin_src sql :exports code
+-- 统计每名员工姓名包含的字符数
 SELECT
     name,
     length(name) AS n
@@ -77,10 +81,14 @@ ORDER BY id;
 TRIM 去掉两端空格，LTRIM 只处理左端，RTRIM 只处理右端。姓名内部空格可能有业务含义，应保留原始文本。
 
 #+begin_src sql :exports code
+-- 以员工 1 的原始姓名为例，对照删除首尾、仅左侧和仅右侧空格的效果
 SELECT
     raw_name,
+    -- 去除两端空格
     trim(raw_name) AS clean_name,
+    -- 仅去除左侧空格
     ltrim(raw_name) AS left_clean,
+    -- 仅去除右侧空格
     rtrim(raw_name) AS right_clean
 FROM demo_dirty
 WHERE id=1;
@@ -93,6 +101,7 @@ WHERE id=1;
 LOWER 和 UPPER 可为不区分大小写的业务字段构建统一表示。
 
 #+begin_src sql :exports code
+-- 将员工姓名分别统一成小写和大写
 SELECT
     name,
     lower(name) AS lowercase,
@@ -108,6 +117,7 @@ ORDER BY id;
 REPLACE 替换字符串内匹配的文本，不使用正则。
 
 #+begin_src sql :exports code
+-- 将 Sales 部门名称替换为中文标签，保留其他部门原值
 SELECT
     name,
     replace(dept, 'Sales', '销售部') AS dept_label
@@ -122,6 +132,7 @@ ORDER BY id;
 CONCAT 直接拼接多个值，CONCAT_WS 在各值之间插入指定分隔符，两者跳过 NULL 值参数。使用 || 拼接时，只要一个操作数为 NULL，结果便为 NULL。需要用拼接字段作为业务键时，还应避免分隔符本身出现在原始值中。
 
 #+begin_src sql :exports code
+-- 用姓名与部门生成三种展示或组合文本
 SELECT
     name,
     concat(name, ' (',dept,')') AS label,
@@ -138,6 +149,7 @@ ORDER BY id;
 SPLIT_PART 接收文本、分隔符和从 1 开始的段号，例如从邮箱提取用户名或域名。需要所有分段时使用 B10 的 STRING_SPLIT。
 
 #+begin_src sql :exports code
+-- 按 @ 拆分邮箱，分别取得本地名和域名
 SELECT
     id,
     split_part(email,'@',1) AS local_name,
@@ -153,6 +165,7 @@ ORDER BY id;
 STRING_SPLIT 将多个分隔片段保存在 LIST 中，后续可用 UNNEST 展开。
 
 #+begin_src sql :exports code
+-- 将拼接的部门与姓名按逗号拆成列表
 SELECT
     name,
     string_split(dept || ',' || name, ',') AS parts
@@ -167,6 +180,7 @@ ORDER BY id;
 POSITION 和 STRPOS 返回首次出现的位置，从 1 开始，找不到返回 0。
 
 #+begin_src sql :exports code
+-- 查找邮箱中 @ 的位置，比较两种函数的返回值
 SELECT
     id,
     position('@' IN email) AS p1,
@@ -182,6 +196,7 @@ ORDER BY id;
 CONTAINS 返回布尔值，可用于快速检测固定子串。
 
 #+begin_src sql :exports code
+-- 忽略姓名大小写，判断其中是否包含 li
 SELECT
     name,
     contains(lower(name),'li') AS has_li
@@ -196,6 +211,7 @@ ORDER BY id;
 STARTS_WITH 与 ENDS_WITH 适用于固定前后缀。
 
 #+begin_src sql :exports code
+-- 检查员工编码是否以 000 开头，并检查邮箱是否属于指定域名
 SELECT
     id,
     starts_with(employee_code,'000') AS prefix_ok,
@@ -211,6 +227,7 @@ ORDER BY id;
 LPAD 在左侧填充，RPAD 在右侧填充。目标长度过短时可能截断原值，先检查原始长度。
 
 #+begin_src sql :exports code
+-- 将员工编号补为五位文本，并演示部门字段的右侧空格填充
 SELECT
     id,
     lpad(id::VARCHAR,5,'0') AS employee_code,
@@ -226,9 +243,12 @@ ORDER BY id;
 REGEXP_MATCHES 检查是否存在符合模式的片段，REGEXP_FULL_MATCH 则要求整个字符串符合模式。对于五位员工编号，后者才能排除多余的字符。DuckDB 使用 RE2 正则表达式引擎。
 
 #+begin_src sql :exports code
+-- 区分编码含有数字与完整编码恰为五位数字
 SELECT
     id,
+    -- 部分匹配：存在数字即可
     regexp_matches(employee_code,'[0-9]+') AS contains_digits,
+    -- 完整匹配：整个编码必须为五位数字
     regexp_full_match(employee_code,'[0-9]{5}') AS code_ok
 FROM demo_dirty
 ORDER BY id;
@@ -241,6 +261,7 @@ ORDER BY id;
 REGEXP_EXTRACT 的第三个参数指定捕获组编号。未匹配返回空字符串，输入为 NULL 则返回 NULL。
 
 #+begin_src sql :exports code
+-- 通过正则捕获组取得邮箱 @ 之前的文本
 SELECT
     id,
     regexp_extract(email,'^([^@]+)@',1) AS local_name
@@ -255,6 +276,7 @@ ORDER BY id;
 REGEXP_REPLACE 默认替换首个匹配，使用 g 选项处理全部匹配。
 
 #+begin_src sql :exports code
+-- 去除原始姓名中的全部空白字符
 SELECT
     id,
     raw_name,
@@ -270,9 +292,12 @@ ORDER BY id;
 LEVENSHTEIN 计算编辑距离，JARO_WINKLER_SIMILARITY 计算字符串相似度。可据此筛选待核查的同名候选，但不能仅凭相似度认定同一人。
 
 #+begin_src sql :exports code
+-- 比较姓名与 Alic 的编辑距离和相似度，按相似度降序查看
 SELECT
     name,
+    -- 最少编辑次数，越小越接近
     levenshtein(name,'Alic') AS edits,
+    -- 相似度越高越接近
     jaro_winkler_similarity(name,'Alic') AS similarity
 FROM demo_employees
 ORDER BY similarity DESC, id;
