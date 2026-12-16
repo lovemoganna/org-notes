@@ -63,7 +63,9 @@ Lauren 的七层清单之所以值得关注，是因为它提供了不同位置�
 
 一条反复强调“必须核验”的指令可能有效，也可能只让模型学会在报告里增加“已核验”三个字。要区分两者，不能让模型回顾自己执行了多少条规则，而要观察它是否真的取得了外部证据。
 
-Eric 汇总的 12 月 3 日审计提示建议把能够执行的规则转入程序，再检验保留文本的价值。其 [[https://t.co/qvFz4bYrDl][原帖短链]] 访问返回 403，具体原始实验配置未核验。pstack 的 [[https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md][评测流程]] 则明确支持事先确定测试任务和晋级门槛、保持候选盲态、用自然请求测试，并在多项改动中做消融。
+Eric 汇总的 12 月 3 日审计提示建议把能够执行的规则转入程序，再检验保留文本的价值。其 [[https://t.co/qvFz4bYrDl][原帖短链]] 访问返回 403，具体原始实验配置未核验。
+
+pstack 的 [[https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md][评测流程]] 则明确支持事先确定测试任务和晋级门槛、保持候选盲态、用自然请求测试，并在多项改动中做消融。
 
 〔补〕上一种常见的三组实验设计——极简文本、完整文本、下沉约束后的精简文本——有一个因果缺陷：最后一组同时改变了文本和执行环境，即使胜出，也不知道是哪项改变带来的收益。
 
@@ -75,7 +77,9 @@ Eric 汇总的 12 月 3 日审计提示建议把能够执行的规则转入程�
 
 * pstack：如何让验证真正可执行
 
-pstack 给我的启发并不在于它列出了 22 套 playbook，而在于它将验证视为每个项目自身的工程能力。[[https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md][项目级验证 Skill]] 要求先理解应用真实入口、启动方式、现有驱动工具、可观测结果及环境隔离，再让 Agent 沿用户实际路径执行，并记录结果及外部副作用。证据必须在清理测试环境后仍然存在。
+pstack 给我的启发并不在于它列出了 22 套 playbook，而在于它将验证视为每个项目自身的工程能力。
+
+[[https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md][项目级验证 Skill]] 要求先理解应用真实入口、启动方式、现有驱动工具、可观测结果及环境隔离，再让 Agent 沿用户实际路径执行，并记录结果及外部副作用。证据必须在清理测试环境后仍然存在。
 
 这一点揭示了一个常被忽略的差别：让 Agent 说出自己完成了什么，是执行过程的一部分；让另一个机制证明外部世界确实发生了预期变化，才是验收。
 
@@ -83,7 +87,9 @@ pstack 给我的启发并不在于它列出了 22 套 playbook，而在于它将
 
 解决这个问题不能只要求模型更认真地搜索。应当保留数据源读取状态、有效样本数量、去重依据和结果提交状态。读取失败不是无新增；没有有效数据不能让全称检查空通过。用一条成功但无新增的任务、一条检索失败的任务和一条重复写入的任务，便可以区分几个关键状态。这是设计示例，不是该雷达已完成的实际测试。
 
-pstack 的 =/poteto-mode= 路由入口可参考其 bug fix、perf、hillclimb、eval、shipping、session pickup 等流程。它们不能代替项目宿主提供的权限、持久化、隔离和工具能力。引入整个套件前，应先确认真正欠缺的是验证能力、任务路由还是运行基础设施；如果现有工具已经足够，复制另一个 Skill 不会自动创造收益。
+pstack 的 =/poteto-mode= 路由入口可参考其 bug fix、perf、hillclimb、eval、shipping、session pickup 等流程。它们不能代替项目宿主提供的权限、持久化、隔离和工具能力。
+
+引入整个套件前，应先确认真正欠缺的是验证能力、任务路由还是运行基础设施；如果现有工具已经足够，复制另一个 Skill 不会自动创造收益。
 
 * 采用边界
 
