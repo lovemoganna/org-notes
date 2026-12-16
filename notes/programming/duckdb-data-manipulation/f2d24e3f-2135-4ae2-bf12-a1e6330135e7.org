@@ -18,6 +18,7 @@ INSERT、UPDATE、DELETE 会修改表记录；本篇操作专用 demo_mut_* 临�
 INSERT INTO VALUES 追加记录；显式指定目标列可避免列顺序不一致。
 
 #+begin_src sql :exports code
+-- 在独立临时表中新增 David，保留未知薪资为 NULL，再检查结果
 CREATE TEMP TABLE demo_mut_insert AS SELECT id,name,dept,salary FROM demo_employees;
 INSERT INTO demo_mut_insert (id,name,dept,salary) VALUES (4,'David','Tech',NULL);
 SELECT * FROM demo_mut_insert ORDER BY id;
@@ -33,8 +34,10 @@ UPDATE 根据 WHERE 修改满足条件的记录。执行前先查询同一条件
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/i02-data-update.png]]
 
 #+begin_src sql :exports code
+-- 先查看员工 1 的原薪资，再增加 500，核对更新结果
 CREATE TEMP TABLE demo_mut_update AS SELECT id,name,dept,salary FROM demo_employees;
 SELECT * FROM demo_mut_update WHERE id=1;
+-- 仅调整员工 1 的薪资
 UPDATE demo_mut_update SET salary=salary+500 WHERE id=1;
 SELECT * FROM demo_mut_update ORDER BY id;
 #+end_src
@@ -46,6 +49,7 @@ SELECT * FROM demo_mut_update ORDER BY id;
 DELETE 删除满足条件的行；没有 WHERE 时删除全部记录。在练习表先查询目标员工。
 
 #+begin_src sql :exports code
+-- 先确认员工 2 的记录，再删除并核对剩余员工
 CREATE TEMP TABLE demo_mut_delete AS SELECT id,name,dept,salary FROM demo_employees;
 SELECT * FROM demo_mut_delete WHERE id=2;
 DELETE FROM demo_mut_delete WHERE id=2;
@@ -59,6 +63,7 @@ SELECT * FROM demo_mut_delete ORDER BY id;
 ALTER TABLE 修改表结构。新增字段默认值及删除字段前应评估依赖视图和业务兼容性。
 
 #+begin_src sql :exports code
+-- 在临时员工表中添加默认在职标志，再删除该列并检查两次表结构
 CREATE TEMP TABLE demo_mut_alter AS SELECT id,name,dept,salary FROM demo_employees;
 ALTER TABLE demo_mut_alter ADD COLUMN active BOOLEAN DEFAULT true;
 DESCRIBE demo_mut_alter;
@@ -73,9 +78,11 @@ DESCRIBE demo_mut_alter;
 INSERT ... ON CONFLICT 依赖主键或唯一约束识别冲突；DO UPDATE 更新，DO NOTHING 跳过。姓名不应作为未经验证的唯一键。
 
 #+begin_src sql :exports code
+-- 按员工编号识别冲突：已有员工只更新薪资，新员工直接插入
 CREATE TEMP TABLE demo_mut_upsert(id INTEGER PRIMARY KEY,name VARCHAR,dept VARCHAR,salary INTEGER);
 INSERT INTO demo_mut_upsert SELECT id,name,dept,salary FROM demo_employees;
 INSERT INTO demo_mut_upsert VALUES (1,'Alice','Sales',5200),(4,'David','Tech',NULL)
+-- 员工编号重复时只更新薪资
 ON CONFLICT(id) DO UPDATE SET salary=excluded.salary;
 SELECT * FROM demo_mut_upsert ORDER BY id;
 #+end_src
@@ -87,11 +94,14 @@ SELECT * FROM demo_mut_upsert ORDER BY id;
 MERGE INTO 根据匹配条件更新或新增记录，不要求主键。执行前检查源表和目标表的重复键及匹配基数。
 
 #+begin_src sql :exports code
+-- 以员工编号匹配两批数据：匹配时更新薪资，未匹配时插入
 CREATE TEMP TABLE demo_mut_merge AS SELECT id,name,dept,salary FROM demo_employees;
 MERGE INTO demo_mut_merge AS t
 USING (VALUES (1,'Alice','Sales',5300),(4,'David','Tech',NULL)) AS s(id,name,dept,salary)
 ON t.id=s.id
+-- 已有员工：更新薪资
 WHEN MATCHED THEN UPDATE SET salary=s.salary
+-- 新员工：插入完整记录
 WHEN NOT MATCHED THEN INSERT (id,name,dept,salary) VALUES(s.id,s.name,s.dept,s.salary);
 SELECT * FROM demo_mut_merge ORDER BY id;
 #+end_src
@@ -103,6 +113,7 @@ SELECT * FROM demo_mut_merge ORDER BY id;
 UPDATE 会改变当前状态，而历史快照需要保留每次观察时点的状态。INSERT INTO SELECT 将当前员工数据连同快照日期追加到历史表；使用员工 id 和快照日期作为复合主键，防止同一天重复写入。
 
 #+begin_src sql :exports code
+-- 以员工编号和快照日期为联合主键，分别保存两个月末的薪资状态
 CREATE TEMP TABLE demo_mut_snapshot(id INTEGER,snapshot_date DATE,salary INTEGER,PRIMARY KEY(id,snapshot_date));
 INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-10-31',salary FROM demo_employees;
 INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-11-30',salary+500 FROM demo_employees;
@@ -119,13 +130,16 @@ SELECT id,snapshot_date,salary FROM demo_mut_snapshot ORDER BY id,snapshot_date;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/i08-transaction.png]]
 
 #+begin_src sql :exports code
+-- 对同一员工分别演示回滚与提交，核对两次变更是否保留
 CREATE TEMP TABLE demo_mut_tx AS SELECT id,name,dept,salary FROM demo_employees;
 BEGIN TRANSACTION;
 UPDATE demo_mut_tx SET salary=9999 WHERE id=1;
+-- 撤销本次未提交的薪资调整
 ROLLBACK;
 SELECT salary AS rolled_back_salary FROM demo_mut_tx WHERE id=1;
 BEGIN TRANSACTION;
 UPDATE demo_mut_tx SET salary=5100 WHERE id=1;
+-- 保留第二次薪资调整
 COMMIT;
 SELECT salary AS committed_salary FROM demo_mut_tx WHERE id=1;
 #+end_src
@@ -137,8 +151,10 @@ SELECT salary AS committed_salary FROM demo_mut_tx WHERE id=1;
 PRIMARY KEY 保证主键唯一且非空；UNIQUE 保证指定字段的唯一性；NOT NULL 禁止空值；CHECK 限制满足业务条件的值。
 
 #+begin_src sql :exports code
+-- 为临时员工表设置主键、员工编码唯一且非空、姓名非空及非负薪资约束
 CREATE TEMP TABLE demo_mut_constraints (
   id INTEGER PRIMARY KEY,
+  -- 员工编码不得缺失或重复
   employee_code VARCHAR NOT NULL UNIQUE,
   name VARCHAR NOT NULL,
   salary INTEGER NOT NULL CHECK(salary>=0)
@@ -159,6 +175,7 @@ SELECT count(*) AS accepted FROM demo_mut_constraints;
 TRUNCATE 清空表中的记录，但保留表定义；DROP TABLE 删除整个表对象。两种操作都会影响数据，只能在这里新建的专用练习表上运行。
 
 #+begin_src sql :exports code
+-- 先清空临时表并核对剩余行数，再删除表本身
 CREATE TEMP TABLE demo_mut_drop AS SELECT id,name,dept,salary FROM demo_employees;
 TRUNCATE TABLE demo_mut_drop;
 SELECT count(*) AS remaining FROM demo_mut_drop;
