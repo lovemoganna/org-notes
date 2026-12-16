@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: e9bae8174352bdf2928d23885abe0e2bb4771c2f
+          ref: 509857273fe0aa58ccd4a9e11bc2b2c9c71077b6
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -141,7 +141,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: e9bae8174352bdf2928d23885abe0e2bb4771c2f
+          ref: 509857273fe0aa58ccd4a9e11bc2b2c9c71077b6
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
