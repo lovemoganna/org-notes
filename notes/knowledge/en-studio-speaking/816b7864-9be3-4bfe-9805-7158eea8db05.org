@@ -1,0 +1,172 @@
+#+TITLE: En Studio 脱稿口语：从单句到独立说满三分钟
+#+WIKI_ID: 816b7864-9be3-4bfe-9805-7158eea8db05
+#+CATEGORY: 英语学习
+#+FILETAGS: :英语学习:口语表达:EnStudio:自主表达:训练教程:
+#+DATE: 2026-12-16
+#+SOURCE: 本次对话的英语口语训练方案；En Studio 公开学习台 https://lovemoganna.github.io/en_studio/ ；资源索引 https://lovemoganna.github.io/en_studio/resource-index.json ；项目说明 https://github.com/lovemoganna/en_studio
+#+INGEST_ID: 4445b083-a007-4b96-b9c7-1525a47a0342
+#+WIKI_STATUS: published
+
+* 先明确目标：不背稿，也能连续表达三分钟
+
+学习英语时，认识一个单词，不等于能在需要时说出来；听懂一段原句，也不等于能换个场景表达自己的意思。这里要解决的问题是：如何把 En Studio 已有的图、原句、提示问题和迁移练习，变成随时可以调用的口语能力。
+
+目标不是背出一篇三分钟演讲稿。允许看五个主题关键词，但不能看完整英文句子；说话时能够提出观点、说明原因、讲述经历，卡住后能用简单英语接着说。三分钟是练习的阶段性目标，不是学习三十天必然得到的结果。
+
+[[https://lovemoganna.github.io/en_studio/][进入 En Studio 学习台]] · [[https://lovemoganna.github.io/en_studio/resources.html][查看资源库]]
+
+* 01｜现有资源怎么分工
+
+截至 2026-12-16，公开资源库列出 169 个场景、169/169 正式情境图、169/169 完整图音，以及 9/9 个连续情境可听。这里的“完整”指已发布的图片与三类基础语音覆盖，并不等于每条语音都经过人工试听，更不等于学习者已掌握。各扩展音色覆盖量不能与基础语音覆盖混为一谈。
+
+每次只选同一主题下 3—5 个场景，不按 169 条从头机械背诵。
+
+- 图片：暂时遮住原句，用图画唤起自己想讲的事情。
+- =sentence=（原句）：听一遍，抓住句子的动作、对象和关系；必要时跟读，但不把原句当最终答案。
+- =cue=（提示问题）：先用自己的英文回答，再参考学习内容；不要求复述标准答案。
+- =transfer=（迁移问题）：换人物、地点、时间、原因或结局，让已学句型服务于自己的经历。
+- 连续情境语音：练段落之间如何衔接，而不是只模仿单句发音。
+- “跟读与校正”：练后回听卡顿和发音。项目说明指出录音及学习进度保存在当前浏览器，实时 AI 对话并未内置；不要把“能播放语音”误认为“系统会自动评价你的三分钟表达”。
+
+学习台提供“Speak first”“词汇编织”“表达练习”等入口。若当前页面不支持一键三分钟计时，就使用手机计时器；不必等待新功能开发。
+
+* 02｜一轮二十分钟的实际操作
+
+按顺序做六件事，最关键的是不要提前打开完整英文答案。
+
+| 时间 | 动作 | 练到的能力 |
+|------+-------------------------+-------------------|
+| 0—3 分钟 | 看 3 张情境图，用英语各说一句 | 从意思启动表达 |
+| 3—6 分钟 | 听 sentence，找动词和表达结构 | 可复用的构式 |
+| 6—10 分钟 | 听 cue，先回答再看内容 | 主动检索 |
+| 10—14 分钟 | 听 transfer，替换成自己的经历 | 迁移表达 |
+| 14—17 分钟 | 串成“观点—原因—事例—感受” | 段落组织 |
+| 17—20 分钟 | 遮住原句，计时说并回听 | 独立输出 |
+
+时长是训练预算，不是硬性考试。第一周可能只能说 30—60 秒，其余时间用于重试与回听。真正不能省略的是最后的脱稿输出。
+
+如果一个场景在听原句后仍完全说不出来，允许先用“主语 + 动作 + 对象”说最简单的一句；如果能说一句却连不成段，就停止增加新单词，改练原因、经历和转折。
+
+* 03｜从词汇到句子：先有意思，再找英文
+
+第一层：=主语 + 动词 + 对象=。例如：
+
+- =I practice English.= 我练英语。
+- =I make mistakes.= 我会犯错。
+- =I want a better job.= 我想获得更好的工作。
+
+第二层：补充方式、地点或时间，但不机械要求每句都凑齐。例：=I practice speaking English at home every morning.=
+
+第三层：补充原因和结果。例：=I practice speaking English at home every morning because I want to feel more confident in interviews.=
+
+第四层：讲真实经历。例：=Last week, I tried to explain my idea in English. I got nervous and stopped. Then I used shorter sentences and finished what I wanted to say.=
+
+这里可以先使用“谁／做什么／何时／何地／为什么”确定内容，再转成英语；5W 是内容组织工具，不是英语语法的固定顺序。需要复习时，参见 [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/english-speaking-5w/a59163a1-5f68-4a52-a831-cb7f770c1abe.html][用五个问题把日常生活讲成自然英语]]。
+
+* 04｜第一天实操：为什么我想提高英语
+
+在学习台或资源库中搜索以下课程 ID。它们都来自公开资源索引，原句可直接听：
+
+- =get-03=：=My English started to get better when I began talking to people every day instead of only reading textbooks.=
+- =make-03=：=Although the first few weeks were difficult, I made real progress once I started practising a little English every morning.=
+- =core65-contrast-18-find=：=I find it difficult to speak English when I'm nervous.=
+
+不要先背这三句话。把它们提炼成三个能表达自身经历的构式：=get better=（变好）、=make progress=（取得进步）、=find it difficult to ...=（觉得做某事困难）。
+
+** 第一轮：我替你完成示范
+
+中文想法：我想提高英语，因为未来想获得更多工作机会。
+
+英语：=I want to improve my English because I hope to find better job opportunities in the future.=
+
+中文想法：我知道我会犯错，但想坚持练习。
+
+英语：=I know I will make mistakes, but I want to keep practicing.=
+
+中文想法：紧张时我很难开口，但想改变。
+
+英语：=I find it difficult to speak English when I'm nervous, but I want to change that.=
+
+这三句是新的示范表达，不是平台原句；可根据真实情况修改，不必照抄。
+
+** 第二轮：只给一半支架，你自己补完
+
+1. =I want to get better at ... because ...=
+2. =I made progress when I started ...=
+3. =I find it difficult to ... when ...=
+4. =Although ..., I keep ...=
+5. =One thing I want to change is ...=
+
+每句尽量讲真实事实。实在没经历就说自己准备做什么，不要为“说得完整”编造故事。每句第一次最多准备十秒，先说完，再纠正。
+
+** 第三轮：30 秒不看原句
+
+屏幕上只保留五个中文提示：目标／困难／尝试／变化／下一步。用它们连续说 30 秒，至少说出三个自己的想法。中途忘词，换简单说法，不回头重新背稿。
+
+* 05｜把三十秒扩成三分钟
+
+先延长“内容”，再提高“词汇难度”。三分钟可以分为五段：
+
+| 时长 | 内容 | 起句参考 |
+|------+------------------+--------------------------------|
+| 20 秒 | 说清主题和观点 | I want to talk about ... |
+| 35 秒 | 解释主要原因 | The main reason is ... |
+| 55 秒 | 讲具体经历 | For example, last week ... |
+| 45 秒 | 对比感受与变化 | At first ..., but then ... |
+| 25 秒 | 说下一步行动 | That's why I decided to ... |
+
+五段共 180 秒，比例可以调整。这些是救场支架，不是必须使用的连接词。没有真实经历时可换成具体打算或自己观察到的例子，但要说清楚这是计划还是事实。
+
+例如主题为“我如何处理工作中的一个难题”：先说难题是什么，再解释为什么值得解决，接着讲做过的动作和遇到的阻力，最后说自己学到什么。只讲可公开内容，不泄露客户、公司内部信息或敏感案例。
+
+当你说完一个观点却不知道下一句说什么，不必继续找高难单词。依次问自己：=Why?=（为什么）、=Can I give an example?=（能举例吗）、=What happened next?=（然后怎样）、=How did I feel?=（我的感受）、=What will I do differently?=（下次如何做）。这些问题就是延长表达的燃料。
+
+* 06｜30 天推进顺序与复练安排
+
+不承诺 30 天自动流利；依据实际录音结果升级。
+
+| 训练日 | 主要任务 | 本阶段输出目标 |
+|--------+------------------------------+----------------|
+| 1—3 | 一个场景，仿说、替换、脱稿 | 30 秒 |
+| 4—7 | 加原因、例子和感受 | 60 秒 |
+| 8—14 | 三个有关的场景串成一个经历 | 90 秒 |
+| 15—21 | 加入观点、反例和转折 | 120 秒 |
+| 22—30 | 跨场景选题，关键词脱稿 | 180 秒 |
+
+一周至少安排两次旧主题复述。例如周一“为什么学英语”，周三“不看原句复述同一主题”，周六“换成如何准备工作面试”。新场景不超过复习场景的数量，优先保证旧结构能够脱离原句被主动调取。
+
+主题优先来自真实生活：今天做了什么、最近作出的决定、一次困难的沟通、为什么想换工作、学英语时最大的阻碍、一个自己改变看法的问题。主题越想说，越容易有内容；不必为了使用某个目标词而硬编情节。
+
+* 07｜怎么判断“真的能脱稿三分钟”
+
+一次训练只记录五项：
+
+- =speech_seconds=：本轮实际开口的累计秒数，区别于计时器运行时间；
+- =topic=：今天说的主题；
+- =no_script=：是否完全没有查看完整英文句子；
+- =own_ideas=：是否至少说出三个自己的真实观点、事实或打算；
+- =recovery=：卡壳后能否通过换词、解释或缩短句子继续。
+
+建议的阶段性通过标准：180 秒窗口内至少有 150 秒实际开口、没有查看完整稿、至少三个属于自己的想法、卡住后能够继续；在两个不同主题上各完成两次，才认为三分钟表达“初步可重复”。这是自设训练标准，不是语言能力考试分数，更不能替代发音、准确性和交流效果的评价。
+
+可以复制以下 Org 记录，每天只填一行：
+
+#+begin_example
+| 日期       | 主题                   | 实际开口秒数 | 不看稿 | 真实想法数 | 卡壳后恢复 | 下次修正 |
+|------------+------------------------+--------------+--------+------------+------------+----------|
+| 2026-12-16 | Why I learn English    | [填写]       | [是/否]| [填写]     | [是/否]    | [填写]   |
+#+end_example
+
+如果连续三天始终卡在 30 秒，先检查内容是否不足：能否回答“为什么、举什么例子、然后怎样”。若有内容却想不到英文，则回到已学原句，抽取两三个构式进行替换；若主要问题是发音，就使用“跟读与校正”单独练音，而不是重新做整套词汇卡。
+
+* 08｜资源使用边界与入口
+
+这份教程使用 2026-12-16 公开资源索引的覆盖数据；后来新增、调整或删除的素材，以实时资源库为准。资源完整只说明发布资产存在，不代表人工试听了每个 MP3，也不代表学习成效已被验证。文章中的 30 天节奏、三分钟结构和通过标准属于训练设计，效果需要个人练习记录检验。
+
+- [[https://lovemoganna.github.io/en_studio/][En Studio：开始练习]]
+- [[https://lovemoganna.github.io/en_studio/resources.html][资源库：查找课程 ID 与语音覆盖]]
+- [[https://lovemoganna.github.io/en_studio/resource-index.json][公开资源索引：课程与可播放字段]]
+- [[https://github.com/lovemoganna/en_studio][项目说明：学习记录、录音和云端功能边界]]
+- [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/english-listening-speaking/c3ae7d9d-ca29-48e3-9e7e-e4074f3fce78.html][延伸：英语听说学习，把自然输入转成主动表达]]
+
+真正的起点不是第一百七十张图，而是今天在没有稿子的情况下，把自己为什么想学英语讲出来。先讲清，再讲长，最后讲得自然。
