@@ -25,8 +25,10 @@ WHERE 按业务条件保留记录；编写条件时明确边界值、NULL 和运
 SELECT
     name,
     salary,
+    -- 薪资恰好等于门槛
     salary=6000 AS equal_target,
     salary<>6000 AS not_equal,
+    -- 含等于门槛的记录
     salary>=6000 AS qualified
 FROM demo_employees
 ORDER BY id;
@@ -149,6 +151,7 @@ FROM demo_employees e
 WHERE EXISTS (
     SELECT 1
     FROM demo_events v
+    -- 用员工编号将事件限制到当前员工
     WHERE v.id=e.id
       AND v.change_amount<0
 )
@@ -187,7 +190,9 @@ AND 优先于 OR。要求所有结果都属于 Sales 时，将可替代条件放
 -- 对照带括号与不带括号的筛选条件，观察员工 2 的归属差异
 SELECT
     name,
+    -- 部门限制同时约束薪资达标和编号特例
     dept='Sales' AND (salary>=6000 OR id=2) AS intended,
+    -- AND 优先于 OR；编号 2 不再受部门限制
     dept='Sales' AND salary>=6000 OR id=2 AS unparenthesized
 FROM demo_employees
 ORDER BY id;
