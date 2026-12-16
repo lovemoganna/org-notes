@@ -1,0 +1,153 @@
+#+TITLE: DuckDB SQL · Window Foundations · 窗口函数与时序分析
+#+WIKI_ID: 63c8f6e0-b610-52e1-a54a-dd71efd9ccfc
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+保留明细粒度，在组内顺序和窗口范围内计算指标。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。进阶练习：[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]。
+
+* 组内排名与时序分析
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-07-overview.png]]
+
+** 组内排名与时序分析 · 声明窗口分析上下文
+*M45* · OVER Clause (窗口子句)。SQL 入口：function() OVER (...)。
+
+OVER 定义窗口函数的分区、排序和窗口范围；类似 Excel 公式引用指定范围。
+
+窗口计算本身不折叠明细。
+
+#+CAPTION: 小节 18｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-18-over.png]]
+
+#+begin_src sql :exports code
+-- 按薪资升序计算累计薪资，同时保留每名员工的原始记录
+SELECT name, salary, SUM(salary) OVER (
+  ORDER BY salary) AS run_sum
+FROM (
+  VALUES ('Alice', 5000),
+   ('Bob', 7000)
+) t(name, salary);
+#+end_src
+
+** 组内排名与时序分析 · 窗口规则命名与复用
+*M46* · WINDOW Clause (命名窗口子句)。SQL 入口：WINDOW w AS (...)。
+
+WINDOW 命名可重复使用的窗口规则，类似 Excel 命名区域。
+
+#+CAPTION: 小节 19｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-19-window.png]]
+
+#+begin_src sql :exports code
+-- 为累计和与累计平均复用相同的薪资排序窗口
+SELECT name, SUM(salary) OVER w, AVG(salary) OVER w
+FROM (
+  VALUES ('Alice', 5000),
+   ('Bob', 7000)
+) t(name, salary)
+WINDOW w AS (
+  ORDER BY salary);
+#+end_src
+
+** 组内排名与时序分析 · 连续自然序号（组内流水号）
+*M47* · ROW_NUMBER Window Function (行号窗口函数)。SQL 入口：ROW_NUMBER() OVER (...)。
+
+ROW_NUMBER 按组内排序从 1 开始编号；类似 Excel 填充序号。
+
+每组内序号唯一；不代表物理存储顺序。
+
+#+CAPTION: 小节 20｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-20-row-number.png]]
+
+#+begin_src sql :exports code
+-- 按部门独立编号，薪资较高者排在前面
+SELECT name, dept, ROW_NUMBER() OVER (PARTITION BY dept
+  ORDER BY salary DESC) AS seq
+FROM (
+  VALUES ('Alice', 'Sales', 5000),
+   ('Charlie', 'Sales', 6000),
+   ('Bob', 'Tech', 7000)
+) t(name, dept, salary);
+#+end_src
+
+** 组内排名与时序分析 · 业务名次（支持同分跳号）
+*M48* · RANK Window Function (排名窗口函数)。SQL 入口：RANK() OVER (...)。
+
+类似 Excel =RANK.EQ()；并列记录共享名次，下一名次跳号，例如 1、1、3。
+
+#+CAPTION: 小节 21｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-21-rank.png]]
+
+#+begin_src sql :exports code
+-- 按薪资排名，同薪资共享名次，后续名次可能跳号
+SELECT name, salary, RANK() OVER (
+  ORDER BY salary DESC) AS rank_no
+FROM (
+  VALUES ('Alice', 6000),
+   ('Bob', 7000),
+   ('Charlie', 6000)
+) t(name, salary);
+#+end_src
+
+** 组内排名与时序分析 · 抓取上期数值做增量环比
+*M49* · LAG Window Function (前行取值窗口函数)。SQL 入口：LAG(col, offset) OVER (...)。
+
+类似 Excel 引用上一行计算差值 =C3-C2；LAG 按窗口排序读取前 offset 条记录的值。
+
+越界且未指定默认值时返回 NULL。
+
+#+CAPTION: 小节 22｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-22-lag.png]]
+
+#+begin_src sql :exports code
+-- 按薪资排序，取上一条记录的薪资并计算相邻差额（非时间环比）
+SELECT name, salary, LAG(salary) OVER (
+  ORDER BY salary) AS prev_sal, salary - LAG(salary) OVER (
+  ORDER BY salary) AS diff
+FROM (
+  VALUES ('Alice', 5000),
+   ('Charlie', 6000),
+   ('Bob', 7000)
+) t(name, salary);
+#+end_src
+
+** 组内排名与时序分析 · 抓取下期数值做前瞻比对
+*M50* · LEAD Window Function (后行取值窗口函数)。SQL 入口：LEAD(col, offset) OVER (...)。
+
+类似 Excel 引用下一行 =C3-C4；LEAD 按窗口排序读取后 offset 条记录的值，不预测尚未发生的数据。
+
+越界且未指定默认值时返回 NULL。
+
+#+CAPTION: 小节 23｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-23-lead.png]]
+
+#+begin_src sql :exports code
+-- 按薪资顺序获取下一条记录的薪资，用于相邻值对照
+SELECT name, salary, LEAD(salary) OVER (
+  ORDER BY salary) AS next_sal
+FROM (
+  VALUES ('Alice', 5000),
+   ('Charlie', 6000),
+   ('Bob', 7000)
+) t(name, salary);
+#+end_src
+
+** 本节归纳：窗口计算与普通聚合
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-window.png]]
+
+普通聚合将一组明细压缩为一条汇总记录，窗口函数则在保留明细的情况下为每条记录计算结果。
+
+OVER 定义分区、排序和窗口范围，WINDOW 可以为重复使用的窗口规则命名。
+
+ROW_NUMBER 为每条记录分配独立序号，RANK 允许并列；LAG 和 LEAD 取得排序中的前一条和后一条记录，不能自动理解业务时间间隔。
+
+例如，要得到每个部门薪资最高的员工，可使用 ROW_NUMBER 并结合 QUALIFY；要保留所有并列第一名，则可改用 RANK。
+
+延伸阅读：[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]，累计值、移动窗口、环比和连续事件划分。
+

@@ -1,0 +1,198 @@
+#+TITLE: DuckDB SQL · Conditional Expressions · 条件判断与派生字段
+#+WIKI_ID: 66067b27-4a41-57b3-a049-23832bcce02a
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+通过条件表达式在原始行上生成业务分类与派生字段。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 条件判断与派生字段
+
+CASE 可根据原字段生成分类、标签等计算值，例如按薪资区间划分等级。
+
+对应 Excel 的 IF、IFS 和 SWITCH。示例沿用原员工与薪资数据。
+
+图中仅展示相关字段；实际结果保留 id、name、dept、salary 并新增计算字段。聚合示意图可能分行显示指标，实际输出为一行多列，以结果表为准。
+
+#+CAPTION: 概括图｜条件判断与派生字段：保留明细，计算薪资等级
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-conditional-expressions.png]]
+
+** 条件判断与派生字段 · 二元条件判断（IF）
+*M27* · CASE Expression（条件表达式）。SQL 入口：CASE WHEN condition THEN a ELSE b END。
+
+假设需要判断员工的薪资是否达到 6000。达到标准的员工返回 Yes，否则返回 No。在 Excel 中，如果 D 列是薪资字段，可以在 E2 输入公式，再向下填充：=IF(D2>=6000,"Yes","No")=。
+
+结果为 3 行 5 列，新增 qualified。
+
+#+CAPTION: 小节 68｜二元条件判断
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-68-case-if.png]]
+
+#+begin_src sql :exports code
+-- 以薪资 6000 为门槛，给每名员工标记是否达标
+SELECT *,
+  CASE
+    WHEN salary >= 6000 THEN 'Yes'
+    ELSE 'No'
+  END AS qualified
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期结果：
+
+| id | name | dept | salary | qualified |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | No |
+| 2 | Bob | Tech | 7000 | Yes |
+| 3 | Charlie | Sales | 6000 | Yes |
+
+只有一个条件时，也可以在 SELECT 中使用 =IF(salary >= 6000, 'Yes', 'No') AS qualified=，与此例中的 CASE 表达式等价。
+
+** 条件判断与派生字段 · 多条件分支（IFS）
+*M28* · Searched CASE Expression（搜索式条件表达式）。SQL 入口：CASE WHEN ... THEN ... WHEN ... THEN ... ELSE ... END。
+
+| 薪资范围 | 薪资等级 |
+|--------+--------|
+| 7000 及以上 | High |
+| 6000 及以上，不足 7000 | Medium |
+| 不足 6000 | Low |
+
+Excel 公式：=IFS(D2>=7000,"High",D2>=6000,"Medium",TRUE,"Low")=。DuckDB 按书写顺序匹配条件，返回第一个成立条件对应的值。
+
+结果保留原行，新增 salary_level。
+
+#+CAPTION: 小节 69｜按顺序匹配薪资区间（薪资非 NULL）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-69-case-ifs.png]]
+
+#+begin_src sql :exports code
+-- 根据薪资从高到低依次判断高、中、低档，先命中先返回
+SELECT *,
+  CASE
+    -- 优先判断最高档
+    WHEN salary >= 7000 THEN 'High'
+    -- 未达到最高档，再判断中档
+    WHEN salary >= 6000 THEN 'Medium'
+    ELSE 'Low'
+  END AS salary_level
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期结果：
+
+| id | name | dept | salary | salary_level |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | Low |
+| 2 | Bob | Tech | 7000 | High |
+| 3 | Charlie | Sales | 6000 | Medium |
+
+如果将 salary >= 6000 放在第一个 WHEN 中，那么薪资达到 7000 的 Bob 也会被归为 Medium。多个条件存在重叠时，应优先匹配更严格的条件，或者明确写出互不重叠的取值区间。
+
+** 条件判断与派生字段 · 枚举值映射（SWITCH）
+*M29* · Simple CASE Expression（简单条件表达式）。SQL 入口：CASE expr WHEN value THEN result ... ELSE result END。
+
+固定值映射可使用简单 CASE，例如 Sales 对应 S、Tech 对应 T。Excel 公式：=SWITCH(C2,"Sales","S","Tech","T","Other")=。
+
+结果保留部门名称，新增 dept_code。
+
+#+CAPTION: 小节 70｜部门编码映射
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-70-case-switch.png]]
+
+#+begin_src sql :exports code
+-- 将 Sales 与 Tech 映射为部门代码，其他部门归为 Other
+SELECT *,
+  CASE dept
+    WHEN 'Sales' THEN 'S'
+    WHEN 'Tech' THEN 'T'
+    ELSE 'Other'
+  END AS dept_code
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期结果：
+
+| id | name | dept | salary | dept_code |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | S |
+| 2 | Bob | Tech | 7000 | T |
+| 3 | Charlie | Sales | 6000 | S |
+
+简单 CASE 适用于等值匹配。涉及数值范围或者多个字段的组合判断时，使用搜索式 CASE。
+
+** 条件判断与派生字段 · 缺失值判断与处理
+*M30* · NULL Handling（空值处理）。SQL 入口：CASE WHEN expr IS NULL THEN ... END。
+
+新增 David，部门 Sales，薪资 NULL。NULL 与 6000 比较不会得到 TRUE；直接套用二元判断会误标为 No。
+
+Excel 中可以先判断单元格是否为空，再进行薪资判断：=IF(ISBLANK(D2),"Unknown",IF(D2>=6000,"Yes","No"))=。SQL 应使用 IS NULL，而非 =salary = NULL= 判断缺失值。
+
+结果保留 4 行，区分达标、未达标与未知。
+
+#+CAPTION: 小节 71｜将未知薪资与未达标区分开
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-71-case-null.png]]
+
+#+begin_src sql :exports code
+-- 先识别未知薪资，再判断是否达标，避免把缺失当成不达标
+SELECT *,
+  CASE
+    -- 缺失薪资单独分类
+    WHEN salary IS NULL THEN 'Unknown'
+    WHEN salary >= 6000 THEN 'Yes'
+    ELSE 'No'
+  END AS qualified
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000),
+         (4, 'David', 'Sales', NULL)
+) t(id, name, dept, salary)
+ORDER BY id;
+#+end_src
+
+预期结果：
+
+| id | name | dept | salary | qualified |
+|--------+--------+--------+--------+--------|
+| 1 | Alice | Sales | 5000 | No |
+| 2 | Bob | Tech | 7000 | Yes |
+| 3 | Charlie | Sales | 6000 | Yes |
+| 4 | David | Sales | NULL | Unknown |
+
+如果没有任何 WHEN 条件成立，而且省略了 ELSE，CASE 将返回 NULL。
+
+如果只需要替换缺失值，可以使用 =COALESCE(salary, 0)= 或 =IFNULL(salary, 0)=。两者在薪资为 NULL 时返回 0。但未知薪资不等于零薪资；将其替换为零会改变平均薪资的计算结果，只有业务规则允许时才这样处理。
+
+官方参考：[[https://duckdb.org/docs/stable/sql/expressions/case.html][CASE Expression]]；[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]。
+
+** 本节归纳：如何选择条件表达式
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-case-choices.png]]
+
+当目标是为每条记录计算一个值，而不是删除记录时，可以使用 CASE。二元判断适合两种结果，多条件分支适合区间分类，简单 CASE 适合固定值映射。薪资未知时要先识别 NULL，避免把缺失数据误归为未达标；这些计算放在 SELECT 中并保留原字段，才会形成新增列。
+
+| 业务目标 | 合适的写法 |
+|----------+------------|
+| 判断薪资是否达标 | CASE WHEN 或 IF |
+| 划分薪资等级 | 多个 WHEN，按顺序匹配 |
+| 转换部门编码 | Simple CASE |
+| 区分未知薪资 | IS NULL |
+| 按条件统计 | 将 CASE 放入聚合函数，或使用 FILTER |
+

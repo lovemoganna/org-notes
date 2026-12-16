@@ -1,0 +1,248 @@
+#+TITLE: DuckDB SQL · JOIN · 横向关联与匹配
+#+WIKI_ID: f51fd02d-a7c2-57a2-a6a4-d1a6862cde9d
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+按关联键、基数、保留范围与时间方向选择 JOIN。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 常规关联：INNER、LEFT、RIGHT、FULL JOIN
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png]]
+
+** 横向关联与匹配 (JOIN) · 仅保留双方完全匹配记录
+*M51* · INNER JOIN (内连接)。SQL 入口：a INNER JOIN b ON cond。
+
+类似 Power Query 的内部联接。INNER JOIN 只返回满足关联条件的行组合；任一侧未匹配的记录不进入结果。本例按键等值匹配，ON 也可以指定其他比较条件。
+
+#+CAPTION: 小节 24｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-24-inner-join.png]]
+
+#+begin_src sql :exports code
+-- 以员工编号关联奖金，只保留两侧都有对应记录的员工
+SELECT l.id, l.name, r.bonus
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) l(id, name)
+INNER JOIN (
+  VALUES (2, 800),
+   (3, 500)
+) r(id, bonus) USING (id);  -- 共同员工编号作为关联键
+#+end_src
+
+** 横向关联与匹配 (JOIN) · 跨表匹配补充属性（查表补列）
+*M52* · LEFT JOIN (左外连接)。SQL 入口：a LEFT JOIN b ON cond。
+
+类似 Excel =XLOOKUP() 或 =VLOOKUP() 补列。LEFT JOIN 保留左表每条记录，未匹配的右表字段为 NULL。
+
+右表键重复可能使左表一行扩为多行。
+
+#+CAPTION: 小节 25｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-25-left-join.png]]
+
+#+begin_src sql :exports code
+-- 保留左侧全部员工，右侧没有奖金记录时返回 NULL
+SELECT l.id, l.name, r.bonus
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) l(id, name)
+-- 左侧员工不会因缺少奖金记录而被删除
+LEFT JOIN (
+  VALUES (2, 800)
+) r(id, bonus) USING (id);
+#+end_src
+
+** 横向关联与匹配 (JOIN) · 反向对齐（保留右表全量）
+*M53* · RIGHT JOIN (右外连接)。SQL 入口：a RIGHT JOIN b ON cond。
+
+RIGHT JOIN 保留右表每条记录，未匹配的左表字段为 NULL。适合以名单表为基准对齐明细。
+
+左表键重复可能使右表一行扩为多行。
+
+#+CAPTION: 小节 26｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-26-right-join.png]]
+
+#+begin_src sql :exports code
+-- 保留右侧全部部门记录，员工姓名无匹配时返回 NULL
+SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept
+FROM (
+  VALUES (1, 'Alice')
+) l(id, name)
+RIGHT JOIN (
+  VALUES (1, 'Sales'),
+   (2, 'Tech')
+) r(id, dept) USING (id);
+#+end_src
+
+** 横向关联与匹配 (JOIN) · 保留双方匹配及未匹配记录
+:PROPERTIES:
+:CUSTOM_ID: section-ee9dbc36ad8c
+:END:
+*M54* · FULL JOIN (全外连接)。SQL 入口：a FULL JOIN b ON cond。
+
+类似 Power Query 完全外部联接；保留所有匹配组合和双方未匹配的记录，缺失侧字段为 NULL。
+
+#+CAPTION: 小节 27｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-27-full-join.png]]
+
+#+begin_src sql :exports code
+-- 保留两侧所有员工编号，分别补齐可匹配的姓名与部门
+SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept  -- 编号取非空一侧
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) l(id, name)
+FULL JOIN (
+  VALUES (2, 'Tech'),
+   (3, 'HR')
+) r(id, dept) USING (id);
+#+end_src
+
+** 本节归纳：选择保留哪一侧的数据
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-types.png]]
+
+JOIN 根据关联条件将两张表的记录配对。INNER JOIN 只保留成功匹配的记录；LEFT JOIN 保留左表的每条记录，未匹配的右表字段为 NULL；RIGHT JOIN 与之相反；FULL JOIN 保留双方的未匹配记录及成功配对的记录。员工表查补部门属性通常以员工表为左表，便于发现缺失属性。
+
+| 需要保留的记录 | 连接方式 |
+|----------------+----------|
+| 双方成功匹配的记录 | INNER JOIN |
+| 左表全部记录 | LEFT JOIN |
+| 右表全部记录 | RIGHT JOIN |
+| 双方全部记录 | FULL JOIN |
+
+保留左表不等于输出行数必然等于左表行数。如果右表同一个关联键对应多条记录，一条员工记录会匹配多次。连接后应核对关联键的唯一性和结果行数。
+
+* 组合与存在性关联：CROSS、SEMI、ANTI JOIN
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png]]
+
+** 横向关联与匹配 (JOIN) · 生成全部组合（笛卡尔积）
+*M68* · CROSS JOIN (交叉连接)。SQL 入口：a CROSS JOIN b。
+
+CROSS JOIN 不使用匹配条件，返回两表全部行组合。
+
+左表 L 行、右表 R 行时返回 L×R 行。
+
+#+CAPTION: 小节 41｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-41-cross-join.png]]
+
+#+begin_src sql :exports code
+-- 生成左侧数字和右侧字母的全部组合，每个数字匹配每个字母
+SELECT *
+FROM (
+  VALUES (1),
+   (2)
+) a(x)
+CROSS JOIN (
+  VALUES ('A'),
+   ('B')
+) b(y);
+#+end_src
+
+** 横向关联与匹配 (JOIN) · 只判断右表是否存在匹配
+*M69* · SEMI JOIN (半连接)。SQL 入口：a SEMI JOIN b USING(key)。
+
+类似 Excel 使用 MATCH/XMATCH 判断名单是否命中；SEMI JOIN 仅保留有匹配的左表行和左表列。
+
+每条左表行最多保留一次。
+
+#+CAPTION: 小节 42｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-42-semi-join.png]]
+
+#+begin_src sql :exports code
+-- 只返回在右侧也出现过的左侧编号，不引入右侧字段
+SELECT *
+FROM (
+  VALUES (1),
+   (2),
+   (3)
+) a(id)
+SEMI JOIN (
+  VALUES (2),
+   (3)
+) b(id) USING (id);
+#+end_src
+
+** 横向关联与匹配 (JOIN) · 只保留右表不存在的记录
+*M70* · ANTI JOIN (反连接)。SQL 入口：a ANTI JOIN b USING(key)。
+
+ANTI JOIN 仅保留右表不存在匹配的左表行和左表列；不同于 EXCEPT 的整行集合差。
+
+结果行数不超过左表行数。
+
+#+CAPTION: 小节 43｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-43-anti-join.png]]
+
+#+begin_src sql :exports code
+-- 只返回在右侧没有对应记录的左侧编号
+SELECT *
+FROM (
+  VALUES (1),
+   (2),
+   (3)
+) a(id)
+ANTI JOIN (
+  VALUES (2),
+   (3)
+) b(id) USING (id);
+#+end_src
+
+** 本节归纳：生成组合与存在性判断
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-join-matching.png]]
+
+图中并排展示两侧输入字段，CROSS JOIN 的四种组合并非按显示行号配对。
+
+前面的 INNER JOIN 和外连接用于配对记录，外连接还可以保留指定侧的未匹配记录。本节介绍三种不同的关联需求。CROSS JOIN 生成所有组合，本例两侧各两条记录，因此得到四种组合。SEMI JOIN 判断右表是否存在匹配，ANTI JOIN 判断是否不存在匹配；两者只保留左表字段，右表重复键也不会使左表记录因匹配而扩张。
+
+| 需求 | 使用 |
+|------+------|
+| 生成所有组合 | CROSS JOIN |
+| 找出存在匹配的左表记录 | SEMI JOIN |
+| 找出没有匹配的左表记录 | ANTI JOIN |
+
+* 时序关联：ASOF JOIN
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-08-overview.png]]
+
+** 横向关联与匹配 (JOIN) · 时序最近值匹配
+*M77* · ASOF JOIN (时序近邻连接)。SQL 入口：a ASOF [LEFT] JOIN b ON equality AND inequality。
+
+ASOF JOIN 为每条左表记录寻找满足不等式方向的最近右表记录，适合关联历史价格、状态等。
+
+每条左表行最多匹配一条右表记录。
+
+#+CAPTION: 小节 50｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-50-asof-left-join.png]]
+
+#+begin_src sql :exports code
+-- 为每个左侧时点匹配右侧不晚于它的最近时点；无匹配仍保留左侧行
+SELECT l.t, r.v
+FROM (
+  VALUES (5),
+   (10)
+) l(t)
+ASOF
+LEFT JOIN (
+  VALUES (3, 'a'),
+   (8, 'b')
+) r(t, v) ON l.t >= r.t  -- 右侧匹配时点不得晚于左侧
+ORDER BY l.t;
+#+end_src
+
+** 本节归纳：按时间选取最近的历史记录
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-asof-equality.png]]
+
+图中左右时间列分别表示两个输入 Relation，显示顺序不代表已经建立匹配关系。
+
+普通等值连接要求关联键相等，ASOF JOIN 则可以按不等式选择最近的一条匹配记录。本例 l.t 为 5 时匹配 r.t 为 3 的 a，为 10 时匹配 8 的 b。ASOF LEFT JOIN 保留未找到历史匹配的左表记录，并以 NULL 表示右表缺失。用于关联历史价格、状态或配置时，应明确时间方向，以及相同时间戳存在多条记录时的处理规则。
+

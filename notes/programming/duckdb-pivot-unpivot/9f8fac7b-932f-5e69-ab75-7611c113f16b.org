@@ -1,0 +1,66 @@
+#+TITLE: DuckDB SQL · PIVOT & UNPIVOT · 行列重塑与透视
+#+WIKI_ID: 9f8fac7b-932f-5e69-ab75-7611c113f16b
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+根据结果形状在长表与宽表之间转换。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 行列重塑与透视
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-13-overview.png]]
+
+** 行列重塑与透视 · 长表转宽表（动态透视）
+*M72* · PIVOT Statement (透视语句)。SQL 入口：PIVOT dataset ON ... USING ...。
+
+类似 Excel 数据透视表的列字段和值汇总；PIVOT 将类别值展开成列，并按指定规则聚合。
+
+#+CAPTION: 小节 45｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-45-pivot.png]]
+
+#+begin_src sql :exports code
+-- 按 item 分组，把季度取值转成列并汇总对应金额
+WITH s(item, q, amt) AS (
+  VALUES ('A', 'Q1', 10),
+   ('A', 'Q2', 20)
+)
+SELECT *
+FROM (
+  -- 季度取值成为输出列
+  PIVOT s ON q USING SUM(amt)
+  GROUP BY item
+);
+#+end_src
+
+** 行列重塑与透视 · 宽表转长表（列堆叠）
+*M73* · UNPIVOT Statement (逆透视语句)。SQL 入口：UNPIVOT dataset ON ... INTO NAME ... VALUE ...。
+
+类似 Power Query 取消透视列；UNPIVOT 将多列堆叠为名称列和值列。聚合后的透视结果不一定能无损恢复明细。
+
+#+CAPTION: 小节 46｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-46-unpivot.png]]
+
+#+begin_src sql :exports code
+-- 将季度金额列 q1、q2 展开成季度名称与金额两列
+WITH s(id, q1, q2) AS (
+  VALUES (1, 10, 20)
+)
+SELECT *
+FROM (
+  -- 将原季度列名及金额转成行
+  UNPIVOT s ON q1,
+  q2 INTO NAME quarter VALUE amount
+);
+#+end_src
+
+** 本节归纳：长表和宽表如何转换
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pivot-unpivot.png]]
+
+PIVOT 将某个字段的不同取值变成列，并按指定规则聚合；UNPIVOT 将多个列的名称和值拆成行。本例中，季度 Q1 和 Q2 可以从记录变成两列，也可以将 q1、q2 展开为 quarter 与 amount。两者都改变结果的结构，但并不总能无损互逆：如果透视时已经求和，原始明细无法仅凭汇总结果恢复。
+

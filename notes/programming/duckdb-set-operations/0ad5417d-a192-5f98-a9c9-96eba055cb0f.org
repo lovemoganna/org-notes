@@ -1,0 +1,211 @@
+#+TITLE: DuckDB SQL · Set Operations · 纵向追加与集合运算
+#+WIKI_ID: 0ad5417d-a192-5f98-a9c9-96eba055cb0f
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+区分追加、交集、差集及重复次数与列名对齐。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 纵向追加与集合计算
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-09-overview.png]]
+
+** 纵向追加与集合计算 · 多表纵向堆叠并全局去重
+*M55* · UNION (并集去重)。SQL 入口：q1 UNION q2。
+
+对应在 Excel 中复制多张月度表上下粘贴合并并点击“删除重复项”；纵向合并多个查询结果集并剔除完全重复行。
+
+结果行数不超过两表行数之和。
+
+#+CAPTION: 小节 28｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-28-union.png]]
+
+#+begin_src sql :exports code
+-- 合并两批员工记录，删除完全相同的结果行
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) t(id, name)
+UNION
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (3, 'Charlie')
+) u(id, name);
+#+end_src
+
+** 纵向追加与集合计算 · UNION ALL（保留重复行）
+:PROPERTIES:
+:CUSTOM_ID: section-13455356f5f9
+:END:
+*M56* · UNION ALL (并集保留重复)。SQL 入口：q1 UNION ALL q2。
+
+类似 Power Query 追加查询；纵向合并结果并保留重复行。
+
+结果行数等于两表行数之和。
+
+#+CAPTION: 小节 29｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-29-union-all.png]]
+
+#+begin_src sql :exports code
+-- 合并两批员工记录，同时保留重复出现的员工行
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) t(id, name)
+UNION ALL
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (3, 'Charlie')
+) u(id, name);
+#+end_src
+
+** 纵向追加与集合计算 · 提取两表共同记录（求交集）
+*M57* · INTERSECT (交集去重)。SQL 入口：q1 INTERSECT q2。
+
+对应在 Excel 中比对两张名单筛选出两边均有的人员；仅保留同时存在于两个查询结果中的唯一行记录。
+
+#+CAPTION: 小节 30｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-30-intersect.png]]
+
+#+begin_src sql :exports code
+-- 找出两批员工记录中完全相同的行
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) t(id, name)
+INTERSECT
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (3, 'Charlie')
+) u(id, name);
+#+end_src
+
+** 纵向追加与集合计算 · 提取共有行且保留频次
+*M58* · INTERSECT ALL (交集保留重复)。SQL 入口：q1 INTERSECT ALL q2。
+
+INTERSECT ALL 按两侧同一行的最小出现次数保留记录，适合带重复次数的核对。
+
+#+CAPTION: 小节 31｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-31-except.png]]
+
+#+begin_src sql :exports code
+-- 求两批记录的交集，保留双方共有的重复次数
+SELECT *
+FROM (
+  VALUES (1),
+   (1),
+   (2)
+) t(x)
+INTERSECT ALL
+SELECT *
+FROM (
+  VALUES (1),
+   (1),
+   (1),
+   (3)
+) u(x);
+#+end_src
+
+** 纵向追加与集合计算 · 提取左表独有项（核对差异丢件）
+*M59* · EXCEPT (差集去重)。SQL 入口：q1 EXCEPT q2。
+
+对应在 Excel 中比对找出“A表有但B表没有”的差异人员清单；从左查询中剔除右查询出现的记录并去重。
+
+#+CAPTION: 小节 32｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-32-intersect-all.png]]
+
+#+begin_src sql :exports code
+-- 找出左侧员工清单中有、右侧清单中没有的完整记录
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob'),
+   (3, 'Charlie')
+) t(id, name)
+EXCEPT
+SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) u(id, name);
+#+end_src
+
+** 纵向追加与集合计算 · 账目核对（按频次扣减找差）
+*M60* · EXCEPT ALL (差集保留重复)。SQL 入口：q1 EXCEPT ALL q2。
+
+EXCEPT ALL 按整行出现次数相减，例如左表出库 2 次、右表入库 1 次，结果保留 1 次。
+
+#+CAPTION: 小节 33｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-33-except-all.png]]
+
+#+begin_src sql :exports code
+-- 按行的出现次数从左侧扣除右侧记录，保留未被抵消的记录
+SELECT *
+FROM (
+  VALUES (1),
+   (1),
+   (2),
+   (3)
+) t(x)
+EXCEPT ALL
+SELECT *
+FROM (
+  VALUES (1),
+   (2)
+) u(x);
+#+end_src
+
+** 本节归纳：集合与重复次数
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-set-operations.png]]
+
+图中的数字取自本章的集合运算示例，并以相同输入对比是否保留重复次数。结果按数值排列仅为便于比较；SQL 查询若没有指定 ORDER BY，不保证展示顺序。
+
+纵向操作关注的是哪些记录应进入结果，而不是给记录补充属性。普通 UNION、INTERSECT 和 EXCEPT 按整行值进行集合计算，会消除重复项；带 ALL 的版本保留相应的重复次数。
+
+追加明细时通常使用 UNION ALL；核对重复订单或资金流水时，如果重复次数本身有业务含义，应选择带 ALL 的交集或差集。
+
+| 目标 | 消除重复 | 保留频次 |
+|------+----------+----------|
+| 合并两侧记录 | UNION | UNION ALL |
+| 保留共同记录 | INTERSECT | INTERSECT ALL |
+| 找出左侧差异 | EXCEPT | EXCEPT ALL |
+
+普通集合运算按列位置对齐，需先确认两侧字段的业务含义相同；列顺序不同的情况见后面的 BY NAME 示例。
+
+* 按列名对齐追加
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-09-overview.png]]
+
+** 纵向追加与集合计算 · 按列名对齐追加
+*M76* · UNION [ALL] BY NAME (按列名纵向合并)。SQL 入口：q1 UNION [ALL] BY NAME q2。
+
+UNION BY NAME 按列名对齐，列顺序或数量不同时可合并；缺失列补 NULL。
+
+#+CAPTION: 小节 49｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-49-union-all-by-name.png]]
+
+#+begin_src sql :exports code
+-- 按字段名称合并两条结果，另一侧缺少的字段填 NULL
+SELECT 1 AS a
+UNION ALL BY NAME
+SELECT 2 AS b;
+#+end_src
+
+** 本节归纳：按列位置还是列名对齐
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-union-by-name.png]]
+
+普通 UNION ALL 要求两侧输出列数相同，并按位置对应；UNION ALL BY NAME 根据列名对应，缺失字段补 NULL，同时保留重复记录。本例两侧分别只有 a 和 b，合并结果有两列、两行。适合合并字段有增减的数据批次，但列名相同并不保证业务口径一致，追加前仍应核对类型和含义。
+

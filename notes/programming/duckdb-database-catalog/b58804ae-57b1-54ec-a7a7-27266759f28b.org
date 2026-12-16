@@ -1,0 +1,190 @@
+#+TITLE: DuckDB SQL · Database Catalog · 数据库与持久化对象
+#+WIKI_ID: b58804ae-57b1-54ec-a7a7-27266759f28b
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+理解数据库对象的职责、持久化范围及跨连接验证。跨连接验证需使用磁盘数据库，避免修改实际业务库。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。进阶练习：[[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][数据写入、更新与维护]]。
+
+* Database Catalog：库级持久化对象
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-15-overview.png]]
+
+以下示例须用磁盘数据库并重新建立连接，才能验证真实持久化属性。
+
+** 高频｜持久化数据落盘 · 保存为正式工作表 (跨连接全局共享)
+*M87* · Table (持久化物理基表)。SQL 入口：CREATE TABLE。
+
+CREATE TABLE 在磁盘数据库中创建持久表，类似将 Excel 工作表保存到文件；表归属指定 Schema。
+
+#+CAPTION: 小节 60｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-60-create-table.png]]
+
+#+begin_src sql :exports code
+-- 将模拟员工记录保存为普通表，再按编号读取
+CREATE TABLE t AS SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) v(id, name);
+
+SELECT *
+FROM t
+ORDER BY id;
+#+end_src
+
+** 持久视图 · 保存查询定义（Power Query 仅创建连接）
+:PROPERTIES:
+:CUSTOM_ID: section-8f6bb38861e3
+:END:
+*M88* · View (持久化逻辑视图)。SQL 入口：CREATE VIEW。
+
+CREATE VIEW 持久保存查询定义，引用时读取当前底层数据；不额外保存查询结果。
+
+#+CAPTION: 小节 61｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-61-create-view.png]]
+
+#+begin_src sql :exports code
+-- 保存员工查询定义为普通视图，再读取其结果
+CREATE VIEW v AS SELECT *
+FROM (
+  VALUES (1, 'Alice'),
+   (2, 'Bob')
+) t(id, name);
+
+SELECT *
+FROM v
+ORDER BY id;
+#+end_src
+
+** 全局业务公式 · 加载项 Add-in 自定义标量函数 (全局复用)
+*M89* · Scalar Macro (持久化标量宏)。SQL 入口：CREATE MACRO。
+
+CREATE MACRO 将标量计算规则保存到 Catalog，重新连接同一数据库仍可调用。
+
+标量宏不直接返回 Relation。
+
+#+CAPTION: 小节 62｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-62-create-macro.png]]
+
+#+begin_src sql :exports code
+-- 定义可复用的奖金计算宏，按薪资的 15% 计算奖金
+CREATE MACRO bonus_calc(s) AS s * 0.15;
+
+SELECT name, bonus_calc(salary) AS bonus
+FROM (
+  VALUES ('Alice', 5000)
+) t(name, salary);
+#+end_src
+
+** 参数化报表生成器 · 全局动态行集生成 (库级表宏)
+*M90* · Table Macro (持久化表宏)。SQL 入口：CREATE MACRO ... AS TABLE。
+
+CREATE MACRO ... AS TABLE 保存参数化查询；调用时返回 Relation，供后续查询复用。
+
+#+CAPTION: 小节 63｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-63-create-macro-as-table.png]]
+
+#+begin_src sql :exports code
+-- 定义接受最低薪资参数的表宏，只返回达到门槛的员工
+CREATE MACRO filter_by_min_sal(ms) AS TABLE
+SELECT *
+FROM (
+  VALUES ('Alice', 5000),
+   ('Bob', 7000)
+) t(name, salary)
+WHERE salary >= ms;
+
+SELECT *
+FROM filter_by_min_sal(6000);
+#+end_src
+
+** 对象分组与命名空间 · 按业务域隔离同名对象
+*M91* · Schema (持久化命名空间)。SQL 入口：CREATE SCHEMA。
+
+CREATE SCHEMA 创建持久命名空间以组织表、视图、序列、宏等对象，默认 Schema 为 main。
+
+#+CAPTION: 小节 64｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-64-create-schema.png]]
+
+#+begin_src sql :exports code
+-- 创建 analytics 命名空间，并在其中建立表 t
+CREATE SCHEMA analytics;
+
+CREATE TABLE analytics.t(i INTEGER);
+#+end_src
+
+** 持久自增编号 · 全局流水号 / 主键编号
+*M92* · Sequence (持久化序列)。SQL 入口：CREATE SEQUENCE。
+
+CREATE SEQUENCE 保存 BIGINT 序列，可用 nextval()/currval() 取值，常用于 DEFAULT 编号。
+
+nextval() 推进序列并返回标量。
+
+#+CAPTION: 小节 65｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-65-create-sequence.png]]
+
+#+begin_src sql :exports code
+-- 建立普通序列，从 1 开始生成编号
+CREATE SEQUENCE id_seq START 1;
+
+SELECT nextval('id_seq') AS id;
+#+end_src
+
+** 高选择性点查加速 · 唯一性约束辅助
+*M93* · Index (持久化二级索引)。SQL 入口：CREATE [UNIQUE] INDEX。
+
+ART 索引可支持高选择性点查，实际是否使用由优化器决定；UNIQUE INDEX 约束重复值。
+
+索引不改变查询的逻辑结果。
+
+#+CAPTION: 小节 66｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-66-create-index.png]]
+
+#+begin_src sql :exports code
+-- 为员工编号建立索引，以支持适用的高选择性查询；该索引不是唯一约束
+CREATE TABLE idx_demo(id INTEGER, name VARCHAR);
+
+CREATE INDEX idx_demo_id ON idx_demo(id);
+#+end_src
+
+** 统一业务字段类型 · 枚举 / STRUCT / UNION 复用
+*M94* · User-Defined Type (持久化自定义类型)。SQL 入口：CREATE TYPE。
+
+CREATE TYPE 定义可复用类型，例如 ENUM、STRUCT、UNION 或类型别名。
+
+#+CAPTION: 小节 67｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-67-create-type.png]]
+
+#+begin_src sql :exports code
+-- 定义可复用的情绪枚举类型，并将其用于人员表的状态字段
+CREATE TYPE mood AS ENUM('happy', 'sad');
+
+CREATE TABLE people(id INTEGER, state mood);
+#+end_src
+
+** 本节归纳：长期保存数据、规则与结构
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-catalog-objects.png]]
+
+持久表保存数据，持久视图保存查询定义，宏保存可复用的计算或查询逻辑。Schema 组织对象名称，Sequence 管理编号，Index 为特定查询或唯一性约束提供支持，自定义类型统一字段允许的取值或结构。这些对象服务于不同需求，不能因为都通过 CREATE 声明就视为同一类存储方式。
+
+| 需要长期保留什么 | 对应对象 |
+|------------------+----------|
+| 实际数据 | TABLE |
+| 查询定义 | VIEW |
+| 参数化计算规则或数据集 | MACRO、TABLE MACRO |
+| 对象命名空间 | SCHEMA |
+| 编号生成规则 | SEQUENCE |
+| 索引结构 | INDEX |
+| 字段类型定义 | TYPE |
+
+普通 CREATE INDEX 不会自动强制唯一性，只有明确创建 UNIQUE INDEX 才具有相应约束。验证持久化应使用磁盘数据库，关闭原连接、重新连接，再检查对象是否仍存在及能否正常使用。仅在内存数据库中完成 CREATE 不能证明跨连接持久化。
+
+延伸阅读：[[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][数据写入、更新与维护]]，新增、更新、删除、冲突处理、事务和完整性约束。
+

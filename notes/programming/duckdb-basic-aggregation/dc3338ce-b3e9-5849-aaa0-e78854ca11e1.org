@@ -1,0 +1,261 @@
+#+TITLE: DuckDB SQL · Basic Aggregation · 分组与聚合
+#+WIKI_ID: dc3338ce-b3e9-5849-aaa0-e78854ca11e1
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+先确定结果粒度，再选择分组、基础指标和条件聚合口径。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。进阶练习：[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]。
+
+* 分类汇总与聚合
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-06-overview.png]]
+
+** 分类汇总与聚合 · 按维度折叠（透视表行标签）
+*M37* · GROUP BY Clause (分组子句)。SQL 入口：GROUP BY expr。
+
+对应在 Excel 透视表中将维度拖入“行区域”；将输入 Relation 依指定字段折叠为多个相互独立的聚合分组。
+
+#+CAPTION: 小节 12｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-12-group-by.png]]
+
+#+begin_src sql :exports code
+-- 以部门作为分组维度，每个部门返回一行
+SELECT dept
+FROM (
+  VALUES ('Sales'),
+   ('Sales'),
+   ('Tech')
+) t(dept)
+GROUP BY dept;
+#+end_src
+
+** 分类汇总与聚合 · 统计行数/非空计数
+*M38* · COUNT Aggregate Function (计数聚合函数)。SQL 入口：COUNT(*) / COUNT(col)。
+
+类似 Excel =COUNTA() 或透视表计数；COUNT(*) 统计行数，COUNT(col) 统计非 NULL 值。
+
+无 GROUP BY 时返回一行统计结果。
+
+#+CAPTION: 小节 13｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-13-count.png]]
+
+#+begin_src sql :exports code
+-- 按部门统计员工记录数；示例中每行代表一名员工
+SELECT dept, COUNT(*) AS head_count
+FROM (
+  VALUES ('Sales', 5000),
+   ('Sales', 6000),
+   ('Tech', 7000)
+) t(dept, salary)
+GROUP BY dept;
+#+end_src
+
+** 分类汇总与聚合 · 数值累加求和
+*M39* · SUM Aggregate Function (求和聚合函数)。SQL 入口：SUM(expr)。
+
+对应在 Excel 中使用 =SUM() 公式或透视表求和；对全表或分组内的数值列进行累加折叠计算。
+
+#+CAPTION: 小节 14｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-14-sum.png]]
+
+#+begin_src sql :exports code
+-- 按部门汇总员工薪资总额
+SELECT dept, SUM(salary) AS total_salary
+FROM (
+  VALUES ('Sales', 5000),
+   ('Sales', 6000),
+   ('Tech', 7000)
+) t(dept, salary)
+GROUP BY dept;
+#+end_src
+
+** 分类汇总与聚合 · 计算算术平均值
+*M40* · AVG Aggregate Function (均值聚合函数)。SQL 入口：AVG(expr)。
+
+对应在 Excel 中使用 =AVERAGE() 公式；计算指定列非空数值的平均水平，自动忽略 NULL 空值。
+
+#+CAPTION: 小节 15｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-15-avg.png]]
+
+#+begin_src sql :exports code
+-- 按部门计算员工平均薪资
+SELECT dept, AVG(salary) AS avg_salary
+FROM (
+  VALUES ('Sales', 5000),
+   ('Sales', 6000),
+   ('Tech', 7000)
+) t(dept, salary)
+GROUP BY dept;
+#+end_src
+
+** 分类汇总与聚合 · 提取组内/全表极小值
+*M41* · MIN Aggregate Function (极小值聚合函数)。SQL 入口：MIN(expr)。
+
+对应在 Excel 中使用 =MIN() 公式；扫描组内或整表记录，返回对应字段数值、日期或文本的最小值。
+
+#+CAPTION: 小节 16｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-16-min.png]]
+
+#+begin_src sql :exports code
+-- 找出各部门最低薪资金额
+SELECT dept, MIN(salary) AS min_sal
+FROM (
+  VALUES ('Sales', 5000),
+   ('Sales', 6000),
+   ('Tech', 7000)
+) t(dept, salary)
+GROUP BY dept;
+#+end_src
+
+** 分类汇总与聚合 · 提取组内/全表极大值
+*M42* · MAX Aggregate Function (极大值聚合函数)。SQL 入口：MAX(expr)。
+
+对应在 Excel 中使用 =MAX() 公式；扫描组内或整表记录，返回对应字段数值、日期或文本的最大值。
+
+#+CAPTION: 小节 17｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-17-max.png]]
+
+#+begin_src sql :exports code
+-- 找出各部门最高薪资金额
+SELECT dept, MAX(salary) AS max_sal
+FROM (
+  VALUES ('Sales', 5000),
+   ('Sales', 6000),
+   ('Tech', 7000)
+) t(dept, salary)
+GROUP BY dept;
+#+end_src
+
+** 分类汇总与聚合 · 条件聚合（SUMIF、COUNTIF、AVERAGEIF）
+*M43* · Conditional Aggregation（条件聚合）。SQL 入口：aggregate_function(CASE WHEN ... THEN ... END)。
+
+CASE 也可作为聚合函数参数，例如只统计薪资达到 6000 的员工人数、总额及平均值。
+
+在 Excel 中，可以直接使用以下公式：
+
+#+begin_example
+=COUNTIF(D2:D4,">=6000")
+=SUMIF(D2:D4,">=6000",D2:D4)
+=AVERAGEIF(D2:D4,">=6000",D2:D4)
+#+end_example
+
+SQL 中的 CASE 先确定每条记录提供什么值，再由 COUNT、SUM 和 AVG 完成统计。薪资低于 6000 的员工返回 NULL，这些 NULL 不参与上述三个聚合函数的计算。
+
+3 条明细汇总为一行三个指标。
+
+#+CAPTION: 小节 72｜条件聚合及 NULL 的作用
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-72-case-aggregate.png]]
+
+#+begin_src sql :exports code
+-- 只统计薪资达标员工的人数、薪资总额及平均薪资
+SELECT
+  -- 达标人数
+  COUNT(CASE WHEN salary >= 6000 THEN 1 END) AS qualified_count,
+  -- 达标员工薪资合计
+  SUM(CASE WHEN salary >= 6000 THEN salary END) AS qualified_total,
+  -- 达标员工平均薪资
+  AVG(CASE WHEN salary >= 6000 THEN salary END) AS qualified_avg
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary);
+#+end_src
+
+预期结果：
+
+| qualified_count | qualified_total | qualified_avg |
+|--------+--------+--------|
+| 2 | 13000 | 6500 |
+
+NULL 和 0 对聚合结果的影响不同。以下两种写法使用相同的条件，但平均值的统计范围不同：
+
+| AVG 中的 CASE 表达式 | 聚合输入 | 计算结果 |
+|--------+--------+--------|
+| 省略 ELSE | NULL、7000、6000 | 6500 |
+| ELSE 0 | 0、7000、6000 | 约 4333.33 |
+
+统计达标员工的平均薪资时，应使用第一种写法。第二种写法把未达标员工按零薪资纳入平均值分母。类似地，COUNT(CASE WHEN ... THEN 1 ELSE 0 END) 会统计所有记录，因为 COUNT 统计的是非 NULL 值，而不是值为 1 的记录。
+
+当没有记录满足条件时，上述 COUNT 返回 0，SUM 和 AVG 返回 NULL。
+
+** 分类汇总与聚合 · 聚合函数局部过滤（FILTER）
+*M44* · FILTER Clause（聚合函数过滤子句）。SQL 入口：aggregate_function(expr) FILTER (WHERE condition)。
+
+同一查询需统计全部薪资总额及达标员工的三个指标。若用 WHERE 统一过滤，全部薪资总额也会被改变。
+
+FILTER 只限制当前聚合函数的输入，不影响同一查询中的其他聚合函数。
+
+3 条明细汇总为一行，各聚合函数使用自己的筛选条件。
+
+#+CAPTION: 小节 73｜同一输入 Relation 的不同聚合范围
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-73-aggregate-filter.png]]
+
+#+begin_src sql :exports code
+-- 保留全体薪资总额，同时单独计算达标员工的三项指标
+SELECT
+  -- 全体薪资合计
+  SUM(salary) AS total_salary,
+  -- 只统计达标记录数
+  COUNT(*) FILTER (WHERE salary >= 6000) AS qualified_count,
+  SUM(salary) FILTER (WHERE salary >= 6000) AS qualified_total,  -- 达标薪资合计
+  AVG(salary) FILTER (WHERE salary >= 6000) AS qualified_avg     -- 达标平均薪资
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+         (2, 'Bob', 'Tech', 7000),
+         (3, 'Charlie', 'Sales', 6000)
+) t(id, name, dept, salary);
+#+end_src
+
+预期结果：
+
+| total_salary | qualified_count | qualified_total | qualified_avg |
+|--------+--------+--------+--------|
+| 18000 | 2 | 13000 | 6500 |
+
+本例中，CASE WHEN 与 FILTER 可以实现相同的条件统计。如果只需要限制聚合函数的输入范围，FILTER 更直接；如果需要根据条件返回不同的值再计算，则适合使用 CASE。
+
+两者并非对所有聚合函数都等价。例如 LIST() 不会自动忽略 CASE 产生的 NULL，而 FILTER 可以直接排除不满足条件的记录。
+
+官方参考：[[https://duckdb.org/docs/stable/sql/query_syntax/filter.html][FILTER Clause]]。
+
+** 条件表达式与过滤子句的区别
+
+#+CAPTION: 概括图｜条件计算与过滤的区别
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-conditional-comparison.png]]
+
+| SQL 语法 | 适用场景 | 员工表中的示例 |
+|--------+--------+--------|
+| CASE WHEN | 根据条件计算字段值 | 生成员工薪资等级 |
+| WHERE | 筛选聚合前的明细记录 | 保留薪资达到 6000 的员工 |
+| HAVING | 筛选聚合后的分组 | 保留薪资总额超过 8000 的部门 |
+| QUALIFY | 根据窗口函数结果筛选记录 | 保留各部门薪资最高的员工 |
+| FILTER | 限制单个聚合函数的输入范围 | 统计达标员工的薪资总额 |
+
+CASE 是计算值的表达式，本身不删除记录；在 SELECT 中用 AS 命名时形成结果列。
+
+CASE 还可用于 WHERE、GROUP BY、ORDER BY 等位置，或者作为函数参数。最终 Relation 的结构如何变化，取决于使用表达式的查询操作。
+
+** 本节归纳：明细粒度与统计口径
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-scope.png]]
+
+GROUP BY 决定每条汇总记录代表哪个分组，聚合函数决定每组计算什么指标。
+
+COUNT(*) 统计记录数，COUNT(salary) 只统计非空薪资；SUM、AVG、MIN 和 MAX 根据非空薪资计算总额、均值和极值。
+
+不分组时，本例的三个员工形成一条汇总记录；按部门分组则分别统计 Sales 和 Tech。需要在同一结果中保留不同统计范围时，使用条件聚合或 FILTER，而不是用 WHERE 统一删掉明细。
+
+| 分析问题 | 粒度或统计口径 |
+|----------+----------------|
+| 每个部门有多少员工 | GROUP BY dept，COUNT(*) |
+| 每个部门平均薪资 | GROUP BY dept，AVG(salary) |
+| 全部员工与达标员工的薪资总额 | 无 GROUP BY，分别使用 SUM 和带 FILTER 的 SUM |
+
+延伸阅读：[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]，去重计数、加权平均、分位数及多层汇总。
+

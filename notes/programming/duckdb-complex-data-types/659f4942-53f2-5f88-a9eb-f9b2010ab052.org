@@ -1,0 +1,237 @@
+#+TITLE: DuckDB SQL · Complex Data Types · 复杂数据类型
+#+WIKI_ID: 659f4942-53f2-5f88-a9eb-f9b2010ab052
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+区分 LIST、ARRAY、STRUCT、MAP、UNION 和 JSON 的数据结构。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。进阶练习：[[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][嵌套数据的访问与展开]]。
+
+* 复杂数据类型
+
+** List Types · 可变长度列表
+
+*M14*
+
+LIST 保存有序、同类型的元素，每条记录的列表长度可以不同。
+
+示例将当前薪资作为最近一次记录。
+
+#+CAPTION: List Types · 可变长度列表
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-09-list.png]]
+
+#+begin_src sql :exports code
+-- 每名员工的历史薪资存为可变长度列表，记录数可以不同
+SELECT *
+FROM (
+    VALUES
+        ('Alice',   [4500, 5000]),
+        ('Bob',     [6000, 6500, 7000]),
+        ('Charlie', [6000])
+) t(name, salary_history);
+#+end_src
+
+| name | salary_history (INTEGER[]) | 元素数 |
+|----------+----------+----------|
+| Alice | [4500, 5000] | 2 |
+| Bob | [6000, 6500, 7000] | 3 |
+| Charlie | [6000] | 1 |
+
+DuckDB 的 LIST 下标从 1 开始，可以提取第一个历史薪资。
+
+#+begin_src sql :exports code
+-- 从每名员工的薪资历史列表取第一条记录
+SELECT
+    name,
+    salary_history[1] AS first_salary
+FROM (
+    VALUES
+        ('Alice',   [4500, 5000]),
+        ('Bob',     [6000, 6500, 7000]),
+        ('Charlie', [6000])
+) t(name, salary_history);
+#+end_src
+
+| name | first_salary |
+|----------+----------|
+| Alice | 4500 |
+| Bob | 6000 |
+| Charlie | 6000 |
+
+LIST 可以保留员工粒度并保存多个历史数值。如果薪资明细需要独立记录月份、跨员工汇总或频繁更新，单独建立历史明细表通常更合适。
+
+** Array Types · 固定长度数组
+
+*M15*
+
+ARRAY 和 LIST 都保存同类型的有序元素，但 ARRAY 要求每个非空数组值具有预先定义的固定长度。假设所有员工现在都具有完整的三个月薪资记录。
+
+#+CAPTION: Array Types · 固定长度数组
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-10-array.png]]
+
+#+begin_src sql :exports code
+-- 将每名员工的三条薪资记录转为固定长度为 3 的整数数组
+SELECT
+    name,
+    salary_history::INTEGER[3] AS salary_history
+FROM (
+    VALUES
+        ('Alice',   [4500, 4800, 5000]),
+        ('Bob',     [6000, 6500, 7000]),
+        ('Charlie', [5500, 5800, 6000])
+) t(name, salary_history);
+#+end_src
+
+| name | salary_history (INTEGER[3]) |
+|----------+----------|
+| Alice | [4500, 4800, 5000] |
+| Bob | [6000, 6500, 7000] |
+| Charlie | [5500, 5800, 6000] |
+
+| 比较维度 | LIST | ARRAY |
+|----------+----------+----------|
+| 元素类型 | 相同 | 相同 |
+| 长度 | 可变 | 固定 |
+| 声明示例 | INTEGER[] | INTEGER[3] |
+
+只有在业务明确要求固定数量元素时才选择 ARRAY，否则可以使用 LIST。
+
+** Struct Types · 结构体
+
+*M16*
+
+LIST 和 ARRAY 要求内部元素使用同一类型。如果需要将部门和薪资等具有不同类型的命名字段组合为一个值，可以使用 STRUCT。
+
+#+CAPTION: Struct Types · 结构体
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-11-struct.png]]
+
+#+begin_src sql :exports code
+-- 将部门和薪资打包成有命名字段的员工结构体
+SELECT
+    name,
+    struct_pack(
+        dept := dept,
+        salary := salary
+    ) AS employee_info
+FROM (
+    VALUES
+        ('Alice',   'Sales', 5000),
+        ('Bob',     'Tech',  7000),
+        ('Charlie', 'Sales', 6000)
+) t(name, dept, salary);
+#+end_src
+
+| name | employee_info |
+|----------+----------|
+| Alice | {'dept': 'Sales', 'salary': 5000} |
+| Bob | {'dept': 'Tech', 'salary': 7000} |
+| Charlie | {'dept': 'Sales', 'salary': 6000} |
+
+employee_info 的类型为 STRUCT(dept VARCHAR, salary INTEGER)。同一 STRUCT 列中的内部字段名称和类型一致，但不同内部字段可以具有不同类型。使用 employee_info.salary 可以访问结构体中的薪资。
+
+** Map Types · 键值映射
+
+*M17*
+
+MAP 可以保存键值对。与 STRUCT 不同，MAP 的不同记录可以拥有不同的键。这里沿用基本薪资和预计奖金，假设 Charlie 的奖金项目尚未录入。
+
+#+CAPTION: Map Types · 键值映射
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-12-map.png]]
+
+#+begin_src sql :exports code
+-- 按薪酬项目名称保存金额；不同员工可以具有不同项目
+SELECT *
+FROM (
+    VALUES
+        ('Alice',   MAP(['base', 'bonus'], [5000, 500])),
+        ('Bob',     MAP(['base', 'bonus'], [7000, 1050])),
+        ('Charlie', MAP(['base'], [6000]))
+) t(name, compensation);
+#+end_src
+
+| name | compensation (MAP(VARCHAR, INTEGER)) |
+|----------+----------|
+| Alice | {base=5000, bonus=500} |
+| Bob | {base=7000, bonus=1050} |
+| Charlie | {base=6000} |
+
+MAP 的键必须使用统一类型，值也必须使用统一类型，但键和值可以使用不同类型；每个 MAP 值内部的键不能重复。compensation['bonus'] 用于获取奖金，键不存在时返回 NULL，而非零。
+
+** Union Types · 联合类型
+
+*M18*
+
+UNION 类型允许一个字段在预先定义的多个候选类型中保存其中一种类型的值，并通过标签记录当前成员。沿用异常员工 David 的 N/A 薪资记录。
+
+#+CAPTION: Union Types · 联合类型
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-13-union.png]]
+
+#+begin_src sql :exports code
+-- 让薪资字段容纳整数与 N/A 文本，通过标签区分当前成员类型
+SELECT
+    name,
+    salary_value,
+    union_tag(salary_value) AS value_type
+FROM (
+    VALUES
+        ('Alice',
+         union_value(num := 5000)::UNION(num INTEGER, txt VARCHAR)),
+        ('Bob',
+         union_value(num := 7000)::UNION(num INTEGER, txt VARCHAR)),
+        ('Charlie',
+         union_value(num := 6000)::UNION(num INTEGER, txt VARCHAR)),
+        ('David',
+         union_value(txt := 'N/A')::UNION(num INTEGER, txt VARCHAR))
+) t(name, salary_value);
+#+end_src
+
+| name | salary_value | value_type |
+|----------+----------+----------|
+| Alice | 5000 | num |
+| Bob | 7000 | num |
+| Charlie | 6000 | num |
+| David | N/A | txt |
+
+union_tag() 返回成员标签，union_extract(salary_value, 'num') 提取数值成员。清洗薪资时通常统一正常数值、单独处理异常；此处 UNION 是类型而非集合运算。
+
+** JSON Types · JSON 数据类型
+
+*M19*
+
+JSON 适合保存接口响应、事件日志和半结构化业务属性。DuckDB 通过 JSON 扩展提供相关类型与函数。
+
+#+CAPTION: JSON Types · JSON 数据类型
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-14-json.png]]
+
+#+begin_src sql :exports code
+-- 将员工的部门和薪资打包后序列化为 JSON
+SELECT
+    name,
+    to_json(
+        struct_pack(
+            dept := dept,
+            salary := salary
+        )
+    ) AS employee_json
+FROM (
+    VALUES
+        ('Alice',   'Sales', 5000),
+        ('Bob',     'Tech',  7000),
+        ('Charlie', 'Sales', 6000)
+) t(name, dept, salary);
+#+end_src
+
+| name | employee_json |
+|----------+----------|
+| Alice | {"dept":"Sales","salary":5000} |
+| Bob | {"dept":"Tech","salary":7000} |
+| Charlie | {"dept":"Sales","salary":6000} |
+
+STRUCT 的内部字段名称和类型具有明确约束；JSON 则允许不同记录保存不同的合法 JSON 结构。已明确字段结构且频繁参与计算的对象可优先考虑 STRUCT；外部接口载荷可使用 JSON。
+
+延伸阅读：[[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][嵌套数据的访问与展开]]，LIST、STRUCT、MAP 和 JSON 的访问及展开。
+
