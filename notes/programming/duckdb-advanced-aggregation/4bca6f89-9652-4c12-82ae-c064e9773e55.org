@@ -21,8 +21,11 @@ COUNT(*) 统计行数，COUNT(DISTINCT id) 统计不同且非空的员工编号�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e01-aggregation-grain.png]]
 
 #+begin_src sql :exports code
+-- 区分薪资历史记录数与实际员工人数：同一员工可能有多月记录
 SELECT
+    -- 薪资历史行数
     count(*) AS records,
+    -- 去重员工数
     count(DISTINCT id) AS employees
 FROM demo_salary_history;
 #+end_src
@@ -34,6 +37,7 @@ FROM demo_salary_history;
 AVG 给每名员工相同权重；以工资加权的 WEIGHTED_AVG 计算总奖金除以总工资，表示总体奖金支出比例。
 
 #+begin_src sql :exports code
+-- 以薪资作为权重计算奖金率，并与每人等权的平均奖金率对照
 SELECT
     weighted_avg(bonus_rate,salary) AS weighted_rate,
     avg(bonus_rate) AS simple_rate
@@ -47,6 +51,7 @@ FROM demo_employees;
 MEDIAN 表示排序后位于中间的数值，适用于存在极端值的金额分布。
 
 #+begin_src sql :exports code
+-- 对照薪资中位数与平均值，观察集中水平
 SELECT
     median(salary) AS median_salary,
     avg(salary) AS avg_salary
@@ -60,6 +65,7 @@ FROM demo_employees;
 MODE 找出出现频次最高的值。并列时应明确业务处理规则。
 
 #+begin_src sql :exports code
+-- 找出员工人数最多的部门；并列时不保证返回全部众数
 SELECT
     mode(dept) AS most_common_dept
 FROM demo_employees;
@@ -72,6 +78,7 @@ FROM demo_employees;
 POP 统计总体，SAMP 估计样本方差及标准差，不能互相替代。
 
 #+begin_src sql :exports code
+-- 分别计算总体与样本薪资的标准差、方差
 SELECT
     stddev_pop(salary) AS pop_sd,
     stddev_samp(salary) AS sample_sd,
@@ -90,6 +97,7 @@ QUANTILE_CONT 可在相邻观察值之间插值；QUANTILE_DISC 返回样本中�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e06-quantiles.png]]
 
 #+begin_src sql :exports code
+-- 计算薪资 P50、P90、P95、P99；连续分位数允许插值，离散 P90 取实际值
 SELECT
     quantile_cont(salary,[0.5,0.9,0.95,0.99]) AS continuous_q,
     quantile_disc(salary,0.9) AS discrete_p90
@@ -109,6 +117,7 @@ FROM demo_employees;
 APPROX_COUNT_DISTINCT 用近似算法估计基数，适用于大规模探索，不适合必须精确的人数报表。
 
 #+begin_src sql :exports code
+-- 对照精确员工人数与近似去重估计
 SELECT
     count(DISTINCT id) AS exact_n,
     approx_count_distinct(id) AS approx_n
@@ -122,6 +131,7 @@ FROM demo_salary_history;
 APPROX_QUANTILE 用近似算法估算分位点。必须按业务容忍度评估误差。
 
 #+begin_src sql :exports code
+-- 以精确 P90 为基准，对照薪资历史的近似 P90
 SELECT
     quantile_cont(salary,0.9) AS exact_p90,
     approx_quantile(salary,0.9) AS approx_p90
@@ -135,6 +145,7 @@ FROM demo_salary_history;
 MAX(salary) 返回最高工资；ARG_MAX(name, salary) 返回相应姓名，ARG_MIN 返回最低工资对应的姓名。
 
 #+begin_src sql :exports code
+-- 返回最高和最低薪资对应的员工姓名，而不是薪资金额
 SELECT
     arg_max(name,salary) AS highest_paid,
     arg_min(name,salary) AS lowest_paid
@@ -148,6 +159,7 @@ FROM demo_employees;
 STRING_AGG 将多行字符串拼成一行，内部 ORDER BY 确定拼接顺序。
 
 #+begin_src sql :exports code
+-- 按部门汇总员工姓名，组内按姓名排列
 SELECT
     dept,
     string_agg(name,', ' ORDER BY name) AS employees
@@ -163,6 +175,7 @@ ORDER BY dept;
 LIST 将多行值保存在一个 LIST 字段中，可以在保留组粒度的同时保留明细。
 
 #+begin_src sql :exports code
+-- 每名员工保留一条结果，薪资历史按月份排列成列表
 SELECT
     id,
     list(salary ORDER BY pay_month) AS history
@@ -178,6 +191,7 @@ ORDER BY id;
 GROUP BY ALL 将 SELECT 中未聚合的表达式作为分组维度，减少重复输入。
 
 #+begin_src sql :exports code
+-- 按部门计算员工记录数与薪资合计，分组字段由非聚合输出列决定
 SELECT
     dept,
     count(*) AS n,
@@ -197,6 +211,7 @@ GROUPING SETS 可在一次查询中分别计算部门小计和全公司总计。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/e15-grouping.png]]
 
 #+begin_src sql :exports code
+-- 同时生成各部门薪资合计与全体总计，通过 g 区分汇总层级
 SELECT
     dept,
     grouping_id(dept) AS g,
@@ -213,6 +228,7 @@ ORDER BY g, dept;
 ROLLUP 按给定维度顺序产生明细层级、小计与总计。
 
 #+begin_src sql :exports code
+-- 生成员工明细、部门小计和全体总计，通过 g 标记汇总层级
 SELECT
     dept,
     name,
@@ -230,13 +246,16 @@ ORDER BY g, dept, name;
 CUBE 枚举维度组合，适合多维报表；维度数增大时组合迅速增长。
 
 #+begin_src sql :exports code
+-- 按员工编号关联部门与历史薪资，再计算部门、月份及其组合的汇总
 SELECT
     e.dept,
     h.pay_month,
     sum(h.salary) AS total,
     grouping_id(e.dept,h.pay_month) AS g
 FROM demo_salary_history h
+-- 补充历史薪资所属部门
 JOIN demo_employees e USING(id)
+-- 生成部门与月份的各种汇总组合
 GROUP BY CUBE(e.dept,h.pay_month)
 ORDER BY g, e.dept, h.pay_month;
 #+end_src
@@ -248,6 +267,7 @@ ORDER BY g, e.dept, h.pay_month;
 CORR 描述线性相关程度，COVAR_POP 描述总体协方差。相关性不能证明因果，三条数据只用于演示。
 
 #+begin_src sql :exports code
+-- 计算薪资与奖金率的线性相关程度和总体协方差
 SELECT
     corr(salary,bonus_rate) AS r,
     covar_pop(salary,bonus_rate) AS covariance
