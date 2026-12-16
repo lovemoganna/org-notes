@@ -18,6 +18,7 @@
 SELECT 可直接计算表达式；DECIMAL 除法仍返回近似浮点结果。
 
 #+begin_src sql :exports code
+-- 以员工薪资为基础计算加薪、减薪、奖金和半薪
 SELECT
     name,
     salary,
@@ -39,6 +40,7 @@ ROUND 舍入到指定小数位；ROUND_EVEN 在中间值选取末位为偶数的
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/c-numeric-round.png]]
 
 #+begin_src sql :exports code
+-- 对照普通舍入、偶数舍入及保留两位小数的结果
 SELECT
     round(2.5::DECIMAL(3, 1), 0) AS standard_round,
     round_even(2.5, 0) AS even_round,
@@ -52,6 +54,7 @@ SELECT
 CEIL 取大于或等于原值的最小整数，FLOOR 取小于或等于原值的最大整数。“向上”和“向下”是沿数轴方向，而不是对绝对值取整。
 
 #+begin_src sql :exports code
+-- 对照正数和负数向上、向下取整的差异
 SELECT
     x,
     ceil(x) AS up,
@@ -66,6 +69,7 @@ FROM (VALUES (2.7), (-2.7)) t(x);
 TRUNC 直接舍弃小数部分，朝零方向取整。对于正数，它与 FLOOR 得到相同结果；对于负数，FLOOR 可能返回更小的整数。
 
 #+begin_src sql :exports code
+-- 对照直接舍弃小数与向负无穷方向取整
 SELECT
     x,
     trunc(x) AS truncated,
@@ -80,6 +84,7 @@ FROM (VALUES (2.7), (-2.7)) t(x);
 计算资金变动规模时可以使用 ABS 取得绝对值，但绝对值会消除流入、流出之间的方向差异。计算净变动仍要使用原始正负金额。
 
 #+begin_src sql :exports code
+-- 取员工 1 各事件金额变化的绝对值，只比较变化幅度
 SELECT
     event_id,
     change_amount,
@@ -96,6 +101,7 @@ ORDER BY event_id;
 // 对整数进行整数除法，% 取得余数。可用整除与余数拆分数量，或用 FLOOR 对非负金额分桶。
 
 #+begin_src sql :exports code
+-- 计算薪资可拆成多少个 3000 的完整单位，以及剩余金额
 SELECT
     salary,
     salary // 3000 AS whole_units,
@@ -111,6 +117,7 @@ ORDER BY id;
 SIGN 将正数、零、负数分别表示为 1、0、-1。
 
 #+begin_src sql :exports code
+-- 根据金额变化的正负判断变化方向
 SELECT
     event_id,
     change_amount,
@@ -127,9 +134,12 @@ ORDER BY event_id;
 POWER 计算幂，SQRT 计算平方根。用于方差、距离等数学计算，平方根要求输入在实数定义域内。
 
 #+begin_src sql :exports code
+-- 计算薪资偏离 6000 的平方及其距离
 SELECT
     name,
+    -- 与基准的差值平方
     power(salary-6000, 2) AS squared_deviation,
+    -- 与基准的绝对距离
     sqrt(power(salary-6000, 2)) AS distance
 FROM demo_employees
 ORDER BY id;
@@ -142,6 +152,7 @@ ORDER BY id;
 LN 和 LOG10 常用于压缩长尾分布，只对正实数计算。
 
 #+begin_src sql :exports code
+-- 将薪资分别转换为自然对数和以 10 为底的对数
 SELECT
     name,
     ln(salary) AS natural_log,
@@ -157,6 +168,7 @@ ORDER BY id;
 GREATEST、LEAST 比较同一行的多个值；MAX、MIN 聚合一组记录。
 
 #+begin_src sql :exports code
+-- 将薪资限制为至少 6000 或至多 6000 的结果
 SELECT
     name,
     greatest(salary, 6000) AS at_least_target,
@@ -172,6 +184,7 @@ ORDER BY id;
 RANDOM 返回 [0,1) 范围的随机浮点数，适合演示随机抽样；测试应固定种子或直接使用固定样本。
 
 #+begin_src sql :exports code
+-- 为每名员工生成随机分数；重复查询不保证得到相同值
 SELECT
     id,
     name,
@@ -190,10 +203,12 @@ ORDER BY id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/c12-safe-division.png]]
 
 #+begin_src sql :exports code
+-- 计算相对基准薪资的变化率，并演示分母为零时返回 NULL
 SELECT
     name,
     salary,
     (salary-6000)/nullif(6000, 0) AS change_rate,
+    -- 零分母转为 NULL，避免无意义的比率
     salary/nullif(0, 0) AS undefined_rate
 FROM demo_employees
 ORDER BY id;
@@ -206,6 +221,7 @@ ORDER BY id;
 IEEE 浮点数可能出现 Infinity 或 NaN。ISINF、ISNAN、ISFINITE 用于明确识别异常值，而非依赖普通比较。
 
 #+begin_src sql :exports code
+-- 分别识别普通数值、无穷大和 NaN
 SELECT
     x,
     isinf(x) AS infinite,
