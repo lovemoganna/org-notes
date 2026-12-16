@@ -32,6 +32,8 @@ David 用于模拟异常数据及 I 专题新增记录。资金流水、邮箱�
 执行初始化 SQL 建立五个临时视图，之后查询可直接引用；关闭连接后视图失效。
 
 #+begin_src sql :exports code
+-- 创建各章节共用的模拟数据视图；每次查询使用同一套员工、薪资和事件数据
+-- 员工基础信息：编号、姓名、部门、薪资、入职与签到时间、奖金率
 CREATE OR REPLACE TEMP VIEW demo_employees AS
 SELECT * FROM (VALUES
     (1, 'Alice',   'Sales', 5000, DATE '2026-10-01', TIMESTAMP '2026-10-01 09:00:00', 0.10),
@@ -39,6 +41,7 @@ SELECT * FROM (VALUES
     (3, 'Charlie', 'Sales', 6000, DATE '2026-10-10', TIMESTAMP '2026-10-10 08:45:00', 0.12)
 ) t(id, name, dept, salary, hire_date, checkin_at, bonus_rate);
 
+-- 薪资历史：同一员工可有多个薪资月份
 CREATE OR REPLACE TEMP VIEW demo_salary_history AS
 SELECT * FROM (VALUES
     (1, DATE '2026-08-01', 4500), (1, DATE '2026-09-01', 4800), (1, DATE '2026-10-01', 5000),
@@ -46,6 +49,7 @@ SELECT * FROM (VALUES
     (3, DATE '2026-08-01', 5500), (3, DATE '2026-09-01', 5800), (3, DATE '2026-10-01', 6000)
 ) t(id, pay_month, salary);
 
+-- 事件记录：每行对应一次金额变化
 CREATE OR REPLACE TEMP VIEW demo_events AS
 SELECT * FROM (VALUES
     (101, 1, TIMESTAMP '2026-10-01 08:00:00',  100),
@@ -57,6 +61,7 @@ SELECT * FROM (VALUES
     (301, 3, TIMESTAMP '2026-10-10 08:45:00',   80)
 ) t(event_id, id, event_at, change_amount);
 
+-- 保留原始文本及无效值，用于练习类型转换与清洗
 CREATE OR REPLACE TEMP VIEW demo_dirty AS
 SELECT * FROM (VALUES
     (1, ' Alice ', 'Sales', '5000', '01/10/2026 09:00:00', 'alice@example.com',   '00001'),
@@ -65,6 +70,7 @@ SELECT * FROM (VALUES
     (4, 'David',   'Tech',  'N/A',  'invalid',            NULL,                   '00004')
 ) t(id, raw_name, dept, raw_salary, raw_checkin, email, employee_code);
 
+-- 嵌套数据：为每名员工关联薪资列表、薪酬映射与结构体
 CREATE OR REPLACE TEMP VIEW demo_nested AS
 SELECT e.id, e.name, e.dept, e.salary, n.salary_history, n.compensation,
        struct_pack(dept := e.dept, salary := e.salary) AS employee_info
