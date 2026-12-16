@@ -32,6 +32,7 @@ read_csv/read_parquet 示例依赖本地 fixtures 文件。CREATE/ATTACH 示例�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-01-select.png]]
 
 #+begin_src sql :exports code
+-- 预览模拟员工表的全部字段和记录，先了解数据结构
 SELECT *
 FROM (
   VALUES (1, 'Alice', 'Sales', 5000),
@@ -50,6 +51,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-02-select-columns.png]]
 
 #+begin_src sql :exports code
+-- 只输出员工姓名和薪资，原始编号不进入查询结果
 SELECT name, salary
 FROM (
   VALUES (1, 'Alice', 5000),
@@ -68,6 +70,7 @@ VALUES 无需外部数据源，可构造 N 行 M 列的测试数据。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-03-values.png]]
 
 #+begin_src sql :exports code
+-- 直接构造三条员工部门记录，不依赖外部表
 VALUES (1, 'Alice', 'Sales'), (2, 'Bob', 'Tech'), (3, 'Charlie', 'Sales');
 #+end_src
 
@@ -80,6 +83,7 @@ VALUES (1, 'Alice', 'Sales'), (2, 'Bob', 'Tech'), (3, 'Charlie', 'Sales');
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-04-from.png]]
 
 #+begin_src sql :exports code
+-- 从临时关系 t 读取字段 x，体验数据源与字段的对应关系
 SELECT x
 FROM (
   VALUES (1),
@@ -117,6 +121,7 @@ FROM 决定数据从哪里来，SELECT 决定结果展示哪些字段。VALUES �
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-05-as-alias.png]]
 
 #+begin_src sql :exports code
+-- 将临时关系命名为 t，通过 t.name 明确字段所属关系
 SELECT t.name
 FROM (
   VALUES ('Alice'),
@@ -144,6 +149,7 @@ DuckDB 的字段类型决定允许存储的值和运算方式。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-chapter-data-types-intro.png]]
 
 #+begin_src sql :exports code
+-- 构造统一的员工示例数据：编号、姓名、部门和薪资
 SELECT *
 FROM (
     VALUES
@@ -179,9 +185,12 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-01-integer.png]]
 
 #+begin_src sql :exports code
+-- 分别用小整数和普通整数表示员工编号与薪资
 SELECT
     name,
+    -- 员工编号（小整数）
     id::TINYINT AS employee_id,
+    -- 薪资金额（整数）
     salary::INTEGER AS salary
 FROM (
     VALUES
@@ -209,6 +218,7 @@ DECIMAL（别名 NUMERIC）用于精确表示指定范围内的十进制数值�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-02-decimal.png]]
 
 #+begin_src sql :exports code
+-- 将薪资转为精度 10、保留两位小数的定点数
 SELECT
     name,
     salary,
@@ -239,10 +249,13 @@ FLOAT 和 DOUBLE 使用近似方式表示数值，适合比例、统计指标和
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-03-floating-point.png]]
 
 #+begin_src sql :exports code
+-- 以浮点奖金率计算员工奖金金额，注意浮点值的近似性
 SELECT
     name,
     salary,
+    -- 奖金率（浮点数）
     bonus_rate::DOUBLE AS bonus_rate,
+    -- 按薪资与奖金率计算奖金
     salary * bonus_rate::DOUBLE AS bonus
 FROM (
     VALUES
@@ -272,6 +285,7 @@ VARCHAR 用于存储可变长度字符串，TEXT、STRING、CHAR、BPCHAR 是其
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-04-text.png]]
 
 #+begin_src sql :exports code
+-- 检查姓名与部门名称在 DuckDB 中实际推断出的类型
 SELECT
     name,
     dept,
@@ -305,6 +319,7 @@ BOOLEAN 表示条件是否成立。TRUE 表示真，FALSE 表示假，NULL 表�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-05-boolean.png]]
 
 #+begin_src sql :exports code
+-- 判断员工薪资是否达到 6000，输出布尔结果
 SELECT
     name,
     salary,
@@ -344,6 +359,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-06-date-time.png]]
 
 #+begin_src sql :exports code
+-- 分别用日期和日内时间表示员工入职日及签到时刻
 SELECT *
 FROM (
     VALUES
@@ -362,6 +378,7 @@ FROM (
 TIMESTAMP 同时记录日期和时间。
 
 #+begin_src sql :exports code
+-- 将完整签到日期与时刻放在同一时间戳字段，并检查其类型
 SELECT
     name,
     checkin_at,
@@ -393,10 +410,13 @@ INTERVAL 用于表示时间间隔，而非具体日期或时间点。假设员�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-07-interval.png]]
 
 #+begin_src sql :exports code
+-- 将入职日与三个月试用期相加，推算转正日期
 SELECT
     name,
     hire_date,
+    -- 试用期时长
     INTERVAL '3 months' AS probation_period,
+    -- 推算转正日期
     hire_date + INTERVAL '3 months' AS regular_date
 FROM (
     VALUES
@@ -426,6 +446,7 @@ DATE 与 INTERVAL 相加返回 TIMESTAMP。三个月并不等同于固定 90 天
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-08-enum.png]]
 
 #+begin_src sql :exports code
+-- 将部门值限制在 Sales 和 Tech 两种枚举成员中
 SELECT
     name,
     dept::ENUM('Sales', 'Tech') AS dept
@@ -458,6 +479,7 @@ LIST 保存有序、同类型的元素，每条记录的列表长度可以不同
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-09-list.png]]
 
 #+begin_src sql :exports code
+-- 每名员工的历史薪资存为可变长度列表，记录数可以不同
 SELECT *
 FROM (
     VALUES
@@ -476,6 +498,7 @@ FROM (
 DuckDB 的 LIST 下标从 1 开始，可以提取第一个历史薪资。
 
 #+begin_src sql :exports code
+-- 从每名员工的薪资历史列表取第一条记录
 SELECT
     name,
     salary_history[1] AS first_salary
@@ -505,6 +528,7 @@ ARRAY 和 LIST 都保存同类型的有序元素，但 ARRAY 要求每个非空�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-10-array.png]]
 
 #+begin_src sql :exports code
+-- 将每名员工的三条薪资记录转为固定长度为 3 的整数数组
 SELECT
     name,
     salary_history::INTEGER[3] AS salary_history
@@ -540,6 +564,7 @@ LIST 和 ARRAY 要求内部元素使用同一类型。如果需要将部门和�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-11-struct.png]]
 
 #+begin_src sql :exports code
+-- 将部门和薪资打包成有命名字段的员工结构体
 SELECT
     name,
     struct_pack(
@@ -572,6 +597,7 @@ MAP 可以保存键值对。与 STRUCT 不同，MAP 的不同记录可以拥有�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-12-map.png]]
 
 #+begin_src sql :exports code
+-- 按薪酬项目名称保存金额；不同员工可以具有不同项目
 SELECT *
 FROM (
     VALUES
@@ -599,6 +625,7 @@ UNION 类型允许一个字段在预先定义的多个候选类型中保存其�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-13-union.png]]
 
 #+begin_src sql :exports code
+-- 让薪资字段容纳整数与 N/A 文本，通过标签区分当前成员类型
 SELECT
     name,
     salary_value,
@@ -635,6 +662,7 @@ JSON 适合保存接口响应、事件日志和半结构化业务属性。DuckDB
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-14-json.png]]
 
 #+begin_src sql :exports code
+-- 将员工的部门和薪资打包后序列化为 JSON
 SELECT
     name,
     to_json(
@@ -671,6 +699,7 @@ UUID 是一种 128 位标识符类型，适用于多个系统之间需要独立�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-15-uuid.png]]
 
 #+begin_src sql :exports code
+-- 为员工生成 UUID 标识；每次调用可能产生新值
 SELECT
     id,
     name,
@@ -701,6 +730,7 @@ BLOB 保存原始字节序列，例如文件和二进制载荷。BIT（别名 BI
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-16-binary.png]]
 
 #+begin_src sql :exports code
+-- 将姓名编码为二进制数据，并把权限文本转为位串
 SELECT
     name,
     encode(name) AS name_blob,
@@ -731,10 +761,13 @@ NULL 表示未知或缺失状态，不等于零、空字符串或 FALSE。这里
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-17-null.png]]
 
 #+begin_src sql :exports code
+-- 标记薪资是否缺失，并演示将缺失值替换为 0 的计算结果
 SELECT
     name,
     salary,
+    -- 标记原始薪资是否缺失
     salary IS NULL AS salary_missing,
+    -- 用零替代缺失值，仅用于本示例的处理口径
     COALESCE(salary, 0) AS salary_filled
 FROM (
     VALUES
@@ -769,6 +802,7 @@ typeof() 检查表达式类型；DESCRIBE 检查表、视图或查询结果的�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/data-types-section-18-inspection.png]]
 
 #+begin_src sql :exports code
+-- 检查姓名与薪资的实际类型，而不只凭显示形式判断
 SELECT
     name,
     salary,
@@ -789,6 +823,7 @@ FROM (
 | Charlie | 6000 | VARCHAR | INTEGER |
 
 #+begin_src sql :exports code
+-- 查看模拟员工查询的字段名称、类型等结构信息
 DESCRIBE
 SELECT *
 FROM (
@@ -866,6 +901,7 @@ Excel 或 CSV 导入的薪资 5000 可能被识别为 VARCHAR；文本与 INTEGE
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-cast.png]]
 
 #+begin_src sql :exports code
+-- 将文本薪资转为整数，为后续数值计算准备数据
 SELECT
     name,
     dept,
@@ -900,10 +936,12 @@ David 的薪资 N/A 模拟转换失败。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-try-cast.png]]
 
 #+begin_src sql :exports code
+-- 转换文本薪资；无法转成整数的 N/A 返回 NULL
 SELECT
     name,
     dept,
     salary,
+    -- 无效文本不终止整批查询
     TRY_CAST(salary AS INTEGER) AS salary_int
 FROM (
     VALUES
@@ -939,6 +977,7 @@ DuckDB 支持使用双冒号简化显式类型转换。目标类型相同时，�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-double-colon.png]]
 
 #+begin_src sql :exports code
+-- 用双冒号简写将文本薪资转换为整数
 SELECT
     name,
     dept,
@@ -1012,6 +1051,7 @@ CASE 可根据原字段生成分类、标签等计算值，例如按薪资区间
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-68-case-if.png]]
 
 #+begin_src sql :exports code
+-- 以薪资 6000 为门槛，给每名员工标记是否达标
 SELECT *,
   CASE
     WHEN salary >= 6000 THEN 'Yes'
@@ -1052,9 +1092,12 @@ Excel 公式：=IFS(D2>=7000,"High",D2>=6000,"Medium",TRUE,"Low")=。DuckDB 按�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-69-case-ifs.png]]
 
 #+begin_src sql :exports code
+-- 根据薪资从高到低依次判断高、中、低档，先命中先返回
 SELECT *,
   CASE
+    -- 优先判断最高档
     WHEN salary >= 7000 THEN 'High'
+    -- 未达到最高档，再判断中档
     WHEN salary >= 6000 THEN 'Medium'
     ELSE 'Low'
   END AS salary_level
@@ -1087,6 +1130,7 @@ ORDER BY id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-70-case-switch.png]]
 
 #+begin_src sql :exports code
+-- 将 Sales 与 Tech 映射为部门代码，其他部门归为 Other
 SELECT *,
   CASE dept
     WHEN 'Sales' THEN 'S'
@@ -1124,8 +1168,10 @@ Excel 中可以先判断单元格是否为空，再进行薪资判断：=IF(ISBL
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-71-case-null.png]]
 
 #+begin_src sql :exports code
+-- 先识别未知薪资，再判断是否达标，避免把缺失当成不达标
 SELECT *,
   CASE
+    -- 缺失薪资单独分类
     WHEN salary IS NULL THEN 'Unknown'
     WHEN salary >= 6000 THEN 'Yes'
     ELSE 'No'
@@ -1183,6 +1229,7 @@ ORDER BY id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-06-where.png]]
 
 #+begin_src sql :exports code
+-- 只保留薪资不低于 6000 的员工记录
 SELECT *
 FROM (
   VALUES (1, 'Alice', 5000),
@@ -1202,6 +1249,7 @@ WHERE salary >= 6000;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-07-having.png]]
 
 #+begin_src sql :exports code
+-- 按部门汇总薪资，再保留薪资总额超过 8000 的部门
 SELECT dept, SUM(salary) AS total
 FROM (
   VALUES ('Sales', 5000),
@@ -1221,12 +1269,14 @@ QUALIFY 根据窗口结果过滤记录，例如保留各部门第一名，无需
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-08-qualify.png]]
 
 #+begin_src sql :exports code
+-- 分别在每个部门按薪资降序编号，只保留组内第一名
 SELECT *
 FROM (
   VALUES ('Alice', 'Sales', 5000),
    ('Charlie', 'Sales', 6000),
    ('Bob', 'Tech', 7000)
 ) t(name, dept, salary)
+-- 窗口排名后只保留每个部门第一行
 QUALIFY ROW_NUMBER() OVER (PARTITION BY dept
   ORDER BY salary DESC) = 1;
 #+end_src
@@ -1260,6 +1310,7 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY dept
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-09-order-by.png]]
 
 #+begin_src sql :exports code
+-- 按员工编号升序展示结果，不依赖原数据输入顺序
 SELECT *
 FROM (
   VALUES (2, 'Bob'),
@@ -1279,6 +1330,7 @@ ORDER BY id ASC;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-10-limit.png]]
 
 #+begin_src sql :exports code
+-- 按薪资从高到低排序，取薪资最高的两条记录
 SELECT *
 FROM (
   VALUES ('Alice', 5000),
@@ -1308,6 +1360,7 @@ ORDER BY 只确定展示顺序，LIMIT 限制返回数量。要获取薪资最�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-11-distinct.png]]
 
 #+begin_src sql :exports code
+-- 从重复出现的部门记录中生成唯一部门清单
 SELECT DISTINCT dept
 FROM (
   VALUES ('Sales'),
@@ -1336,6 +1389,7 @@ DISTINCT 根据 SELECT 中的全部输出表达式判断两行是否重复。本
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-12-group-by.png]]
 
 #+begin_src sql :exports code
+-- 以部门作为分组维度，每个部门返回一行
 SELECT dept
 FROM (
   VALUES ('Sales'),
@@ -1356,6 +1410,7 @@ GROUP BY dept;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-13-count.png]]
 
 #+begin_src sql :exports code
+-- 按部门统计员工记录数；示例中每行代表一名员工
 SELECT dept, COUNT(*) AS head_count
 FROM (
   VALUES ('Sales', 5000),
@@ -1374,6 +1429,7 @@ GROUP BY dept;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-14-sum.png]]
 
 #+begin_src sql :exports code
+-- 按部门汇总员工薪资总额
 SELECT dept, SUM(salary) AS total_salary
 FROM (
   VALUES ('Sales', 5000),
@@ -1392,6 +1448,7 @@ GROUP BY dept;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-15-avg.png]]
 
 #+begin_src sql :exports code
+-- 按部门计算员工平均薪资
 SELECT dept, AVG(salary) AS avg_salary
 FROM (
   VALUES ('Sales', 5000),
@@ -1410,6 +1467,7 @@ GROUP BY dept;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-16-min.png]]
 
 #+begin_src sql :exports code
+-- 找出各部门最低薪资金额
 SELECT dept, MIN(salary) AS min_sal
 FROM (
   VALUES ('Sales', 5000),
@@ -1428,6 +1486,7 @@ GROUP BY dept;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-17-max.png]]
 
 #+begin_src sql :exports code
+-- 找出各部门最高薪资金额
 SELECT dept, MAX(salary) AS max_sal
 FROM (
   VALUES ('Sales', 5000),
@@ -1458,9 +1517,13 @@ SQL 中的 CASE 先确定每条记录提供什么值，再由 COUNT、SUM 和 AV
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-72-case-aggregate.png]]
 
 #+begin_src sql :exports code
+-- 只统计薪资达标员工的人数、薪资总额及平均薪资
 SELECT
+  -- 达标人数
   COUNT(CASE WHEN salary >= 6000 THEN 1 END) AS qualified_count,
+  -- 达标员工薪资合计
   SUM(CASE WHEN salary >= 6000 THEN salary END) AS qualified_total,
+  -- 达标员工平均薪资
   AVG(CASE WHEN salary >= 6000 THEN salary END) AS qualified_avg
 FROM (
   VALUES (1, 'Alice', 'Sales', 5000),
@@ -1499,8 +1562,11 @@ FILTER 只限制当前聚合函数的输入，不影响同一查询中的其他�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-73-aggregate-filter.png]]
 
 #+begin_src sql :exports code
+-- 保留全体薪资总额，同时单独计算达标员工的三项指标
 SELECT
+  -- 全体薪资合计
   SUM(salary) AS total_salary,
+  -- 只统计达标记录数
   COUNT(*) FILTER (WHERE salary >= 6000) AS qualified_count,
   SUM(salary) FILTER (WHERE salary >= 6000) AS qualified_total,
   AVG(salary) FILTER (WHERE salary >= 6000) AS qualified_avg
@@ -1569,6 +1635,7 @@ OVER 定义窗口函数的分区、排序和窗口范围；类似 Excel 公式�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-18-over.png]]
 
 #+begin_src sql :exports code
+-- 按薪资升序计算累计薪资，同时保留每名员工的原始记录
 SELECT name, salary, SUM(salary) OVER (
   ORDER BY salary) AS run_sum
 FROM (
@@ -1586,6 +1653,7 @@ WINDOW 命名可重复使用的窗口规则，类似 Excel 命名区域。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-19-window.png]]
 
 #+begin_src sql :exports code
+-- 为累计和与累计平均复用相同的薪资排序窗口
 SELECT name, SUM(salary) OVER w, AVG(salary) OVER w
 FROM (
   VALUES ('Alice', 5000),
@@ -1606,6 +1674,7 @@ ROW_NUMBER 按组内排序从 1 开始编号；类似 Excel 填充序号。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-20-row-number.png]]
 
 #+begin_src sql :exports code
+-- 按部门独立编号，薪资较高者排在前面
 SELECT name, dept, ROW_NUMBER() OVER (PARTITION BY dept
   ORDER BY salary DESC) AS seq
 FROM (
@@ -1624,6 +1693,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-21-rank.png]]
 
 #+begin_src sql :exports code
+-- 按薪资排名，同薪资共享名次，后续名次可能跳号
 SELECT name, salary, RANK() OVER (
   ORDER BY salary DESC) AS rank_no
 FROM (
@@ -1644,6 +1714,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-22-lag.png]]
 
 #+begin_src sql :exports code
+-- 按薪资排序，取上一条记录的薪资并计算相邻差额（非时间环比）
 SELECT name, salary, LAG(salary) OVER (
   ORDER BY salary) AS prev_sal, salary - LAG(salary) OVER (
   ORDER BY salary) AS diff
@@ -1665,6 +1736,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-23-lead.png]]
 
 #+begin_src sql :exports code
+-- 按薪资顺序获取下一条记录的薪资，用于相邻值对照
 SELECT name, salary, LEAD(salary) OVER (
   ORDER BY salary) AS next_sal
 FROM (
@@ -1697,6 +1769,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-24-inner-join.png]]
 
 #+begin_src sql :exports code
+-- 以员工编号关联奖金，只保留两侧都有对应记录的员工
 SELECT l.id, l.name, r.bonus
 FROM (
   VALUES (1, 'Alice'),
@@ -1705,6 +1778,7 @@ FROM (
 INNER JOIN (
   VALUES (2, 800),
    (3, 500)
+-- 共同员工编号作为关联键
 ) r(id, bonus) USING (id);
 #+end_src
 
@@ -1719,11 +1793,13 @@ INNER JOIN (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-25-left-join.png]]
 
 #+begin_src sql :exports code
+-- 保留左侧全部员工，右侧没有奖金记录时返回 NULL
 SELECT l.id, l.name, r.bonus
 FROM (
   VALUES (1, 'Alice'),
    (2, 'Bob')
 ) l(id, name)
+-- 左侧员工不会因缺少奖金记录而被删除
 LEFT JOIN (
   VALUES (2, 800)
 ) r(id, bonus) USING (id);
@@ -1740,6 +1816,7 @@ RIGHT JOIN 保留右表每条记录，未匹配的左表字段为 NULL。适合�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-26-right-join.png]]
 
 #+begin_src sql :exports code
+-- 保留右侧全部部门记录，员工姓名无匹配时返回 NULL
 SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept
 FROM (
   VALUES (1, 'Alice')
@@ -1762,6 +1839,8 @@ RIGHT JOIN (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-27-full-join.png]]
 
 #+begin_src sql :exports code
+-- 保留两侧所有员工编号，分别补齐可匹配的姓名与部门
+-- 选取两侧实际存在的员工编号
 SELECT COALESCE(l.id, r.id) AS id, l.name, r.dept
 FROM (
   VALUES (1, 'Alice'),
@@ -1803,6 +1882,7 @@ JOIN 根据关联条件将两张表的记录配对。INNER JOIN 只保留成功�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-28-union.png]]
 
 #+begin_src sql :exports code
+-- 合并两批员工记录，删除完全相同的结果行
 SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -1830,6 +1910,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-29-union-all.png]]
 
 #+begin_src sql :exports code
+-- 合并两批员工记录，同时保留重复出现的员工行
 SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -1852,6 +1933,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-30-intersect.png]]
 
 #+begin_src sql :exports code
+-- 找出两批员工记录中完全相同的行
 SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -1874,6 +1956,7 @@ INTERSECT ALL 按两侧同一行的最小出现次数保留记录，适合带重
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-31-except.png]]
 
 #+begin_src sql :exports code
+-- 求两批记录的交集，保留双方共有的重复次数
 SELECT *
 FROM (
   VALUES (1),
@@ -1899,6 +1982,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-32-intersect-all.png]]
 
 #+begin_src sql :exports code
+-- 找出左侧员工清单中有、右侧清单中没有的完整记录
 SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -1922,6 +2006,7 @@ EXCEPT ALL 按整行出现次数相减，例如左表出库 2 次、右表入库
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-33-except-all.png]]
 
 #+begin_src sql :exports code
+-- 按行的出现次数从左侧扣除右侧记录，保留未被抵消的记录
 SELECT *
 FROM (
   VALUES (1),
@@ -1966,6 +2051,7 @@ WITH 声明一个或多个命名的中间查询，供同一语句后续引用。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-34-with.png]]
 
 #+begin_src sql :exports code
+-- 将临时结果命名为 cte，再从它读取并排序
 WITH cte(x) AS (
   VALUES (1),
    (2)
@@ -1984,6 +2070,7 @@ ORDER BY x;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-35-cte.png]]
 
 #+begin_src sql :exports code
+-- 把模拟高薪员工清单命名为 high_pay，再按部门统计人数
 WITH high_pay AS (
   SELECT *
   FROM (
@@ -2004,6 +2091,7 @@ GROUP BY dept;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-36-subquery.png]]
 
 #+begin_src sql :exports code
+-- 先在子查询筛选薪资达标记录，再对筛选后的薪资求平均
 SELECT AVG(salary) AS avg_sal
 FROM (
   SELECT salary
@@ -2033,6 +2121,7 @@ WITH 用于声明一个或多个 CTE，使后续查询能够引用具名的中�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-37-range.png]]
 
 #+begin_src sql :exports code
+-- 生成从 0 开始、不包含 3 的连续整数序列
 SELECT *
 FROM range(3) t(x);
 #+end_src
@@ -2056,6 +2145,7 @@ read_csv 直接读取本地或可访问的远程 CSV 并推断字段类型，无
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-38-read-csv.png]]
 
 #+begin_src sql :exports code
+-- 直接查询指定 CSV 文件，无需先建立持久表
 SELECT *
 FROM read_csv('fixtures/users.csv');
 #+end_src
@@ -2069,6 +2159,7 @@ read_parquet 支持列裁剪及谓词下推；实际读取范围取决于文件�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-39-read-parquet.png]]
 
 #+begin_src sql :exports code
+-- 直接查询 Parquet 文件中的列式数据
 SELECT *
 FROM read_parquet('fixtures/users.parquet');
 #+end_src
@@ -2096,6 +2187,7 @@ USING SAMPLE 在 FROM/JOIN 后、WHERE/聚合前抽样；与按条件筛选或�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-40-using-sample.png]]
 
 #+begin_src sql :exports code
+-- 从 100 条序列记录中随机抽取 5 行用于快速观察
 SELECT *
 FROM range(100) t(x) USING SAMPLE 5 ROWS;
 #+end_src
@@ -2121,6 +2213,7 @@ CROSS JOIN 不使用匹配条件，返回两表全部行组合。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-41-cross-join.png]]
 
 #+begin_src sql :exports code
+-- 生成左侧数字和右侧字母的全部组合，每个数字匹配每个字母
 SELECT *
 FROM (
   VALUES (1),
@@ -2143,6 +2236,7 @@ CROSS JOIN (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-42-semi-join.png]]
 
 #+begin_src sql :exports code
+-- 只返回在右侧也出现过的左侧编号，不引入右侧字段
 SELECT *
 FROM (
   VALUES (1),
@@ -2166,6 +2260,7 @@ ANTI JOIN 仅保留右表不存在匹配的左表行和左表列；不同于 EXC
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-43-anti-join.png]]
 
 #+begin_src sql :exports code
+-- 只返回在右侧没有对应记录的左侧编号
 SELECT *
 FROM (
   VALUES (1),
@@ -2205,11 +2300,15 @@ ANTI JOIN (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-44-with-recursive.png]]
 
 #+begin_src sql :exports code
+-- 以 1 为起点逐次加 1，直到 3 为止，演示递归展开
 WITH RECURSIVE t(n) AS (
+  -- 递归起始记录
   VALUES (1)
   UNION ALL
+  -- 生成下一条记录
   SELECT n + 1
   FROM t
+  -- 递归终止条件
   WHERE n < 3
 )
 SELECT *
@@ -2235,12 +2334,14 @@ FROM t;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-45-pivot.png]]
 
 #+begin_src sql :exports code
+-- 按 item 分组，把季度取值转成列并汇总对应金额
 WITH s(item, q, amt) AS (
   VALUES ('A', 'Q1', 10),
    ('A', 'Q2', 20)
 )
 SELECT *
 FROM (
+  -- 季度取值成为输出列
   PIVOT s ON q USING SUM(amt)
   GROUP BY item
 );
@@ -2255,11 +2356,13 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-46-unpivot.png]]
 
 #+begin_src sql :exports code
+-- 将季度金额列 q1、q2 展开成季度名称与金额两列
 WITH s(id, q1, q2) AS (
   VALUES (1, 10, 20)
 )
 SELECT *
 FROM (
+  -- 将原季度列名及金额转成行
   UNPIVOT s ON q1,
   q2 INTO NAME quarter VALUE amount
 );
@@ -2284,6 +2387,7 @@ OFFSET 跳过结果中的指定行数，通常与 ORDER BY、LIMIT 配合分页�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-47-offset.png]]
 
 #+begin_src sql :exports code
+-- 先按 x 排序，再跳过第一行，返回接下来的两行
 SELECT x
 FROM (
   VALUES (1),
@@ -2314,6 +2418,7 @@ DISTINCT ON 按业务键保留一条记录；ORDER BY 决定保留哪条。普�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-48-distinct-on.png]]
 
 #+begin_src sql :exports code
+-- 按 k 分组保留 v 最小的一行；排序规则决定保留哪条
 SELECT DISTINCT ON (k) k, v
 FROM (
   VALUES ('a', 2),
@@ -2342,6 +2447,7 @@ UNION BY NAME 按列名对齐，列顺序或数量不同时可合并；缺失列
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-49-union-all-by-name.png]]
 
 #+begin_src sql :exports code
+-- 按字段名称合并两条结果，另一侧缺少的字段填 NULL
 SELECT 1 AS a
 UNION ALL BY NAME
 SELECT 2 AS b;
@@ -2368,6 +2474,7 @@ ASOF JOIN 为每条左表记录寻找满足不等式方向的最近右表记录�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-50-asof-left-join.png]]
 
 #+begin_src sql :exports code
+-- 为每个左侧时点匹配右侧不晚于它的最近时点；无匹配仍保留左侧行
 SELECT l.t, r.v
 FROM (
   VALUES (5),
@@ -2377,6 +2484,7 @@ ASOF
 LEFT JOIN (
   VALUES (3, 'a'),
    (8, 'b')
+-- 限制右侧匹配时点不晚于左侧
 ) r(t, v) ON l.t >= r.t
 ORDER BY l.t;
 #+end_src
@@ -2409,6 +2517,7 @@ ORDER BY l.t;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-51-create-temp-table.png]]
 
 #+begin_src sql :exports code
+-- 在当前会话中保存员工样本为临时表，再读取验证
 CREATE TEMP TABLE tt AS SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -2429,6 +2538,7 @@ ORDER BY id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-52-create-temp-view.png]]
 
 #+begin_src sql :exports code
+-- 在当前会话中保存可复用的员工查询定义，再通过视图读取
 CREATE TEMP VIEW tv AS SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -2451,6 +2561,7 @@ ORDER BY id;
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-53-create-temp-macro.png]]
 
 #+begin_src sql :exports code
+-- 定义临时标量宏，将薪资乘以 1.1 并计算示例总额
 CREATE TEMP MACRO add_tax(p) AS p * 1.1;
 
 SELECT name, add_tax(salary) AS total
@@ -2468,6 +2579,7 @@ FROM (
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-54-create-temp-macro-as-table.png]]
 
 #+begin_src sql :exports code
+-- 定义可接受部门参数的临时表宏，查询 Sales 部门员工
 CREATE TEMP MACRO get_dept(d) AS TABLE
 SELECT *
 FROM (
@@ -2491,6 +2603,7 @@ nextval() 每次返回一个 BIGINT 标量。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-55-create-temp-sequence.png]]
 
 #+begin_src sql :exports code
+-- 创建会话级序列，从 1 开始生成流水编号
 CREATE TEMP SEQUENCE tmp_seq START 1;
 
 SELECT nextval('tmp_seq') AS id;
@@ -2507,13 +2620,16 @@ EXECUTE 才执行查询并返回结果。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-56-prepare-execute.png]]
 
 #+begin_src sql :exports code
+-- 预先定义带员工编号下限的查询，传入 2 执行后释放查询
 PREPARE q AS SELECT *
 FROM (
   VALUES (1, 'Alice'),
    (2, 'Bob')
 ) t(id, name)
+-- 将编号下限留给执行时传参
 WHERE id >= $1;
 
+-- 以 2 为实际查询下限
 EXECUTE q(2);
 
 DEALLOCATE q;
@@ -2530,6 +2646,7 @@ DETACH 移除挂载。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-57-attach-detach.png]]
 
 #+begin_src sql :exports code
+-- 挂载独立的内存数据库 aux，建表、读取并解除挂载
 ATTACH ':memory:' AS aux;
 
 CREATE TABLE aux.t(i INTEGER);
@@ -2549,6 +2666,7 @@ USE 切换未限定名称的默认数据库和 Schema，不创建对象。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-58-use-catalog-schema.png]]
 
 #+begin_src sql :exports code
+-- 在附加数据库中建立 Schema 并切换默认命名空间，再用短表名创建表
 ATTACH ':memory:' AS aux2;
 
 CREATE SCHEMA aux2.s;
@@ -2567,6 +2685,7 @@ search_path 可包含多个名称解析位置，决定未限定对象名的查�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-59-set-search-path.png]]
 
 #+begin_src sql :exports code
+-- 挂载两个数据库，并指定未限定对象名的查找路径
 ATTACH ':memory:' AS db1;
 
 ATTACH ':memory:' AS db2;
@@ -2606,6 +2725,7 @@ CREATE TABLE 在磁盘数据库中创建持久表，类似将 Excel 工作表保
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-60-create-table.png]]
 
 #+begin_src sql :exports code
+-- 将模拟员工记录保存为普通表，再按编号读取
 CREATE TABLE t AS SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -2629,6 +2749,7 @@ CREATE VIEW 持久保存查询定义，引用时读取当前底层数据；不�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-61-create-view.png]]
 
 #+begin_src sql :exports code
+-- 保存员工查询定义为普通视图，再读取其结果
 CREATE VIEW v AS SELECT *
 FROM (
   VALUES (1, 'Alice'),
@@ -2651,6 +2772,7 @@ CREATE MACRO 将标量计算规则保存到 Catalog，重新连接同一数据�
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-62-create-macro.png]]
 
 #+begin_src sql :exports code
+-- 定义可复用的奖金计算宏，按薪资的 15% 计算奖金
 CREATE MACRO bonus_calc(s) AS s * 0.15;
 
 SELECT name, bonus_calc(salary) AS bonus
@@ -2668,6 +2790,7 @@ CREATE MACRO ... AS TABLE 保存参数化查询；调用时返回 Relation，供
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-63-create-macro-as-table.png]]
 
 #+begin_src sql :exports code
+-- 定义接受最低薪资参数的表宏，只返回达到门槛的员工
 CREATE MACRO filter_by_min_sal(ms) AS TABLE
 SELECT *
 FROM (
@@ -2689,6 +2812,7 @@ CREATE SCHEMA 创建持久命名空间以组织表、视图、序列、宏等对
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-64-create-schema.png]]
 
 #+begin_src sql :exports code
+-- 创建 analytics 命名空间，并在其中建立表 t
 CREATE SCHEMA analytics;
 
 CREATE TABLE analytics.t(i INTEGER);
@@ -2705,6 +2829,7 @@ nextval() 推进序列并返回标量。
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-65-create-sequence.png]]
 
 #+begin_src sql :exports code
+-- 建立普通序列，从 1 开始生成编号
 CREATE SEQUENCE id_seq START 1;
 
 SELECT nextval('id_seq') AS id;
@@ -2721,6 +2846,7 @@ ART 索引可支持高选择性点查，实际是否使用由优化器决定；U
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-66-create-index.png]]
 
 #+begin_src sql :exports code
+-- 为员工编号建立索引，以支持适用的高选择性查询；该索引不是唯一约束
 CREATE TABLE idx_demo(id INTEGER, name VARCHAR);
 
 CREATE INDEX idx_demo_id ON idx_demo(id);
@@ -2735,6 +2861,7 @@ CREATE TYPE 定义可复用类型，例如 ENUM、STRUCT、UNION 或类型别名
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-67-create-type.png]]
 
 #+begin_src sql :exports code
+-- 定义可复用的情绪枚举类型，并将其用于人员表的状态字段
 CREATE TYPE mood AS ENUM('happy', 'sad');
 
 CREATE TABLE people(id INTEGER, state mood);
