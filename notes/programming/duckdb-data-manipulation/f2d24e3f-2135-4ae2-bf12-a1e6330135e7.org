@@ -79,7 +79,9 @@ INSERT ... ON CONFLICT 依赖主键或唯一约束识别冲突；DO UPDATE 更�
 
 #+begin_src sql :exports code
 -- 按员工编号识别冲突：已有员工只更新薪资，新员工直接插入
+-- 先建立带唯一员工编号的实验表
 CREATE TEMP TABLE demo_mut_upsert(id INTEGER PRIMARY KEY,name VARCHAR,dept VARCHAR,salary INTEGER);
+-- 填入初始员工数据，作为后续冲突判断的基准
 INSERT INTO demo_mut_upsert SELECT id,name,dept,salary FROM demo_employees;
 INSERT INTO demo_mut_upsert VALUES (1,'Alice','Sales',5200),(4,'David','Tech',NULL)
 -- 员工编号重复时只更新薪资
@@ -98,6 +100,7 @@ MERGE INTO 根据匹配条件更新或新增记录，不要求主键。执行前
 CREATE TEMP TABLE demo_mut_merge AS SELECT id,name,dept,salary FROM demo_employees;
 MERGE INTO demo_mut_merge AS t
 USING (VALUES (1,'Alice','Sales',5300),(4,'David','Tech',NULL)) AS s(id,name,dept,salary)
+-- 以员工编号判断新数据是否对应已有员工
 ON t.id=s.id
 -- 已有员工：更新薪资
 WHEN MATCHED THEN UPDATE SET salary=s.salary
@@ -115,7 +118,9 @@ UPDATE 会改变当前状态，而历史快照需要保留每次观察时点的�
 #+begin_src sql :exports code
 -- 以员工编号和快照日期为联合主键，分别保存两个月末的薪资状态
 CREATE TEMP TABLE demo_mut_snapshot(id INTEGER,snapshot_date DATE,salary INTEGER,PRIMARY KEY(id,snapshot_date));
+-- 第一期：记录原薪资
 INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-10-31',salary FROM demo_employees;
+-- 第二期：追加模拟加薪后的快照，不覆盖上期
 INSERT INTO demo_mut_snapshot SELECT id,DATE '2026-11-30',salary+500 FROM demo_employees;
 SELECT id,snapshot_date,salary FROM demo_mut_snapshot ORDER BY id,snapshot_date;
 #+end_src
@@ -133,11 +138,13 @@ SELECT id,snapshot_date,salary FROM demo_mut_snapshot ORDER BY id,snapshot_date;
 -- 对同一员工分别演示回滚与提交，核对两次变更是否保留
 CREATE TEMP TABLE demo_mut_tx AS SELECT id,name,dept,salary FROM demo_employees;
 BEGIN TRANSACTION;
+-- 第一笔事务：模拟待撤销的薪资变更
 UPDATE demo_mut_tx SET salary=9999 WHERE id=1;
 -- 撤销本次未提交的薪资调整
 ROLLBACK;
 SELECT salary AS rolled_back_salary FROM demo_mut_tx WHERE id=1;
 BEGIN TRANSACTION;
+-- 第二笔事务：模拟需要保留的薪资变更
 UPDATE demo_mut_tx SET salary=5100 WHERE id=1;
 -- 保留第二次薪资调整
 COMMIT;
@@ -157,6 +164,7 @@ CREATE TEMP TABLE demo_mut_constraints (
   -- 员工编码不得缺失或重复
   employee_code VARCHAR NOT NULL UNIQUE,
   name VARCHAR NOT NULL,
+  -- 拒绝缺失或负数薪资
   salary INTEGER NOT NULL CHECK(salary>=0)
 );
 INSERT INTO demo_mut_constraints
