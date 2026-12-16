@@ -20,11 +20,11 @@ RANK 允许并列且下一名次跳号；DENSE_RANK 允许并列但名次连续�
 #+begin_src sql :exports code
 -- 按薪资从高到低排名，对比并列后跳号与不跳号
 SELECT
-    id,
-    pay_month,
-    salary,
-    rank() OVER (ORDER BY salary DESC) AS r,
-    dense_rank() OVER (ORDER BY salary DESC) AS dr
+    id,                                      -- 员工编号
+    pay_month,                               -- 薪资月份
+    salary,                                  -- 当月薪资
+    rank() OVER (ORDER BY salary DESC) AS r,  -- 并列后跳号
+    dense_rank() OVER (ORDER BY salary DESC) AS dr  -- 并列后不跳号
 FROM demo_salary_history
 ORDER BY salary DESC, id, pay_month;
 #+end_src
@@ -139,7 +139,9 @@ SELECT
     name,
     dept,
     salary,
+    -- 分母为本部门薪资合计；为零时返回 NULL
     salary/nullif(sum(salary) OVER (PARTITION BY dept), 0) AS dept_share,
+    -- 分母为全体员工薪资合计
     salary/nullif(sum(salary) OVER (), 0) AS all_share
 FROM demo_employees
 ORDER BY id;
@@ -251,6 +253,7 @@ ORDER BY id, event_at, event_id;
 WITH prev AS (
     SELECT
         *,
+        -- 按员工和月份找到前一期记录
         lag(salary) OVER (PARTITION BY id ORDER BY pay_month) AS last_salary
     FROM demo_salary_history
 )
@@ -259,6 +262,7 @@ SELECT
     pay_month,
     salary,
     last_salary,
+    -- 上期薪资为零或缺失时，增长率不可计算
     (salary-last_salary)/nullif(last_salary, 0) AS growth_rate
 FROM prev
 ORDER BY id, pay_month;
@@ -299,6 +303,7 @@ ORDER BY event_at, event_id;
 WITH prev AS (
     SELECT
         *,
+        -- 第一步：找到同一员工的上一条事件
         lag(event_at) OVER (
             PARTITION BY id
             ORDER BY event_at, event_id
@@ -307,6 +312,7 @@ WITH prev AS (
 ), boundaries AS (
     SELECT
         *,
+        -- 第二步：首次事件或间隔超过 60 分钟时标记新会话
         CASE
             WHEN previous_at IS NULL OR event_at-previous_at > INTERVAL '60 minutes'
             THEN 1
@@ -319,7 +325,7 @@ SELECT
     event_id,
     event_at,
     new_session,
-    -- 累计会话起点，得到会话编号
+    -- 第三步：累计会话起点，得到会话编号
     sum(new_session) OVER (
         PARTITION BY id
         ORDER BY event_at, event_id
