@@ -132,8 +132,10 @@ MAP_KEYS 和 MAP_VALUES 分别返回键列表和值列表；方括号按键访�
 -- 查看薪酬映射的键、值及 bonus 对应的金额
 SELECT
     name,
+    -- 薪酬项目名称列表
     map_keys(compensation) AS keys_list,
     map_values(compensation) AS amounts,
+    -- 取奖金项目；缺少该键时返回 NULL
     compensation['bonus'] AS bonus
 FROM demo_nested
 ORDER BY id;
@@ -159,7 +161,9 @@ WITH docs AS (
 )
 SELECT
     name,
+    -- 保留 JSON 类型的薪资值
     json_extract(j, '$.salary') AS json_salary,
+    -- 输出可直接用于文本比较的部门名称
     json_extract_string(j, '$.dept') AS dept_text
 FROM docs
 ORDER BY name;
@@ -230,7 +234,9 @@ WITH docs AS (
 )
 SELECT
     name,
+    -- 读取已转为 VARCHAR 的部门字段
     info.dept,
+    -- 读取已转为 INTEGER 的薪资字段
     info.salary
 FROM typed
 ORDER BY name;
@@ -259,8 +265,10 @@ WITH docs AS (
 )
 SELECT
     name,
+    -- 当前 JSON 的字段名
     p.key,
     p.value,
+    -- 当前值的 JSON 类型
     p.type
 -- 按当前 JSON 对象展开顶层键值
 FROM docs, LATERAL json_each(j) p
@@ -272,6 +280,7 @@ WITH docs AS (
     WHERE id=1
 )
 SELECT
+    -- 从根节点到当前节点的完整路径
     t.fullkey,
     t.type
 -- 递归遍历 JSON 路径
