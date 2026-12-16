@@ -139,7 +139,11 @@ Safe Harbor（安全港）是对符合规定的报告披露及未通知涉事人
 :CUSTOM_ID: sar-ctr
 :END:
 
-CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活动报告标准。两者不能相互替代，可对同一活动同时适用。Structuring 指为规避法定报告要求而安排交易，不等同于所有拆分交易。接近 CTR 门槛的交易本身不足以强制申报 SAR；应结合归集、历史模式、资金来源与其他事实判断是否有理由怀疑规避意图。OFAC 冻结或拒绝交易的报告义务另行判断，见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。现金归集、报告更正和保存实务见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]；持续监控、客户背景分析和案件升级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]。
+CTR 判断是否满足现金报告规则，SAR 判断是否满足适用可疑活动报告标准。两者不能相互替代，可对同一活动同时适用。
+
+Structuring 指为规避法定报告要求而安排交易，不等同于所有拆分交易。接近 CTR 门槛的交易本身不足以强制申报 SAR；应结合归集、历史模式、资金来源与其他事实判断是否有理由怀疑规避意图。
+
+OFAC 冻结或拒绝交易的报告义务另行判断，见 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。现金归集、报告更正和保存实务见 [[wiki:c0825d98-f964-48eb-9b38-2e9d69729b18][Currency Transaction Report (CTR)：美国现金交易报告与归集规则]]；持续监控、客户背景分析和案件升级见 [[wiki:df9bb5a2-88b3-4a52-9ee5-658f5e7ad6c1][AML Program Foundations：反洗钱体系、客户尽调与交易监控]]。
 
 * 09. Case Study — 可疑活动情景练习
 :PROPERTIES:
