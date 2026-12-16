@@ -39,7 +39,9 @@ AVG 给每名员工相同权重；以工资加权的 WEIGHTED_AVG 计算总奖�
 #+begin_src sql :exports code
 -- 以薪资作为权重计算奖金率，并与每人等权的平均奖金率对照
 SELECT
+    -- 薪资越高，对加权奖金率的影响越大
     weighted_avg(bonus_rate,salary) AS weighted_rate,
+    -- 每名员工权重相同
     avg(bonus_rate) AS simple_rate
 FROM demo_employees;
 #+end_src
@@ -80,7 +82,9 @@ POP 统计总体，SAMP 估计样本方差及标准差，不能互相替代。
 #+begin_src sql :exports code
 -- 分别计算总体与样本薪资的标准差、方差
 SELECT
+    -- 将现有记录视为总体
     stddev_pop(salary) AS pop_sd,
+    -- 将现有记录视为样本，采用 n-1 校正
     stddev_samp(salary) AS sample_sd,
     var_pop(salary) AS pop_var,
     variance(salary) AS sample_var
@@ -214,9 +218,11 @@ GROUPING SETS 可在一次查询中分别计算部门小计和全公司总计。
 -- 同时生成各部门薪资合计与全体总计，通过 g 区分汇总层级
 SELECT
     dept,
+    -- 0 表示部门行，1 表示全体总计
     grouping_id(dept) AS g,
     sum(salary) AS total
 FROM demo_employees
+-- 分别指定部门口径和不分组的全体口径
 GROUP BY GROUPING SETS ((dept),())
 ORDER BY g, dept;
 #+end_src
@@ -233,6 +239,7 @@ SELECT
     dept,
     name,
     sum(salary) AS total,
+    -- 0：部门与姓名组合；1：部门小计；3：全体总计
     grouping_id(dept,name) AS g
 FROM demo_employees
 GROUP BY ROLLUP(dept,name)
@@ -251,6 +258,7 @@ SELECT
     e.dept,
     h.pay_month,
     sum(h.salary) AS total,
+    -- 0：部门与月份；1：部门；2：月份；3：全体
     grouping_id(e.dept,h.pay_month) AS g
 FROM demo_salary_history h
 -- 补充历史薪资所属部门
