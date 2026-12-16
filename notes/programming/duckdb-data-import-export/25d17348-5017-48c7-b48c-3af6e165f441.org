@@ -106,6 +106,7 @@ SELECT *
 FROM read_csv(
     'fixtures/salary_*.csv',
     header=true,
+    -- 不同文件按列名对齐；缺失列补 NULL
     union_by_name=true
 )
 ORDER BY id, pay_month;
@@ -211,7 +212,9 @@ COPY (
 TO 'output/salary_history.parquet' (FORMAT PARQUET);
 
 SELECT
+    -- 核对导出前后的薪资历史记录数
     count(*) AS n,
+    -- 核对导出前后的薪资金额合计
     sum(salary) AS total
 FROM read_parquet('output/salary_history.parquet');
 #+end_src
@@ -239,7 +242,9 @@ FROM read_csv(
     },
     -- 记录读取失败的行，不将其当成正常记录
     store_rejects=true,
+    -- 保存具体读取错误供后续调查
     rejects_table='demo_reject_errors',
+    -- 记录对应的文件扫描信息
     rejects_scan='demo_reject_scans'
 );
 
