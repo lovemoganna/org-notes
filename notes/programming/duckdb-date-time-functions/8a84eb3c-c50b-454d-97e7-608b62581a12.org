@@ -189,7 +189,9 @@ DATE_DIFF 统计跨越单位边界的次数；DATE_SUB 统计经过的完整单�
 
 #+begin_src sql :exports code
 -- 对照跨月边界次数、完整月数和实际任职间隔
+-- 跨过一次月界，即使只经过一天
 SELECT date_diff('month', DATE '2026-10-31', DATE '2026-11-01') AS boundary_count,
+       -- 实际尚未经过一个完整月
        date_sub('month', DATE '2026-10-31', DATE '2026-11-01') AS complete_months,
        age(DATE '2027-01-01', DATE '2026-10-01') AS tenure;
 #+end_src
@@ -223,6 +225,7 @@ FROM pair;
 -- 将签到时间转换为 Unix 秒和毫秒，再将毫秒还原为 UTC 时间
 SELECT name, epoch(checkin_at) AS unix_seconds,
        epoch_ms(checkin_at) AS unix_milliseconds,
+       -- 毫秒先换算为秒，才能传给 to_timestamp
        to_timestamp(epoch_ms(checkin_at)/1000.0) AT TIME ZONE 'UTC' AS utc_clock
 FROM demo_employees ORDER BY id;
 #+end_src
@@ -236,6 +239,7 @@ FROM demo_employees ORDER BY id;
 #+begin_src sql :exports code
 -- 把无时区签到时间解释为上海当地时间，再转换为 UTC
 SELECT name, checkin_at,
+       -- 先赋予上海时区语义，再得到 UTC 时钟值
        (checkin_at AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'UTC' AS utc_at,
        timezone('UTC', checkin_at AT TIME ZONE 'Asia/Shanghai') AS utc_again
 FROM demo_employees ORDER BY id;
@@ -287,8 +291,10 @@ WITH days AS (
   -- 构建完整日期轴
   SELECT d::DATE AS day FROM generate_series(DATE '2026-10-01', DATE '2026-10-05', INTERVAL '1 day') t(d)
 ), daily AS (
+  -- 先按入职日期统计人数，避免直接关联明细
   SELECT hire_date AS day, count(*) AS n FROM demo_employees GROUP BY 1
 )
+-- 日期轴中没有匹配记录的日期以 0 人表示
 SELECT days.day, coalesce(n,0) AS hires
 -- 保留没有入职记录的日期
 FROM days LEFT JOIN daily USING (day) ORDER BY day;
