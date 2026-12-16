@@ -23,6 +23,7 @@
 DuckDB 的 excel 扩展提供 READ_XLSX，可以直接查询工作簿。扩展已经安装时执行 LOAD excel；没有安装且环境允许网络访问时先执行 INSTALL excel。
 
 #+begin_src sql :exports code
+-- 加载 Excel 扩展，直接读取员工工作表
 LOAD excel;
 
 SELECT *
@@ -39,6 +40,7 @@ FROM read_xlsx(
 sheet 参数用于选择工作簿中的一个工作表，工作表名称区分实际文件中的名称。
 
 #+begin_src sql :exports code
+-- 读取 SalaryHistory 工作表，按员工编号和薪资月份排序
 SELECT *
 FROM read_xlsx(
     'fixtures/employees.xlsx',
@@ -54,6 +56,7 @@ ORDER BY id, pay_month;
 range 使用 Excel 单元格坐标，header=true 表示区域首行为列名。不要漏掉表头。
 
 #+begin_src sql :exports code
+-- 只读取员工表 A1:D3 区域，首行作为字段名
 SELECT *
 FROM read_xlsx(
     'fixtures/employees.xlsx',
@@ -70,6 +73,7 @@ FROM read_xlsx(
 自动类型推断可能把数字形式的编号解释为整数，导致前导零丢失。读取 CSV 时通过 types 指定编号为 VARCHAR；读取 XLSX 时可以用 all_varchar 先按文本读取，再按照业务字段逐项转换。如果原单元格实际存储的是数字、前导零只来自显示格式，不应假设文本导入能恢复它。
 
 #+begin_src sql :exports code
+-- 保留文本员工编码的前导零，并演示将 Excel 各列全部按文本读取
 SELECT
     id,
     employee_code,
@@ -77,6 +81,7 @@ SELECT
 FROM read_csv(
     'fixtures/employees_dirty.csv',
     header=true,
+    -- 将员工编码固定为文本，保留前导零
     types={'employee_code':'VARCHAR'}
 );
 
@@ -84,6 +89,7 @@ SELECT *
 FROM read_xlsx(
     'fixtures/employees.xlsx',
     sheet='Employees',
+    -- 以文本读取 Excel 各列
     all_varchar=true
 );
 #+end_src
@@ -95,6 +101,7 @@ FROM read_xlsx(
 通配符读取一组结构相近的文件，union_by_name=true 可按列名对齐不同列顺序。
 
 #+begin_src sql :exports code
+-- 读取全部匹配的薪资 CSV 文件，按列名对齐不同文件的字段
 SELECT *
 FROM read_csv(
     'fixtures/salary_*.csv',
@@ -111,12 +118,14 @@ ORDER BY id, pay_month;
 filename 是文件读取器提供的来源列；在较新 DuckDB 中通常为虚拟列。显式选择该字段并检查每个文件行数。
 
 #+begin_src sql :exports code
+-- 按来源文件统计记录数，便于核对批量导入是否完整
 SELECT
     filename,
     count(*) AS n
 FROM read_csv(
     'fixtures/salary_*.csv',
     header=true,
+    -- 保留每条记录的来源文件
     filename=true
 )
 GROUP BY filename
@@ -130,6 +139,7 @@ ORDER BY filename;
 READ_JSON 可解析结构化 JSON 文件并推断列类型。面对结构不一致的真实日志，应进一步检查推断结果。
 
 #+begin_src sql :exports code
+-- 从 JSON 文件读取员工编号、姓名、部门与薪资
 SELECT
     id,
     name,
@@ -146,6 +156,7 @@ ORDER BY id;
 COPY 将 SELECT 结果写入文件。先确认 output 目录存在且不覆盖需要保留的文件，再用 READ_CSV 回读。
 
 #+begin_src sql :exports code
+-- 导出员工报表为 CSV，再回读核对行数
 COPY (
     SELECT
         id,
@@ -168,6 +179,7 @@ FROM read_csv('output/employees.csv', header=true);
 excel 扩展支持通过 COPY FORMAT XLSX 写出工作簿。显式写入表头，再按表头读取，避免字段名丢失。输出路径使用独立练习目录。
 
 #+begin_src sql :exports code
+-- 导出员工报表为 Excel，再回读核对行数
 COPY (
     SELECT
         id,
@@ -190,6 +202,7 @@ FROM read_xlsx('output/employees.xlsx', header=true);
 Parquet 适合分析型数据持久化，能够保存列类型；可在后续查询中直接读取。
 
 #+begin_src sql :exports code
+-- 将薪资历史导出为 Parquet，回读核对记录数和薪资总额
 COPY (
     SELECT *
     FROM demo_salary_history
@@ -213,6 +226,7 @@ FROM read_parquet('output/salary_history.parquet');
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/h11-rejects.png]]
 
 #+begin_src sql :exports code
+-- 按指定类型导入 CSV，保存无法解析的记录以便排查
 SELECT *
 FROM read_csv(
     'fixtures/employees_bad.csv',
@@ -223,6 +237,7 @@ FROM read_csv(
         'dept':'VARCHAR',
         'salary':'INTEGER'
     },
+    -- 记录读取失败的行，不将其当成正常记录
     store_rejects=true,
     rejects_table='demo_reject_errors',
     rejects_scan='demo_reject_scans'
@@ -239,6 +254,7 @@ FROM demo_reject_errors;
 DESCRIBE 返回字段结构；SUMMARIZE 返回数据分布摘要，可检查缺失比例、范围及近似分布。
 
 #+begin_src sql :exports code
+-- 先查看外部文件的字段类型，再查看各字段的统计概况
 DESCRIBE
 SELECT *
 FROM read_csv('fixtures/employees.csv', header=true);
