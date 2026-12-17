@@ -1,0 +1,24 @@
+name: DuckDB table image repair (isolated)
+on:
+  push:
+    branches: ['fix/duckdb-diagram-table-consistency-20261217']
+    paths: ['tools/duckdb-diagram-table-repair.py','tools/duckdb-diagram-table-specs.json']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deterministic renderer
+        run: sudo apt-get update && sudo apt-get install -y python3-pil fonts-noto-cjk
+      - name: Render and validate
+        run: /usr/bin/python3 tools/duckdb-diagram-table-repair.py
+      - name: Commit only repaired image assets
+        run: |
+          git add note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351
+          git diff --cached --stat
+          git diff --cached --quiet && exit 1
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Repair DuckDB table grids and palette; preserve original image paths'
+          git push origin HEAD:refs/heads/fix/duckdb-diagram-table-consistency-20261217
