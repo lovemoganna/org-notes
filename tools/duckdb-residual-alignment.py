@@ -40,6 +40,36 @@ def shift(im,box,tol=1):
     assert abs((l+r)/2+dx-w/2)<=1 and abs((t+b)/2+dy-h/2)<=1
     im.paste(Image.fromarray(tmp),(x,y))
     return {"state":"shifted","dx":dx,"dy":dy}
+def center_cell(im,box):
+    # The connected-component bounds omit the 3px rounded-cell margin.
+    # Restore full row height; median per scanline excludes light rounded edges.
+    x,y,X,Y=box; x+=2;X-=2;y-=3;Y+=3
+    a=np.array(im.crop((x,y,X,Y))).astype(np.int16);h,w=a.shape[:2]
+    bg=np.median(a,axis=1).astype(np.int16)[:,None,:]
+    delta=a-bg
+    dark=(np.max(np.abs(delta),axis=2)>24)&(a.min(axis=2)<160)&(a.mean(axis=2)<195)
+    yy,xx=np.where(dark)
+    if not len(xx):return {"state":"blank"}
+    l,r,t,b=int(xx.min()),int(xx.max())+1,int(yy.min()),int(yy.max())+1
+    if l==0 or r==w or t==0 or b==h:
+        return {"state":"edge","ink":[l,t,r,b],"box":box}
+    dx=round((w-l-r)/2);dy=round((h-t-b)/2)
+    if abs(dx)<=1 and abs(dy)<=1:return {"state":"centered"}
+    # Preserve the original glyphs; carry only ink contrast over the row background.
+    l=max(0,l-1);r=min(w,r+1);t=max(0,t-1);b=min(h,b+1)
+    if l+dx<0 or r+dx>w or t+dy<0 or b+dy>h:return {"state":"edge"}
+    patch=delta[t:b,l:r].copy()
+    # Remove pale edge noise without touching any cell border.
+    patch=np.minimum(patch,0)
+    keep=np.max(np.abs(patch),axis=2)>2
+    patch[~keep]=0
+    out=a.copy();old=out[t:b,l:r];old[keep]=np.broadcast_to(bg[t:b],old.shape)[keep]
+    dest=out[t+dy:b+dy,l+dx:r+dx]
+    destbg=np.broadcast_to(bg[t+dy:b+dy],dest.shape)
+    if np.any((np.max(np.abs(dest-destbg),axis=2)>24)&keep):return {"state":"collision"}
+    dest[keep]=np.clip(destbg+patch,0,255)[keep]
+    im.paste(Image.fromarray(out.astype(np.uint8)),(x,y))
+    return {"state":"shifted","dx":dx,"dy":dy}
 def save(im,path,old,header=True):
     assert im.size==old.size==(1600,900)
     if header:assert not ImageChops.difference(im.crop((0,0,1600,194)),old.crop((0,0,1600,194))).getbbox()
@@ -70,7 +100,7 @@ for path in sorted(ROOT.glob("summary-*.png")):
     for x,y,X,Y in sorted(boxes,key=lambda b:(b[1],b[0])):
         # Rounded corners are outside the inner rectangle; its center equals the cell center.
         pad=3
-        result=shift(im,(x+pad,y+pad,X-pad,Y-pad),tol=1)
+        result=center_cell(im,(x,y,X,Y))
         stats[result["state"]]+=1
         if result["state"] not in ("shifted","centered","blank"):issues.append({"box":[x,y,X,Y],**result})
     if not boxes:raise ValueError("No cells found in "+str(path))
@@ -89,7 +119,22 @@ for src in sorted((ROOT/"svg-editable").glob("section-*.svg.txt")):
     for t in textnodes:
         x=float(t.get("x","0"));y=float(t.get("y","0"));s=t.text or ""
         if y==467 and x in (253,661,1069):
-            result=shift(im,(int(x-135),416,int(x+135),507),tol=1)
+            result=shift(im,(int(x-145),416,int(x+145),507),tol=1)
+            if result["state"]=="edge":
+                # Long node labels already have exact text in the SVG source.
+                # Copy the identical empty card background from a short-label peer.
+                donor=donor_temp if idx<=59 else donor_perm
+                left=int(x-166);right=int(x+161)
+                im.paste(donor.crop((left,435,right,474)),(left,435))
+                bg=im.getpixel((int(x),425))
+                ImageDraw.Draw(im).rectangle((int(x-145),440,int(x+145),473),fill=bg)
+                size=25
+                while size>14 and font(size).getlength(s)>270:size-=1
+                f=font(size);b=f.getbbox(s,anchor="ms");base=461.5-(b[1]+b[3])/2
+                assert b[2]-b[0]<=276
+                ImageDraw.Draw(im).text((x-(b[0]+b[2])/2,base),s,font=f,fill=t.get("fill"),anchor="ms")
+                t.set("font-size",str(size));t.set("y",str(base));updates+=1
+                result={"state":"refitted"}
             counts[result["state"]]+=1
             if result["state"]=="shifted":
                 t.set("x",str(x+result["dx"]));t.set("y",str(y+result["dy"]));updates+=1
