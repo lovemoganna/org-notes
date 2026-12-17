@@ -88,6 +88,73 @@ jobs:
         env:
           LANG: C.UTF-8
         run: python3 _publisher/tools/museum_pipeline.py build --root . --engine _publisher --output _site
+      - name: Normalize duplicate exported heading numbers
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const assert = require("node:assert/strict");
+          function normalizeHeadingNumbers(html, dataOnly=false) {
+            const manual=/^(?:[一二三四五六七八九十百零〇两]+[、．.]\s*|[（(][一二三四五六七八九十百零〇两]+[）)]\s*|第[一二三四五六七八九十百零〇两0-9]+[章节篇部](?:分)?(?:[：:、．.]|\s)|\d+(?:\.\d+)*[、．]\s*|\d+(?:\.\d+)*\.\s+|[（(]\d+[）)]\s*)/u;
+            const auto=/^(\d+(?:\.\d+)*\.)\s+/;
+            const plain=s=>s.replace(/<[^>]*>/g,"").replace(/&(?:nbsp|#160|#xA0);/gi," ").trim();
+            const matches=new Set();
+            let headings=0,toc=0,index=0;
+            function fixData(obj) {
+              if (!obj||typeof obj!=="object") return;
+              if (Array.isArray(obj)) {obj.forEach(fixData);return;}
+              if (Array.isArray(obj.headings)) for (const h of obj.headings) {
+                if (typeof h.title!=="string") continue;
+                const m=h.title.match(auto);
+                if (m&&manual.test(h.title.slice(m[0].length))) {h.title=h.title.slice(m[0].length);index++;}
+              }
+              if (typeof obj.contentHtml==="string") {
+                const r=normalizeHeadingNumbers(obj.contentHtml);obj.contentHtml=r.html;headings+=r.headings;toc+=r.toc;
+              }
+              for(const [k,v] of Object.entries(obj)) if(k!=="headings"&&k!=="contentHtml") fixData(v);
+            }
+            const safeJSON=obj=>JSON.stringify(obj).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
+            if(dataOnly) {
+              const m=html.match(/^([\s\S]*?window\.ORG_MUSEUM_RELATED_DATA=)([\s\S]*)(;\s*)$/);
+              if(!m)throw Error("Unexpected related data format");
+              const obj=JSON.parse(m[2]);fixData(obj);
+              return {html:headings||toc||index?m[1]+safeJSON(obj)+m[3]:html,headings,toc,index};
+            }
+            // Protect code samples, raw-text scripts and comments; only inspect native headings.
+            const opaque=/<!--[\s\S]*?-->|<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>|<h([2-6])\b([^>]*)>([\s\S]*?)<\/h\2\s*>/gi;
+            html=html.replace(opaque,(whole,skip,level,attrs,body)=>{
+              if(skip||!level)return whole;
+              const id=attrs.match(/\bid=["']([^"']+)["']/i);
+              const n=body.match(/^(\s*)<span\s+class=["']section-number-[2-8]["']\s*>(\d+(?:\.\d+)*\.)<\/span>(?:\s|&nbsp;)*/i);
+              if(!n||!manual.test(plain(body.slice(n[0].length))))return whole;
+              if(id)matches.add(id[1]+"\0"+n[2]);
+              headings++;
+              return whole.replace(body,n[1]+body.slice(n[0].length));
+            });
+            // Match TOC labels against actual removed heading number + original fragment.
+            html=html.replace(/<div\b[^>]*\bid=["']text-table-of-contents["'][^>]*>[\s\S]*?<\/div\s*>/gi,block=>block.replace(/(<a\b[^>]*\bhref=["']#([^"']+)["'][^>]*>)([\s\S]*?)(<\/a\s*>)/gi,(whole,open,id,label,close)=>{
+              const m=label.match(auto);
+              if(!m||!matches.has(id+"\0"+m[1])||!manual.test(plain(label.slice(m[0].length))))return whole;
+              toc++;return open+label.slice(m[0].length)+close;
+            }));
+            html=html.replace(/(<script\b[^>]*\bid=["']org-museum-index-data["'][^>]*>)([\s\S]*?)(<\/script\s*>)/gi,(whole,open,raw,close)=>{
+              const old=index;const obj=JSON.parse(raw);fixData(obj);return index!==old?open+safeJSON(obj)+close:whole;
+            });
+            return {html,headings,toc,index};
+          }
+          const fixture = "<div id=\"text-table-of-contents\"><a href=\"#a\">1. 一、主题</a><a href=\"#b\">2. 版本 2.0</a><a href=\"#c\">2.1. 1. 子节</a></div><h2 id=\"a\"><span class=\"section-number-2\">1.</span> <span class=\"museum-heading-level-1\">一、主题</span></h2><h2 id=\"b\"><span class=\"section-number-2\">2.</span> 版本 2.0</h2><h3 id=\"c\"><span class=\"section-number-3\">2.1.</span> 1. 子节</h3><pre><h2 id=\"x\"><span class=\"section-number-2\">4.</span> 四、示例</h2></pre><script type=\"application/json\" id=\"org-museum-index-data\">{\"pages\":[{\"headings\":[{\"title\":\"1. 一、主题\"},{\"title\":\"2. 版本 2.0\"}]}]}</script>";
+          const sample=normalizeHeadingNumbers(fixture);
+          assert.deepEqual([sample.headings,sample.toc,sample.index],[2,2,1]);
+          assert(sample.html.includes('<h2 id="b"><span class="section-number-2">2.</span>'));
+          assert(sample.html.includes('<pre><h2 id="x"><span class="section-number-2">4.</span>'));
+          assert.equal(normalizeHeadingNumbers(sample.html).html,sample.html);
+          let files=0,changed=0,headings=0,toc=0,index=0;
+          function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,item.name);if(item.isDirectory())walk(p);else if(item.isFile()&&p.endsWith(".html")){files++;const old=fs.readFileSync(p,"utf8"),r=normalizeHeadingNumbers(old);if(r.html!==old){assert.equal(normalizeHeadingNumbers(r.html).html,r.html);fs.writeFileSync(p,r.html);changed++;headings+=r.headings;toc+=r.toc;index+=r.index;console.log("HEADING_NUMBER_FIX",p,r.headings,r.toc,r.index);}}}}
+          walk("_site");
+          const related="_site/resources/org-museum-related-data.js";
+          if(fs.existsSync(related)){const old=fs.readFileSync(related,"utf8"),r=normalizeHeadingNumbers(old,true);if(r.html!==old){assert.equal(normalizeHeadingNumbers(r.html,true).html,r.html);fs.writeFileSync(related,r.html);console.log("HEADING_NUMBER_RELATED_FIX",r.headings,r.toc,r.index);}}
+          console.log("HEADING_NUMBER_AUDIT",JSON.stringify({files,changed,headings,toc,index}));
+          NODE
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
