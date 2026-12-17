@@ -1,28 +1,19 @@
-name: DuckDB remaining image alignment (isolated)
+name: DuckDB header cleanup (isolated)
 on:
   push:
     branches: ['fix/duckdb-diagram-table-consistency-20261217']
-    paths: ['tools/duckdb-residual-alignment.py']
+    paths: ['tools/duckdb-header-cleanup.py']
 permissions:
   contents: write
 jobs:
   align:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Install renderer
-        run: sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy fonts-noto-cjk
-      - name: Align existing glyphs and validate
-        run: |
-          git restore --source=73e1b380cb8a88c12edc548c581b41263f715070 -- note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351
-          /usr/bin/python3 tools/duckdb-residual-alignment.py
-      - name: Commit only modified image assets
-        run: |
-          git add note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351
-          git diff --cached --stat
-          git diff --cached --quiet && exit 1
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Align remaining DuckDB summary cells and flow data labels'
+      - run: sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy fonts-noto-cjk
+      - run: /usr/bin/python3 tools/duckdb-header-cleanup.py
+      - run: |
+          git add note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aggregation-scope.png
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Remove residual glyphs from aggregation headers'
           git push origin HEAD:refs/heads/fix/duckdb-diagram-table-consistency-20261217
