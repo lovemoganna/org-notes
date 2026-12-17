@@ -6,6 +6,7 @@
 #+SOURCE: 2026-12-15 年末个人行为反思对话整理
 #+INGEST_ID: 7fae6abe-d05a-4d2e-8e5a-1a8df03236bb
 #+WIKI_STATUS: published
+#+OPTIONS: num:nil
 
 快到年底了，我想弄清楚一件事：过去花了那么多时间研究 AI、开发工具、整理知识、学习英语和风控策略，这些投入究竟让我的现实处境发生了什么变化？
 
