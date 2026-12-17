@@ -35,9 +35,22 @@ def label(d,box,s,maxsize=24,bold=False,color=INK,align="center"):
         lh=round(size*1.25)
         if len(ls)*lh<=h-6 and all(tw(t,f)<=w-12 for t in ls):break
     else: raise ValueError("Cell overflow: "+str(s))
-    for j,t in enumerate(ls):
-        xx=x+8 if align=="left" else x+w-8 if align=="right" else x+w/2
-        d.text((xx,y+h/2+(j-(len(ls)-1)/2)*lh),t,font=f,fill=color,anchor={"left":"lm","right":"rm","center":"mm"}[align])
+    if align=="center":
+        # Center the actual ink bounds, not the font's nominal baseline.
+        bounds=[f.getbbox(t,anchor="ms") for t in ls]
+        top=min(j*lh+b[1] for j,b in enumerate(bounds))
+        bottom=max(j*lh+b[3] for j,b in enumerate(bounds))
+        start=y+h/2-(top+bottom)/2
+        assert start+top>=y and start+bottom<=y+h
+        for j,(t,b) in enumerate(zip(ls,bounds)):
+            xx=x+w/2-(b[0]+b[2])/2
+            assert abs((xx+(b[0]+b[2])/2)-(x+w/2))<0.01
+            assert xx+b[0]>=x and xx+b[2]<=x+w
+            d.text((xx,start+j*lh),t,font=f,fill=color,anchor="ms")
+    else:
+        for j,t in enumerate(ls):
+            xx=x+8 if align=="left" else x+w-8
+            d.text((xx,y+h/2+(j-(len(ls)-1)/2)*lh),t,font=f,fill=color,anchor={"left":"lm","right":"rm"}[align])
     return size,ls
 def numeric(s):return bool(re.fullmatch(r"[+-]?\d+(?:\.\d+)?",str(s)))
 def table(im,box,rows,status=None,maxsize=24):
@@ -57,7 +70,7 @@ def table(im,box,rows,status=None,maxsize=24):
             fill=HEADER if i==0 else WHITE if i%2 else ALT
             if i and str(v)=="NULL":fill="#FFF1D8"
             d.rectangle((coords[j],yy,coords[j+1],yy+rh),fill=fill,outline=LINE,width=1)
-            a="center" if i==0 or n==1 else "right" if numeric(v) else "left"
+            a="center"
             label(d,(coords[j],yy,widths[j],rh),v,maxsize,i==0,INK,a)
         if i and status and status.get(i):
             c,symbol=status[i]
@@ -149,21 +162,30 @@ for src in sorted((ROOT/"svg-editable").glob("*.svg.txt")):
                 cw=coords[j+1]-coords[j];fill=HEADER if i==0 else WHITE if i%2 else ALT
                 if i and v=="NULL":fill="#FFF1D8"
                 ET.SubElement(g,"{"+NS+"}rect",{"x":str(coords[j]),"y":str(yy),"width":str(cw),"height":str(rh),"fill":fill,"stroke":LINE,"stroke-width":"1"})
-                a="middle" if i==0 or len(row)==1 else "end" if numeric(v) else "start"
+                a="middle"
                 xx=(coords[j]+coords[j+1])/2 if a=="middle" else coords[j+1]-8 if a=="end" else coords[j]+8
                 # Reuse the measured font and wrapping to ensure exact content in source.
                 for size in range(21,13,-1):
                     ls=wrap(v,font(size,i==0),cw-14)
-                    if len(ls)*round(size*1.25)<=rh-6:break
+                    if len(ls)*round(size*1.25)<=rh-6 and all(tw(t,font(size,i==0))<=cw-12 for t in ls):break
+                bounds=[font(size,i==0).getbbox(s,anchor="ms") for s in ls]
+                lh=round(size*1.25)
+                top=min(k*lh+b[1] for k,b in enumerate(bounds))
+                bottom=max(k*lh+b[3] for k,b in enumerate(bounds))
+                start=yy+rh/2-(top+bottom)/2
                 for k,s in enumerate(ls):
-                    e=ET.SubElement(g,"{"+NS+"}text",{"x":str(xx),"y":str(yy+rh/2+(k-(len(ls)-1)/2)*round(size*1.25)+size*.35),"font-size":str(size),"font-family":"Noto Sans CJK SC, sans-serif","font-weight":"700" if i==0 else "400","text-anchor":a,"fill":INK});e.text=s
+                    e=ET.SubElement(g,"{"+NS+"}text",{"x":str(xx),"y":str(start+k*lh),"font-size":str(size),"font-family":"Noto Sans CJK SC, sans-serif","font-weight":"700" if i==0 else "400","text-anchor":a,"fill":INK});e.text=s
             if i in status:
                 ET.SubElement(g,"{"+NS+"}rect",{"x":str(x),"y":str(yy+1),"width":"4","height":str(rh-2),"fill":status[i][0]})
         pos=list(root).index(remove[0])
         for e in remove:root.remove(e)
         root.insert(pos,g)
     save(im,path,old);ET.ElementTree(root).write(src,encoding="unicode",xml_declaration=False)
-    ET.parse(src);converted.append(src.name);audit.append([src.name,"converted",len(groups),bad])
+    checked=ET.parse(src).getroot()
+    for grid in checked.iter("{"+NS+"}g"):
+        if grid.get("data-table-grid")=="v1":
+            assert all(e.get("text-anchor")=="middle" for e in grid if tag(e)=="text"),src
+    converted.append(src.name);audit.append([src.name,"converted",len(groups),bad])
 # Existing summary diagrams have genuine cell grids. Preserve geometry, NULL amber and
 # semantic comparison/flow graphics; standardize the ordinary green output-table color.
 for path in sorted(ROOT.glob("summary-*.png")):
