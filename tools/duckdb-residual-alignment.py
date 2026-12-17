@@ -76,6 +76,46 @@ def save(im,path,old,header=True):
     assert not ImageChops.difference(im.crop((0,756,1600,900)),old.crop((0,756,1600,900))).getbbox()
     if ImageChops.difference(im,old).getbbox():im.save(path,optimize=True);return True
     return False
+# Exact, visually verified exceptions. Refit only the affected original cell text.
+EXACT={
+"summary-aggregation-scope.png":{
+(1403,407,1529,449):"avg_salary",
+(1148,605,1274,647):"qualified_count",
+(1275,605,1401,647):"qualified_total"},
+"summary-case-choices.png":{
+(407,641,901,659):"5000",
+(1020,641,1273,659):"5000",
+(1275,641,1528,659):"No"}}
+def refit_cell(im,box,s,header):
+    x,y,X,Y=box;w=X-x;h=Y-y
+    # Use the original cell's flat fill and measured ink color.
+    crop=np.array(im.crop((x+3,y,X-3,Y))).astype(np.int16)
+    bg=np.median(crop,axis=1).astype(np.int16)[:,None,:]
+    dark=(crop.min(axis=2)<150)&(crop.mean(axis=2)<190)
+    assert dark.any(),(box,s)
+    ink=tuple(int(v) for v in np.median(crop[dark],axis=0))
+    # Only the text band, bounded by the true cell geometry, is redrawn.
+    clean=crop.copy()
+    mask=(np.max(np.abs(crop-bg),axis=2)>2)&(crop.mean(axis=2)<bg.mean(axis=2)-2)
+    clean[mask]=np.broadcast_to(bg,clean.shape)[mask]
+    im.paste(Image.fromarray(clean.astype(np.uint8)),(x+3,y))
+    fp="/usr/share/fonts/opentype/noto/NotoSansCJK-"+("Bold" if header else "Regular")+".ttc"
+    size=min(23 if header else 19,h+1)
+    while size>10:
+        f=ImageFont.truetype(fp,size,index=2)
+        b=f.getbbox(s,anchor="ms")
+        if b[2]-b[0]<=w-12 and b[3]-b[1]<=h-4:break
+        size-=1
+    assert b[2]-b[0]<=w-10 and b[3]-b[1]<=h-3,(box,s,b)
+    xx=(x+X)/2-(b[0]+b[2])/2;yy=(y+Y)/2-(b[1]+b[3])/2
+    ImageDraw.Draw(im).text((xx,yy),s,font=f,fill=ink,anchor="ms")
+    # Check final ink extents and actual center, including antialiasing.
+    a=np.array(im.crop((x+3,y,X-3,Y))).astype(np.int16)
+    fg=(a.min(axis=2)<150)&(a.mean(axis=2)<190)
+    ry,rx=np.where(fg)
+    assert len(rx)>0 and min(rx)>0 and max(rx)<a.shape[1]-1 and min(ry)>0 and max(ry)<h-1,(box,s)
+    assert abs((rx.min()+rx.max()+1)/2-(w-6)/2)<=2 and abs((ry.min()+ry.max()+1)/2-h/2)<=2,(box,s)
+    return {"state":"refitted"}
 report={}
 for path in sorted(ROOT.glob("summary-*.png")):
     old=load(path); im=old.copy(); src=np.array(original(path))
@@ -101,8 +141,10 @@ for path in sorted(ROOT.glob("summary-*.png")):
         # Rounded corners are outside the inner rectangle; its center equals the cell center.
         pad=3
         result=center_cell(im,(x,y,X,Y))
+        if result["state"] not in ("shifted","centered","blank") and (x,y,X,Y) in EXACT.get(path.name,{}):
+            result=refit_cell(im,(x,y,X,Y),EXACT[path.name][(x,y,X,Y)],path.name=="summary-aggregation-scope.png")
         stats[result["state"]]+=1
-        if result["state"] not in ("shifted","centered","blank"):issues.append({"box":[x,y,X,Y],**result})
+        if result["state"] not in ("shifted","centered","blank","refitted"):issues.append({"box":[x,y,X,Y],**result})
     if not boxes:raise ValueError("No cells found in "+str(path))
     report[path.name]={"cells":len(boxes),"states":dict(stats),"issues":issues,"changed":save(im,path,old)}
 # The database/session panels are flow diagrams. Center their data nodes, do not replace them with tables.
@@ -161,4 +203,5 @@ for src in sorted((ROOT/"svg-editable").glob("section-*.svg.txt")):
         ET.parse(src)
     report[path.name]={"nodes":dict(counts),"badge":badge,"changed":modified,"svg_updates":updates}
 print("RESIDUAL_AUDIT "+json.dumps(report,ensure_ascii=False))
+assert not any(r.get("issues") for r in report.values()),"Unresolved cell issues"
 print("RESIDUAL_SUMMARY "+json.dumps({"summary_images":sum(n.startswith("summary-") for n in report),"flow_images":sum(n.startswith("section-") for n in report),"changed_images":sum(r["changed"] for r in report.values()),"cells":sum(r.get("cells",0) for r in report.values()),"shifted_cells":sum(r.get("states",{}).get("shifted",0) for r in report.values()),"summary_issues":sum(len(r.get("issues",[])) for r in report.values()),"badges":sum(r.get("badge",False) for r in report.values())}))
