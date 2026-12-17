@@ -1,0 +1,104 @@
+name: Vibe Atlas browser acceptance
+on:
+  push:
+    branches: [fix/vibe-atlas-atomic-favorites-20261217]
+    paths:
+      - 'pages/apps/vibe-atlas/index.html'
+      - '.github/workflows/vibe-atlas-browser-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Test complete V5 from checked-out commit
+        run: |
+          python - <<'PY'
+          import hashlib, json, threading
+          from functools import partial
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          root = Path("pages/apps/vibe-atlas").resolve()
+          file = root / "index.html"
+          print("HTML SHA256:", hashlib.sha256(file.read_bytes()).hexdigest(), flush=True)
+          server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          url = f"http://127.0.0.1:{server.server_port}/index.html"
+          def pick(page, term, id):
+              page.locator("#search").fill(term)
+              page.locator(f'#catalog [data-id="{id}"]').click()
+              expect(page.locator("#category")).to_contain_text(" / " + id)
+          def import_json(page, value):
+              page.locator("#importfile").set_input_files({"name":"favorites.json","mimeType":"application/json","buffer":json.dumps(value).encode()})
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              for width in (320,390,1440):
+                  ctx = browser.new_context(viewport={"width":width,"height":900}, accept_downloads=True, reduced_motion="reduce")
+                  page = ctx.new_page()
+                  errors = []
+                  page.on("pageerror", lambda e: errors.append(str(e)))
+                  page.goto(url)
+                  expect(page.locator("#total")).to_have_text("124")
+                  expect(page.locator("#catnum")).to_have_text("12")
+                  expect(page.locator("#favnum")).to_have_text("0")
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                  page.locator("#search").fill("does-not-exist-xyz")
+                  expect(page.locator("#emptySelection")).to_be_visible()
+                  expect(page.locator("#effectSelection")).to_be_hidden()
+                  page.locator("#clearFilters").click()
+                  expect(page.locator("#effectSelection")).to_be_visible()
+                  pick(page, "Glassmorphism 磨砂", "02")
+                  page.locator("#fav").click()
+                  expect(page.locator("#favnum")).to_have_text("1")
+                  assert page.evaluate("JSON.parse(localStorage.getItem('vibe-atlas-favorites'))") == ["02"]
+                  page.reload()
+                  expect(page.locator("#favnum")).to_have_text("1")
+                  page.locator("#only").click()
+                  expect(page.locator("#position")).to_contain_text("1 / 124")
+                  expect(page.locator("#name")).to_have_text("Glassmorphism")
+                  # A rejected import must not add the valid item preceding null.
+                  import_json(page, ["01", None])
+                  expect(page.locator("#toast")).to_contain_text("导入失败")
+                  expect(page.locator("#favnum")).to_have_text("1")
+                  assert page.evaluate("JSON.parse(localStorage.getItem('vibe-atlas-favorites'))") == ["02"]
+                  import_json(page, ["01", {"id":"02"}, "01", "unknown"])
+                  expect(page.locator("#favnum")).to_have_text("2")
+                  assert set(page.evaluate("JSON.parse(localStorage.getItem('vibe-atlas-favorites'))")) == {"01","02"}
+                  page.locator("#all").click()
+                  pick(page, "Glassmorphism 磨砂", "02")
+                  page.locator("#sourceFold summary").click()
+                  expect(page.locator("#source")).to_contain_text("<!doctype html>")
+                  page.locator('[data-code="js"]').click()
+                  assert page.locator("#source").text_content().strip()
+                  page.locator("#sourceFold summary").click()
+                  page.locator(".atlas-more summary").click()
+                  page.locator("#baseline").click()
+                  expect(page.locator("#mode")).to_contain_text("V1")
+                  page.locator("#baseline").click()
+                  page.locator("#zoom").select_option("1")
+                  expect(page.frame_locator("#demo").locator(".stage")).to_be_visible()
+                  with page.expect_download() as d:
+                      page.locator("#download").click()
+                  assert "<!doctype html>" in Path(d.value.path()).read_text()
+                  # Mobile selection collapses the explorer; reopen to access backups.
+                  if width <= 800 and page.locator("aside").evaluate("(a)=>a.classList.contains('compact')"):
+                      page.locator("#explorerToggle").click()
+                  page.locator(".collection-tools summary").click()
+                  with page.expect_download() as d:
+                      page.locator("#export").click()
+                  exported = json.loads(Path(d.value.path()).read_text())
+                  assert {x["id"] for x in exported} == {"01","02"}
+                  assert all("<!doctype html>" in x["source"] for x in exported)
+                  assert not errors, errors
+                  print(f"PASS {width}: full V5 layout, search, empty state, real storage/reload, atomic import, source, comparison, HTML/JSON downloads", flush=True)
+                  ctx.close()
+              browser.close()
+          server.shutdown()
+          PY
