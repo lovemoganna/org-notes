@@ -120,7 +120,10 @@ for src in sorted((ROOT/"svg-editable").glob("*.svg.txt")):
             cells.sort(key=lambda e:num(e,"x"))
             rows.append([txt(e) for e in cells]);remove.extend([re0]+es)
             marks=[txt(e) for e in es if e not in cells]
-            if ri and marks:status[ri]=("#D96A75" if any(m in ("×","✕") for m in marks) else "#087F70",marks[0])
+            if ri:
+                fill=re0.get("fill","").upper()
+                if marks:status[ri]=("#D96A75" if any(m in ("×","✕") for m in marks) else "#087F70",marks[0])
+                elif fill in ("#FFF4DD","#FFF1D8","#FFF0F1","#FEE8E9"):status[ri]=("#D5A044" if "DD" in fill or "D8" in fill else "#D96A75","")
         if len(rows)<2 or not rows[0] or any(len(r)!=len(rows[0]) for r in rows):
             bad.append({"at":[x,y],"widths":[len(r) for r in rows]});continue
         # Do not overwrite non-table overlays (e.g. arrow labels).
@@ -166,7 +169,15 @@ for path in sorted(ROOT.glob("summary-*.png")):
             r,g,b=pix[x,y]
             if g>r+11 and g>b+3 and b>r+5:
                 # Muted blue for ordinary output cells, preserving luminance and antialiasing.
-                q=min(1,max(0,r/255)); target=(round(23+(235-23)*q),round(51+(245-51)*q),round(79+(251-79)*q))
+                if r>=210:target=(241,247,251)
+                elif r>=170:target=(213,231,245)
+                else:
+                    q=r/170
+                    target=(round(23+(213-23)*q),round(51+(231-51)*q),round(79+(245-79)*q))
                 pix[x,y]=target;changed+=1
+    if path.stem=="summary-join-types":
+        d=ImageDraw.Draw(im)
+        d.rectangle((62,215,563,246),fill=old.getpixel((61,215)))
+        label(d,(65,215,492,31),"共同输入：l(id, name) / r(id, dept)",21,True,INK,"left")
     if changed:save(im,path,old)
 print(json.dumps({"raster_panels":len(SPEC["panels"]),"raster_sql":len(SPEC["sql"]),"raster_comparisons":len(SPEC["comparison"]),"svg_converted":len(converted),"svg_audit":audit},ensure_ascii=False))
