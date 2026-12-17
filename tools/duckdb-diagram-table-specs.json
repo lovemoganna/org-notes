@@ -119,8 +119,8 @@
       ],
       [
         [
-          "employee_id (TINYINT)",
-          "salary (INTEGER)"
+          "employee_id\n(TINYINT)",
+          "salary\n(INTEGER)"
         ],
         [
           "1",

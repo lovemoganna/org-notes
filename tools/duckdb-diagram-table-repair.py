@@ -16,12 +16,17 @@ def tw(s,f): return f.getlength(s)
 def wrap(s,f,w):
     lines=[]
     for part in str(s).split("\n"):
+        # Preserve English identifiers and SQL type names; allow natural CJK wrapping.
+        tokens=re.findall(r"[A-Za-z0-9_]+|[ \t]+|.",part)
         buf=""
-        for ch in part:
-            if buf and tw(buf+ch,f)>w:
-                lines.append(buf); buf=ch
-            else: buf+=ch
-        lines.append(buf)
+        for token in tokens:
+            if buf and tw(buf+token,f)>w:
+                if token in "，。、；：！？）】”’" or token in (")","]","}"):
+                    buf+=token
+                else:
+                    lines.append(buf.rstrip());buf=token.lstrip()
+            else:buf+=token
+        lines.append(buf.rstrip())
     return lines
 def label(d,box,s,maxsize=24,bold=False,color=INK,align="center"):
     x,y,w,h=box
@@ -179,5 +184,9 @@ for path in sorted(ROOT.glob("summary-*.png")):
         d=ImageDraw.Draw(im)
         d.rectangle((62,215,563,246),fill=old.getpixel((61,215)))
         label(d,(65,215,492,31),"共同输入：l(id, name) / r(id, dept)",21,True,INK,"left")
+        for yy in range(220,246):
+            for xx in range(564,578):
+                rr,gg,bb=pix[xx,yy]
+                if rr<100 and gg<120 and bb<150:pix[xx,yy]=old.getpixel((61,215))
     if changed:save(im,path,old)
 print(json.dumps({"raster_panels":len(SPEC["panels"]),"raster_sql":len(SPEC["sql"]),"raster_comparisons":len(SPEC["comparison"]),"svg_converted":len(converted),"svg_audit":audit},ensure_ascii=False))
