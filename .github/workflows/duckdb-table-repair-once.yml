@@ -1,28 +1,28 @@
-name: DuckDB table image repair (isolated)
+name: DuckDB remaining image alignment (isolated)
 on:
   push:
     branches: ['fix/duckdb-diagram-table-consistency-20261217']
-    paths: ['tools/duckdb-diagram-table-repair.py','tools/duckdb-diagram-table-specs.json']
+    paths: ['tools/duckdb-residual-alignment.py']
 permissions:
   contents: write
 jobs:
-  render:
+  align:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install deterministic renderer
-        run: sudo apt-get update && sudo apt-get install -y python3-pil fonts-noto-cjk
-      - name: Render and validate
+      - name: Install renderer
+        run: sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy fonts-noto-cjk
+      - name: Align existing glyphs and validate
         run: |
-          git restore --source=4105a1a523e0c114437bc795c9a380e013352bc6 -- note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351
-          /usr/bin/python3 tools/duckdb-diagram-table-repair.py
-      - name: Commit only repaired image assets
+          git restore --source=73e1b380cb8a88c12edc548c581b41263f715070 -- note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351
+          /usr/bin/python3 tools/duckdb-residual-alignment.py
+      - name: Commit only modified image assets
         run: |
           git add note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351
           git diff --cached --stat
           git diff --cached --quiet && exit 1
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Repair DuckDB table grids and palette; preserve original image paths'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Align remaining DuckDB summary cells and flow data labels'
           git push origin HEAD:refs/heads/fix/duckdb-diagram-table-consistency-20261217

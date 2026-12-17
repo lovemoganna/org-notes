@@ -1,0 +1,119 @@
+from pathlib import Path
+from io import BytesIO
+from collections import Counter
+from xml.etree import ElementTree as ET
+import subprocess,json
+import numpy as np
+from scipy import ndimage
+from PIL import Image, ImageDraw, ImageFont, ImageChops
+
+ROOT=Path("note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351")
+BASE="4105a1a523e0c114437bc795c9a380e013352bc6"
+NS="http://www.w3.org/2000/svg"
+ET.register_namespace("",NS)
+def load(p):return Image.open(p).convert("RGB")
+def original(p):return load(BytesIO(subprocess.check_output(["git","show",BASE+":"+str(p)])))
+def most(a):
+    return Counter(map(tuple,a.reshape(-1,3))).most_common(1)[0]
+def shift(im,box,tol=1):
+    x,y,X,Y=box
+    a=np.array(im.crop(box)); h,w=a.shape[:2]
+    bg,n=most(a)
+    if n<h*w*.52 or min(bg)<170:return {"state":"nonuniform"}
+    diff=np.max(np.abs(a.astype(np.int16)-np.array(bg,dtype=np.int16)),axis=2)
+    yy,xx=np.where(diff>28)
+    if not len(xx):return {"state":"blank"}
+    l,r,t,b=int(xx.min()),int(xx.max())+1,int(yy.min()),int(yy.max())+1
+    if l<1 or r>w-1 or t<1 or b>h-1:return {"state":"edge","ink":[l,t,r,b],"box":box}
+    dx=round((w-l-r)/2);dy=round((h-t-b)/2)
+    if abs(dx)<=tol and abs(dy)<=tol:return {"state":"centered","dx":dx,"dy":dy}
+    # Copy the existing glyph raster, including antialiasing, without recognizing or retyping it.
+    l-=1;r+=1;t-=1;b+=1
+    if min(l+dx,t+dy)<0 or r+dx>w or b+dy>h:return {"state":"edge"}
+    patch=a[t:b,l:r].copy()
+    # No other content may be overwritten by the moved text.
+    dst=a[t+dy:b+dy,l+dx:r+dx].copy()
+    tmp=a.copy();tmp[t:b,l:r]=bg
+    if np.any(np.max(np.abs(tmp[t+dy:b+dy,l+dx:r+dx].astype(np.int16)-np.array(bg,dtype=np.int16)),axis=2)>8):return {"state":"collision"}
+    tmp[t+dy:b+dy,l+dx:r+dx]=patch
+    assert np.array_equal(tmp[t+dy:b+dy,l+dx:r+dx],patch)
+    assert abs((l+r)/2+dx-w/2)<=1 and abs((t+b)/2+dy-h/2)<=1
+    im.paste(Image.fromarray(tmp),(x,y))
+    return {"state":"shifted","dx":dx,"dy":dy}
+def save(im,path,old,header=True):
+    assert im.size==old.size==(1600,900)
+    if header:assert not ImageChops.difference(im.crop((0,0,1600,194)),old.crop((0,0,1600,194))).getbbox()
+    assert not ImageChops.difference(im.crop((0,756,1600,900)),old.crop((0,756,1600,900))).getbbox()
+    if ImageChops.difference(im,old).getbbox():im.save(path,optimize=True);return True
+    return False
+report={}
+for path in sorted(ROOT.glob("summary-*.png")):
+    old=load(path); im=old.copy(); src=np.array(original(path))
+    left=60 if path.stem=="summary-join-types" else 340
+    region=src[215:735,left:1545]
+    colors=Counter(map(tuple,region[::3,::3].reshape(-1,3))).most_common(25)
+    boxes=[]
+    for color,count in colors:
+        if min(color)<175 or max(color)-min(color)>85 or count<12:continue
+        mask=(region==color).all(axis=2)
+        labs,n=ndimage.label(mask)
+        for i,s in enumerate(ndimage.find_objects(labs),1):
+            if s is None:continue
+            y,x=s;w=x.stop-x.start;h=y.stop-y.start
+            if not (28<=w<=535 and 16<=h<=70):continue
+            if np.count_nonzero(labs[s]==i)<w*h*.58:continue
+            box=(left+x.start,215+y.start,left+x.stop,215+y.stop)
+            # Require an actual filled rectangular cell, not an isolated antialias shape.
+            if any(abs(box[0]-q[0])<4 and abs(box[1]-q[1])<4 and abs(box[2]-q[2])<4 and abs(box[3]-q[3])<4 for q in boxes):continue
+            boxes.append(box)
+    stats=Counter(); issues=[]
+    for x,y,X,Y in sorted(boxes,key=lambda b:(b[1],b[0])):
+        # Rounded corners are outside the inner rectangle; its center equals the cell center.
+        pad=3
+        result=shift(im,(x+pad,y+pad,X-pad,Y-pad),tol=1)
+        stats[result["state"]]+=1
+        if result["state"] not in ("shifted","centered","blank"):issues.append({"box":[x,y,X,Y],**result})
+    if not boxes:raise ValueError("No cells found in "+str(path))
+    report[path.name]={"cells":len(boxes),"states":dict(stats),"issues":issues,"changed":save(im,path,old)}
+# The database/session panels are flow diagrams. Center their data nodes, do not replace them with tables.
+fontpath="/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+def font(size):return ImageFont.truetype(fontpath,size,index=2)
+donor_temp=load(ROOT/"section-52-create-temp-view.png")
+donor_perm=load(ROOT/"section-61-create-view.png")
+for src in sorted((ROOT/"svg-editable").glob("section-*.svg.txt")):
+    idx=int(src.name.split("-")[1])
+    if idx<51 or idx>67:continue
+    path=ROOT/src.name.replace(".svg.txt",".png");old=load(path);im=old.copy()
+    root=ET.parse(src).getroot();textnodes=list(root.iter("{"+NS+"}text"))
+    counts=Counter();updates=0;badge=False
+    for t in textnodes:
+        x=float(t.get("x","0"));y=float(t.get("y","0"));s=t.text or ""
+        if y==467 and x in (253,661,1069):
+            result=shift(im,(int(x-135),416,int(x+135),507),tol=1)
+            counts[result["state"]]+=1
+            if result["state"]=="shifted":
+                t.set("x",str(x+result["dx"]));t.set("y",str(y+result["dy"]));updates+=1
+        elif x==1310 and y==123:
+            f=font(28)
+            if f.getlength(s)>292:
+                # The underlying decorative header is identical within each family.
+                # Take its intact badge background from a short-label peer, not a regenerated header.
+                donor=donor_temp if idx<=59 else donor_perm
+                im.paste(donor.crop((1040,91,1575,136)),(1040,91))
+                draw=ImageDraw.Draw(im)
+                bg=donor.getpixel((1310,93))
+                draw.rectangle((1167,95,1453,131),fill=bg)
+                size=28
+                while size>14 and font(size).getlength(s)>284:size-=1
+                f=font(size); b=f.getbbox(s,anchor="ms")
+                assert b[2]-b[0]<=290 and b[3]-b[1]<=45
+                baseline=113-(b[1]+b[3])/2
+                draw.text((1310-(b[0]+b[2])/2,baseline),s,font=f,fill=t.get("fill"),anchor="ms")
+                t.set("font-size",str(size));t.set("y",str(baseline));updates+=1;badge=True
+    modified=save(im,path,old,header=not badge)
+    if updates:
+        ET.ElementTree(root).write(src,encoding="unicode",xml_declaration=False)
+        ET.parse(src)
+    report[path.name]={"nodes":dict(counts),"badge":badge,"changed":modified,"svg_updates":updates}
+print("RESIDUAL_AUDIT "+json.dumps(report,ensure_ascii=False))
+print("RESIDUAL_SUMMARY "+json.dumps({"summary_images":sum(n.startswith("summary-") for n in report),"flow_images":sum(n.startswith("section-") for n in report),"changed_images":sum(r["changed"] for r in report.values()),"cells":sum(r.get("cells",0) for r in report.values()),"shifted_cells":sum(r.get("states",{}).get("shifted",0) for r in report.values()),"summary_issues":sum(len(r.get("issues",[])) for r in report.values()),"badges":sum(r.get("badge",False) for r in report.values())}))
