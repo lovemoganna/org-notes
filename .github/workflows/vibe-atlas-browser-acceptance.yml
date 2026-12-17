@@ -1,10 +1,16 @@
 name: Vibe Atlas browser acceptance
 on:
-  push:
-    branches: [fix/vibe-atlas-atomic-favorites-20261217]
+  pull_request:
+    branches: [main]
     paths:
       - 'pages/apps/vibe-atlas/index.html'
       - '.github/workflows/vibe-atlas-browser-acceptance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'pages/apps/vibe-atlas/index.html'
+      - '.github/workflows/vibe-atlas-browser-acceptance.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
