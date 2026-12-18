@@ -1538,7 +1538,7 @@ const attachmentFiles = [
   ['菜单', '12页 · PDF', 'menu.pdf', '乡里人家_菜单.pdf']
 ];
 function attachmentHTML() {
-  return `<section class="attachments" id="attachment-list"><h2>配套附件</h2><p class="muted">实际菜馆案例资料，供参考；经营条件和食材成本以当地要求、实际采购为准。</p>${attachmentFiles.map(([name,meta,file,original])=>`<div class="attachment"><div><strong>${name}</strong><small>${meta}</small></div><div class="attachment-links"><a class="pdf-open" href="attachments/${file}" target="_blank" rel="noopener" data-pdf="${file}">查看 PDF</a><a class="pdf-download" href="attachments/${file}" download="${original}" data-pdf="${file}">下载</a></div></div>`).join('')}<p id="attachment-status" role="status" class="muted small"></p></section>`;
+  return `<section class="attachments" id="attachment-list"><h2>配套附件</h2><p class="muted">实际菜馆案例资料，供参考；经营条件和食材成本以当地要求、实际采购为准。</p><details><summary>附件称重说明（使用或印刷前请看）</summary><p>菜单第4、5、8、12页及菜谱第15、19、40页：豆豉鱼炖豆腐的净鱼段400克、豆腐250克，拍黄瓜的净黄瓜300克，糖醋里脊的净猪里脊250克，均为备料重量，不是上桌实称。</p><p>四人团圆餐见菜谱第30页：净猪里脊250克只用于备料；芹菜香干约330克指整份菜。原配方和售价不变。</p></details>${attachmentFiles.map(([name,meta,file,original])=>`<div class="attachment"><div><strong>${name}</strong><small>${meta}</small></div><div class="attachment-links"><a class="pdf-open" href="attachments/${file}" target="_blank" rel="noopener" data-pdf="${file}">查看 PDF</a><a class="pdf-download" href="attachments/${file}" download="${original}" data-pdf="${file}">下载</a></div></div>`).join('')}<p id="attachment-status" role="status" class="muted small"></p></section>`;
 }
 async function checkAttachments() {
   if (location.protocol === 'file:') return;
