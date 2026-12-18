@@ -1,7 +1,8 @@
 name: Vibe Atlas browser acceptance
 on:
+  workflow_dispatch:
   push:
-    branches: [fix/vibe-atlas-atomic-favorites-20261217]
+    branches: ['**']
     paths:
       - 'pages/apps/vibe-atlas/index.html'
       - '.github/workflows/vibe-atlas-browser-acceptance.yml'
@@ -10,7 +11,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Install browser
@@ -99,6 +100,40 @@ jobs:
                   assert not errors, errors
                   print(f"PASS {width}: full V5 layout, search, empty state, real storage/reload, atomic import, source, comparison, HTML/JSON downloads", flush=True)
                   ctx.close()
+              failures = []
+              for width in (320, 1440):
+                  ctx = browser.new_context(viewport={"width":width,"height":900}, reduced_motion="reduce")
+                  page = ctx.new_page()
+                  errors = []
+                  page.on("pageerror", lambda e: errors.append(str(e)))
+                  page.goto(url)
+                  inventory = page.evaluate("entries.map(e => ({id:e.id,name:e.name,premium:!!e.premium}))")
+                  assert len(inventory) == 124 and len({e['id'] for e in inventory}) == 124
+                  assert sum(e['premium'] for e in inventory) == 56
+                  assert not errors, errors
+                  ok = 0
+                  for entry in inventory:
+                      id, name = entry['id'], entry['name']
+                      before = len(errors)
+                      try:
+                          # Invoke the real selection controller; no synthetic demo fixture.
+                          page.evaluate("id => select(entries.find(e => e.id === id))", id)
+                          expect(page.locator('#name')).to_have_text(name, timeout=3000)
+                          frame = page.locator('#demo').element_handle().content_frame()
+                          frame.wait_for_function("name => document.readyState === 'complete' && document.title === name && !!document.querySelector('.stage')", arg=name, timeout=5000)
+                          expect(frame.locator('.stage')).to_be_visible(timeout=3000)
+                          geometry = frame.evaluate("""() => {const r=document.querySelector('#canvaswrap').getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,top:r.top,right:r.right,bottom:r.bottom,vw:innerWidth,vh:innerHeight}}""")
+                          assert geometry['w'] > 0 and geometry['h'] > 0, geometry
+                          assert geometry['left'] >= -2 and geometry['top'] >= -2 and geometry['right'] <= geometry['vw'] + 2 and geometry['bottom'] <= geometry['vh'] + 2, geometry
+                          page.wait_for_timeout(80)  # bounded observation of initialization errors
+                          assert not errors[before:], errors[before:]
+                          ok += 1
+                      except Exception as exc:
+                          failures.append((width, id, name, str(exc)))
+                          print(f'FAIL demo {width} {id} {name}: {exc}', flush=True)
+                  print(f'DEMO SMOKE {width}: {ok}/{len(inventory)} initialized, visible, canvas fits, no observed page errors', flush=True)
+                  ctx.close()
+              assert not failures, failures
               browser.close()
           server.shutdown()
           PY
