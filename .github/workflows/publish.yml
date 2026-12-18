@@ -8,6 +8,7 @@ on:
       - 'note-assets/**'
       - 'pages/**'
       - 'resources/**'
+      - 'restaurant-handbook/**'
       - 'assets/**'
       - '*.html'
       - 'assets.json'
@@ -185,6 +186,12 @@ jobs:
           PY
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Include standalone restaurant handbook
+        run: |
+          test -f restaurant-handbook/index.html
+          mkdir -p _site/restaurant-handbook
+          cp -a restaurant-handbook/. _site/restaurant-handbook/
+          diff -qr restaurant-handbook _site/restaurant-handbook
       - name: Upload validated site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
