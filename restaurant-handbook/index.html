@@ -1483,15 +1483,30 @@ else
 const calcHTML = `<section class="calc"><h2>保本桌数计算器</h2><p class="muted small">输入实际数据；默认数值为第04篇假设算例。</p><div class="calc-grid"><label>每月固定成本（元）<input id="ca" type="number" min="0" step="any" value="9000"></label><label>每桌平均实收（元）<input id="cb" type="number" min="0" step="any" value="100"></label><label>每桌直接成本（元）<input id="cc" type="number" min="0" step="any" value="40"></label><label>每月营业天数<input id="cd" type="number" min="1" max="31" step="1" value="30"></label></div><div class="calc-output" id="co" aria-live="polite"></div></section>`;
 function initCalc() {
   const ids = ['ca', 'cb', 'cc', 'cd'];
+  function decimal(s) {
+    const m = /^(?:([0-9]+)(?:\.([0-9]*))?|\.([0-9]+))(?:e([+-]?[0-9]+))?$/i.exec(s);
+    if (!m || !Number.isFinite(Number(s)) || s.length > 100) return null;
+    const fraction = m[2] ?? m[3] ?? '';
+    const exponent = Number(m[4] ?? '0');
+    if (!Number.isInteger(exponent) || Math.abs(exponent) > 324) return null;
+    return [BigInt((m[1] ?? '0') + fraction), fraction.length - exponent];
+  }
   function calc() {
-    const inputs = ids.map($),
-      [a, b, c, d] = inputs.map(x => Number(x.value));
-    if (inputs.some(x => x.value === '' || !x.validity.valid) || d <= 0 || b <= c) {
-      $('co').textContent = '请填写有效数值，并确保每桌实收大于直接成本。';
-      return;
-    }
-    const n = Math.ceil(a / (b - c) / d);
-    $('co').textContent = `每桌留下 ${(b - c).toFixed(2)} 元 · 每天至少 ${n} 桌保本`;
+    const inputs = ids.map($);
+    const ds = inputs.slice(0, 3).map(x => decimal(x.value));
+    const days = Number(inputs[3].value);
+    const invalid = () => $('co').textContent = '请填写有效数值，并确保每桌实收大于直接成本。';
+    if (inputs.some(x => x.value === '' || !x.validity.valid) || ds.some(x => x === null) || !Number.isInteger(days) || days < 1 || days > 31) return invalid();
+    const scale = Math.max(2, ...ds.map(x => x[1]));
+    const [cost, received, direct] = ds.map(([n, decimals]) => n * 10n ** BigInt(scale - decimals));
+    const margin = received - direct;
+    if (margin <= 0n) return invalid();
+    const divisor = margin * BigInt(days);
+    const tables = (cost + divisor - 1n) / divisor;
+    const perCent = 10n ** BigInt(scale - 2);
+    const cents = (margin + perCent / 2n) / perCent;
+    const display = cents / 100n + '.' + (cents % 100n).toString().padStart(2, '0');
+    $('co').textContent = '每桌留下 ' + display + ' 元 · 每天至少 ' + tables + ' 桌保本';
   }
   ids.forEach(id => $(id).addEventListener('input', calc));
   calc();
