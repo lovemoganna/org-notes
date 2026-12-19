@@ -1,4 +1,4 @@
-#+TITLE: 如何让 AI 自主处理遗留 PR？从合并条件倒推行动的元提示
+#+TITLE: PR 自主合并元提示
 #+WIKI_ID: 4f8d7c32-5b91-4e6a-9c20-71a6f3d8b542
 #+CATEGORY: 提示工程
 #+FILETAGS: :ai:prompt-engineering:meta-prompt:github:verification:
