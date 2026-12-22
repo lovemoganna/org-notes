@@ -4,6 +4,7 @@
 #+FILETAGS: :agent:shift-left:root-cause:validation:skill:engineering:
 #+DATE: 2026-12-22
 #+SOURCE: https://x.com/xulijian1994/status/2134894692806652214 （Kxians，2026-12-21）；2026-12-22 对话分析
+#+INGEST_ID: 8c3d1b70-6b24-4a9f-9e52-73d6c01a8f42
 #+WIKI_STATUS: published
 #+LANGUAGE: zh-CN
 
