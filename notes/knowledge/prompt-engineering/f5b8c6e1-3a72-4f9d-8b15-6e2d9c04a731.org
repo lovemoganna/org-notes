@@ -4,6 +4,7 @@
 #+FILETAGS: :ai:writing:prompt-engineering:critical-thinking:fact-checking:
 #+DATE: 2026-12-22
 #+SOURCE: https://x.com/XN947289/status/2134641451200094567（风上星，2026-12-20）；2026-12-21 对话中的分析与改写
+#+INGEST_ID: 6e9fbc2a-8d71-4e35-a6c9-1b2d7f804e53
 #+WIKI_STATUS: published
 #+LANGUAGE: zh-CN
 
