@@ -275,14 +275,49 @@ jobs:
       - name: Record verified URL source bindings for Chat
         run: |
           python3 - <<'PY'
-          import json, sys
+          import json, sys, time
           from pathlib import Path
+          from urllib.error import HTTPError
+          from unittest.mock import Mock
           sys.path.insert(0, '_publisher/tools')
           import museum_update, museum_pipeline
+
+          def resolve_with_retry(root, url, resolve=museum_update.resolve, sleep=time.sleep):
+              # A Pages gateway failure can be transient. Never retry identity or content
+              # validation failures, missing pages, or other permanent HTTP errors.
+              for attempt in range(3):
+                  try:
+                      return resolve(root, url)
+                  except HTTPError as error:
+                      if error.code not in {429, 502, 503, 504} or attempt == 2:
+                          raise
+                      delay = 2 ** (attempt + 1)
+                      print(f'MUSEUM-URL-RETRY status={error.code} delay={delay}s url={url}', flush=True)
+                      sleep(delay)
+
+          # Exercise the actual retry wrapper without making synthetic network requests.
+          sample = 'https://example.invalid/note.html'
+          err = lambda code: HTTPError(sample, code, 'test', None, None)
+          reader, sleeper = Mock(side_effect=[err(503), {'ok': True}]), Mock()
+          assert resolve_with_retry(None, sample, reader, sleeper) == {'ok': True}
+          assert reader.call_count == 2 and sleeper.call_count == 1
+          for failure, expected_calls in ((err(503), 3), (err(404), 1),
+                                          (museum_pipeline.Invalid('identity mismatch'), 1)):
+              reader, sleeper = Mock(side_effect=failure), Mock()
+              try:
+                  resolve_with_retry(None, sample, reader, sleeper)
+              except (HTTPError, museum_pipeline.Invalid) as caught:
+                  assert caught is failure
+              else:
+                  raise AssertionError('permanent failure was incorrectly accepted')
+              assert reader.call_count == expected_calls
+              assert sleeper.call_count == expected_calls - 1
+          print('MUSEUM-URL-RETRY-REGRESSION passed', flush=True)
+
           root = Path('_source').resolve()
           config = json.loads((root / 'museum.json').read_text())
           for note in museum_pipeline.validate(root):
               if note['status'] == 'published':
                   url = config['siteUrl'].rstrip('/') + '/' + note['href']
-                  print('MUSEUM-URL-RESOLVED ' + json.dumps(museum_update.resolve(root, url), ensure_ascii=False))
+                  print('MUSEUM-URL-RESOLVED ' + json.dumps(resolve_with_retry(root, url), ensure_ascii=False))
           PY
