@@ -1,0 +1,2245 @@
+#+TITLE: SQL Chunk 知识库：DuckDB 最小知识单元与递归检索索引
+#+WIKI_ID: 8d31c2a7-5f64-4b9e-a018-7c92e6f34d51
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :sql:duckdb:chunk:knowledge-index:learning:
+#+DATE: 2026-12-23
+#+SOURCE: https://lovemoganna.github.io/org-notes/pages/collected/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.html
+#+INGEST_ID: 8d31c2a7-5f64-4b9e-a018-7c92e6f34d51
+#+WIKI_STATUS: published
+
+本页服务 Chunk 学习法第二步：AI 检索、核验、提取最小知识单元与关键要点。不是完整教材，也不代替官方文档。当前 15 类、216 个索引单元，按主要操作对象归类；同义语法合并，组合应用单列为检索入口。MECE 范围为当前个人 SQL 分析学习体系，不宣称覆盖所有 SQL 标准及 DuckDB 函数。
+
+* AI 如何使用
+先将用户疑惑映射到中英文关键词及 Chunk ID，再读取对应来源。若不足，沿相关概念及 DuckDB 官方文档检索，核对版本、输入类型、输出类型、粒度和边界。只返回当前疑惑需要的知识，不替用户完成作业。新知识先去重，再增加稳定 ID；已有知识补充别名或证据，不重新编号。查询记录与知识正文分开保存。语法锚点可能是片段，不保证独立执行；涉及实际计算调用 SQL 验证闭环。
+- [[https://github.com/lovemoganna/AgentComponent/blob/main/prompts/meta-prompt/execute/execute-sql-validation-loop.md][SQL 验证闭环]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/chunk-learning/e42a8b91-7c36-4f52-9d18-6b2a0c85e731.org][Chunk 学习法]]
+- [[https://duckdb.org/docs/stable/][DuckDB 官方文档（进一步核验入口）]]
+
+* 类型与转换（13）
+来源组：A,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-TYPE-001 INTEGER
+:PROPERTIES:
+:CUSTOM_ID: sql-type-001
+:KEYWORDS: INTEGER, 整数
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：精确整数，注意范围溢出。
+- 语法锚点：=INTEGER=。
+
+** SQL-TYPE-002 DECIMAL
+:PROPERTIES:
+:CUSTOM_ID: sql-type-002
+:KEYWORDS: DECIMAL, 定点金额
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：固定精度，除法结果仍需检查类型。
+- 语法锚点：=DECIMAL(18,2)=。
+
+** SQL-TYPE-003 DOUBLE
+:PROPERTIES:
+:CUSTOM_ID: sql-type-003
+:KEYWORDS: DOUBLE, 浮点
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：近似数，不宜直接用等号验收金额。
+- 语法锚点：=DOUBLE=。
+
+** SQL-TYPE-004 VARCHAR
+:PROPERTIES:
+:CUSTOM_ID: sql-type-004
+:KEYWORDS: VARCHAR, 字符串
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：文本不是数值或日期。
+- 语法锚点：=VARCHAR=。
+
+** SQL-TYPE-005 BOOLEAN
+:PROPERTIES:
+:CUSTOM_ID: sql-type-005
+:KEYWORDS: BOOLEAN, 布尔
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：TRUE/FALSE/NULL。
+- 语法锚点：=BOOLEAN=。
+
+** SQL-TYPE-006 DATE
+:PROPERTIES:
+:CUSTOM_ID: sql-type-006
+:KEYWORDS: DATE, 日期
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：仅年月日。
+- 语法锚点：=DATE '2026-12-01'=。
+
+** SQL-TYPE-007 TIMESTAMP
+:PROPERTIES:
+:CUSTOM_ID: sql-type-007
+:KEYWORDS: TIMESTAMP, 本地时间
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：无时区。
+- 语法锚点：=TIMESTAMP '2026-12-01 12:00:00'=。
+
+** SQL-TYPE-008 TIMESTAMPTZ
+:PROPERTIES:
+:CUSTOM_ID: sql-type-008
+:KEYWORDS: TIMESTAMPTZ, 时间点
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：显示受会话时区影响。
+- 语法锚点：=TIMESTAMPTZ '2026-12-01 12:00:00+08'=。
+
+** SQL-TYPE-009 INTERVAL
+:PROPERTIES:
+:CUSTOM_ID: sql-type-009
+:KEYWORDS: INTERVAL, 时间间隔
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：月、日、微秒组成，不等同固定秒数。
+- 语法锚点：=INTERVAL '7 days'=。
+
+** SQL-TYPE-010 CAST
+:PROPERTIES:
+:CUSTOM_ID: sql-type-010
+:KEYWORDS: CAST, 类型转换 Type casting
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：失败报错；DATE 转时间戳补零点并非真实更新时间。
+- 语法锚点：=CAST(x AS DATE) 或 x::DATE=。
+
+** SQL-TYPE-011 TRY_CAST
+:PROPERTIES:
+:CUSTOM_ID: sql-type-011
+:KEYWORDS: TRY_CAST, 容错转换
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：失败返回 NULL，须检查失败记录。
+- 语法锚点：=TRY_CAST(x AS DATE)=。
+
+** SQL-TYPE-012 TYPEOF
+:PROPERTIES:
+:CUSTOM_ID: sql-type-012
+:KEYWORDS: TYPEOF, 类型检查
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回表达式类型名称。
+- 语法锚点：=typeof(x)=。
+
+** SQL-TYPE-013 DESCRIBE
+:PROPERTIES:
+:CUSTOM_ID: sql-type-013
+:KEYWORDS: DESCRIBE, 结构检查
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查列名及类型等元数据。
+- 语法锚点：=DESCRIBE account=。
+
+* 日期时间（15）
+来源组：A,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-TIME-001 CURRENT_DATE
+:PROPERTIES:
+:CUSTOM_ID: sql-time-001
+:KEYWORDS: CURRENT_DATE, 当前日期
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：事务开始时日期。
+- 语法锚点：=CURRENT_DATE=。
+
+** SQL-TIME-002 NOW
+:PROPERTIES:
+:CUSTOM_ID: sql-time-002
+:KEYWORDS: NOW, 当前时间 current_timestamp
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：事务开始时间，带时区。
+- 语法锚点：=now()=。
+
+** SQL-TIME-003 AT TIME ZONE
+:PROPERTIES:
+:CUSTOM_ID: sql-time-003
+:KEYWORDS: AT TIME ZONE, 时区转换 timezone
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：无时区输入解释为时间点；带时区输入转本地时间。
+- 语法锚点：=x AT TIME ZONE 'Asia/Shanghai'=。
+
+** SQL-TIME-004 DATE subtraction
+:PROPERTIES:
+:CUSTOM_ID: sql-time-004
+:KEYWORDS: DATE subtraction, 日期相减
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回8天；时间戳相减则返回 INTERVAL。
+- 语法锚点：=DATE '2026-12-01' - DATE '2026-11-23'=。
+
+** SQL-TIME-005 DATE_DIFF
+:PROPERTIES:
+:CUSTOM_ID: sql-time-005
+:KEYWORDS: DATE_DIFF, 边界计数 datediff
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：跨越单位边界，不是完整时长。
+- 语法锚点：=date_diff('day',a,b)=。
+
+** SQL-TIME-006 DATE_SUB
+:PROPERTIES:
+:CUSTOM_ID: sql-time-006
+:KEYWORDS: DATE_SUB, 完整单位 datesub
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：完整单位数，截断。
+- 语法锚点：=date_sub('day',a,b)=。
+
+** SQL-TIME-007 DATE_TRUNC
+:PROPERTIES:
+:CUSTOM_ID: sql-time-007
+:KEYWORDS: DATE_TRUNC, 周期起点
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：截断而非舍入。
+- 语法锚点：=date_trunc('month',x)=。
+
+** SQL-TIME-008 TIME_BUCKET
+:PROPERTIES:
+:CUSTOM_ID: sql-time-008
+:KEYWORDS: TIME_BUCKET, 时间桶
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：固定网格分桶，注意锚点。
+- 语法锚点：=time_bucket(INTERVAL '1 week',x)=。
+
+** SQL-TIME-009 AGE
+:PROPERTIES:
+:CUSTOM_ID: sql-time-009
+:KEYWORDS: AGE, 日历时间差
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回 INTERVAL，参数顺序与 DATE_DIFF 不同。
+- 语法锚点：=age(end_time,start_time)=。
+
+** SQL-TIME-010 EXTRACT
+:PROPERTIES:
+:CUSTOM_ID: sql-time-010
+:KEYWORDS: EXTRACT, 时间成分 date_part
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：提取成分，不是总时长。
+- 语法锚点：=extract(month FROM x) 或 date_part('month',x)=。
+
+** SQL-TIME-011 EPOCH
+:PROPERTIES:
+:CUSTOM_ID: sql-time-011
+:KEYWORDS: EPOCH, 总秒数
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：时间点相对纪元秒数或间隔秒数。
+- 语法锚点：=epoch(x)=。
+
+** SQL-TIME-012 STRPTIME
+:PROPERTIES:
+:CUSTOM_ID: sql-time-012
+:KEYWORDS: STRPTIME, 日期解析
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：文本转时间戳，格式不符报错。
+- 语法锚点：=strptime(s,'%d/%m/%Y')=。
+
+** SQL-TIME-013 TRY_STRPTIME
+:PROPERTIES:
+:CUSTOM_ID: sql-time-013
+:KEYWORDS: TRY_STRPTIME, 容错日期解析
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：失败返回 NULL。
+- 语法锚点：=try_strptime(s,'%d/%m/%Y')=。
+
+** SQL-TIME-014 STRFTIME
+:PROPERTIES:
+:CUSTOM_ID: sql-time-014
+:KEYWORDS: STRFTIME, 日期展示
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回文本，%m 月份与 %M 分钟不同。
+- 语法锚点：=strftime(x,'%Y-%m')=。
+
+** SQL-TIME-015 DATE arithmetic
+:PROPERTIES:
+:CUSTOM_ID: sql-time-015
+:KEYWORDS: DATE arithmetic, 日期加减间隔
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查输出类型与月末边界。
+- 语法锚点：=d + INTERVAL '7 days'=。
+
+* 读取与输出（12）
+来源组：B,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-QUERY-001 SELECT
+:PROPERTIES:
+:CUSTOM_ID: sql-query-001
+:KEYWORDS: SELECT, 投影 projection
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：决定输出列。
+- 语法锚点：=SELECT account_id,balance=。
+
+** SQL-QUERY-002 FROM
+:PROPERTIES:
+:CUSTOM_ID: sql-query-002
+:KEYWORDS: FROM, 数据源 relation
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：指定输入关系。
+- 语法锚点：=FROM account=。
+
+** SQL-QUERY-003 AS
+:PROPERTIES:
+:CUSTOM_ID: sql-query-003
+:KEYWORDS: AS, 别名 alias
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：命名输出列或关系。
+- 语法锚点：=balance AS amount=。
+
+** SQL-QUERY-004 VALUES
+:PROPERTIES:
+:CUSTOM_ID: sql-query-004
+:KEYWORDS: VALUES, 内联样本
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：构造可复现数据。
+- 语法锚点：=VALUES (1,10),(2,20)=。
+
+** SQL-QUERY-005 ORDER BY
+:PROPERTIES:
+:CUSTOM_ID: sql-query-005
+:KEYWORDS: ORDER BY, 排序
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：并列时增加稳定键。
+- 语法锚点：=ORDER BY balance DESC,account_id=。
+
+** SQL-QUERY-006 LIMIT
+:PROPERTIES:
+:CUSTOM_ID: sql-query-006
+:KEYWORDS: LIMIT, 截取 Top N
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不保证保留全部并列。
+- 语法锚点：=LIMIT 10=。
+
+** SQL-QUERY-007 OFFSET
+:PROPERTIES:
+:CUSTOM_ID: sql-query-007
+:KEYWORDS: OFFSET, 分页
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：需要稳定排序。
+- 语法锚点：=LIMIT 10 OFFSET 20=。
+
+** SQL-QUERY-008 DISTINCT
+:PROPERTIES:
+:CUSTOM_ID: sql-query-008
+:KEYWORDS: DISTINCT, 整行去重
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：按全部输出列组合去重。
+- 语法锚点：=SELECT DISTINCT currency_code=。
+
+** SQL-QUERY-009 DISTINCT ON
+:PROPERTIES:
+:CUSTOM_ID: sql-query-009
+:KEYWORDS: DISTINCT ON, 按键选行
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：排序决定保留记录。
+- 语法锚点：=SELECT DISTINCT ON (account_id) * FROM t ORDER BY account_id,ts DESC=。
+
+** SQL-QUERY-010 SAMPLE
+:PROPERTIES:
+:CUSTOM_ID: sql-query-010
+:KEYWORDS: SAMPLE, 抽样
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：样本不能冒充全量。
+- 语法锚点：=FROM t USING SAMPLE 10 ROWS=。
+
+** SQL-QUERY-011 RANGE generator
+:PROPERTIES:
+:CUSTOM_ID: sql-query-011
+:KEYWORDS: RANGE generator, 序列生成
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：结束值不包含。
+- 语法锚点：=SELECT * FROM range(0,10)=。
+
+** SQL-QUERY-012 GENERATE_SERIES
+:PROPERTIES:
+:CUSTOM_ID: sql-query-012
+:KEYWORDS: GENERATE_SERIES, 闭区间序列
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：结束值可包含。
+- 语法锚点：=SELECT * FROM generate_series(0,10)=。
+
+* 条件与缺失值（15）
+来源组：B,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-COND-001 WHERE
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-001
+:KEYWORDS: WHERE, 行过滤
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：只保留 TRUE。
+- 语法锚点：=WHERE balance > 0=。
+
+** SQL-COND-002 AND OR NOT
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-002
+:KEYWORDS: AND OR NOT, 逻辑组合
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：注意优先级与三值逻辑。
+- 语法锚点：=WHERE a AND (b OR c)=。
+
+** SQL-COND-003 Comparison
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-003
+:KEYWORDS: Comparison, 比较运算
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：明确等号边界。
+- 语法锚点：=x >= 500=。
+
+** SQL-COND-004 BETWEEN
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-004
+:KEYWORDS: BETWEEN, 闭区间
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：两端包含；时间常用左闭右开。
+- 语法锚点：=x BETWEEN 1 AND 10=。
+
+** SQL-COND-005 IN
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-005
+:KEYWORDS: IN, 集合匹配
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：NOT IN 遇 NULL 需谨慎。
+- 语法锚点：=x IN ('USD','CNY')=。
+
+** SQL-COND-006 LIKE
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-006
+:KEYWORDS: LIKE, 通配符匹配
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：% 任意长度，_ 单字符。
+- 语法锚点：=x LIKE 'A%'=。
+
+** SQL-COND-007 ILIKE
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-007
+:KEYWORDS: ILIKE, 忽略大小写匹配
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不同于普通 LIKE。
+- 语法锚点：=x ILIKE 'a%'=。
+
+** SQL-COND-008 IS NULL
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-008
+:KEYWORDS: IS NULL, 缺失判断
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不能用 = NULL。
+- 语法锚点：=x IS NULL=。
+
+** SQL-COND-009 IS DISTINCT FROM
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-009
+:KEYWORDS: IS DISTINCT FROM, 空值安全比较
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：两个 NULL 可视为相等。
+- 语法锚点：=a IS NOT DISTINCT FROM b=。
+
+** SQL-COND-010 EXISTS
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-010
+:KEYWORDS: EXISTS, 存在性
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：只检查是否有行。
+- 语法锚点：=EXISTS (SELECT 1 FROM t WHERE t.id=s.id)=。
+
+** SQL-COND-011 CASE WHEN
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-011
+:KEYWORDS: CASE WHEN, 条件分支
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：首个命中分支生效。
+- 语法锚点：=CASE WHEN x>0 THEN '正' ELSE '其他' END=。
+
+** SQL-COND-012 IF
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-012
+:KEYWORDS: IF, 二元条件
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：简单双分支。
+- 语法锚点：=if(x>0,1,0)=。
+
+** SQL-COND-013 COALESCE
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-013
+:KEYWORDS: COALESCE, 缺失回退
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：首个非 NULL；零不等于缺失。
+- 语法锚点：=coalesce(x,0)=。
+
+** SQL-COND-014 NULLIF
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-014
+:KEYWORDS: NULLIF, 相等置空
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：常用于防止零分母。
+- 语法锚点：=nullif(x,0)=。
+
+** SQL-COND-015 Three-valued logic
+:PROPERTIES:
+:CUSTOM_ID: sql-cond-015
+:KEYWORDS: Three-valued logic, 三值逻辑
+:SOURCE_GROUP: B,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：UNKNOWN 不等于 FALSE。
+- 语法锚点：=NULL AND TRUE=。
+
+* 数值计算（17）
+来源组：T,B。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-NUM-001 Arithmetic
+:PROPERTIES:
+:CUSTOM_ID: sql-num-001
+:KEYWORDS: Arithmetic, 四则运算
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：单位与分母必须合法。
+- 语法锚点：=a+b,a-b,a*b,a/b=。
+
+** SQL-NUM-002 ROUND
+:PROPERTIES:
+:CUSTOM_ID: sql-num-002
+:KEYWORDS: ROUND, 四舍五入
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：展示舍入不要提前污染计算。
+- 语法锚点：=round(x,2)=。
+
+** SQL-NUM-003 ROUND_EVEN
+:PROPERTIES:
+:CUSTOM_ID: sql-num-003
+:KEYWORDS: ROUND_EVEN, 银行家舍入
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：中点取偶。
+- 语法锚点：=round_even(x,2)=。
+
+** SQL-NUM-004 CEIL
+:PROPERTIES:
+:CUSTOM_ID: sql-num-004
+:KEYWORDS: CEIL, 向上取整
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：朝正无穷。
+- 语法锚点：=ceil(x)=。
+
+** SQL-NUM-005 FLOOR
+:PROPERTIES:
+:CUSTOM_ID: sql-num-005
+:KEYWORDS: FLOOR, 向下取整
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：朝负无穷。
+- 语法锚点：=floor(x)=。
+
+** SQL-NUM-006 TRUNC
+:PROPERTIES:
+:CUSTOM_ID: sql-num-006
+:KEYWORDS: TRUNC, 截断
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：朝零截断。
+- 语法锚点：=trunc(x,2)=。
+
+** SQL-NUM-007 ABS
+:PROPERTIES:
+:CUSTOM_ID: sql-num-007
+:KEYWORDS: ABS, 绝对值
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：丢失方向信息。
+- 语法锚点：=abs(x)=。
+
+** SQL-NUM-008 Integer division
+:PROPERTIES:
+:CUSTOM_ID: sql-num-008
+:KEYWORDS: Integer division, 整数除法
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：与普通除法不同。
+- 语法锚点：=a // b=。
+
+** SQL-NUM-009 MOD
+:PROPERTIES:
+:CUSTOM_ID: sql-num-009
+:KEYWORDS: MOD, 余数
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：注意负数规则。
+- 语法锚点：=a % b=。
+
+** SQL-NUM-010 SIGN
+:PROPERTIES:
+:CUSTOM_ID: sql-num-010
+:KEYWORDS: SIGN, 符号
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回正负零标记。
+- 语法锚点：=sign(x)=。
+
+** SQL-NUM-011 POWER
+:PROPERTIES:
+:CUSTOM_ID: sql-num-011
+:KEYWORDS: POWER, 幂
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：注意定义域。
+- 语法锚点：=power(x,2)=。
+
+** SQL-NUM-012 SQRT
+:PROPERTIES:
+:CUSTOM_ID: sql-num-012
+:KEYWORDS: SQRT, 平方根
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：负数不适用实数平方根。
+- 语法锚点：=sqrt(x)=。
+
+** SQL-NUM-013 LOG
+:PROPERTIES:
+:CUSTOM_ID: sql-num-013
+:KEYWORDS: LOG, 对数
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：正数定义域。
+- 语法锚点：=ln(x),log10(x)=。
+
+** SQL-NUM-014 GREATEST LEAST
+:PROPERTIES:
+:CUSTOM_ID: sql-num-014
+:KEYWORDS: GREATEST LEAST, 行内极值
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不同于跨行 MAX。
+- 语法锚点：=greatest(a,b)=。
+
+** SQL-NUM-015 RANDOM
+:PROPERTIES:
+:CUSTOM_ID: sql-num-015
+:KEYWORDS: RANDOM, 随机数
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：非确定性。
+- 语法锚点：=random()=。
+
+** SQL-NUM-016 Safe division
+:PROPERTIES:
+:CUSTOM_ID: sql-num-016
+:KEYWORDS: Safe division, 安全除法
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：缺失结果按业务处理。
+- 语法锚点：=a/nullif(b,0)=。
+
+** SQL-NUM-017 ISFINITE ISNAN
+:PROPERTIES:
+:CUSTOM_ID: sql-num-017
+:KEYWORDS: ISFINITE ISNAN, 特殊浮点检查
+:SOURCE_GROUP: T,B
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：无穷大与 NaN 不等于 NULL。
+- 语法锚点：=isfinite(x),isnan(x)=。
+
+* 文本处理（18）
+来源组：A,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-TEXT-001 FORMAT
+:PROPERTIES:
+:CUSTOM_ID: sql-text-001
+:KEYWORDS: FORMAT, 模板格式化
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回 VARCHAR。
+- 语法锚点：=format('{}元',x)=。
+
+** SQL-TEXT-002 LEFT RIGHT
+:PROPERTIES:
+:CUSTOM_ID: sql-text-002
+:KEYWORDS: LEFT RIGHT, 左右截取
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：字符数量。
+- 语法锚点：=left(s,3),right(s,3)=。
+
+** SQL-TEXT-003 SUBSTRING
+:PROPERTIES:
+:CUSTOM_ID: sql-text-003
+:KEYWORDS: SUBSTRING, 位置截取
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：起始位置从1开始。
+- 语法锚点：=substring(s,2,3)=。
+
+** SQL-TEXT-004 LENGTH
+:PROPERTIES:
+:CUSTOM_ID: sql-text-004
+:KEYWORDS: LENGTH, 字符长度
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不等同字节数。
+- 语法锚点：=length(s)=。
+
+** SQL-TEXT-005 TRIM
+:PROPERTIES:
+:CUSTOM_ID: sql-text-005
+:KEYWORDS: TRIM, 首尾清理
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留内部空格。
+- 语法锚点：=trim(s)=。
+
+** SQL-TEXT-006 LOWER UPPER
+:PROPERTIES:
+:CUSTOM_ID: sql-text-006
+:KEYWORDS: LOWER UPPER, 大小写
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：标准化匹配。
+- 语法锚点：=lower(s),upper(s)=。
+
+** SQL-TEXT-007 REPLACE
+:PROPERTIES:
+:CUSTOM_ID: sql-text-007
+:KEYWORDS: REPLACE, 文本替换
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：普通文本非正则。
+- 语法锚点：=replace(s,'a','b')=。
+
+** SQL-TEXT-008 CONCAT
+:PROPERTIES:
+:CUSTOM_ID: sql-text-008
+:KEYWORDS: CONCAT, 拼接
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：注意 NULL 与 。
+- 语法锚点：=concat(a,b)=。
+
+** SQL-TEXT-009 SPLIT_PART
+:PROPERTIES:
+:CUSTOM_ID: sql-text-009
+:KEYWORDS: SPLIT_PART, 分隔取段
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：位置从1开始。
+- 语法锚点：=split_part(s,',',1)=。
+
+** SQL-TEXT-010 STRING_SPLIT
+:PROPERTIES:
+:CUSTOM_ID: sql-text-010
+:KEYWORDS: STRING_SPLIT, 拆分列表
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回 LIST。
+- 语法锚点：=string_split(s,',')=。
+
+** SQL-TEXT-011 STRPOS
+:PROPERTIES:
+:CUSTOM_ID: sql-text-011
+:KEYWORDS: STRPOS, 位置查找
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：找不到返回0。
+- 语法锚点：=strpos(s,'a')=。
+
+** SQL-TEXT-012 CONTAINS
+:PROPERTIES:
+:CUSTOM_ID: sql-text-012
+:KEYWORDS: CONTAINS, 包含判断
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回布尔。
+- 语法锚点：=contains(s,'a')=。
+
+** SQL-TEXT-013 PREFIX SUFFIX
+:PROPERTIES:
+:CUSTOM_ID: sql-text-013
+:KEYWORDS: PREFIX SUFFIX, 首尾匹配
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：字面匹配。
+- 语法锚点：=prefix(s,'A'),suffix(s,'Z')=。
+
+** SQL-TEXT-014 LPAD RPAD
+:PROPERTIES:
+:CUSTOM_ID: sql-text-014
+:KEYWORDS: LPAD RPAD, 定长填充
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：编号应保留文本。
+- 语法锚点：=lpad(s,6,'0')=。
+
+** SQL-TEXT-015 REGEXP_MATCHES
+:PROPERTIES:
+:CUSTOM_ID: sql-text-015
+:KEYWORDS: REGEXP_MATCHES, 正则匹配
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：匹配部分文本。
+- 语法锚点：=regexp_matches(s,'[0-9]')=。
+
+** SQL-TEXT-016 REGEXP_EXTRACT
+:PROPERTIES:
+:CUSTOM_ID: sql-text-016
+:KEYWORDS: REGEXP_EXTRACT, 正则提取
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查未匹配返回值。
+- 语法锚点：=regexp_extract(s,'([0-9]+)',1)=。
+
+** SQL-TEXT-017 REGEXP_REPLACE
+:PROPERTIES:
+:CUSTOM_ID: sql-text-017
+:KEYWORDS: REGEXP_REPLACE, 正则替换
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：g 表示全局替换。
+- 语法锚点：=regexp_replace(s,'[0-9]','x','g')=。
+
+** SQL-TEXT-018 LEVENSHTEIN
+:PROPERTIES:
+:CUSTOM_ID: sql-text-018
+:KEYWORDS: LEVENSHTEIN, 编辑距离
+:SOURCE_GROUP: A,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：相似不代表同一实体。
+- 语法锚点：=levenshtein(a,b)=。
+
+* 分组聚合（22）
+来源组：C,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-AGG-001 GROUP BY
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-001
+:KEYWORDS: GROUP BY, 分组粒度
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：普通分组每组一行。
+- 语法锚点：=GROUP BY currency_code=。
+
+** SQL-AGG-002 COUNT
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-002
+:KEYWORDS: COUNT, 计数
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：分别统计行、非空值、不同非空值。
+- 语法锚点：=count(*),count(x),count(DISTINCT x)=。
+
+** SQL-AGG-003 SUM
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-003
+:KEYWORDS: SUM, 求和
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不混合币种。
+- 语法锚点：=sum(balance)=。
+
+** SQL-AGG-004 AVG
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-004
+:KEYWORDS: AVG, 平均
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：忽略 NULL。
+- 语法锚点：=avg(balance)=。
+
+** SQL-AGG-005 MIN MAX
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-005
+:KEYWORDS: MIN MAX, 跨行极值
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不自动返回极值对应整行。
+- 语法锚点：=min(x),max(x)=。
+
+** SQL-AGG-006 FILTER
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-006
+:KEYWORDS: FILTER, 局部聚合过滤
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：只限制所属聚合。
+- 语法锚点：=count(*) FILTER (WHERE x>0)=。
+
+** SQL-AGG-007 HAVING
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-007
+:KEYWORDS: HAVING, 分组过滤
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：过滤分组结果。
+- 语法锚点：=HAVING sum(x)>100=。
+
+** SQL-AGG-008 WEIGHTED_AVG
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-008
+:KEYWORDS: WEIGHTED_AVG, 加权平均
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：明确权重含义。
+- 语法锚点：=weighted_avg(x,w)=。
+
+** SQL-AGG-009 MEDIAN
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-009
+:KEYWORDS: MEDIAN, 中位数
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：分布中间位置。
+- 语法锚点：=median(x)=。
+
+** SQL-AGG-010 MODE
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-010
+:KEYWORDS: MODE, 众数
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：最常见值，注意并列。
+- 语法锚点：=mode(x)=。
+
+** SQL-AGG-011 STDDEV VARIANCE
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-011
+:KEYWORDS: STDDEV VARIANCE, 离散程度
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：区分样本与总体。
+- 语法锚点：=stddev_samp(x),var_pop(x)=。
+
+** SQL-AGG-012 QUANTILE
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-012
+:KEYWORDS: QUANTILE, 分位数
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：连续插值与离散分位不同。
+- 语法锚点：=quantile_cont(x,0.95)=。
+
+** SQL-AGG-013 APPROX_COUNT_DISTINCT
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-013
+:KEYWORDS: APPROX_COUNT_DISTINCT, 近似去重
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不是精确对账值。
+- 语法锚点：=approx_count_distinct(x)=。
+
+** SQL-AGG-014 APPROX_QUANTILE
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-014
+:KEYWORDS: APPROX_QUANTILE, 近似分位
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：近似统计。
+- 语法锚点：=approx_quantile(x,0.95)=。
+
+** SQL-AGG-015 ARG_MAX ARG_MIN
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-015
+:KEYWORDS: ARG_MAX ARG_MIN, 极值对应值
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：并列需另定规则。
+- 语法锚点：=arg_max(name,balance)=。
+
+** SQL-AGG-016 STRING_AGG
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-016
+:KEYWORDS: STRING_AGG, 组内文本
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：明确顺序。
+- 语法锚点：=string_agg(name,',' ORDER BY name)=。
+
+** SQL-AGG-017 LIST aggregate
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-017
+:KEYWORDS: LIST aggregate, 列表聚合
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：跨行生成列表。
+- 语法锚点：=list(x ORDER BY x)=。
+
+** SQL-AGG-018 GROUP BY ALL
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-018
+:KEYWORDS: GROUP BY ALL, 自动分组
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：非聚合输出列决定粒度。
+- 语法锚点：=GROUP BY ALL=。
+
+** SQL-AGG-019 GROUPING SETS
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-019
+:KEYWORDS: GROUPING SETS, 多口径汇总
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：区分汇总行与真实 NULL。
+- 语法锚点：=GROUP BY GROUPING SETS ((a),(b),())=。
+
+** SQL-AGG-020 ROLLUP
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-020
+:KEYWORDS: ROLLUP, 层级小计
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：按层级生成小计。
+- 语法锚点：=GROUP BY ROLLUP(a,b)=。
+
+** SQL-AGG-021 CUBE
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-021
+:KEYWORDS: CUBE, 交叉汇总
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：维度组合可能膨胀。
+- 语法锚点：=GROUP BY CUBE(a,b)=。
+
+** SQL-AGG-022 CORR COVAR
+:PROPERTIES:
+:CUSTOM_ID: sql-agg-022
+:KEYWORDS: CORR COVAR, 相关协方差
+:SOURCE_GROUP: C,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：相关不代表因果。
+- 语法锚点：=corr(x,y),covar_pop(x,y)=。
+
+* 窗口与时序（21）
+来源组：D,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-WIN-001 OVER
+:PROPERTIES:
+:CUSTOM_ID: sql-win-001
+:KEYWORDS: OVER, 窗口上下文
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：窗口计算本身保留输入行。
+- 语法锚点：=sum(x) OVER ()=。
+
+** SQL-WIN-002 PARTITION BY
+:PROPERTIES:
+:CUSTOM_ID: sql-win-002
+:KEYWORDS: PARTITION BY, 窗口分区
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不折叠明细。
+- 语法锚点：=OVER (PARTITION BY currency_code)=。
+
+** SQL-WIN-003 Window ORDER BY
+:PROPERTIES:
+:CUSTOM_ID: sql-win-003
+:KEYWORDS: Window ORDER BY, 窗口排序
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不保证最终展示顺序。
+- 语法锚点：=OVER (ORDER BY ts,id)=。
+
+** SQL-WIN-004 WINDOW
+:PROPERTIES:
+:CUSTOM_ID: sql-win-004
+:KEYWORDS: WINDOW, 命名窗口
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：复用窗口定义。
+- 语法锚点：=WINDOW w AS (PARTITION BY id)=。
+
+** SQL-WIN-005 ROWS
+:PROPERTIES:
+:CUSTOM_ID: sql-win-005
+:KEYWORDS: ROWS, 按行窗口
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：最近三条不是最近三天。
+- 语法锚点：=ROWS BETWEEN 2 PRECEDING AND CURRENT ROW=。
+
+** SQL-WIN-006 RANGE frame
+:PROPERTIES:
+:CUSTOM_ID: sql-win-006
+:KEYWORDS: RANGE frame, 按值范围窗口
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：注意排序值与并列。
+- 语法锚点：=RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW=。
+
+** SQL-WIN-007 RANK
+:PROPERTIES:
+:CUSTOM_ID: sql-win-007
+:KEYWORDS: RANK, 跳号排名
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：1,1,3。
+- 语法锚点：=rank() OVER (ORDER BY x DESC)=。
+
+** SQL-WIN-008 DENSE_RANK
+:PROPERTIES:
+:CUSTOM_ID: sql-win-008
+:KEYWORDS: DENSE_RANK, 连续排名
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：1,1,2。
+- 语法锚点：=dense_rank() OVER (ORDER BY x DESC)=。
+
+** SQL-WIN-009 ROW_NUMBER
+:PROPERTIES:
+:CUSTOM_ID: sql-win-009
+:KEYWORDS: ROW_NUMBER, 唯一序号
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：稳定键解决并列。
+- 语法锚点：=row_number() OVER (ORDER BY x DESC,id)=。
+
+** SQL-WIN-010 LAG
+:PROPERTIES:
+:CUSTOM_ID: sql-win-010
+:KEYWORDS: LAG, 上一行
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不保证上一自然周期。
+- 语法锚点：=lag(x) OVER (ORDER BY ts)=。
+
+** SQL-WIN-011 LEAD
+:PROPERTIES:
+:CUSTOM_ID: sql-win-011
+:KEYWORDS: LEAD, 下一行
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：边界可返回 NULL。
+- 语法锚点：=lead(x) OVER (ORDER BY ts)=。
+
+** SQL-WIN-012 NTILE
+:PROPERTIES:
+:CUSTOM_ID: sql-win-012
+:KEYWORDS: NTILE, 分桶
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：按行数分桶。
+- 语法锚点：=ntile(4) OVER (ORDER BY x)=。
+
+** SQL-WIN-013 PERCENT_RANK
+:PROPERTIES:
+:CUSTOM_ID: sql-win-013
+:KEYWORDS: PERCENT_RANK, 相对排名
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不是金额占比。
+- 语法锚点：=percent_rank() OVER (ORDER BY x)=。
+
+** SQL-WIN-014 CUME_DIST
+:PROPERTIES:
+:CUSTOM_ID: sql-win-014
+:KEYWORDS: CUME_DIST, 累积分布
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：包含同值行。
+- 语法锚点：=cume_dist() OVER (ORDER BY x)=。
+
+** SQL-WIN-015 FIRST_VALUE LAST_VALUE
+:PROPERTIES:
+:CUSTOM_ID: sql-win-015
+:KEYWORDS: FIRST_VALUE LAST_VALUE, 窗口首末值
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：末值依赖窗口范围。
+- 语法锚点：=last_value(x) OVER (ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)=。
+
+** SQL-WIN-016 QUALIFY
+:PROPERTIES:
+:CUSTOM_ID: sql-win-016
+:KEYWORDS: QUALIFY, 窗口结果过滤
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：窗口计算后筛选。
+- 语法锚点：=QUALIFY row_number() OVER (ORDER BY x DESC)=1=。
+
+** SQL-WIN-017 Running total
+:PROPERTIES:
+:CUSTOM_ID: sql-win-017
+:KEYWORDS: Running total, 累计求和
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：稳定顺序。
+- 语法锚点：=sum(x) OVER (ORDER BY ts,id ROWS UNBOUNDED PRECEDING)=。
+
+** SQL-WIN-018 Moving average
+:PROPERTIES:
+:CUSTOM_ID: sql-win-018
+:KEYWORDS: Moving average, 移动平均
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：区分记录数与时间。
+- 语法锚点：=avg(x) OVER (ORDER BY ts ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)=。
+
+** SQL-WIN-019 Group share
+:PROPERTIES:
+:CUSTOM_ID: sql-win-019
+:KEYWORDS: Group share, 组内占比
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：逐行验证，非仅总和。
+- 语法锚点：=x/nullif(sum(x) OVER (PARTITION BY c),0)=。
+
+** SQL-WIN-020 Growth rate
+:PROPERTIES:
+:CUSTOM_ID: sql-win-020
+:KEYWORDS: Growth rate, 环比
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：先核验相邻周期。
+- 语法锚点：= (x-prev)/nullif(prev,0)=。
+
+** SQL-WIN-021 Sessionization
+:PROPERTIES:
+:CUSTOM_ID: sql-win-021
+:KEYWORDS: Sessionization, 会话划分
+:SOURCE_GROUP: D,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：阈值与时间边界由业务定义。
+- 语法锚点：=LAG + CASE + cumulative SUM=。
+
+* 关系连接（9）
+来源组：T,C。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-JOIN-001 INNER JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-001
+:KEYWORDS: INNER JOIN, 内连接
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：只保留匹配。
+- 语法锚点：=a INNER JOIN b ON a.id=b.id=。
+
+** SQL-JOIN-002 LEFT JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-002
+:KEYWORDS: LEFT JOIN, 左连接
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留左表，右侧多匹配会增行。
+- 语法锚点：=a LEFT JOIN b ON a.id=b.id=。
+
+** SQL-JOIN-003 RIGHT JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-003
+:KEYWORDS: RIGHT JOIN, 右连接
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留右表。
+- 语法锚点：=a RIGHT JOIN b ON a.id=b.id=。
+
+** SQL-JOIN-004 FULL JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-004
+:KEYWORDS: FULL JOIN, 全外连接
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留双方未匹配。
+- 语法锚点：=a FULL JOIN b ON a.id=b.id=。
+
+** SQL-JOIN-005 CROSS JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-005
+:KEYWORDS: CROSS JOIN, 笛卡尔积
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：行数乘积。
+- 语法锚点：=a CROSS JOIN b=。
+
+** SQL-JOIN-006 SEMI JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-006
+:KEYWORDS: SEMI JOIN, 半连接
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留左表有匹配行。
+- 语法锚点：=a SEMI JOIN b ON a.id=b.id=。
+
+** SQL-JOIN-007 ANTI JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-007
+:KEYWORDS: ANTI JOIN, 反连接
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留左表无匹配行。
+- 语法锚点：=a ANTI JOIN b ON a.id=b.id=。
+
+** SQL-JOIN-008 ASOF JOIN
+:PROPERTIES:
+:CUSTOM_ID: sql-join-008
+:KEYWORDS: ASOF JOIN, 时序匹配
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：按指定时间方向最近匹配。
+- 语法锚点：=a ASOF LEFT JOIN b ON a.id=b.id AND a.ts>=b.ts=。
+
+** SQL-JOIN-009 JOIN cardinality
+:PROPERTIES:
+:CUSTOM_ID: sql-join-009
+:KEYWORDS: JOIN cardinality, 连接基数
+:SOURCE_GROUP: T,C
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：连接前后核对金额及键。
+- 语法锚点：=1:1,1:N,N:M=。
+
+* 集合运算（7）
+来源组：T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-SET-001 UNION
+:PROPERTIES:
+:CUSTOM_ID: sql-set-001
+:KEYWORDS: UNION, 去重追加
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：按位置对齐。
+- 语法锚点：=SELECT * FROM a UNION SELECT * FROM b=。
+
+** SQL-SET-002 UNION ALL
+:PROPERTIES:
+:CUSTOM_ID: sql-set-002
+:KEYWORDS: UNION ALL, 保留重复追加
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留频次。
+- 语法锚点：=SELECT * FROM a UNION ALL SELECT * FROM b=。
+
+** SQL-SET-003 UNION BY NAME
+:PROPERTIES:
+:CUSTOM_ID: sql-set-003
+:KEYWORDS: UNION BY NAME, 按列名追加
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：缺列补 NULL。
+- 语法锚点：=SELECT * FROM a UNION ALL BY NAME SELECT * FROM b=。
+
+** SQL-SET-004 INTERSECT
+:PROPERTIES:
+:CUSTOM_ID: sql-set-004
+:KEYWORDS: INTERSECT, 交集
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：去重。
+- 语法锚点：=SELECT * FROM a INTERSECT SELECT * FROM b=。
+
+** SQL-SET-005 INTERSECT ALL
+:PROPERTIES:
+:CUSTOM_ID: sql-set-005
+:KEYWORDS: INTERSECT ALL, 多重集交集
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留最小重复次数。
+- 语法锚点：=SELECT * FROM a INTERSECT ALL SELECT * FROM b=。
+
+** SQL-SET-006 EXCEPT
+:PROPERTIES:
+:CUSTOM_ID: sql-set-006
+:KEYWORDS: EXCEPT, 差集
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：去重差集。
+- 语法锚点：=SELECT * FROM a EXCEPT SELECT * FROM b=。
+
+** SQL-SET-007 EXCEPT ALL
+:PROPERTIES:
+:CUSTOM_ID: sql-set-007
+:KEYWORDS: EXCEPT ALL, 多重集差集
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：按频次扣减，适合对账。
+- 语法锚点：=SELECT * FROM a EXCEPT ALL SELECT * FROM b=。
+
+* 查询组织与重塑（7）
+来源组：A,E,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-STRUCT-001 CTE
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-001
+:KEYWORDS: CTE, 公共表表达式 WITH AS
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：当前语句有效，不保证只执行一次。
+- 语法锚点：=WITH q AS (SELECT 1 AS x) SELECT * FROM q=。
+
+** SQL-STRUCT-002 Subquery
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-002
+:KEYWORDS: Subquery, 子查询
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：中间关系。
+- 语法锚点：=SELECT * FROM (SELECT 1 AS x) q=。
+
+** SQL-STRUCT-003 WITH RECURSIVE
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-003
+:KEYWORDS: WITH RECURSIVE, 递归查询
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：起点、递推、停止条件。
+- 语法锚点：=WITH RECURSIVE q AS (...) SELECT * FROM q=。
+
+** SQL-STRUCT-004 PIVOT
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-004
+:KEYWORDS: PIVOT, 行转列 透视表
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：聚合可能丢失明细。
+- 语法锚点：=PIVOT account ON currency_code USING sum(balance) GROUP BY account_type=。
+
+** SQL-STRUCT-005 UNPIVOT
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-005
+:KEYWORDS: UNPIVOT, 列转行 逆透视
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：默认排除 NULL。
+- 语法锚点：=UNPIVOT report ON CNY,USD INTO NAME currency_code VALUE total_balance=。
+
+** SQL-STRUCT-006 INCLUDE NULLS
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-006
+:KEYWORDS: INCLUDE NULLS, 逆透视保留缺失
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：标准形式须放在 FROM 源之后。
+- 语法锚点：=UNPIVOT INCLUDE NULLS (v FOR c IN (CNY,USD))=。
+
+** SQL-STRUCT-007 COLUMNS
+:PROPERTIES:
+:CUSTOM_ID: sql-struct-007
+:KEYWORDS: COLUMNS, 动态选列
+:SOURCE_GROUP: A,E,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查新增列是否符合口径。
+- 语法锚点：=COLUMNS(* EXCLUDE (account_type))=。
+
+* 嵌套数据（18）
+来源组：T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-NEST-001 LIST ARRAY
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-001
+:KEYWORDS: LIST ARRAY, 列表与定长数组
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：SQL 列表索引从1开始。
+- 语法锚点：=[1,2,3]=。
+
+** SQL-NEST-002 STRUCT
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-002
+:KEYWORDS: STRUCT, 结构体
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：命名字段。
+- 语法锚点：={'id':1,'name':'A'}=。
+
+** SQL-NEST-003 MAP
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-003
+:KEYWORDS: MAP, 键值映射
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：键值访问。
+- 语法锚点：=map(['a'],[1])=。
+
+** SQL-NEST-004 JSON
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-004
+:KEYWORDS: JSON, 半结构化文本
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：JSON 数组索引从0开始。
+- 语法锚点：=JSON '{"a":1}'=。
+
+** SQL-NEST-005 LIST access
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-005
+:KEYWORDS: LIST access, 列表取值
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：注意索引。
+- 语法锚点：=xs[1]=。
+
+** SQL-NEST-006 LIST length
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-006
+:KEYWORDS: LIST length, 列表长度
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：元素数非表行数。
+- 语法锚点：=len(xs)=。
+
+** SQL-NEST-007 LIST_CONTAINS
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-007
+:KEYWORDS: LIST_CONTAINS, 列表成员
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：普通等值不能判断 NULL。
+- 语法锚点：=list_contains(xs,1)=。
+
+** SQL-NEST-008 LIST_DISTINCT LIST_SORT
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-008
+:KEYWORDS: LIST_DISTINCT LIST_SORT, 列表去重排序
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：去重可能改变顺序并去除 NULL。
+- 语法锚点：=list_sort(list_distinct(xs))=。
+
+** SQL-NEST-009 LIST_SUM LIST_AVG
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-009
+:KEYWORDS: LIST_SUM LIST_AVG, 行内列表聚合
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不改变外层粒度。
+- 语法锚点：=list_sum(xs)=。
+
+** SQL-NEST-010 UNNEST
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-010
+:KEYWORDS: UNNEST, 展开列表
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：空列表和 NULL 列表不产生行。
+- 语法锚点：=SELECT unnest(xs) FROM t=。
+
+** SQL-NEST-011 STRUCT_EXTRACT
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-011
+:KEYWORDS: STRUCT_EXTRACT, 结构体字段
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：字段名匹配。
+- 语法锚点：=struct_extract(s,'id')=。
+
+** SQL-NEST-012 MAP_KEYS MAP_VALUES
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-012
+:KEYWORDS: MAP_KEYS MAP_VALUES, 映射键值
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：返回列表。
+- 语法锚点：=map_keys(m),map_values(m)=。
+
+** SQL-NEST-013 JSON_EXTRACT
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-013
+:KEYWORDS: JSON_EXTRACT, JSON 提取
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：JSON 与文本提取类型不同。
+- 语法锚点：=json_extract(j,'$.a')=。
+
+** SQL-NEST-014 JSON_VALID
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-014
+:KEYWORDS: JSON_VALID, 合法性
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：合法不代表业务结构正确。
+- 语法锚点：=json_valid(s)=。
+
+** SQL-NEST-015 JSON_KEYS JSON_TYPE
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-015
+:KEYWORDS: JSON_KEYS JSON_TYPE, 结构探查
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查键及类型。
+- 语法锚点：=json_keys(j),json_type(j)=。
+
+** SQL-NEST-016 JSON_TRANSFORM
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-016
+:KEYWORDS: JSON_TRANSFORM, 结构化转换
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：核验转换失败。
+- 语法锚点：=json_transform(j,'{"a":"INTEGER"}')=。
+
+** SQL-NEST-017 JSON_EACH JSON_TREE
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-017
+:KEYWORDS: JSON_EACH JSON_TREE, JSON 展开
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：当前层与递归树不同。
+- 语法锚点：=FROM json_each(j)=。
+
+** SQL-NEST-018 LIST_FILTER LIST_TRANSFORM
+:PROPERTIES:
+:CUSTOM_ID: sql-nest-018
+:KEYWORDS: LIST_FILTER LIST_TRANSFORM, 列表高阶操作
+:SOURCE_GROUP: T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查版本与 lambda 语法。
+- 语法锚点：=list_filter(xs,lambda x: x>0)=。
+
+* 文件与连接（13）
+来源组：T,V。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-IO-001 READ_CSV
+:PROPERTIES:
+:CUSTOM_ID: sql-io-001
+:KEYWORDS: READ_CSV, CSV 导入
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查类型推断和坏行。
+- 语法锚点：=read_csv('a.csv',header=true)=。
+
+** SQL-IO-002 READ_XLSX
+:PROPERTIES:
+:CUSTOM_ID: sql-io-002
+:KEYWORDS: READ_XLSX, Excel 导入
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：依赖扩展及工作表范围。
+- 语法锚点：=read_xlsx('a.xlsx',sheet='Sheet1',range='A1:D9')=。
+
+** SQL-IO-003 READ_PARQUET
+:PROPERTIES:
+:CUSTOM_ID: sql-io-003
+:KEYWORDS: READ_PARQUET, 列式文件
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查模式。
+- 语法锚点：=read_parquet('a.parquet')=。
+
+** SQL-IO-004 READ_JSON
+:PROPERTIES:
+:CUSTOM_ID: sql-io-004
+:KEYWORDS: READ_JSON, JSON 文件
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查嵌套结构。
+- 语法锚点：=read_json('a.json')=。
+
+** SQL-IO-005 Glob
+:PROPERTIES:
+:CUSTOM_ID: sql-io-005
+:KEYWORDS: Glob, 批量文件
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：核对文件范围。
+- 语法锚点：=read_csv('data/*.csv')=。
+
+** SQL-IO-006 Filename provenance
+:PROPERTIES:
+:CUSTOM_ID: sql-io-006
+:KEYWORDS: Filename provenance, 来源文件
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留来源追踪。
+- 语法锚点：=read_csv('data/*.csv',filename=true)=。
+
+** SQL-IO-007 COPY
+:PROPERTIES:
+:CUSTOM_ID: sql-io-007
+:KEYWORDS: COPY, 文件导出
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：回读核对。
+- 语法锚点：=COPY (SELECT * FROM t) TO 'out.csv' (FORMAT CSV, HEADER true)=。
+
+** SQL-IO-008 INSTALL LOAD
+:PROPERTIES:
+:CUSTOM_ID: sql-io-008
+:KEYWORDS: INSTALL LOAD, 扩展
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：安装与加载不同。
+- 语法锚点：=INSTALL excel; LOAD excel;=。
+
+** SQL-IO-009 ATTACH DETACH
+:PROPERTIES:
+:CUSTOM_ID: sql-io-009
+:KEYWORDS: ATTACH DETACH, 挂载数据库
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：区分连接与持久文件。
+- 语法锚点：=ATTACH 'a.duckdb' AS a=。
+
+** SQL-IO-010 SET
+:PROPERTIES:
+:CUSTOM_ID: sql-io-010
+:KEYWORDS: SET, 会话配置
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：配置影响结果。
+- 语法锚点：=SET TimeZone='UTC'=。
+
+** SQL-IO-011 USE
+:PROPERTIES:
+:CUSTOM_ID: sql-io-011
+:KEYWORDS: USE, 命名空间
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：明确当前数据库或模式。
+- 语法锚点：=USE a=。
+
+** SQL-IO-012 Catalog inspection
+:PROPERTIES:
+:CUSTOM_ID: sql-io-012
+:KEYWORDS: Catalog inspection, 目录检查
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查当前对象范围。
+- 语法锚点：=SHOW TABLES=。
+
+** SQL-IO-013 EXPLAIN
+:PROPERTIES:
+:CUSTOM_ID: sql-io-013
+:KEYWORDS: EXPLAIN, 执行计划
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：计划不证明结果正确。
+- 语法锚点：=EXPLAIN SELECT * FROM t=。
+
+* 对象与数据维护（19）
+来源组：T,V。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-DDL-001 CREATE TABLE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-001
+:KEYWORDS: CREATE TABLE, 建表
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：定义结构与约束。
+- 语法锚点：=CREATE TABLE t(id INTEGER PRIMARY KEY)=。
+
+** SQL-DDL-002 CTAS
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-002
+:KEYWORDS: CTAS, 查询物化
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查类型与约束是否继承。
+- 语法锚点：=CREATE TABLE t AS SELECT * FROM s=。
+
+** SQL-DDL-003 TEMP TABLE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-003
+:KEYWORDS: TEMP TABLE, 临时表
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：连接范围。
+- 语法锚点：=CREATE TEMP TABLE t AS SELECT 1 AS x=。
+
+** SQL-DDL-004 CREATE VIEW
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-004
+:KEYWORDS: CREATE VIEW, 视图
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保存查询定义。
+- 语法锚点：=CREATE VIEW v AS SELECT * FROM t=。
+
+** SQL-DDL-005 TEMP VIEW
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-005
+:KEYWORDS: TEMP VIEW, 临时视图
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：连接范围。
+- 语法锚点：=CREATE TEMP VIEW v AS SELECT * FROM t=。
+
+** SQL-DDL-006 CREATE MACRO
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-006
+:KEYWORDS: CREATE MACRO, 宏
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：复用表达式。
+- 语法锚点：=CREATE MACRO f(x) AS x+1=。
+
+** SQL-DDL-007 CREATE SEQUENCE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-007
+:KEYWORDS: CREATE SEQUENCE, 序列
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：生成序号不保证无缺口。
+- 语法锚点：=CREATE SEQUENCE seq START 1=。
+
+** SQL-DDL-008 CREATE INDEX
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-008
+:KEYWORDS: CREATE INDEX, 索引
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：性能需实测。
+- 语法锚点：=CREATE INDEX idx ON t(id)=。
+
+** SQL-DDL-009 ALTER TABLE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-009
+:KEYWORDS: ALTER TABLE, 修改结构
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：检查依赖。
+- 语法锚点：=ALTER TABLE t ADD COLUMN note VARCHAR=。
+
+** SQL-DDL-010 COMMENT ON
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-010
+:KEYWORDS: COMMENT ON, 对象说明
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：元数据。
+- 语法锚点：=COMMENT ON TABLE t IS '说明'=。
+
+** SQL-DDL-011 INSERT
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-011
+:KEYWORDS: INSERT, 新增
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：核对目标列。
+- 语法锚点：=INSERT INTO t VALUES (1)=。
+
+** SQL-DDL-012 UPDATE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-012
+:KEYWORDS: UPDATE, 更新
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：先检查影响范围。
+- 语法锚点：=UPDATE t SET x=1 WHERE id=2=。
+
+** SQL-DDL-013 DELETE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-013
+:KEYWORDS: DELETE, 删除记录
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：缺 WHERE 可能删除全部。
+- 语法锚点：=DELETE FROM t WHERE id=2=。
+
+** SQL-DDL-014 ON CONFLICT
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-014
+:KEYWORDS: ON CONFLICT, 冲突处理
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：依赖唯一约束。
+- 语法锚点：=INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING=。
+
+** SQL-DDL-015 MERGE INTO
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-015
+:KEYWORDS: MERGE INTO, 条件合并
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：核对匹配唯一性。
+- 语法锚点：=MERGE INTO t USING s ON t.id=s.id WHEN MATCHED THEN UPDATE SET x=s.x=。
+
+** SQL-DDL-016 TRUNCATE
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-016
+:KEYWORDS: TRUNCATE, 清空表
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：保留表结构。
+- 语法锚点：=TRUNCATE t=。
+
+** SQL-DDL-017 DROP
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-017
+:KEYWORDS: DROP, 删除对象
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：破坏性操作。
+- 语法锚点：=DROP TABLE t=。
+
+** SQL-DDL-018 Transaction
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-018
+:KEYWORDS: Transaction, 事务
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：明确提交与回滚。
+- 语法锚点：=BEGIN; COMMIT; 或 ROLLBACK;=。
+
+** SQL-DDL-019 Constraints
+:PROPERTIES:
+:CUSTOM_ID: sql-ddl-019
+:KEYWORDS: Constraints, 完整性约束
+:SOURCE_GROUP: T,V
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：约束不替代业务口径。
+- 语法锚点：=PRIMARY KEY,FOREIGN KEY,UNIQUE,NOT NULL,CHECK=。
+
+* 业务语义与验证（10）
+来源组：S,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+
+** SQL-CHECK-001 Grain
+:PROPERTIES:
+:CUSTOM_ID: sql-check-001
+:KEYWORDS: Grain, 数据粒度
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：先定义输出粒度。
+- 语法锚点：=一行代表一个账户或一笔交易=。
+
+** SQL-CHECK-002 Business key
+:PROPERTIES:
+:CUSTOM_ID: sql-check-002
+:KEYWORDS: Business key, 业务键
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：名称不一定唯一。
+- 语法锚点：=account_id=。
+
+** SQL-CHECK-003 Unit currency
+:PROPERTIES:
+:CUSTOM_ID: sql-check-003
+:KEYWORDS: Unit currency, 单位币种
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：禁止无汇率跨币种加总。
+- 语法锚点：=GROUP BY currency_code=。
+
+** SQL-CHECK-004 NULL vs zero
+:PROPERTIES:
+:CUSTOM_ID: sql-check-004
+:KEYWORDS: NULL vs zero, 缺失与零
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：无记录不等于零。
+- 语法锚点：=IS NULL vs =0=。
+
+** SQL-CHECK-005 Time boundary
+:PROPERTIES:
+:CUSTOM_ID: sql-check-005
+:KEYWORDS: Time boundary, 时间边界
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：明确时区和闭开区间。
+- 语法锚点：=ts>=start AND ts<end=。
+
+** SQL-CHECK-006 Independent oracle
+:PROPERTIES:
+:CUSTOM_ID: sql-check-006
+:KEYWORDS: Independent oracle, 独立预期
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：不能用待测SQL证明自身。
+- 语法锚点：=手算或独立程序=。
+
+** SQL-CHECK-007 Regression
+:PROPERTIES:
+:CUSTOM_ID: sql-check-007
+:KEYWORDS: Regression, 回归测试
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：有限样本不证明全域正确。
+- 语法锚点：=重跑正常、边界、反例=。
+
+** SQL-CHECK-008 Execution evidence
+:PROPERTIES:
+:CUSTOM_ID: sql-check-008
+:KEYWORDS: Execution evidence, 执行证据
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：未执行不得声称 PASS。
+- 语法锚点：=记录引擎版本、实际结果=。
+
+** SQL-CHECK-009 Logical order
+:PROPERTIES:
+:CUSTOM_ID: sql-check-009
+:KEYWORDS: Logical order, 逻辑处理顺序
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：教学近似流程，不是物理执行计划。
+- 语法锚点：=FROM WHERE GROUP BY HAVING WINDOW QUALIFY SELECT DISTINCT ORDER BY LIMIT=。
+
+** SQL-CHECK-010 Snapshot vs flow
+:PROPERTIES:
+:CUSTOM_ID: sql-check-010
+:KEYWORDS: Snapshot vs flow, 快照与流水
+:SOURCE_GROUP: S,T
+:STATUS: indexed-not-runtime-tested
+:END:
+- 最小 Chunk：跨时间快照不可直接当流水加总。
+- 语法锚点：=余额 vs 交易金额=。
+
+
+* 关联检索路径
+| 用户疑惑 | 起始关键词 | 递归扩展 |
+|----------+------------+----------|
+| 日期差为什么不对 | DATE_DIFF | DATE_SUB、AGE、EXTRACT、时区、日期相减 |
+| 同币种占比 | PARTITION BY | SUM、NULLIF、数据粒度、QUALIFY |
+| 透视表 | PIVOT | GROUP BY、UNPIVOT、COLUMNS、NULL vs zero |
+| 关联后金额变大 | LEFT JOIN | JOIN cardinality、业务键、预聚合、独立预期 |
+| CSV 日期解析失败 | READ_CSV | STRPTIME、TRY_STRPTIME、TRY_CAST、TYPEOF |
+| 最近一小时交易 | RANGE frame | INTERVAL、时间边界、时区、窗口排序 |
+
+* 来源与覆盖边界
+- A：用户提供 A02 知识点原稿（2026-12-23）
+- B：[[https://mp.weixin.qq.com/s/7xPIEM2_yEgfVsr6_oWmSg][原文]]
+- C：[[https://mp.weixin.qq.com/s/2BXSWapp0PMZ00yZir32Og][原文]]
+- D：[[https://mp.weixin.qq.com/s/LI68I5qUtROU6wuXl6hyVQ][原文]]
+- E：[[https://mp.weixin.qq.com/s/sdZA6fu4iVvFo72B6yHNLQ][原文]]
+- T：[[https://lovemoganna.github.io/org-notes/pages/collected/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.html][原文]]
+- V：[[https://lovemoganna.github.io/org-notes/pages/collected/programming/duckdb-sql-video-course/243b477b-7fd8-59a0-86bf-e124f5989a43.html][原文]]
+- S：[[https://lovemoganna.github.io/org-notes/pages/collected/programming/sql-business-thinking/e1e502b9-f876-47d6-813f-e4d5ea51983a.html][原文]]
+- U：[[https://mp.weixin.qq.com/s/YMbOHe798nqd2ybKsDOEAw][原文]]
+- I：[[https://lovemoganna.github.io/org-notes/pages/sql/duckdb.html][原文]]
+本轮读取网站索引、全景教程摘录、视频课目录、最小入门、SQL 盲测文章和五篇公众号教程，并沿全景教程反向链接追踪视频课。原稿日期、类型、格式化、CTE、PIVOT 知识全部纳入；同义语法合并。未逐页穷尽网站、未逐项核对官方文档或执行所有语法。部分关键词为基于章节主题补充的候选。后续按实际咨询增量核验；不把索引状态当作掌握状态或执行通过状态。
