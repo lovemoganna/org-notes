@@ -2975,6 +2975,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-001 LIST ARRAY
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT [1,2] AS l, [1,2]::INTEGER[2] AS a;
+#+end_src
+- 预期输出：两个含1、2的值。
+- 关键边界：ARRAY固定长度，LIST可变。
+
+
 :CUSTOM_ID: sql-nest-001
 :KEYWORDS: LIST ARRAY, 列表与定长数组
 :SOURCE_GROUP: T
@@ -2985,6 +2993,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-002 STRUCT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT {'id':1,'amount':10} AS s;
+#+end_src
+- 预期输出：含id与amount的结构。
+- 关键边界：字段有独立类型。
+
+
 :CUSTOM_ID: sql-nest-002
 :KEYWORDS: STRUCT, 结构体
 :SOURCE_GROUP: T
@@ -2995,6 +3011,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-003 MAP
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT map(['A','B'],[1,2]);
+#+end_src
+- 预期输出：A→1,B→2。
+- 关键边界：键唯一。
+
+
 :CUSTOM_ID: sql-nest-003
 :KEYWORDS: MAP, 键值映射
 :SOURCE_GROUP: T
@@ -3005,6 +3029,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-004 JSON
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT '{"a":1}'::JSON;
+#+end_src
+- 预期输出：JSON对象。
+- 关键边界：文本需合法JSON。
+
+
 :CUSTOM_ID: sql-nest-004
 :KEYWORDS: JSON, 半结构化文本
 :SOURCE_GROUP: T
@@ -3015,6 +3047,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-005 LIST access
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT [10,20][1];
+#+end_src
+- 预期输出：10。
+- 关键边界：列表索引从1开始。
+
+
 :CUSTOM_ID: sql-nest-005
 :KEYWORDS: LIST access, 列表取值
 :SOURCE_GROUP: T
@@ -3025,6 +3065,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-006 LIST length
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT len([1,2,3]);
+#+end_src
+- 预期输出：3。
+- 关键边界：空列表长度0。
+
+
 :CUSTOM_ID: sql-nest-006
 :KEYWORDS: LIST length, 列表长度
 :SOURCE_GROUP: T
@@ -3035,6 +3083,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-007 LIST_CONTAINS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT list_contains([1,2],2);
+#+end_src
+- 预期输出：true。
+- 关键边界：NULL语义需区分。
+
+
 :CUSTOM_ID: sql-nest-007
 :KEYWORDS: LIST_CONTAINS, 列表成员
 :SOURCE_GROUP: T
@@ -3045,6 +3101,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-008 LIST_DISTINCT LIST_SORT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT list_sort(list_distinct([2,1,2]));
+#+end_src
+- 预期输出：[1,2]。
+- 关键边界：去重不保留原顺序。
+
+
 :CUSTOM_ID: sql-nest-008
 :KEYWORDS: LIST_DISTINCT LIST_SORT, 列表去重排序
 :SOURCE_GROUP: T
@@ -3055,6 +3119,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-009 LIST_SUM LIST_AVG
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT list_sum([1,2]),list_avg([1,2]);
+#+end_src
+- 预期输出：3,1.5。
+- 关键边界：空列表聚合需检查。
+
+
 :CUSTOM_ID: sql-nest-009
 :KEYWORDS: LIST_SUM LIST_AVG, 行内列表聚合
 :SOURCE_GROUP: T
@@ -3065,6 +3137,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-010 UNNEST
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT unnest([1,2]);
+#+end_src
+- 预期输出：两行1、2。
+- 关键边界：空列表不产生行。
+
+
 :CUSTOM_ID: sql-nest-010
 :KEYWORDS: UNNEST, 展开列表
 :SOURCE_GROUP: T
@@ -3075,6 +3155,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-011 STRUCT_EXTRACT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT struct_extract({'a':1},'a');
+#+end_src
+- 预期输出：1。
+- 关键边界：字段必须存在。
+
+
 :CUSTOM_ID: sql-nest-011
 :KEYWORDS: STRUCT_EXTRACT, 结构体字段
 :SOURCE_GROUP: T
@@ -3085,6 +3173,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-012 MAP_KEYS MAP_VALUES
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT map_keys(map(['A'],[1])),map_values(map(['A'],[1]));
+#+end_src
+- 预期输出：[A],[1]。
+- 关键边界：键值位置对应。
+
+
 :CUSTOM_ID: sql-nest-012
 :KEYWORDS: MAP_KEYS MAP_VALUES, 映射键值
 :SOURCE_GROUP: T
@@ -3095,6 +3191,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-013 JSON_EXTRACT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT json_extract('{"a":1}','$.a');
+#+end_src
+- 预期输出：JSON数字1。
+- 关键边界：返回JSON而非普通整数。
+
+
 :CUSTOM_ID: sql-nest-013
 :KEYWORDS: JSON_EXTRACT, JSON 提取
 :SOURCE_GROUP: T
@@ -3105,6 +3209,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-014 JSON_VALID
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT json_valid('bad');
+#+end_src
+- 预期输出：false。
+- 关键边界：先验证再解析。
+
+
 :CUSTOM_ID: sql-nest-014
 :KEYWORDS: JSON_VALID, 合法性
 :SOURCE_GROUP: T
@@ -3115,6 +3227,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-015 JSON_KEYS JSON_TYPE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT json_keys('{"a":1}'),json_type('{"a":1}');
+#+end_src
+- 预期输出：[a],OBJECT。
+- 关键边界：键列表不等于字段类型。
+
+
 :CUSTOM_ID: sql-nest-015
 :KEYWORDS: JSON_KEYS JSON_TYPE, 结构探查
 :SOURCE_GROUP: T
@@ -3125,6 +3245,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-016 JSON_TRANSFORM
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT json_transform('{"a":1}','{"a":"INTEGER"}');
+#+end_src
+- 预期输出：结构a=1。
+- 关键边界：转换失败可能为NULL。
+
+
 :CUSTOM_ID: sql-nest-016
 :KEYWORDS: JSON_TRANSFORM, 结构化转换
 :SOURCE_GROUP: T
@@ -3135,6 +3263,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-017 JSON_EACH JSON_TREE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT key,value FROM json_each('{"a":1}');
+#+end_src
+- 预期输出：a,JSON数字1。
+- 关键边界：json_tree递归展开。
+
+
 :CUSTOM_ID: sql-nest-017
 :KEYWORDS: JSON_EACH JSON_TREE, JSON 展开
 :SOURCE_GROUP: T
@@ -3145,6 +3281,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 
 ** SQL-NEST-018 LIST_FILTER LIST_TRANSFORM
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
+#+end_src
+- 预期输出：[2,3],[2,4]。
+- 关键边界：lambda变量作用域局部；语法依版本。
+
+
 :CUSTOM_ID: sql-nest-018
 :KEYWORDS: LIST_FILTER LIST_TRANSFORM, 列表高阶操作
 :SOURCE_GROUP: T
@@ -3624,5 +3768,5 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 | 结果输出 | QUERY-005至009；IO-007 |
 | 数据维护 | DDL；IO-008至012 |
 | 查询验证 | CHECK；IO-013 |
-每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 156 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
+每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 174 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][局部本体模型库]]
