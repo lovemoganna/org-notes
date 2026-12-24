@@ -1808,6 +1808,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-005 MIN MAX
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT min(x),max(x) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：1,3。
+- 关键边界：忽略NULL。
+
+
 :CUSTOM_ID: sql-agg-005
 :KEYWORDS: MIN MAX, 跨行极值
 :SOURCE_GROUP: C,T
@@ -1818,6 +1826,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-006 FILTER
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT sum(x) FILTER(WHERE x>1) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：5。
+- 关键边界：只过滤该聚合。
+
+
 :CUSTOM_ID: sql-agg-006
 :KEYWORDS: FILTER, 局部聚合过滤
 :SOURCE_GROUP: C,T
@@ -1828,6 +1844,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-007 HAVING
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,count(*) FROM (VALUES (1),(1),(2)) t(x) GROUP BY x HAVING count(*)>1;
+#+end_src
+- 预期输出：1,2。
+- 关键边界：聚合后筛选。
+
+
 :CUSTOM_ID: sql-agg-007
 :KEYWORDS: HAVING, 分组过滤
 :SOURCE_GROUP: C,T
@@ -1838,6 +1862,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-008 WEIGHTED_AVG
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT weighted_avg(x,w) FROM (VALUES (10,1),(20,3)) t(x,w);
+#+end_src
+- 预期输出：17.5。
+- 关键边界：权重口径须一致。
+
+
 :CUSTOM_ID: sql-agg-008
 :KEYWORDS: WEIGHTED_AVG, 加权平均
 :SOURCE_GROUP: C,T
@@ -1848,6 +1880,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-009 MEDIAN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT median(x) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：2。
+- 关键边界：偶数样本可能插值。
+
+
 :CUSTOM_ID: sql-agg-009
 :KEYWORDS: MEDIAN, 中位数
 :SOURCE_GROUP: C,T
@@ -1858,6 +1898,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-010 MODE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT mode(x) FROM (VALUES (1),(1),(2)) t(x);
+#+end_src
+- 预期输出：1。
+- 关键边界：并列众数需定义规则。
+
+
 :CUSTOM_ID: sql-agg-010
 :KEYWORDS: MODE, 众数
 :SOURCE_GROUP: C,T
@@ -1868,6 +1916,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-011 STDDEV VARIANCE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT stddev_samp(x),var_samp(x) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：1,1。
+- 关键边界：样本与总体公式不同。
+
+
 :CUSTOM_ID: sql-agg-011
 :KEYWORDS: STDDEV VARIANCE, 离散程度
 :SOURCE_GROUP: C,T
@@ -1878,6 +1934,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-012 QUANTILE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT quantile_cont(x,0.5) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：2。
+- 关键边界：连续分位可能插值。
+
+
 :CUSTOM_ID: sql-agg-012
 :KEYWORDS: QUANTILE, 分位数
 :SOURCE_GROUP: C,T
@@ -1888,6 +1952,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-013 APPROX_COUNT_DISTINCT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT approx_count_distinct(x) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：约3。
+- 关键边界：近似结果不作精确对账。
+
+
 :CUSTOM_ID: sql-agg-013
 :KEYWORDS: APPROX_COUNT_DISTINCT, 近似去重
 :SOURCE_GROUP: C,T
@@ -1898,6 +1970,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-014 APPROX_QUANTILE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT approx_quantile(x,0.5) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：约2。
+- 关键边界：近似算法。
+
+
 :CUSTOM_ID: sql-agg-014
 :KEYWORDS: APPROX_QUANTILE, 近似分位
 :SOURCE_GROUP: C,T
@@ -1908,6 +1988,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-015 ARG_MAX ARG_MIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT arg_max(id,b),arg_min(id,b) FROM (VALUES ('A',10),('B',20)) t(id,b);
+#+end_src
+- 预期输出：B,A。
+- 关键边界：并列需明确排序。
+
+
 :CUSTOM_ID: sql-agg-015
 :KEYWORDS: ARG_MAX ARG_MIN, 极值对应值
 :SOURCE_GROUP: C,T
@@ -1918,6 +2006,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-016 STRING_AGG
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT string_agg(x,',' ORDER BY x) FROM (VALUES ('b'),('a')) t(x);
+#+end_src
+- 预期输出：a,b。
+- 关键边界：排序影响拼接。
+
+
 :CUSTOM_ID: sql-agg-016
 :KEYWORDS: STRING_AGG, 组内文本
 :SOURCE_GROUP: C,T
@@ -1928,6 +2024,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-017 LIST aggregate
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT list(x ORDER BY x) FROM (VALUES (1),(2),(3)) t(x);
+#+end_src
+- 预期输出：[1,2,3]。
+- 关键边界：列表保留重复。
+
+
 :CUSTOM_ID: sql-agg-017
 :KEYWORDS: LIST aggregate, 列表聚合
 :SOURCE_GROUP: C,T
@@ -1938,6 +2042,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-018 GROUP BY ALL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT c,sum(b) FROM (VALUES ('A',1),('A',2)) t(c,b) GROUP BY ALL;
+#+end_src
+- 预期输出：A,3。
+- 关键边界：非聚合投影决定分组。
+
+
 :CUSTOM_ID: sql-agg-018
 :KEYWORDS: GROUP BY ALL, 自动分组
 :SOURCE_GROUP: C,T
@@ -1948,6 +2060,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-019 GROUPING SETS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY GROUPING SETS ((c),()) ORDER BY c NULLS LAST;
+#+end_src
+- 预期输出：A,1；B,2；NULL,3。
+- 关键边界：汇总NULL与原始NULL须区分。
+
+
 :CUSTOM_ID: sql-agg-019
 :KEYWORDS: GROUPING SETS, 多口径汇总
 :SOURCE_GROUP: C,T
@@ -1958,6 +2078,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-020 ROLLUP
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY ROLLUP(c) ORDER BY c NULLS LAST;
+#+end_src
+- 预期输出：A,1；B,2；NULL,3。
+- 关键边界：生成层级小计。
+
+
 :CUSTOM_ID: sql-agg-020
 :KEYWORDS: ROLLUP, 层级小计
 :SOURCE_GROUP: C,T
@@ -1968,6 +2096,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-021 CUBE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY CUBE(c) ORDER BY c NULLS LAST;
+#+end_src
+- 预期输出：A,1；B,2；NULL,3。
+- 关键边界：多维组合数量增长。
+
+
 :CUSTOM_ID: sql-agg-021
 :KEYWORDS: CUBE, 交叉汇总
 :SOURCE_GROUP: C,T
@@ -1978,6 +2114,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-AGG-022 CORR COVAR
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT corr(x,y),covar_pop(x,y) FROM (VALUES (1,2),(2,4),(3,6)) t(x,y);
+#+end_src
+- 预期输出：1,约1.3333。
+- 关键边界：相关不代表因果。
+
+
 :CUSTOM_ID: sql-agg-022
 :KEYWORDS: CORR COVAR, 相关协方差
 :SOURCE_GROUP: C,T
@@ -1991,6 +2135,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 
 ** SQL-WIN-001 OVER
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,sum(x) OVER() FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,6；2,6；3,6。
+- 关键边界：保留明细。
+
+
 :CUSTOM_ID: sql-win-001
 :KEYWORDS: OVER, 窗口上下文
 :SOURCE_GROUP: D,T
@@ -2022,6 +2174,14 @@ SELECT c,b,SUM(b) OVER(PARTITION BY c) AS total FROM (VALUES ('U',10),('U',20),(
 
 ** SQL-WIN-003 Window ORDER BY
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,row_number() OVER(ORDER BY x DESC) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,3；2,2；3,1。
+- 关键边界：窗口排序不保证最终输出排序。
+
+
 :CUSTOM_ID: sql-win-003
 :KEYWORDS: Window ORDER BY, 窗口排序
 :SOURCE_GROUP: D,T
@@ -2032,6 +2192,14 @@ SELECT c,b,SUM(b) OVER(PARTITION BY c) AS total FROM (VALUES ('U',10),('U',20),(
 
 ** SQL-WIN-004 WINDOW
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,sum(x) OVER win FROM (VALUES (1),(2),(3)) t(x) WINDOW win AS (ORDER BY x ROWS UNBOUNDED PRECEDING) ORDER BY x;
+#+end_src
+- 预期输出：1,1；2,3；3,6。
+- 关键边界：命名窗口复用。
+
+
 :CUSTOM_ID: sql-win-004
 :KEYWORDS: WINDOW, 命名窗口
 :SOURCE_GROUP: D,T
@@ -2042,6 +2210,14 @@ SELECT c,b,SUM(b) OVER(PARTITION BY c) AS total FROM (VALUES ('U',10),('U',20),(
 
 ** SQL-WIN-005 ROWS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,sum(x) OVER(ORDER BY x ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,1；2,3；3,5。
+- 关键边界：按行数取范围。
+
+
 :CUSTOM_ID: sql-win-005
 :KEYWORDS: ROWS, 按行窗口
 :SOURCE_GROUP: D,T
@@ -2052,6 +2228,14 @@ SELECT c,b,SUM(b) OVER(PARTITION BY c) AS total FROM (VALUES ('U',10),('U',20),(
 
 ** SQL-WIN-006 RANGE frame
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,sum(x) OVER(ORDER BY x RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (VALUES (1),(3),(4)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,1；3,3；4,7。
+- 关键边界：按排序值距离。
+
+
 :CUSTOM_ID: sql-win-006
 :KEYWORDS: RANGE frame, 按值范围窗口
 :SOURCE_GROUP: D,T
@@ -2167,6 +2351,14 @@ SELECT n,LEAD(n) OVER(ORDER BY n) FROM (VALUES (1),(3),(7)) t(n) ORDER BY n;
 
 ** SQL-WIN-012 NTILE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,ntile(2) OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,1；2,1；3,2。
+- 关键边界：分桶行数尽量均衡。
+
+
 :CUSTOM_ID: sql-win-012
 :KEYWORDS: NTILE, 分桶
 :SOURCE_GROUP: D,T
@@ -2177,6 +2369,14 @@ SELECT n,LEAD(n) OVER(ORDER BY n) FROM (VALUES (1),(3),(7)) t(n) ORDER BY n;
 
 ** SQL-WIN-013 PERCENT_RANK
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,percent_rank() OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,0；2,0.5；3,1。
+- 关键边界：基于排名。
+
+
 :CUSTOM_ID: sql-win-013
 :KEYWORDS: PERCENT_RANK, 相对排名
 :SOURCE_GROUP: D,T
@@ -2187,6 +2387,14 @@ SELECT n,LEAD(n) OVER(ORDER BY n) FROM (VALUES (1),(3),(7)) t(n) ORDER BY n;
 
 ** SQL-WIN-014 CUME_DIST
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,cume_dist() OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,1/3；2,2/3；3,1。
+- 关键边界：含并列值。
+
+
 :CUSTOM_ID: sql-win-014
 :KEYWORDS: CUME_DIST, 累积分布
 :SOURCE_GROUP: D,T
@@ -2197,6 +2405,14 @@ SELECT n,LEAD(n) OVER(ORDER BY n) FROM (VALUES (1),(3),(7)) t(n) ORDER BY n;
 
 ** SQL-WIN-015 FIRST_VALUE LAST_VALUE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,first_value(x) OVER(ORDER BY x ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING),last_value(x) OVER(ORDER BY x ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：每行首值1末值3。
+- 关键边界：显式指定完整窗口。
+
+
 :CUSTOM_ID: sql-win-015
 :KEYWORDS: FIRST_VALUE LAST_VALUE, 窗口首末值
 :SOURCE_GROUP: D,T
@@ -2228,6 +2444,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 
 ** SQL-WIN-017 Running total
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,sum(x) OVER(ORDER BY x ROWS UNBOUNDED PRECEDING) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,1；2,3；3,6。
+- 关键边界：同时间需稳定排序。
+
+
 :CUSTOM_ID: sql-win-017
 :KEYWORDS: Running total, 累计求和
 :SOURCE_GROUP: D,T
@@ -2238,6 +2462,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 
 ** SQL-WIN-018 Moving average
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,avg(x) OVER(ORDER BY x ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,1；2,1.5；3,2.5。
+- 关键边界：行窗口不是时间窗口。
+
+
 :CUSTOM_ID: sql-win-018
 :KEYWORDS: Moving average, 移动平均
 :SOURCE_GROUP: D,T
@@ -2248,6 +2480,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 
 ** SQL-WIN-019 Group share
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,x*1.0/nullif(sum(x) OVER(),0) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1/6,2/6,3/6。
+- 关键边界：分母口径一致。
+
+
 :CUSTOM_ID: sql-win-019
 :KEYWORDS: Group share, 组内占比
 :SOURCE_GROUP: D,T
@@ -2258,6 +2498,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 
 ** SQL-WIN-020 Growth rate
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,(x-lag(x) OVER(ORDER BY x))*1.0/nullif(lag(x) OVER(ORDER BY x),0) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：NULL,1,0.5。
+- 关键边界：首期和零基数未定义。
+
+
 :CUSTOM_ID: sql-win-020
 :KEYWORDS: Growth rate, 环比
 :SOURCE_GROUP: D,T
@@ -2268,6 +2516,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 
 ** SQL-WIN-021 Sessionization
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+WITH t AS (SELECT x,lag(x) OVER(ORDER BY x) p FROM (VALUES (1),(2),(10)) v(x)) SELECT x,sum(CASE WHEN p IS NULL OR x-p>3 THEN 1 ELSE 0 END) OVER(ORDER BY x ROWS UNBOUNDED PRECEDING) FROM t ORDER BY x;
+#+end_src
+- 预期输出：1,1；2,1；10,2。
+- 关键边界：阈值3为教学设定。
+
+
 :CUSTOM_ID: sql-win-021
 :KEYWORDS: Sessionization, 会话划分
 :SOURCE_GROUP: D,T
@@ -2281,6 +2537,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 
 ** SQL-JOIN-001 INNER JOIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT a.x FROM (VALUES (1),(2)) a(x) INNER JOIN (VALUES (2),(3)) b(x) USING(x);
+#+end_src
+- 预期输出：2。
+- 关键边界：只保留匹配。
+
+
 :CUSTOM_ID: sql-join-001
 :KEYWORDS: INNER JOIN, 内连接
 :SOURCE_GROUP: T,C
@@ -2312,6 +2576,14 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 
 ** SQL-JOIN-003 RIGHT JOIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT a.x,b.x FROM (VALUES (1)) a(x) RIGHT JOIN (VALUES (2)) b(x) ON a.x=b.x;
+#+end_src
+- 预期输出：NULL,2。
+- 关键边界：保留右表。
+
+
 :CUSTOM_ID: sql-join-003
 :KEYWORDS: RIGHT JOIN, 右连接
 :SOURCE_GROUP: T,C
@@ -2322,6 +2594,14 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 
 ** SQL-JOIN-004 FULL JOIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT a.x,b.x FROM (VALUES (1)) a(x) FULL JOIN (VALUES (2)) b(x) ON a.x=b.x ORDER BY a.x NULLS LAST;
+#+end_src
+- 预期输出：1,NULL；NULL,2。
+- 关键边界：保留双方未匹配。
+
+
 :CUSTOM_ID: sql-join-004
 :KEYWORDS: FULL JOIN, 全外连接
 :SOURCE_GROUP: T,C
@@ -2332,6 +2612,14 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 
 ** SQL-JOIN-005 CROSS JOIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT count(*) FROM (VALUES (1),(2)) a(x) CROSS JOIN (VALUES (3),(4)) b(y);
+#+end_src
+- 预期输出：4。
+- 关键边界：笛卡尔积。
+
+
 :CUSTOM_ID: sql-join-005
 :KEYWORDS: CROSS JOIN, 笛卡尔积
 :SOURCE_GROUP: T,C
@@ -2342,6 +2630,14 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 
 ** SQL-JOIN-006 SEMI JOIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT a.x FROM (VALUES (1),(2)) a(x) SEMI JOIN (VALUES (2),(2)) b(x) USING(x);
+#+end_src
+- 预期输出：2。
+- 关键边界：右侧重复不放大左表。
+
+
 :CUSTOM_ID: sql-join-006
 :KEYWORDS: SEMI JOIN, 半连接
 :SOURCE_GROUP: T,C
@@ -2352,6 +2648,14 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 
 ** SQL-JOIN-007 ANTI JOIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT a.x FROM (VALUES (1),(2)) a(x) ANTI JOIN (VALUES (2)) b(x) USING(x);
+#+end_src
+- 预期输出：1。
+- 关键边界：检查未匹配。
+
+
 :CUSTOM_ID: sql-join-007
 :KEYWORDS: ANTI JOIN, 反连接
 :SOURCE_GROUP: T,C
@@ -2383,6 +2687,14 @@ SELECT w.t,d.t FROM (VALUES (30),(31)) w(t) ASOF LEFT JOIN (VALUES (10),(30)) d(
 
 ** SQL-JOIN-009 JOIN cardinality
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT count(*) FROM (VALUES (1),(1)) a(x) JOIN (VALUES (1),(1),(1)) b(x) USING(x);
+#+end_src
+- 预期输出：6。
+- 关键边界：多对多会放大金额。
+
+
 :CUSTOM_ID: sql-join-009
 :KEYWORDS: JOIN cardinality, 连接基数
 :SOURCE_GROUP: T,C
@@ -2396,6 +2708,14 @@ SELECT w.t,d.t FROM (VALUES (30),(31)) w(t) ASOF LEFT JOIN (VALUES (10),(30)) d(
 
 ** SQL-SET-001 UNION
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 1 UNION SELECT 1;
+#+end_src
+- 预期输出：一行1。
+- 关键边界：去重。
+
+
 :CUSTOM_ID: sql-set-001
 :KEYWORDS: UNION, 去重追加
 :SOURCE_GROUP: T
@@ -2427,6 +2747,14 @@ SELECT 1 AS x UNION ALL SELECT 1;
 
 ** SQL-SET-003 UNION BY NAME
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 1 AS a UNION BY NAME SELECT 2 AS b ORDER BY a NULLS LAST;
+#+end_src
+- 预期输出：1,NULL；NULL,2。
+- 关键边界：缺列补NULL。
+
+
 :CUSTOM_ID: sql-set-003
 :KEYWORDS: UNION BY NAME, 按列名追加
 :SOURCE_GROUP: T
@@ -2437,6 +2765,14 @@ SELECT 1 AS x UNION ALL SELECT 1;
 
 ** SQL-SET-004 INTERSECT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 1 INTERSECT SELECT 1;
+#+end_src
+- 预期输出：一行1。
+- 关键边界：交集去重。
+
+
 :CUSTOM_ID: sql-set-004
 :KEYWORDS: INTERSECT, 交集
 :SOURCE_GROUP: T
@@ -2447,6 +2783,14 @@ SELECT 1 AS x UNION ALL SELECT 1;
 
 ** SQL-SET-005 INTERSECT ALL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM (VALUES (1),(1)) t(x) INTERSECT ALL SELECT 1;
+#+end_src
+- 预期输出：一行1。
+- 关键边界：重复次数取最小。
+
+
 :CUSTOM_ID: sql-set-005
 :KEYWORDS: INTERSECT ALL, 多重集交集
 :SOURCE_GROUP: T
@@ -2457,6 +2801,14 @@ SELECT 1 AS x UNION ALL SELECT 1;
 
 ** SQL-SET-006 EXCEPT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM (VALUES (1),(2)) t(x) EXCEPT SELECT 2;
+#+end_src
+- 预期输出：1。
+- 关键边界：差集去重。
+
+
 :CUSTOM_ID: sql-set-006
 :KEYWORDS: EXCEPT, 差集
 :SOURCE_GROUP: T
@@ -2467,6 +2819,14 @@ SELECT 1 AS x UNION ALL SELECT 1;
 
 ** SQL-SET-007 EXCEPT ALL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM (VALUES (1),(1)) t(x) EXCEPT ALL SELECT 1;
+#+end_src
+- 预期输出：一行1。
+- 关键边界：按重复次数扣减。
+
+
 :CUSTOM_ID: sql-set-007
 :KEYWORDS: EXCEPT ALL, 多重集差集
 :SOURCE_GROUP: T
@@ -2501,6 +2861,14 @@ WITH q AS (SELECT 10 AS x) SELECT x+1 FROM q;
 
 ** SQL-STRUCT-002 Subquery
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (SELECT 1 AS x) t;
+#+end_src
+- 预期输出：1。
+- 关键边界：子查询有独立作用域。
+
+
 :CUSTOM_ID: sql-struct-002
 :KEYWORDS: Subquery, 子查询
 :SOURCE_GROUP: A,E,T
@@ -2511,6 +2879,14 @@ WITH q AS (SELECT 10 AS x) SELECT x+1 FROM q;
 
 ** SQL-STRUCT-003 WITH RECURSIVE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n<3) SELECT n FROM t ORDER BY n;
+#+end_src
+- 预期输出：1,2,3。
+- 关键边界：必须有终止条件。
+
+
 :CUSTOM_ID: sql-struct-003
 :KEYWORDS: WITH RECURSIVE, 递归查询
 :SOURCE_GROUP: A,E,T
@@ -2542,6 +2918,14 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 
 ** SQL-STRUCT-005 UNPIVOT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+UNPIVOT (SELECT 1 AS a,2 AS b) ON a,b INTO NAME k VALUE v;
+#+end_src
+- 预期输出：a,1；b,2。
+- 关键边界：列转行。
+
+
 :CUSTOM_ID: sql-struct-005
 :KEYWORDS: UNPIVOT, 列转行 逆透视
 :SOURCE_GROUP: A,E,T
@@ -2552,6 +2936,14 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 
 ** SQL-STRUCT-006 INCLUDE NULLS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM (SELECT 1 AS a,NULL::INTEGER AS b) UNPIVOT INCLUDE NULLS (v FOR k IN (a,b));
+#+end_src
+- 预期输出：a,1；b,NULL。
+- 关键边界：保留缺失值。
+
+
 :CUSTOM_ID: sql-struct-006
 :KEYWORDS: INCLUDE NULLS, 逆透视保留缺失
 :SOURCE_GROUP: A,E,T
@@ -2562,6 +2954,14 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 
 ** SQL-STRUCT-007 COLUMNS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
+#+end_src
+- 预期输出：a=1。
+- 关键边界：正则匹配列名。
+
+
 :CUSTOM_ID: sql-struct-007
 :KEYWORDS: COLUMNS, 动态选列
 :SOURCE_GROUP: A,E,T
@@ -3224,5 +3624,5 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 | 结果输出 | QUERY-005至009；IO-007 |
 | 数据维护 | DDL；IO-008至012 |
 | 查询验证 | CHECK；IO-013 |
-每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 106 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
+每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 156 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][局部本体模型库]]
