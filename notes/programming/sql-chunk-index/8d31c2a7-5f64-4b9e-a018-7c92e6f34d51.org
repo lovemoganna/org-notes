@@ -3302,6 +3302,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-001 READ_CSV
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER); SELECT * FROM read_csv('chunk_demo.csv');
+#+end_src
+- 预期输出：id=1。
+- 关键边界：仅在空白临时目录运行；文件路径和类型推断需检查。
+
+
 :CUSTOM_ID: sql-io-001
 :KEYWORDS: READ_CSV, CSV 导入
 :SOURCE_GROUP: T,V
@@ -3312,6 +3320,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-002 READ_XLSX
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+LOAD excel; COPY (SELECT 1 AS id) TO 'chunk_demo.xlsx' (FORMAT XLSX); SELECT * FROM read_xlsx('chunk_demo.xlsx');
+#+end_src
+- 预期输出：id=1。
+- 关键边界：需要已安装excel扩展；版本支持需核验。
+
+
 :CUSTOM_ID: sql-io-002
 :KEYWORDS: READ_XLSX, Excel 导入
 :SOURCE_GROUP: T,V
@@ -3322,6 +3338,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-003 READ_PARQUET
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+COPY (SELECT 1 AS id) TO 'chunk_demo.parquet' (FORMAT PARQUET); SELECT * FROM read_parquet('chunk_demo.parquet');
+#+end_src
+- 预期输出：id=1。
+- 关键边界：检查文件schema。
+
+
 :CUSTOM_ID: sql-io-003
 :KEYWORDS: READ_PARQUET, 列式文件
 :SOURCE_GROUP: T,V
@@ -3332,6 +3356,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-004 READ_JSON
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+COPY (SELECT 1 AS id) TO 'chunk_demo.json' (FORMAT JSON); SELECT * FROM read_json('chunk_demo.json');
+#+end_src
+- 预期输出：id=1。
+- 关键边界：JSON结构影响推断。
+
+
 :CUSTOM_ID: sql-io-004
 :KEYWORDS: READ_JSON, JSON 文件
 :SOURCE_GROUP: T,V
@@ -3342,6 +3374,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-005 Glob
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+COPY (SELECT 1 AS id) TO 'chunk_a.csv' (HEADER); SELECT * FROM glob('chunk_*.csv');
+#+end_src
+- 预期输出：至少包含chunk_a.csv。
+- 关键边界：空白目录避免误读其他文件。
+
+
 :CUSTOM_ID: sql-io-005
 :KEYWORDS: Glob, 批量文件
 :SOURCE_GROUP: T,V
@@ -3352,6 +3392,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-006 Filename provenance
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER); SELECT id,filename FROM read_csv('chunk_demo.csv',filename=true);
+#+end_src
+- 预期输出：id=1及来源路径。
+- 关键边界：文件名不等于可信来源。
+
+
 :CUSTOM_ID: sql-io-006
 :KEYWORDS: Filename provenance, 来源文件
 :SOURCE_GROUP: T,V
@@ -3362,6 +3410,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-007 COPY
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER);
+#+end_src
+- 预期输出：生成一行CSV。
+- 关键边界：检查目标路径，避免覆盖。
+
+
 :CUSTOM_ID: sql-io-007
 :KEYWORDS: COPY, 文件导出
 :SOURCE_GROUP: T,V
@@ -3372,6 +3428,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-008 INSTALL LOAD
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+INSTALL excel; LOAD excel;
+#+end_src
+- 预期输出：扩展安装并加载成功。
+- 关键边界：需要网络和受信扩展；非默认执行。
+
+
 :CUSTOM_ID: sql-io-008
 :KEYWORDS: INSTALL LOAD, 扩展
 :SOURCE_GROUP: T,V
@@ -3382,6 +3446,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-009 ATTACH DETACH
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+ATTACH ':memory:' AS demo; CREATE TABLE demo.main.t AS SELECT 1 AS x; SELECT * FROM demo.main.t; DETACH demo;
+#+end_src
+- 预期输出：1。
+- 关键边界：连接生命周期与权限。
+
+
 :CUSTOM_ID: sql-io-009
 :KEYWORDS: ATTACH DETACH, 挂载数据库
 :SOURCE_GROUP: T,V
@@ -3392,6 +3464,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-010 SET
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+SET threads=1; SELECT current_setting('threads');
+#+end_src
+- 预期输出：1。
+- 关键边界：仅隔离连接修改设置。
+
+
 :CUSTOM_ID: sql-io-010
 :KEYWORDS: SET, 会话配置
 :SOURCE_GROUP: T,V
@@ -3402,6 +3482,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-011 USE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+ATTACH ':memory:' AS demo; USE demo; SELECT current_database();
+#+end_src
+- 预期输出：demo。
+- 关键边界：改变当前目录；隔离连接。
+
+
 :CUSTOM_ID: sql-io-011
 :KEYWORDS: USE, 命名空间
 :SOURCE_GROUP: T,V
@@ -3412,6 +3500,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-012 Catalog inspection
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(x INTEGER); SELECT table_name FROM information_schema.tables WHERE table_name='demo_t';
+#+end_src
+- 预期输出：demo_t。
+- 关键边界：目录范围与同名表需区分。
+
+
 :CUSTOM_ID: sql-io-012
 :KEYWORDS: Catalog inspection, 目录检查
 :SOURCE_GROUP: T,V
@@ -3422,6 +3518,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-IO-013 EXPLAIN
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+EXPLAIN SELECT 1;
+#+end_src
+- 预期输出：查询计划。
+- 关键边界：计划不是实际耗时。
+
+
 :CUSTOM_ID: sql-io-013
 :KEYWORDS: EXPLAIN, 执行计划
 :SOURCE_GROUP: T,V
@@ -3435,6 +3539,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-001 CREATE TABLE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER); DESCRIBE demo_t;
+#+end_src
+- 预期输出：id INTEGER。
+- 关键边界：表名不得冲突。
+
+
 :CUSTOM_ID: sql-ddl-001
 :KEYWORDS: CREATE TABLE, 建表
 :SOURCE_GROUP: T,V
@@ -3445,6 +3557,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-002 CTAS
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t AS SELECT 1 AS id; SELECT * FROM demo_t;
+#+end_src
+- 预期输出：1。
+- 关键边界：CTAS不自动继承约束。
+
+
 :CUSTOM_ID: sql-ddl-002
 :KEYWORDS: CTAS, 查询物化
 :SOURCE_GROUP: T,V
@@ -3455,6 +3575,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-003 TEMP TABLE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t AS SELECT 1 AS id; SELECT * FROM demo_t;
+#+end_src
+- 预期输出：1。
+- 关键边界：仅当前连接可见。
+
+
 :CUSTOM_ID: sql-ddl-003
 :KEYWORDS: TEMP TABLE, 临时表
 :SOURCE_GROUP: T,V
@@ -3465,6 +3593,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-004 CREATE VIEW
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
+#+end_src
+- 预期输出：1。
+- 关键边界：隔离内存库；视图不存结果。
+
+
 :CUSTOM_ID: sql-ddl-004
 :KEYWORDS: CREATE VIEW, 视图
 :SOURCE_GROUP: T,V
@@ -3475,6 +3611,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-005 TEMP VIEW
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
+#+end_src
+- 预期输出：1。
+- 关键边界：连接结束失效。
+
+
 :CUSTOM_ID: sql-ddl-005
 :KEYWORDS: TEMP VIEW, 临时视图
 :SOURCE_GROUP: T,V
@@ -3485,6 +3629,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-006 CREATE MACRO
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE MACRO demo_double(x) AS x*2; SELECT demo_double(3);
+#+end_src
+- 预期输出：6。
+- 关键边界：宏展开需检查类型。
+
+
 :CUSTOM_ID: sql-ddl-006
 :KEYWORDS: CREATE MACRO, 宏
 :SOURCE_GROUP: T,V
@@ -3495,6 +3647,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-007 CREATE SEQUENCE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE SEQUENCE demo_s START 1; SELECT nextval('demo_s');
+#+end_src
+- 预期输出：1。
+- 关键边界：序列不保证无间隙。
+
+
 :CUSTOM_ID: sql-ddl-007
 :KEYWORDS: CREATE SEQUENCE, 序列
 :SOURCE_GROUP: T,V
@@ -3505,6 +3665,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-008 CREATE INDEX
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TABLE demo_t(id INTEGER); CREATE INDEX demo_i ON demo_t(id); SELECT index_name FROM duckdb_indexes() WHERE index_name='demo_i';
+#+end_src
+- 预期输出：demo_i。
+- 关键边界：索引有维护成本。
+
+
 :CUSTOM_ID: sql-ddl-008
 :KEYWORDS: CREATE INDEX, 索引
 :SOURCE_GROUP: T,V
@@ -3515,6 +3683,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-009 ALTER TABLE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TABLE demo_t(id INTEGER); ALTER TABLE demo_t ADD COLUMN amount INTEGER; DESCRIBE demo_t;
+#+end_src
+- 预期输出：id与amount。
+- 关键边界：结构变更需评估依赖。
+
+
 :CUSTOM_ID: sql-ddl-009
 :KEYWORDS: ALTER TABLE, 修改结构
 :SOURCE_GROUP: T,V
@@ -3525,6 +3701,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-010 COMMENT ON
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TABLE demo_t(id INTEGER); COMMENT ON TABLE demo_t IS 'demo'; SELECT comment FROM duckdb_tables() WHERE table_name='demo_t';
+#+end_src
+- 预期输出：demo。
+- 关键边界：注释不执行约束。
+
+
 :CUSTOM_ID: sql-ddl-010
 :KEYWORDS: COMMENT ON, 对象说明
 :SOURCE_GROUP: T,V
@@ -3535,6 +3719,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-011 INSERT
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER); INSERT INTO demo_t VALUES (1); SELECT * FROM demo_t;
+#+end_src
+- 预期输出：1。
+- 关键边界：检查重复键。
+
+
 :CUSTOM_ID: sql-ddl-011
 :KEYWORDS: INSERT, 新增
 :SOURCE_GROUP: T,V
@@ -3545,6 +3737,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-012 UPDATE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER); INSERT INTO demo_t VALUES (1); UPDATE demo_t SET id=2 WHERE id=1; SELECT * FROM demo_t;
+#+end_src
+- 预期输出：2。
+- 关键边界：无WHERE可能更新全表。
+
+
 :CUSTOM_ID: sql-ddl-012
 :KEYWORDS: UPDATE, 更新
 :SOURCE_GROUP: T,V
@@ -3555,6 +3755,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-013 DELETE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t AS SELECT 1 AS id; DELETE FROM demo_t WHERE id=1; SELECT count(*) FROM demo_t;
+#+end_src
+- 预期输出：0。
+- 关键边界：仅测试表。
+
+
 :CUSTOM_ID: sql-ddl-013
 :KEYWORDS: DELETE, 删除记录
 :SOURCE_GROUP: T,V
@@ -3565,6 +3773,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-014 ON CONFLICT
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY,v INTEGER); INSERT INTO demo_t VALUES (1,10); INSERT INTO demo_t VALUES (1,20) ON CONFLICT(id) DO UPDATE SET v=excluded.v; SELECT * FROM demo_t;
+#+end_src
+- 预期输出：1,20。
+- 关键边界：冲突键须有唯一约束。
+
+
 :CUSTOM_ID: sql-ddl-014
 :KEYWORDS: ON CONFLICT, 冲突处理
 :SOURCE_GROUP: T,V
@@ -3575,6 +3791,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-015 MERGE INTO
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t AS SELECT 1 AS id,10 AS v; MERGE INTO demo_t t USING (SELECT 1 AS id,20 AS v) s ON t.id=s.id WHEN MATCHED THEN UPDATE SET v=s.v; SELECT * FROM demo_t;
+#+end_src
+- 预期输出：1,20。
+- 关键边界：版本及源键唯一性需检查。
+
+
 :CUSTOM_ID: sql-ddl-015
 :KEYWORDS: MERGE INTO, 条件合并
 :SOURCE_GROUP: T,V
@@ -3585,6 +3809,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-016 TRUNCATE
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t AS SELECT 1 AS id; TRUNCATE demo_t; SELECT count(*) FROM demo_t;
+#+end_src
+- 预期输出：0。
+- 关键边界：清空全表；仅测试表。
+
+
 :CUSTOM_ID: sql-ddl-016
 :KEYWORDS: TRUNCATE, 清空表
 :SOURCE_GROUP: T,V
@@ -3595,6 +3827,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-017 DROP
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER); DROP TABLE demo_t;
+#+end_src
+- 预期输出：测试表删除。
+- 关键边界：不可对业务表直接执行。
+
+
 :CUSTOM_ID: sql-ddl-017
 :KEYWORDS: DROP, 删除对象
 :SOURCE_GROUP: T,V
@@ -3605,6 +3845,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-018 Transaction
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER); BEGIN; INSERT INTO demo_t VALUES (1); ROLLBACK; SELECT count(*) FROM demo_t;
+#+end_src
+- 预期输出：0。
+- 关键边界：事务需同连接。
+
+
 :CUSTOM_ID: sql-ddl-018
 :KEYWORDS: Transaction, 事务
 :SOURCE_GROUP: T,V
@@ -3615,6 +3863,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-DDL-019 Constraints
 :PROPERTIES:
+- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql
+CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY); INSERT INTO demo_t VALUES (1); INSERT INTO demo_t VALUES (1);
+#+end_src
+- 预期输出：第二次插入报唯一约束错误。
+- 关键边界：预期失败测试。
+
+
 :CUSTOM_ID: sql-ddl-019
 :KEYWORDS: Constraints, 完整性约束
 :SOURCE_GROUP: T,V
@@ -3628,6 +3884,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-001 Grain
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT count(*)=count(DISTINCT id) AS grain_ok FROM (VALUES (1),(1)) t(id);
+#+end_src
+- 预期输出：false。
+- 关键边界：单键粒度示例；复合键需联合检查。
+
+
 :CUSTOM_ID: sql-check-001
 :KEYWORDS: Grain, 数据粒度
 :SOURCE_GROUP: S,T
@@ -3638,6 +3902,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-002 Business key
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT id,count(*) FROM (VALUES (1),(1),(2)) t(id) GROUP BY id HAVING count(*)>1;
+#+end_src
+- 预期输出：1,2。
+- 关键边界：业务键需另查NULL。
+
+
 :CUSTOM_ID: sql-check-002
 :KEYWORDS: Business key, 业务键
 :SOURCE_GROUP: S,T
@@ -3648,6 +3920,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-003 Unit currency
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT currency,sum(amount) FROM (VALUES ('USDT',10),('TRY',20)) t(currency,amount) GROUP BY currency ORDER BY currency;
+#+end_src
+- 预期输出：TRY,20；USDT,10。
+- 关键边界：禁止跨币种直接加总。
+
+
 :CUSTOM_ID: sql-check-003
 :KEYWORDS: Unit currency, 单位币种
 :SOURCE_GROUP: S,T
@@ -3658,6 +3938,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-004 NULL vs zero
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT count(x),count(*) FROM (VALUES (0),(NULL)) t(x);
+#+end_src
+- 预期输出：1,2。
+- 关键边界：零是有效值。
+
+
 :CUSTOM_ID: sql-check-004
 :KEYWORDS: NULL vs zero, 缺失与零
 :SOURCE_GROUP: S,T
@@ -3668,6 +3956,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-005 Time boundary
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (VALUES (DATE '2026-12-01'),(DATE '2027-01-01')) t(x) WHERE x>=DATE '2026-12-01' AND x<DATE '2027-01-01';
+#+end_src
+- 预期输出：2026-12-01。
+- 关键边界：左闭右开。
+
+
 :CUSTOM_ID: sql-check-005
 :KEYWORDS: Time boundary, 时间边界
 :SOURCE_GROUP: S,T
@@ -3678,6 +3974,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-006 Independent oracle
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT (SELECT sum(x) FROM (VALUES (10),(20)) t(x))=30 AS pass;
+#+end_src
+- 预期输出：true。
+- 关键边界：预期值须独立推导。
+
+
 :CUSTOM_ID: sql-check-006
 :KEYWORDS: Independent oracle, 独立预期
 :SOURCE_GROUP: S,T
@@ -3688,6 +3992,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-007 Regression
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+WITH actual AS (SELECT 1 AS x), expected AS (SELECT 1 AS x) SELECT count(*) FROM ((SELECT * FROM actual EXCEPT ALL SELECT * FROM expected) UNION ALL (SELECT * FROM expected EXCEPT ALL SELECT * FROM actual)) d;
+#+end_src
+- 预期输出：0。
+- 关键边界：双向差集保留重复次数。
+
+
 :CUSTOM_ID: sql-check-007
 :KEYWORDS: Regression, 回归测试
 :SOURCE_GROUP: S,T
@@ -3698,6 +4010,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-008 Execution evidence
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT version() AS engine_version;
+#+end_src
+- 预期输出：实际引擎版本。
+- 关键边界：另存输入、SQL、输出与执行时间。
+
+
 :CUSTOM_ID: sql-check-008
 :KEYWORDS: Execution evidence, 执行证据
 :SOURCE_GROUP: S,T
@@ -3708,6 +4028,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-009 Logical order
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x,count(*) AS n FROM (VALUES (1),(1),(2)) t(x) WHERE x>0 GROUP BY x HAVING count(*)>1;
+#+end_src
+- 预期输出：1,2。
+- 关键边界：WHERE先于聚合，HAVING后于聚合。
+
+
 :CUSTOM_ID: sql-check-009
 :KEYWORDS: Logical order, 逻辑处理顺序
 :SOURCE_GROUP: S,T
@@ -3718,6 +4046,14 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 
 ** SQL-CHECK-010 Snapshot vs flow
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT max(b) FILTER(WHERE day=2)-max(b) FILTER(WHERE day=1) FROM (VALUES (1,100),(2,130)) t(day,b);
+#+end_src
+- 预期输出：30。
+- 关键边界：快照差不等于已核实交易流。
+
+
 :CUSTOM_ID: sql-check-010
 :KEYWORDS: Snapshot vs flow, 快照与流水
 :SOURCE_GROUP: S,T
@@ -3768,5 +4104,5 @@ SELECT list_filter([1,2,3],x -> x>1),list_transform([1,2],x -> x*2);
 | 结果输出 | QUERY-005至009；IO-007 |
 | 数据维护 | DDL；IO-008至012 |
 | 查询验证 | CHECK；IO-013 |
-每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 174 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
+每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 216 个条目，全部具有示例及预期结果；尚未逐项运行验证，不得视为已验收。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][局部本体模型库]]
