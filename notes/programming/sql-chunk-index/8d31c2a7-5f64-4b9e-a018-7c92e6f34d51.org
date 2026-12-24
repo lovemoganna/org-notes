@@ -20,6 +20,15 @@
 
 ** SQL-TYPE-001 INTEGER
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 42::INTEGER;
+#+end_src
+- 预期输出：42。
+- 关键边界：整数范围有限。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-001
 :KEYWORDS: INTEGER, 整数
 :SOURCE_GROUP: A,T
@@ -30,6 +39,15 @@
 
 ** SQL-TYPE-002 DECIMAL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 12.34::DECIMAL(18,2);
+#+end_src
+- 预期输出：12.34。
+- 关键边界：除法可能转浮点。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-002
 :KEYWORDS: DECIMAL, 定点金额
 :SOURCE_GROUP: A,T
@@ -40,6 +58,15 @@
 
 ** SQL-TYPE-003 DOUBLE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 0.1::DOUBLE+0.2::DOUBLE;
+#+end_src
+- 预期输出：约0.3。
+- 关键边界：近似值。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-003
 :KEYWORDS: DOUBLE, 浮点
 :SOURCE_GROUP: A,T
@@ -50,6 +77,15 @@
 
 ** SQL-TYPE-004 VARCHAR
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 123::VARCHAR;
+#+end_src
+- 预期输出：文本123。
+- 关键边界：文本排序不同于数字。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-004
 :KEYWORDS: VARCHAR, 字符串
 :SOURCE_GROUP: A,T
@@ -60,6 +96,15 @@
 
 ** SQL-TYPE-005 BOOLEAN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT TRUE AND NULL;
+#+end_src
+- 预期输出：NULL。
+- 关键边界：三值逻辑。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-005
 :KEYWORDS: BOOLEAN, 布尔
 :SOURCE_GROUP: A,T
@@ -70,6 +115,15 @@
 
 ** SQL-TYPE-006 DATE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT DATE '2026-12-01';
+#+end_src
+- 预期输出：2026-12-01。
+- 关键边界：不含时间。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-006
 :KEYWORDS: DATE, 日期
 :SOURCE_GROUP: A,T
@@ -80,6 +134,15 @@
 
 ** SQL-TYPE-007 TIMESTAMP
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT TIMESTAMP '2026-12-01 10:00:00';
+#+end_src
+- 预期输出：2026-12-01 10:00:00。
+- 关键边界：无时区。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-007
 :KEYWORDS: TIMESTAMP, 本地时间
 :SOURCE_GROUP: A,T
@@ -90,6 +153,15 @@
 
 ** SQL-TYPE-008 TIMESTAMPTZ
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT TIMESTAMPTZ '2026-12-01 10:00:00+00' = TIMESTAMPTZ '2026-12-01 12:00:00+02';
+#+end_src
+- 预期输出：true。
+- 关键边界：显示受会话时区影响。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-008
 :KEYWORDS: TIMESTAMPTZ, 时间点
 :SOURCE_GROUP: A,T
@@ -100,6 +172,15 @@
 
 ** SQL-TYPE-009 INTERVAL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT DATE '2026-12-01'+INTERVAL 1 DAY;
+#+end_src
+- 预期输出：2026-12-02 00:00:00。
+- 关键边界：日期加间隔可能返回时间戳。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-009
 :KEYWORDS: INTERVAL, 时间间隔
 :SOURCE_GROUP: A,T
@@ -110,6 +191,15 @@
 
 ** SQL-TYPE-010 CAST
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT CAST('42' AS INTEGER);
+#+end_src
+- 预期输出：42。
+- 关键边界：非法文本会报错。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-010
 :KEYWORDS: CAST, 类型转换 Type casting
 :SOURCE_GROUP: A,T
@@ -141,6 +231,15 @@ SELECT x, TRY_CAST(x AS INTEGER) AS n FROM (VALUES ('100'),('abc'),(NULL)) t(x);
 
 ** SQL-TYPE-012 TYPEOF
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT typeof(42);
+#+end_src
+- 预期输出：INTEGER。
+- 关键边界：类型不等于业务语义。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-012
 :KEYWORDS: TYPEOF, 类型检查
 :SOURCE_GROUP: A,T
@@ -151,6 +250,15 @@ SELECT x, TRY_CAST(x AS INTEGER) AS n FROM (VALUES ('100'),('abc'),(NULL)) t(x);
 
 ** SQL-TYPE-013 DESCRIBE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+DESCRIBE SELECT 42 AS x;
+#+end_src
+- 预期输出：列x类型INTEGER。
+- 关键边界：检查推导类型。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-type-013
 :KEYWORDS: DESCRIBE, 结构检查
 :SOURCE_GROUP: A,T
@@ -328,6 +436,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-001 SELECT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (VALUES (1,2)) t(x,y);
+#+end_src
+- 预期输出：1。
+- 关键边界：只投影指定列。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-001
 :KEYWORDS: SELECT, 投影 projection
 :SOURCE_GROUP: B,T
@@ -338,6 +455,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-002 FROM
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM (VALUES (1),(2)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,2。
+- 关键边界：来源决定输入粒度。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-002
 :KEYWORDS: FROM, 数据源 relation
 :SOURCE_GROUP: B,T
@@ -348,6 +474,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-003 AS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 1 AS amount;
+#+end_src
+- 预期输出：amount=1。
+- 关键边界：别名不修改原表。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-003
 :KEYWORDS: AS, 别名 alias
 :SOURCE_GROUP: B,T
@@ -358,6 +493,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-004 VALUES
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+VALUES (1),(2);
+#+end_src
+- 预期输出：两行1、2。
+- 关键边界：列类型需兼容。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-004
 :KEYWORDS: VALUES, 内联样本
 :SOURCE_GROUP: B,T
@@ -368,6 +512,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-005 ORDER BY
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (VALUES (2),(1)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,2。
+- 关键边界：并列需稳定排序键。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-005
 :KEYWORDS: ORDER BY, 排序
 :SOURCE_GROUP: B,T
@@ -378,6 +531,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-006 LIMIT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (VALUES (2),(1)) t(x) ORDER BY x LIMIT 1;
+#+end_src
+- 预期输出：1。
+- 关键边界：无排序不保证取哪行。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-006
 :KEYWORDS: LIMIT, 截取 Top N
 :SOURCE_GROUP: B,T
@@ -388,6 +550,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-007 OFFSET
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (VALUES (1),(2),(3)) t(x) ORDER BY x LIMIT 1 OFFSET 1;
+#+end_src
+- 预期输出：2。
+- 关键边界：分页需稳定排序。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-007
 :KEYWORDS: OFFSET, 分页
 :SOURCE_GROUP: B,T
@@ -398,6 +569,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-008 DISTINCT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT DISTINCT x FROM (VALUES (1),(1),(2)) t(x) ORDER BY x;
+#+end_src
+- 预期输出：1,2。
+- 关键边界：按所有投影列去重。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-008
 :KEYWORDS: DISTINCT, 整行去重
 :SOURCE_GROUP: B,T
@@ -408,6 +588,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-009 DISTINCT ON
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT DISTINCT ON (id) id,v FROM (VALUES (1,10),(1,20)) t(id,v) ORDER BY id,v DESC;
+#+end_src
+- 预期输出：1,20。
+- 关键边界：排序决定保留记录。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-009
 :KEYWORDS: DISTINCT ON, 按键选行
 :SOURCE_GROUP: B,T
@@ -418,6 +607,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-010 SAMPLE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM range(10) USING SAMPLE 2 ROWS;
+#+end_src
+- 预期输出：两行，值不固定。
+- 关键边界：随机样本不保证代表性。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-010
 :KEYWORDS: SAMPLE, 抽样
 :SOURCE_GROUP: B,T
@@ -428,6 +626,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-011 RANGE generator
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM range(1,4);
+#+end_src
+- 预期输出：1,2,3。
+- 关键边界：结束值排除。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-011
 :KEYWORDS: RANGE generator, 序列生成
 :SOURCE_GROUP: B,T
@@ -438,6 +645,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-QUERY-012 GENERATE_SERIES
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT * FROM generate_series(1,4);
+#+end_src
+- 预期输出：1,2,3,4。
+- 关键边界：结束值包含。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-query-012
 :KEYWORDS: GENERATE_SERIES, 闭区间序列
 :SOURCE_GROUP: B,T
@@ -451,6 +667,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-001 WHERE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT x FROM (VALUES (1),(2),(NULL)) t(x) WHERE x>1;
+#+end_src
+- 预期输出：2。
+- 关键边界：UNKNOWN不保留。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-001
 :KEYWORDS: WHERE, 行过滤
 :SOURCE_GROUP: B,T
@@ -461,6 +686,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-002 AND OR NOT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT TRUE AND FALSE, TRUE OR FALSE, NOT TRUE;
+#+end_src
+- 预期输出：false,true,false。
+- 关键边界：混合条件加括号。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-002
 :KEYWORDS: AND OR NOT, 逻辑组合
 :SOURCE_GROUP: B,T
@@ -471,6 +705,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-003 Comparison
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 2>1, 2=1;
+#+end_src
+- 预期输出：true,false。
+- 关键边界：NULL比较返回未知。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-003
 :KEYWORDS: Comparison, 比较运算
 :SOURCE_GROUP: B,T
@@ -481,6 +724,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-004 BETWEEN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 2 BETWEEN 1 AND 2;
+#+end_src
+- 预期输出：true。
+- 关键边界：两端包含。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-004
 :KEYWORDS: BETWEEN, 闭区间
 :SOURCE_GROUP: B,T
@@ -491,6 +743,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-005 IN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 2 IN (1,2), 3 IN (1,NULL);
+#+end_src
+- 预期输出：true,NULL。
+- 关键边界：NOT IN遇NULL需谨慎。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-005
 :KEYWORDS: IN, 集合匹配
 :SOURCE_GROUP: B,T
@@ -501,6 +762,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-006 LIKE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 'abc' LIKE 'a%';
+#+end_src
+- 预期输出：true。
+- 关键边界：百分号匹配任意长度。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-006
 :KEYWORDS: LIKE, 通配符匹配
 :SOURCE_GROUP: B,T
@@ -511,6 +781,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-007 ILIKE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 'ABC' ILIKE 'a%';
+#+end_src
+- 预期输出：true。
+- 关键边界：不区分大小写。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-007
 :KEYWORDS: ILIKE, 忽略大小写匹配
 :SOURCE_GROUP: B,T
@@ -521,6 +800,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-008 IS NULL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT NULL IS NULL, 0 IS NULL;
+#+end_src
+- 预期输出：true,false。
+- 关键边界：零不是缺失。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-008
 :KEYWORDS: IS NULL, 缺失判断
 :SOURCE_GROUP: B,T
@@ -531,6 +819,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-009 IS DISTINCT FROM
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT NULL IS DISTINCT FROM NULL, NULL IS DISTINCT FROM 1;
+#+end_src
+- 预期输出：false,true。
+- 关键边界：NULL安全比较。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-009
 :KEYWORDS: IS DISTINCT FROM, 空值安全比较
 :SOURCE_GROUP: B,T
@@ -541,6 +838,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-010 EXISTS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT EXISTS (SELECT 1 WHERE FALSE);
+#+end_src
+- 预期输出：false。
+- 关键边界：判断存在而非数量。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-010
 :KEYWORDS: EXISTS, 存在性
 :SOURCE_GROUP: B,T
@@ -551,6 +857,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-011 CASE WHEN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT CASE WHEN 10>=10 THEN 'hit' ELSE 'no' END;
+#+end_src
+- 预期输出：hit。
+- 关键边界：条件按顺序匹配。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-011
 :KEYWORDS: CASE WHEN, 条件分支
 :SOURCE_GROUP: B,T
@@ -561,6 +876,15 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-COND-012 IF
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT IF(TRUE,1,0);
+#+end_src
+- 预期输出：1。
+- 关键边界：未知条件走否则分支。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-012
 :KEYWORDS: IF, 二元条件
 :SOURCE_GROUP: B,T
@@ -613,6 +937,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-COND-015 Three-valued logic
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT NULL AND FALSE, NULL OR TRUE, NOT NULL;
+#+end_src
+- 预期输出：false,true,NULL。
+- 关键边界：未知不是false。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-cond-015
 :KEYWORDS: Three-valued logic, 三值逻辑
 :SOURCE_GROUP: B,T
@@ -626,6 +959,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-001 Arithmetic
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 10+2,10-2,10*2,10/2;
+#+end_src
+- 预期输出：12,8,20,5。
+- 关键边界：除法检查类型。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-001
 :KEYWORDS: Arithmetic, 四则运算
 :SOURCE_GROUP: T,B
@@ -636,6 +978,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-002 ROUND
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT round(1.25::DECIMAL(3,2),1);
+#+end_src
+- 预期输出：1.3。
+- 关键边界：舍入规则影响金额。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-002
 :KEYWORDS: ROUND, 四舍五入
 :SOURCE_GROUP: T,B
@@ -646,6 +997,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-003 ROUND_EVEN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT round_even(2.5,0),round_even(3.5,0);
+#+end_src
+- 预期输出：2,4。
+- 关键边界：中点取偶。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-003
 :KEYWORDS: ROUND_EVEN, 银行家舍入
 :SOURCE_GROUP: T,B
@@ -656,6 +1016,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-004 CEIL
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT ceil(-1.2);
+#+end_src
+- 预期输出：-1。
+- 关键边界：向正无穷取整。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-004
 :KEYWORDS: CEIL, 向上取整
 :SOURCE_GROUP: T,B
@@ -666,6 +1035,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-005 FLOOR
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT floor(-1.2);
+#+end_src
+- 预期输出：-2。
+- 关键边界：向负无穷取整。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-005
 :KEYWORDS: FLOOR, 向下取整
 :SOURCE_GROUP: T,B
@@ -676,6 +1054,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-006 TRUNC
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT trunc(-1.2);
+#+end_src
+- 预期输出：-1。
+- 关键边界：向零截断。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-006
 :KEYWORDS: TRUNC, 截断
 :SOURCE_GROUP: T,B
@@ -686,6 +1073,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-007 ABS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT abs(-5);
+#+end_src
+- 预期输出：5。
+- 关键边界：丢失方向。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-007
 :KEYWORDS: ABS, 绝对值
 :SOURCE_GROUP: T,B
@@ -696,6 +1092,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-008 Integer division
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 7//2;
+#+end_src
+- 预期输出：3。
+- 关键边界：整数除法。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-008
 :KEYWORDS: Integer division, 整数除法
 :SOURCE_GROUP: T,B
@@ -706,6 +1111,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-009 MOD
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT mod(7,3);
+#+end_src
+- 预期输出：1。
+- 关键边界：除数不可为零。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-009
 :KEYWORDS: MOD, 余数
 :SOURCE_GROUP: T,B
@@ -716,6 +1130,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-010 SIGN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT sign(-5),sign(0),sign(5);
+#+end_src
+- 预期输出：-1,0,1。
+- 关键边界：仅方向。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-010
 :KEYWORDS: SIGN, 符号
 :SOURCE_GROUP: T,B
@@ -726,6 +1149,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-011 POWER
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT power(2,3);
+#+end_src
+- 预期输出：8。
+- 关键边界：注意浮点。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-011
 :KEYWORDS: POWER, 幂
 :SOURCE_GROUP: T,B
@@ -736,6 +1168,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-012 SQRT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT sqrt(9);
+#+end_src
+- 预期输出：3。
+- 关键边界：负数不适用实数平方根。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-012
 :KEYWORDS: SQRT, 平方根
 :SOURCE_GROUP: T,B
@@ -746,6 +1187,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-013 LOG
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT log(100);
+#+end_src
+- 预期输出：2。
+- 关键边界：log为十进制。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-013
 :KEYWORDS: LOG, 对数
 :SOURCE_GROUP: T,B
@@ -756,6 +1206,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-014 GREATEST LEAST
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT greatest(1,3),least(1,3);
+#+end_src
+- 预期输出：3,1。
+- 关键边界：NULL处理需核验。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-014
 :KEYWORDS: GREATEST LEAST, 行内极值
 :SOURCE_GROUP: T,B
@@ -766,6 +1225,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-015 RANDOM
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT random();
+#+end_src
+- 预期输出：0至1之间，不含1。
+- 关键边界：非确定性。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-015
 :KEYWORDS: RANDOM, 随机数
 :SOURCE_GROUP: T,B
@@ -776,6 +1244,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-016 Safe division
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT 10.0/nullif(0,0);
+#+end_src
+- 预期输出：NULL。
+- 关键边界：零分母未定义。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-016
 :KEYWORDS: Safe division, 安全除法
 :SOURCE_GROUP: T,B
@@ -786,6 +1263,15 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 
 ** SQL-NUM-017 ISFINITE ISNAN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
+#+end_src
+- 预期输出：false,true。
+- 关键边界：特殊浮点值不等于NULL。
+- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
+
+
 :CUSTOM_ID: sql-num-017
 :KEYWORDS: ISFINITE ISNAN, 特殊浮点检查
 :SOURCE_GROUP: T,B
@@ -2482,5 +2968,5 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 | 结果输出 | QUERY-005至009；IO-007 |
 | 数据维护 | DDL；IO-008至012 |
 | 查询验证 | CHECK；IO-013 |
-每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 首批增强 20 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
+每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 74 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][局部本体模型库]]
