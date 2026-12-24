@@ -272,6 +272,14 @@ DESCRIBE SELECT 42 AS x;
 
 ** SQL-TIME-001 CURRENT_DATE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT current_date;
+#+end_src
+- 预期输出：当前事务日期。
+- 关键边界：依赖时区。
+
+
 :CUSTOM_ID: sql-time-001
 :KEYWORDS: CURRENT_DATE, 当前日期
 :SOURCE_GROUP: A,T
@@ -282,6 +290,14 @@ DESCRIBE SELECT 42 AS x;
 
 ** SQL-TIME-002 NOW
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT now();
+#+end_src
+- 预期输出：当前事务时间戳。
+- 关键边界：同事务内固定。
+
+
 :CUSTOM_ID: sql-time-002
 :KEYWORDS: NOW, 当前时间 current_timestamp
 :SOURCE_GROUP: A,T
@@ -292,6 +308,14 @@ DESCRIBE SELECT 42 AS x;
 
 ** SQL-TIME-003 AT TIME ZONE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT TIMESTAMP '2026-12-01 10:00:00' AT TIME ZONE 'UTC';
+#+end_src
+- 预期输出：对应UTC时刻。
+- 关键边界：显示依赖会话时区。
+
+
 :CUSTOM_ID: sql-time-003
 :KEYWORDS: AT TIME ZONE, 时区转换 timezone
 :SOURCE_GROUP: A,T
@@ -302,6 +326,14 @@ DESCRIBE SELECT 42 AS x;
 
 ** SQL-TIME-004 DATE subtraction
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT DATE '2026-12-03'-DATE '2026-12-01';
+#+end_src
+- 预期输出：2。
+- 关键边界：日期差为天数。
+
+
 :CUSTOM_ID: sql-time-004
 :KEYWORDS: DATE subtraction, 日期相减
 :SOURCE_GROUP: A,T
@@ -333,6 +365,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-006 DATE_SUB
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT date_sub('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:01:00');
+#+end_src
+- 预期输出：0。
+- 关键边界：完整单位而非边界数。
+
+
 :CUSTOM_ID: sql-time-006
 :KEYWORDS: DATE_SUB, 完整单位 datesub
 :SOURCE_GROUP: A,T
@@ -343,6 +383,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-007 DATE_TRUNC
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT date_trunc('month',DATE '2026-12-24');
+#+end_src
+- 预期输出：2026-12-01。
+- 关键边界：截断不是格式化。
+
+
 :CUSTOM_ID: sql-time-007
 :KEYWORDS: DATE_TRUNC, 周期起点
 :SOURCE_GROUP: A,T
@@ -353,6 +401,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-008 TIME_BUCKET
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT time_bucket(INTERVAL '1 month',DATE '2026-12-24');
+#+end_src
+- 预期输出：2026-12-01。
+- 关键边界：桶起点影响归属。
+
+
 :CUSTOM_ID: sql-time-008
 :KEYWORDS: TIME_BUCKET, 时间桶
 :SOURCE_GROUP: A,T
@@ -363,6 +419,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-009 AGE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT age(TIMESTAMP '2026-12-03',TIMESTAMP '2026-12-01');
+#+end_src
+- 预期输出：2 days。
+- 关键边界：日历间隔非固定秒数。
+
+
 :CUSTOM_ID: sql-time-009
 :KEYWORDS: AGE, 日历时间差
 :SOURCE_GROUP: A,T
@@ -373,6 +437,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-010 EXTRACT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT extract(month FROM DATE '2026-12-24');
+#+end_src
+- 预期输出：12。
+- 关键边界：提取分量。
+
+
 :CUSTOM_ID: sql-time-010
 :KEYWORDS: EXTRACT, 时间成分 date_part
 :SOURCE_GROUP: A,T
@@ -383,6 +455,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-011 EPOCH
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT epoch(TIMESTAMP '1970-01-01 00:00:01');
+#+end_src
+- 预期输出：1。
+- 关键边界：单位为秒。
+
+
 :CUSTOM_ID: sql-time-011
 :KEYWORDS: EPOCH, 总秒数
 :SOURCE_GROUP: A,T
@@ -393,6 +473,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-012 STRPTIME
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT strptime('2026/12/24','%Y/%m/%d');
+#+end_src
+- 预期输出：2026-12-24 00:00:00。
+- 关键边界：非法输入报错。
+
+
 :CUSTOM_ID: sql-time-012
 :KEYWORDS: STRPTIME, 日期解析
 :SOURCE_GROUP: A,T
@@ -403,6 +491,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-013 TRY_STRPTIME
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT try_strptime('bad','%Y/%m/%d');
+#+end_src
+- 预期输出：NULL。
+- 关键边界：区分解析失败。
+
+
 :CUSTOM_ID: sql-time-013
 :KEYWORDS: TRY_STRPTIME, 容错日期解析
 :SOURCE_GROUP: A,T
@@ -413,6 +509,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-014 STRFTIME
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT strftime(DATE '2026-12-24','%Y%m%d');
+#+end_src
+- 预期输出：20261224文本。
+- 关键边界：返回字符串。
+
+
 :CUSTOM_ID: sql-time-014
 :KEYWORDS: STRFTIME, 日期展示
 :SOURCE_GROUP: A,T
@@ -423,6 +527,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 
 ** SQL-TIME-015 DATE arithmetic
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT DATE '2026-12-24'+3;
+#+end_src
+- 预期输出：2026-12-27。
+- 关键边界：整数日期加法以天为单位。
+
+
 :CUSTOM_ID: sql-time-015
 :KEYWORDS: DATE arithmetic, 日期加减间隔
 :SOURCE_GROUP: A,T
@@ -1285,6 +1397,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-001 FORMAT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT format('{}-{}','A',1);
+#+end_src
+- 预期输出：A-1。
+- 关键边界：占位符数量匹配。
+
+
 :CUSTOM_ID: sql-text-001
 :KEYWORDS: FORMAT, 模板格式化
 :SOURCE_GROUP: A,T
@@ -1295,6 +1415,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-002 LEFT RIGHT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT left('abc',2),right('abc',2);
+#+end_src
+- 预期输出：ab,bc。
+- 关键边界：按字符截取。
+
+
 :CUSTOM_ID: sql-text-002
 :KEYWORDS: LEFT RIGHT, 左右截取
 :SOURCE_GROUP: A,T
@@ -1305,6 +1433,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-003 SUBSTRING
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT substring('abcd',2,2);
+#+end_src
+- 预期输出：bc。
+- 关键边界：位置从1开始。
+
+
 :CUSTOM_ID: sql-text-003
 :KEYWORDS: SUBSTRING, 位置截取
 :SOURCE_GROUP: A,T
@@ -1315,6 +1451,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-004 LENGTH
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT length('abc');
+#+end_src
+- 预期输出：3。
+- 关键边界：字符数不是字节数。
+
+
 :CUSTOM_ID: sql-text-004
 :KEYWORDS: LENGTH, 字符长度
 :SOURCE_GROUP: A,T
@@ -1325,6 +1469,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-005 TRIM
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT trim(' a ');
+#+end_src
+- 预期输出：a。
+- 关键边界：默认去空格。
+
+
 :CUSTOM_ID: sql-text-005
 :KEYWORDS: TRIM, 首尾清理
 :SOURCE_GROUP: A,T
@@ -1335,6 +1487,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-006 LOWER UPPER
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT lower('ABC'),upper('abc');
+#+end_src
+- 预期输出：abc,ABC。
+- 关键边界：大小写归一不等于身份相同。
+
+
 :CUSTOM_ID: sql-text-006
 :KEYWORDS: LOWER UPPER, 大小写
 :SOURCE_GROUP: A,T
@@ -1345,6 +1505,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-007 REPLACE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT replace('aba','a','x');
+#+end_src
+- 预期输出：xbx。
+- 关键边界：替换全部匹配。
+
+
 :CUSTOM_ID: sql-text-007
 :KEYWORDS: REPLACE, 文本替换
 :SOURCE_GROUP: A,T
@@ -1355,6 +1523,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-008 CONCAT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT concat('A',NULL,'B');
+#+end_src
+- 预期输出：AB。
+- 关键边界：NULL被跳过。
+
+
 :CUSTOM_ID: sql-text-008
 :KEYWORDS: CONCAT, 拼接
 :SOURCE_GROUP: A,T
@@ -1365,6 +1541,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-009 SPLIT_PART
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT split_part('a,b',',',2);
+#+end_src
+- 预期输出：b。
+- 关键边界：索引从1开始。
+
+
 :CUSTOM_ID: sql-text-009
 :KEYWORDS: SPLIT_PART, 分隔取段
 :SOURCE_GROUP: A,T
@@ -1375,6 +1559,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-010 STRING_SPLIT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT string_split('a,b',',');
+#+end_src
+- 预期输出：[a,b]。
+- 关键边界：返回列表。
+
+
 :CUSTOM_ID: sql-text-010
 :KEYWORDS: STRING_SPLIT, 拆分列表
 :SOURCE_GROUP: A,T
@@ -1385,6 +1577,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-011 STRPOS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT strpos('abc','b');
+#+end_src
+- 预期输出：2。
+- 关键边界：找不到返回0。
+
+
 :CUSTOM_ID: sql-text-011
 :KEYWORDS: STRPOS, 位置查找
 :SOURCE_GROUP: A,T
@@ -1395,6 +1595,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-012 CONTAINS
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT contains('abc','b');
+#+end_src
+- 预期输出：true。
+- 关键边界：区分大小写。
+
+
 :CUSTOM_ID: sql-text-012
 :KEYWORDS: CONTAINS, 包含判断
 :SOURCE_GROUP: A,T
@@ -1405,6 +1613,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-013 PREFIX SUFFIX
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT prefix('abc','a'),suffix('abc','c');
+#+end_src
+- 预期输出：true,true。
+- 关键边界：匹配首尾。
+
+
 :CUSTOM_ID: sql-text-013
 :KEYWORDS: PREFIX SUFFIX, 首尾匹配
 :SOURCE_GROUP: A,T
@@ -1415,6 +1631,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-014 LPAD RPAD
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT lpad('7',3,'0'),rpad('7',3,'0');
+#+end_src
+- 预期输出：007,700。
+- 关键边界：目标长度不足会截断。
+
+
 :CUSTOM_ID: sql-text-014
 :KEYWORDS: LPAD RPAD, 定长填充
 :SOURCE_GROUP: A,T
@@ -1425,6 +1649,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-015 REGEXP_MATCHES
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT regexp_matches('abc123','[0-9]+');
+#+end_src
+- 预期输出：true。
+- 关键边界：默认部分匹配。
+
+
 :CUSTOM_ID: sql-text-015
 :KEYWORDS: REGEXP_MATCHES, 正则匹配
 :SOURCE_GROUP: A,T
@@ -1435,6 +1667,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-016 REGEXP_EXTRACT
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT regexp_extract('abc123','([0-9]+)',1);
+#+end_src
+- 预期输出：123。
+- 关键边界：无匹配返回空字符串。
+
+
 :CUSTOM_ID: sql-text-016
 :KEYWORDS: REGEXP_EXTRACT, 正则提取
 :SOURCE_GROUP: A,T
@@ -1445,6 +1685,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-017 REGEXP_REPLACE
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT regexp_replace('a1b2','[0-9]','X','g');
+#+end_src
+- 预期输出：aXbX。
+- 关键边界：g表示全局替换。
+
+
 :CUSTOM_ID: sql-text-017
 :KEYWORDS: REGEXP_REPLACE, 正则替换
 :SOURCE_GROUP: A,T
@@ -1455,6 +1703,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 
 ** SQL-TEXT-018 LEVENSHTEIN
 :PROPERTIES:
+- 最小独立示例（待运行）：
+#+begin_src sql
+SELECT levenshtein('cat','cut');
+#+end_src
+- 预期输出：1。
+- 关键边界：编辑距离不是身份确认。
+
+
 :CUSTOM_ID: sql-text-018
 :KEYWORDS: LEVENSHTEIN, 编辑距离
 :SOURCE_GROUP: A,T
@@ -2968,5 +3224,5 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 | 结果输出 | QUERY-005至009；IO-007 |
 | 数据维护 | DDL；IO-008至012 |
 | 查询验证 | CHECK；IO-013 |
-每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 74 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
+每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 106 个条目，其他条目仍为索引状态；不得将未增强条目视为可执行卡片。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][局部本体模型库]]
