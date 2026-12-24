@@ -1,0 +1,33 @@
+#+TITLE: 局部本体模型库：SQL 实践与模型检索索引
+#+WIKI_ID: 9c6e12b4-5a87-4d03-bf21-76a8e0c439d2
+#+CATEGORY: 学习方法
+#+FILETAGS: :ontology:model:sql:chunk:
+#+DATE: 2026-12-24
+#+SOURCE: 本次对话；个人 SQL 学习笔记
+#+INGEST_ID: 7a2d04e1-6c39-4b85-9f12-83d6e0a741c5
+#+WIKI_STATUS: published
+
+模型库用于按实际问题检索已有模型，再补齐必要知识。编号是学习索引，不是领域本体的完整分类。
+
+* 模型索引
+| 编号 | 模型 | 对象 | 关键规则 | 状态 |
+| M01 | 账户属性 | Account | 唯一标识、属性查询 | 已设计示例 |
+| M02 | 对象分组 | Account | 分类、聚合 | 已设计示例 |
+| M03 | 组内比较 | Account | 同组统计、比较 | 已设计示例 |
+| M04 | 对象关联 | Account、Transaction | 一对多关联 | 已设计示例 |
+| M05 | 预算约束 | Category、Budget、Transaction | 周期、额度 | 独立练习 |
+| M06 | 状态变化 | Account、Transaction | 状态变化 | 待建模 |
+| M07 | 时间窗口 | Transaction | 时间范围 | 待建模 |
+| M08 | 行为序列 | Transaction | 事件顺序 | 待建模 |
+| M09 | 关系网络 | Account、Relationship | 关联路径 | 待建模 |
+| M10 | 风险判断 | Object、Event、Rule | 条件匹配 | 待建模 |
+
+M01—M04 的 SQL 及预期结果见方法篇，尚未实测。M05 为独立练习；M06—M10 仅为后续检索入口。
+
+* 使用方式
+先根据问题选择模型，再确认输出粒度、必要对象和规则。已有模型充分则直接复用；不足时仅补充必要要素。遇到 SQL 知识缺口，检索 SQL Chunk 知识库。实践通过后记录实际结果、边界和版本；没有验证证据不得标记已掌握。
+
+* 关联笔记
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/local-ontology-learning/7a2d04e1-6c39-4b85-9f12-83d6e0a741c5.org][局部本体建模学习法]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/programming/sql-chunk-index/8d31c2a7-5f64-4b9e-a018-7c92e6f34d51.org][SQL Chunk 知识库]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/chunk-learning/e42a8b91-7c36-4f52-9d18-6b2a0c85e731.org][Chunk 学习法]]

@@ -1,0 +1,264 @@
+#+TITLE: 局部本体建模学习法：从实际问题到最小可验证模型
+#+WIKI_ID: 7a2d04e1-6c39-4b85-9f12-83d6e0a741c5
+#+CATEGORY: 学习方法
+#+FILETAGS: :ontology:sql:duckdb:chunk:learning:
+#+DATE: 2026-12-24
+#+SOURCE: 本次对话；个人 SQL 学习笔记
+#+INGEST_ID: 7a2d04e1-6c39-4b85-9f12-83d6e0a741c5
+#+WIKI_STATUS: published
+
+问题驱动 · 局部建模 · Chunk 学习 · 实践验证 · 按需扩展
+
+* 为什么需要局部本体建模
+实际工作遇到的通常不是 SQL 语法问题，而是业务问题：账户余额如何分布？哪些账户高于同币种平均余额？哪些账户存在异常资金流动？
+除了 SQL，还需要理解业务对象、关系、计算口径和判断规则。不必先构建整个领域的本体，而应围绕当前问题建立最小充分模型，再按需扩展。
+
+* 从熟悉的数据表理解本体
+| 数据表 | 业务对象 |
+| Account | 账户 |
+| Transaction | 交易 |
+| Category | 收支分类 |
+| Merchant | 商户 |
+| Budget | 预算 |
+
+账户有余额和币种，交易有金额和时间，预算有额度和周期。一个账户可以产生多笔交易，一笔交易可以归属某个分类或关联商户。
+数据库表结构不等于本体：数据库关注存储和查询，本体进一步明确概念、关系及语义约束。本文使用关系模型作为学习入口，不宣称 SQL 查询等价于 OWL 推理。
+
+** 最小充分性
+统计每种币种的账户余额，只需 Account、account_id、currency、balance，以及同币种汇总规则。无需引入交易、商户和预算。省略币种却会造成跨币种错误加总，因此最小必须同时满足充分性。
+
+* 建模要素
+| 要素 | 问题 | 示例 |
+| 对象 | 涉及什么事物 | Account |
+| 属性 | 需要什么信息 | balance、currency |
+| 关系 | 如何关联 | 账户与交易 |
+| 状态 | 当前是什么情况 | 当前余额 |
+| 过程 | 什么导致变化 | 充值、提现 |
+| 规则 | 如何计算或判断 | 同币种汇总 |
+
+并非每个问题都需要全部要素。
+
+* 执行流程
+| 步骤 | 交付结果 |
+| 明确问题 | 问题描述 |
+| 确定输出 | 输出粒度、字段、完成标准 |
+| 局部建模 | 必要对象、属性、关系和规则 |
+| 识别缺口 | 知识或数据缺口 |
+| 补齐 Chunk | 最小知识单元 |
+| 实践验证 | 可核验结果和边界场景 |
+| 沉淀扩展 | 可复用笔记 |
+
+* M01 账户余额查询
+问题：查询每个账户的币种和余额。输出粒度为每账户一行，账户标识唯一。Chunk：SELECT 指定输出字段，FROM 指定来源。
+以下为虚构练习数据；所有 SQL 在同一 DuckDB 连接中按顺序执行。结果为人工推导的预期值，尚未实际运行验证。
+
+#+begin_src sql
+-- 构造账户练习数据
+CREATE OR REPLACE TEMP TABLE account AS
+SELECT *
+FROM (
+    VALUES
+        ('A01', 'USDT', 1000),
+        ('A02', 'USDT', 2000),
+        ('A03', 'USDC', 1500),
+        ('A04', 'USDT', 3000)
+) AS t(account_id, currency, balance);
+#+end_src
+
+#+begin_src sql
+-- 查询每个账户的币种和余额
+SELECT
+    account_id,
+    currency,
+    balance
+FROM account
+ORDER BY account_id;
+#+end_src
+
+预期四行：
+| account_id | currency | balance |
+| A01 | USDT | 1000 |
+| A02 | USDT | 2000 |
+| A03 | USDC | 1500 |
+| A04 | USDT | 3000 |
+
+* M02 分组统计
+问题：每种币种的账户数量和余额总和是多少？对象不变，输出粒度由账户变为币种。新增同币种归组与聚合规则。
+Chunk：GROUP BY、COUNT、SUM。
+
+#+begin_src sql
+-- 按币种统计账户数量和余额总和
+SELECT
+    currency,
+    COUNT(*) AS account_count,
+    SUM(balance) AS total_balance
+FROM account
+GROUP BY currency
+ORDER BY currency;
+#+end_src
+
+预期结果：
+| currency | account_count | total_balance |
+| USDC | 1 | 1500 |
+| USDT | 3 | 6000 |
+
+* M03 组内比较
+问题：哪些账户的余额高于同币种平均余额？保留账户明细，增加同币种平均余额这一派生属性及严格大于的比较规则。
+Chunk：AVG、OVER、PARTITION BY、QUALIFY。
+
+#+begin_src sql
+-- 筛选余额高于同币种平均余额的账户
+SELECT
+    account_id,
+    currency,
+    balance,
+    AVG(balance) OVER (
+        PARTITION BY currency
+    ) AS avg_balance
+FROM account
+QUALIFY balance > avg_balance
+ORDER BY account_id;
+#+end_src
+
+预期结果：
+| account_id | currency | balance | avg_balance |
+| A04 | USDT | 3000 | 2000 |
+
+分组聚合改变输出粒度；窗口计算本身保留输入行，随后再筛选。
+
+* M04 账户与交易关联
+问题：每个账户在指定时间范围内发生多少笔交易，净流入是多少？
+引入 Transaction，与 Account 形成一对多关系。练习约定正数为流入、负数为流出，交易使用所属账户币种。没有交易的账户仍须保留。
+Chunk：LEFT JOIN、ON、COUNT、SUM、COALESCE、时间范围。
+
+#+begin_src sql
+-- 构造交易练习数据
+CREATE OR REPLACE TEMP TABLE transactions AS
+SELECT *
+FROM (
+    VALUES
+        ('T01', 'A01', DATE '2026-12-01', 500),
+        ('T02', 'A01', DATE '2026-12-02', -200),
+        ('T03', 'A02', DATE '2026-12-03', 1000),
+        ('T04', 'A02', DATE '2026-12-04', -300),
+        ('T05', 'A03', DATE '2026-11-30', 100)
+) AS t(
+    transaction_id,
+    account_id,
+    transaction_time,
+    amount
+);
+#+end_src
+
+#+begin_src sql
+-- 统计每个账户在 12 月的交易数量及资金净流入
+SELECT
+    a.account_id,
+    a.currency,
+    COUNT(t.transaction_id) AS trade_count,
+    COALESCE(SUM(t.amount), 0) AS net_flow
+FROM account AS a
+LEFT JOIN transactions AS t
+    ON a.account_id = t.account_id
+    AND t.transaction_time >= DATE '2026-12-01'
+    AND t.transaction_time < DATE '2027-01-01'
+GROUP BY
+    a.account_id,
+    a.currency
+ORDER BY a.account_id;
+#+end_src
+
+预期结果：
+| account_id | currency | trade_count | net_flow |
+| A01 | USDT | 2 | 300 |
+| A02 | USDT | 2 | 700 |
+| A03 | USDC | 0 | 0 |
+| A04 | USDT | 0 | 0 |
+
+边界：A03 有交易但不在统计期；A04 没有交易。两者均应保留。
+
+* M05 预算执行情况
+问题：每个支出分类使用了多少预算，是否超额？
+引入 Category、Budget、Transaction。预算按分类、币种、周期唯一；负数消费交易取绝对值计入支出，退款和转账不计入本练习的消费支出。
+交易模型需增加分类、币种及交易类型，或通过账户关系取得币种。
+| 指标 | 规则 |
+| 实际支出 | 周期内符合条件的消费金额绝对值之和 |
+| 剩余预算 | 预算额度减实际支出 |
+| 使用率 | 实际支出除以预算额度 |
+| 超预算 | 实际支出大于预算额度 |
+
+Chunk：JOIN、GROUP BY、CASE WHEN、NULLIF、ROUND。
+本题不提供完整 SQL，独立构造数据并验证：
+| 场景 | 预期 |
+| 预算 1000，支出 600 | 剩余 400，未超预算 |
+| 预算 1000，支出 1200 | 剩余 -200，超预算 |
+| 预算 1000，无支出 | 剩余 1000 |
+| 预算 0，支出 100 | 超预算，使用率为空或单独标记 |
+| 其他周期支出 | 不计入 |
+| 不同币种支出 | 不混合计算 |
+
+* 模型如何扩展
+M01 至 M03 主要增加计算和判断规则，M04 至 M05 增加对象与关系。模型扩展不一定意味着增加表。
+只有出现实际缺口时才扩展：对象不足则增加对象，属性不足则补属性，规则不符则修正规则，边界失败则补约束。需要跨系统共享语义或自动推理时，再按需学习 RDF、OWL、SHACL、OPM。
+
+* 与 Chunk 学习法结合
+| 维度 | 局部本体建模 | Chunk 学习法 |
+| 起点 | 实际问题 | 当前疑惑 |
+| 处理对象 | 业务事实 | 知识缺口 |
+| 最小单元 | 局部模型 | 知识 Chunk |
+| 验证 | 查询与规则验证 | 独立理解和实践 |
+| 沉淀 | 模型库 | 知识库 |
+
+AI 协助澄清问题、检索最小知识、提供测试场景和检查结果。学习者负责判断模型、独立实现和修正。日常咨询不默认提供解题思路或完整答案，除非明确要求。
+
+* 学习记录模板
+#+begin_example
+* 局部本体建模学习记录
+** 基本信息
+- 日期：
+- 模型编号：
+- 实际问题：
+** 输出要求
+- 输出粒度：
+- 目标字段：
+- 完成标准：
+** 局部模型
+- 对象：
+- 属性：
+- 关系：
+- 状态：
+- 过程：
+- 规则：
+** 知识缺口
+- 当前不会的知识：
+- 需要补齐的 Chunk：
+** 实践验证
+- 实例数据：
+- 验证方法：
+- 预期结果：
+- 实际结果：
+- 边界场景：
+** 模型复盘
+- 当前模型是否充分：
+- 是否存在冗余内容：
+- 尚未解决的问题：
+- 后续扩展条件：
+** 关联笔记
+- SQL Chunk：
+- 已有模型：
+- 参考资料：
+#+end_example
+
+只记录实际涉及的字段。验收以独立解决问题、结果符合预期、覆盖必要边界为准，不以笔记数量为准。
+
+* 关联资料
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.org][局部本体模型库]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/chunk-learning/e42a8b91-7c36-4f52-9d18-6b2a0c85e731.org][Chunk 学习法]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/programming/sql-chunk-index/8d31c2a7-5f64-4b9e-a018-7c92e6f34d51.org][SQL Chunk 知识库]]
+- [[https://lovemoganna.github.io/org-notes/pages/collected/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.html][DuckDB SQL 全景教程]]
+- [[https://lovemoganna.github.io/org-notes/pages/sql/sql.html][DuckDB 实战入门]]
+- [[https://duckdb.org/docs/stable/sql/introduction][DuckDB SQL 文档]]
+- [[https://www.w3.org/TR/owl2-primer/][OWL 2 Primer]]
+- [[https://www.w3.org/TR/shacl/][SHACL]]
+
+本文是个人学习方法，不是国际标准或正式本体描述语言。
