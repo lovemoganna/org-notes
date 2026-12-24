@@ -9,23 +9,218 @@
 
 模型库用于按实际问题检索已有模型，再补齐必要知识。编号是学习索引，不是领域本体的完整分类。
 
-* 模型索引
-| 编号 | 模型 | 对象 | 关键规则 | 状态 |
-| M01 | 账户属性 | Account | 唯一标识、属性查询 | 已设计示例 |
-| M02 | 对象分组 | Account | 分类、聚合 | 已设计示例 |
-| M03 | 组内比较 | Account | 同组统计、比较 | 已设计示例 |
-| M04 | 对象关联 | Account、Transaction | 一对多关联 | 已设计示例 |
-| M05 | 预算约束 | Category、Budget、Transaction | 周期、额度 | 独立练习 |
-| M06 | 状态变化 | Account、Transaction | 状态变化 | 待建模 |
-| M07 | 时间窗口 | Transaction | 时间范围 | 待建模 |
-| M08 | 行为序列 | Transaction | 事件顺序 | 待建模 |
-| M09 | 关系网络 | Account、Relationship | 关联路径 | 待建模 |
-| M10 | 风险判断 | Object、Event、Rule | 条件匹配 | 待建模 |
+* V2 检索规则
+按输出职责选主模型：属性、汇总、比较、关联、约束、变化、窗口、序列、网络、判断、生命周期、守恒、归因、溯源。组合问题引用多个编号，不重复定义。以下均为虚构测试样本，预期结果为人工推导，未实际运行。
 
-M01—M04 的 SQL 及预期结果见方法篇，尚未实测。M05 为独立练习；M06—M10 仅为后续检索入口。
+* M01 对象属性
+:PROPERTIES:
+:CUSTOM_ID: m01
+:END:
+- 问题与检索词：账户余额是多少。
+- 对象及必要属性：Account(id,currency,balance)。
+- 关系与规则：id 唯一；余额为指定快照时点。
+- 输出粒度：账户。
+- 最小测试输入：A/USDT/100。
+- 预期输出：A,USDT,100。
+- 反例与边界：重复 id 必须报错。
+- 关联 Chunk：SELECT,FROM。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
 
-* 使用方式
-先根据问题选择模型，再确认输出粒度、必要对象和规则。已有模型充分则直接复用；不足时仅补充必要要素。遇到 SQL 知识缺口，检索 SQL Chunk 知识库。实践通过后记录实际结果、边界和版本；没有验证证据不得标记已掌握。
+* M02 对象分组
+:PROPERTIES:
+:CUSTOM_ID: m02
+:END:
+- 问题与检索词：各币种余额总额。
+- 对象及必要属性：Account(id,currency,balance)。
+- 关系与规则：同币种求和；禁止跨币种加总。
+- 输出粒度：币种。
+- 最小测试输入：A/USDT/100; B/USDT/200; C/USDC/50。
+- 预期输出：USDT=300; USDC=50。
+- 反例与边界：未知币种单独核验。
+- 关联 Chunk：GROUP BY,SUM,COUNT。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M03 组内比较
+:PROPERTIES:
+:CUSTOM_ID: m03
+:END:
+- 问题与检索词：哪些账户高于同币种均值。
+- 对象及必要属性：Account(id,currency,balance)。
+- 关系与规则：严格大于同组均值。
+- 输出粒度：账户。
+- 最小测试输入：A/USDT/100; B/USDT/200; C/USDC/50。
+- 预期输出：B。
+- 反例与边界：单账户组不命中；相等不命中。
+- 关联 Chunk：AVG,OVER,PARTITION BY,QUALIFY。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M04 对象关联
+:PROPERTIES:
+:CUSTOM_ID: m04
+:END:
+- 问题与检索词：每个账户有多少交易。
+- 对象及必要属性：Account(id); Transaction(tx_id,account_id,amount)。
+- 关系与规则：账户 1:N 交易；保留无交易账户。
+- 输出粒度：账户。
+- 最小测试输入：A,B; T1/A/10,T2/A/20。
+- 预期输出：A=2笔; B=0笔。
+- 反例与边界：COUNT(tx_id) 而非 COUNT(*)。
+- 关联 Chunk：LEFT JOIN,COUNT,COALESCE。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M05 资源约束
+:PROPERTIES:
+:CUSTOM_ID: m05
+:END:
+- 问题与检索词：分类是否超预算。
+- 对象及必要属性：Budget(category,currency,period,limit); Transaction(id,category,currency,time,type,amount)。
+- 关系与规则：仅周期内消费计入；预算键唯一。
+- 输出粒度：分类×币种×周期。
+- 最小测试输入：餐饮/USDT/12月/100; 消费80、30、退款20。
+- 预期输出：支出110; 超额10。
+- 反例与边界：零预算使用率未定义；无预算不等于零预算。
+- 关联 Chunk：SUM,FILTER,NULLIF,CASE。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M06 状态变化
+:PROPERTIES:
+:CUSTOM_ID: m06
+:END:
+- 问题与检索词：余额何时增加或减少。
+- 对象及必要属性：Snapshot(account_id,currency,time,balance)。
+- 关系与规则：同账户同币种按时间比较；首条无前值。
+- 输出粒度：快照。
+- 最小测试输入：A/USDT/09:00/100; 10:00/130; 11:00/90。
+- 预期输出：变化 NULL,+30,-40。
+- 反例与边界：同一时点冲突须核验；快照差不证明资金流。
+- 关联 Chunk：LAG,PARTITION BY。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M07 时间窗口
+:PROPERTIES:
+:CUSTOM_ID: m07
+:END:
+- 问题与检索词：指定时段资金流入多少。
+- 对象及必要属性：Transaction(id,account_id,currency,time,amount)。
+- 关系与规则：统一时区；左闭右开；正数为流入。
+- 输出粒度：账户×币种×窗口。
+- 最小测试输入：09:59/+10;10:00/+20;10:59/+30;11:00/+40；窗口10至11点。
+- 预期输出：50。
+- 反例与边界：结束时点排除；负数不计流入。
+- 关联 Chunk：WHERE,INTERVAL,SUM。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M08 行为序列
+:PROPERTIES:
+:CUSTOM_ID: m08
+:END:
+- 问题与检索词：充值后30分钟内是否提现。
+- 对象及必要属性：Event(id,account_id,currency,time,type,amount)。
+- 关系与规则：每笔提现匹配最近严格更早同账户同币种充值；时间差≤30分钟。
+- 输出粒度：提现事件。
+- 最小测试输入：D1/A/USDT/10:00; W1/10:30; W2/10:31。
+- 预期输出：W1命中；W2不命中。
+- 反例与边界：同时间不算先后；不证明资金来源；教学阈值。
+- 关联 Chunk：ASOF JOIN,ROW_NUMBER,INTERVAL。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M09 关系网络
+:PROPERTIES:
+:CUSTOM_ID: m09
+:END:
+- 问题与检索词：哪些账户共享设备。
+- 对象及必要属性：Account(id); Link(account_id,device_id,observed_at)。
+- 关系与规则：账户与设备 N:M；去重；共享不等于同人。
+- 输出粒度：无序账户对。
+- 最小测试输入：A/D1; B/D1; C/D2; A/D1重复。
+- 预期输出：A-B。
+- 反例与边界：排除自关联；公共设备降低证据强度。
+- 关联 Chunk：SELF JOIN,DISTINCT,COUNT。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M10 规则判断
+:PROPERTIES:
+:CUSTOM_ID: m10
+:END:
+- 问题与检索词：哪些事件满足金额阈值。
+- 对象及必要属性：Event(id,currency,amount); Rule(id,version,currency,threshold)。
+- 关系与规则：币种一致且金额≥阈值；规则版本固定。
+- 输出粒度：事件×规则版本。
+- 最小测试输入：USDT阈值100; E1=99,E2=100,E3=NULL。
+- 预期输出：E2命中；E3未知。
+- 反例与边界：未知不能当作无风险；阈值为教学示例。
+- 关联 Chunk：CASE,JOIN,IS NULL。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M11 事件生命周期
+:PROPERTIES:
+:CUSTOM_ID: m11
+:END:
+- 问题与检索词：案件是否超时未结。
+- 对象及必要属性：Case(id,opened_at); StatusEvent(case_id,time,status)。
+- 关系与规则：以观察时点前最后状态为准；已结案排除。
+- 输出粒度：案件。
+- 最小测试输入：A开启12月1日未结; B同日开启2日结案；观察10日；阈值7天。
+- 预期输出：A超时。
+- 反例与边界：重开须重新定义计时起点；未来事件排除。
+- 关联 Chunk：ROW_NUMBER,DATE_DIFF,QUALIFY。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M12 资金守恒
+:PROPERTIES:
+:CUSTOM_ID: m12
+:END:
+- 问题与检索词：期末余额是否可对账。
+- 对象及必要属性：Snapshot(account,currency,time,balance); Ledger(id,account,currency,time,signed_amount)。
+- 关系与规则：期初+期间已入账净变动=期末；费用计入账本。
+- 输出粒度：账户×币种×期间。
+- 最小测试输入：期初100; +50,-20,-2费用;期末128。
+- 预期输出：差额0。
+- 反例与边界：未入账、重复流水、精度差单独核验。
+- 关联 Chunk：SUM,DECIMAL,JOIN。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M13 指标归因
+:PROPERTIES:
+:CUSTOM_ID: m13
+:END:
+- 问题与检索词：总告警变化由哪些类别贡献。
+- 对象及必要属性：Metric(period,category,count)。
+- 关系与规则：分类互斥；两期同口径；缺失与零区分。
+- 输出粒度：类别。
+- 最小测试输入：Fraud 10→15; AML 20→18。
+- 预期输出：贡献+5,-2;总变化+3。
+- 反例与边界：分类变更先映射；总变化为零不算贡献率。
+- 关联 Chunk：FULL JOIN,SUM,NULLIF。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
+
+* M14 证据溯源
+:PROPERTIES:
+:CUSTOM_ID: m14
+:END:
+- 问题与检索词：风险结论依据什么。
+- 对象及必要属性：Finding(id,rule_version); Evidence(id,source,time); FindingEvidence(finding_id,evidence_id)。
+- 关系与规则：多对多；证据可追溯；事实与推断分开。
+- 输出粒度：结论×证据。
+- 最小测试输入：F1关联E1,E2; F2无证据。
+- 预期输出：F1两条证据; F2待核验。
+- 反例与边界：证据数量不等于可信度；保留来源和版本。
+- 关联 Chunk：LEFT JOIN,COUNT,DISTINCT。
+- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+- 状态：已设计，未运行验证。
 
 * 关联笔记
 - [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/local-ontology-learning/7a2d04e1-6c39-4b85-9f12-83d6e0a741c5.org][局部本体建模学习法]]
