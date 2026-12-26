@@ -2018,6 +2018,10 @@ SELECT id,ROW_NUMBER() OVER(ORDER BY ts DESC,id DESC) AS rn FROM (VALUES (1,10),
 - 记住：稳定键解决并列。
 - 查语法时搜：=row_number() OVER (ORDER BY x DESC,id)=。
 
+#+MUSEUM_LAB: {"v":1,"kind":"rank","unit":"SQL-WIN-009","cases":[{"name":"并列第一","data":{"scores":[["A",100],["B",100],["C",80],["D",60]]},"rule":"DESC","expected":[["A",100,1,1,1],["B",100,2,1,1],["C",80,3,3,2],["D",60,4,4,3]]},{"name":"两组并列","data":{"scores":[["A",100],["B",100],["C",80],["D",80],["E",60]]},"rule":"DESC","expected":[["A",100,1,1,1],["B",100,2,1,1],["C",80,3,3,2],["D",80,4,3,2],["E",60,5,5,3]]},{"name":"反向排序","data":{"scores":[["A",100],["B",100],["C",80],["D",80],["E",60]]},"rule":"ASC","expected":[["E",60,1,1,1],["C",80,2,2,2],["D",80,3,2,2],["A",100,4,4,3],["B",100,5,4,3]]}]}
+
+A 和 B 同得 100 分，80 分的 C 排第几？按分数降序，排在 C 前面的有两人，所以 RANK 是 2 加 1，排第三。比 C 高的分数只有一档，所以 DENSE_RANK 是 1 加 1，排第二。只有 ROW_NUMBER 在同分时按 id 升序逐行编号。试着把 D 也改成 80 分，再预测升序时 A 的三个名次。
+
 ** SQL-WIN-010 LAG
 :PROPERTIES:
 :CUSTOM_ID: sql-win-010
@@ -2256,6 +2260,10 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
 - 记住：保留左表，右侧多匹配会增行。
 - 查语法时搜：=a LEFT JOIN b ON a.id=b.id=。
+
+#+MUSEUM_LAB: {"v":1,"kind":"join","unit":"SQL-JOIN-002","cases":[{"name":"左连接","data":{"orders":[["A",1,100],["B",2,60],["C",null,40]],"tags":[["X",1],["Y",1],["Z",null]]},"rule":"LEFT","expected":[["A",100,"X"],["A",100,"Y"],["B",60,null],["C",40,null]]},{"name":"内连接","data":{"orders":[["A",1,100],["B",2,60],["C",null,40]],"tags":[["X",1],["Y",1],["Z",null]]},"rule":"INNER","expected":[["A",100,"X"],["A",100,"Y"]]},{"name":"一对一","data":{"orders":[["A",1,100],["B",2,60],["C",3,40]],"tags":[["X",1],["Y",2],["Z",3]]},"rule":"LEFT","expected":[["A",100,"X"],["B",60,"Y"],["C",40,"Z"]]}]}
+
+三笔订单合计 200。左连接后，A 同时匹配 X 和 Y，逐行求和会得到 300。切换到内连接，合计又回到 200，数据就对了吗？逐笔核对会发现，B 没有对应标签，C 和 Z 的键虽然都是 NULL，用等号也无法匹配。丢掉的 60 和 40 恰好抵消了多算的 100。
 
 ** SQL-JOIN-003 RIGHT JOIN
 :PROPERTIES:

@@ -62,6 +62,10 @@
 - 需要查的 Chunk：AVG,OVER,PARTITION BY,QUALIFY。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_LAB: {"v":1,"kind":"mean","unit":"M03","cases":[{"name":"同币种比较","data":{"accounts":[["A","USDT",100],["B","USDT",200],["C","USDC",50]]},"rule":"GT","expected":[["A","USDT",100,150,0],["B","USDT",200,150,1],["C","USDC",50,50,0]]},{"name":"恰好等于均值","data":{"accounts":[["A","USDT",100],["B","USDT",200],["C","USDT",150]]},"rule":"GT","expected":[["A","USDT",100,150,0],["B","USDT",200,150,1],["C","USDT",150,150,0]]},{"name":"全部相等","data":{"accounts":[["A","USDT",100],["B","USDT",100],["C","USDC",100]]},"rule":"GT","expected":[["A","USDT",100,100,0],["B","USDT",100,100,0],["C","USDC",100,100,0]]}]}
+
+沿用 M03 的三个账户，A 和 B 的 USDT 平均余额为 150，只有 B 超过均值。C 是唯一的 USDC 账户，余额始终等于本组均值。先把 C 的余额从 50 改成 900，再把币种改为 USDT。哪一步会让 B 退出结果？只有第二步改变了 B 的比较范围，组内均值随之升到 400。
+
 * M04 对象关联
 :PROPERTIES:
 :CUSTOM_ID: m04
