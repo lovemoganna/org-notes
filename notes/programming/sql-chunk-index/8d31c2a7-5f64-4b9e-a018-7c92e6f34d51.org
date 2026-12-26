@@ -1,4 +1,4 @@
-#+TITLE: SQL Chunk 知识库：DuckDB 最小知识单元与递归检索索引
+#+TITLE: SQL 最小知识单元：遇到问题，先找到该补的那一块
 #+WIKI_ID: 8d31c2a7-5f64-4b9e-a018-7c92e6f34d51
 #+CATEGORY: DuckDB / SQL
 #+FILETAGS: :sql:duckdb:chunk:knowledge-index:learning:
@@ -7,16 +7,22 @@
 #+INGEST_ID: 8d31c2a7-5f64-4b9e-a018-7c92e6f34d51
 #+WIKI_STATUS: published
 
-本页服务 Chunk 学习法第二步：AI 检索、核验、提取最小知识单元与关键要点。不是完整教材，也不代替官方文档。当前 15 类、216 个索引单元，按主要操作对象归类；同义语法合并，组合应用单列为检索入口。MECE 范围为当前个人 SQL 分析学习体系，不宣称覆盖所有 SQL 标准及 DuckDB 函数。
+学 SQL 时，真正卡住你的往往只是一个很小的问题：为什么日期差不对？为什么关联后金额变大？为什么分组后明细消失？不必每次抱着整本教程重学。先找到这个问题对应的最小知识单元，再用一个足够小的例子弄懂它。
+
+这份索引收录 15 类、216 个 Chunk。按操作对象归类，合并同义语法，把组合应用另设检索入口。它服务当前个人 SQL 分析学习体系，不是完整教材，也不代替 DuckDB 官方文档，更不声称穷尽所有 SQL 语法。
 
 * AI 如何使用
-先将用户疑惑映射到中英文关键词及 Chunk ID，再读取对应来源。若不足，沿相关概念及 DuckDB 官方文档检索，核对版本、输入类型、输出类型、粒度和边界。只返回当前疑惑需要的知识，不替用户完成作业。新知识先去重，再增加稳定 ID；已有知识补充别名或证据，不重新编号。查询记录与知识正文分开保存。语法锚点可能是片段，不保证独立执行；涉及实际计算调用 SQL 验证闭环。
+先用中英文关键词定位 Chunk ID，再读取对应来源。如果解释不够，沿相关概念和官方文档继续查，核对引擎版本、输入与输出类型、每行代表什么、有哪些边界。
+
+只补当前问题缺失的知识，不替学习者完成作业。遇到新知识先查重，确有新增再分配稳定 ID；原有条目只补别名和证据，不重新编号。把查询记录和知识正文分开。语法锚点有时只是片段，不一定能独立运行。需要实际计算时，使用 SQL 验证闭环。
+
+以下每个条目保留原编号、语法、示例、预期和关键边界。先用小样本独立核对预期，再换成业务数据。示例的待运行状态不能当成验收通过。
 - [[https://github.com/lovemoganna/AgentComponent/blob/main/prompts/meta-prompt/execute/execute-sql-validation-loop.md][SQL 验证闭环]]
 - [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/chunk-learning/e42a8b91-7c36-4f52-9d18-6b2a0c85e731.org][Chunk 学习法]]
 - [[https://duckdb.org/docs/stable/][DuckDB 官方文档（进一步核验入口）]]
 
 * 类型与转换（13）
-来源组：A,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：A,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-TYPE-001 INTEGER
 :PROPERTIES:
@@ -25,15 +31,14 @@
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 42::INTEGER;
 #+end_src
-- 预期输出：42。
-- 关键边界：整数范围有限。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：精确整数，注意范围溢出。
-- 语法锚点：=INTEGER=。
+- 应得到：42。
+- 注意：整数范围有限。
+- 记住：精确整数，注意范围溢出。
+- 查语法时搜：=INTEGER=。
 
 ** SQL-TYPE-002 DECIMAL
 :PROPERTIES:
@@ -42,15 +47,14 @@ SELECT 42::INTEGER;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 12.34::DECIMAL(18,2);
 #+end_src
-- 预期输出：12.34。
-- 关键边界：除法可能转浮点。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：固定精度，除法结果仍需检查类型。
-- 语法锚点：=DECIMAL(18,2)=。
+- 应得到：12.34。
+- 注意：除法可能转浮点。
+- 记住：固定精度，除法结果仍需检查类型。
+- 查语法时搜：=DECIMAL(18,2)=。
 
 ** SQL-TYPE-003 DOUBLE
 :PROPERTIES:
@@ -59,15 +63,14 @@ SELECT 12.34::DECIMAL(18,2);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 0.1::DOUBLE+0.2::DOUBLE;
 #+end_src
-- 预期输出：约0.3。
-- 关键边界：近似值。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：近似数，不宜直接用等号验收金额。
-- 语法锚点：=DOUBLE=。
+- 应得到：约0.3。
+- 注意：近似值。
+- 记住：近似数，不宜直接用等号验收金额。
+- 查语法时搜：=DOUBLE=。
 
 ** SQL-TYPE-004 VARCHAR
 :PROPERTIES:
@@ -76,15 +79,14 @@ SELECT 0.1::DOUBLE+0.2::DOUBLE;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 123::VARCHAR;
 #+end_src
-- 预期输出：文本123。
-- 关键边界：文本排序不同于数字。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：文本不是数值或日期。
-- 语法锚点：=VARCHAR=。
+- 应得到：文本123。
+- 注意：文本排序不同于数字。
+- 记住：文本不是数值或日期。
+- 查语法时搜：=VARCHAR=。
 
 ** SQL-TYPE-005 BOOLEAN
 :PROPERTIES:
@@ -93,15 +95,14 @@ SELECT 123::VARCHAR;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT TRUE AND NULL;
 #+end_src
-- 预期输出：NULL。
-- 关键边界：三值逻辑。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：TRUE/FALSE/NULL。
-- 语法锚点：=BOOLEAN=。
+- 应得到：NULL。
+- 注意：三值逻辑。
+- 记住：TRUE/FALSE/NULL。
+- 查语法时搜：=BOOLEAN=。
 
 ** SQL-TYPE-006 DATE
 :PROPERTIES:
@@ -110,15 +111,14 @@ SELECT TRUE AND NULL;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT DATE '2026-12-01';
 #+end_src
-- 预期输出：2026-12-01。
-- 关键边界：不含时间。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：仅年月日。
-- 语法锚点：=DATE '2026-12-01'=。
+- 应得到：2026-12-01。
+- 注意：不含时间。
+- 记住：仅年月日。
+- 查语法时搜：=DATE '2026-12-01'=。
 
 ** SQL-TYPE-007 TIMESTAMP
 :PROPERTIES:
@@ -127,15 +127,14 @@ SELECT DATE '2026-12-01';
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT TIMESTAMP '2026-12-01 10:00:00';
 #+end_src
-- 预期输出：2026-12-01 10:00:00。
-- 关键边界：无时区。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：无时区。
-- 语法锚点：=TIMESTAMP '2026-12-01 12:00:00'=。
+- 应得到：2026-12-01 10:00:00。
+- 注意：无时区。
+- 记住：无时区。
+- 查语法时搜：=TIMESTAMP '2026-12-01 12:00:00'=。
 
 ** SQL-TYPE-008 TIMESTAMPTZ
 :PROPERTIES:
@@ -144,15 +143,14 @@ SELECT TIMESTAMP '2026-12-01 10:00:00';
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT TIMESTAMPTZ '2026-12-01 10:00:00+00' = TIMESTAMPTZ '2026-12-01 12:00:00+02';
 #+end_src
-- 预期输出：true。
-- 关键边界：显示受会话时区影响。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：显示受会话时区影响。
-- 语法锚点：=TIMESTAMPTZ '2026-12-01 12:00:00+08'=。
+- 应得到：true。
+- 注意：显示受会话时区影响。
+- 记住：显示受会话时区影响。
+- 查语法时搜：=TIMESTAMPTZ '2026-12-01 12:00:00+08'=。
 
 ** SQL-TYPE-009 INTERVAL
 :PROPERTIES:
@@ -161,15 +159,14 @@ SELECT TIMESTAMPTZ '2026-12-01 10:00:00+00' = TIMESTAMPTZ '2026-12-01 12:00:00+0
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT DATE '2026-12-01'+INTERVAL 1 DAY;
 #+end_src
-- 预期输出：2026-12-02 00:00:00。
-- 关键边界：日期加间隔可能返回时间戳。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：月、日、微秒组成，不等同固定秒数。
-- 语法锚点：=INTERVAL '7 days'=。
+- 应得到：2026-12-02 00:00:00。
+- 注意：日期加间隔可能返回时间戳。
+- 记住：月、日、微秒组成，不等同固定秒数。
+- 查语法时搜：=INTERVAL '7 days'=。
 
 ** SQL-TYPE-010 CAST
 :PROPERTIES:
@@ -178,15 +175,14 @@ SELECT DATE '2026-12-01'+INTERVAL 1 DAY;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT CAST('42' AS INTEGER);
 #+end_src
-- 预期输出：42。
-- 关键边界：非法文本会报错。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：失败报错；DATE 转时间戳补零点并非真实更新时间。
-- 语法锚点：=CAST(x AS DATE) 或 x::DATE=。
+- 应得到：42。
+- 注意：非法文本会报错。
+- 记住：失败报错；DATE 转时间戳补零点并非真实更新时间。
+- 查语法时搜：=CAST(x AS DATE) 或 x::DATE=。
 
 ** SQL-TYPE-011 TRY_CAST
 :PROPERTIES:
@@ -196,16 +192,16 @@ SELECT CAST('42' AS INTEGER);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：文本转整数时容忍错误。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x, TRY_CAST(x AS INTEGER) AS n FROM (VALUES ('100'),('abc'),(NULL)) t(x);
 #+end_src
-- 预期输出：100→100；abc→NULL；NULL→NULL。
-- 关键边界：区分原始缺失与转换失败。
+- 应得到：100→100；abc→NULL；NULL→NULL。
+- 注意：区分原始缺失与转换失败。
 - 关联模型：M10。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：失败返回 NULL，须检查失败记录。
-- 语法锚点：=TRY_CAST(x AS DATE)=。
+- 记住：失败返回 NULL，须检查失败记录。
+- 查语法时搜：=TRY_CAST(x AS DATE)=。
 
 ** SQL-TYPE-012 TYPEOF
 :PROPERTIES:
@@ -214,15 +210,14 @@ SELECT x, TRY_CAST(x AS INTEGER) AS n FROM (VALUES ('100'),('abc'),(NULL)) t(x);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT typeof(42);
 #+end_src
-- 预期输出：INTEGER。
-- 关键边界：类型不等于业务语义。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：返回表达式类型名称。
-- 语法锚点：=typeof(x)=。
+- 应得到：INTEGER。
+- 注意：类型不等于业务语义。
+- 记住：返回表达式类型名称。
+- 查语法时搜：=typeof(x)=。
 
 ** SQL-TYPE-013 DESCRIBE
 :PROPERTIES:
@@ -231,18 +226,17 @@ SELECT typeof(42);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 DESCRIBE SELECT 42 AS x;
 #+end_src
-- 预期输出：列x类型INTEGER。
-- 关键边界：检查推导类型。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：检查列名及类型等元数据。
-- 语法锚点：=DESCRIBE account=。
+- 应得到：列x类型INTEGER。
+- 注意：检查推导类型。
+- 记住：检查列名及类型等元数据。
+- 查语法时搜：=DESCRIBE account=。
 
 * 日期时间（15）
-来源组：A,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：A,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-TIME-001 CURRENT_DATE
 :PROPERTIES:
@@ -251,14 +245,14 @@ DESCRIBE SELECT 42 AS x;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT current_date;
 #+end_src
-- 预期输出：当前事务日期。
-- 关键边界：依赖时区。
-- 最小 Chunk：事务开始时日期。
-- 语法锚点：=CURRENT_DATE=。
+- 应得到：当前事务日期。
+- 注意：依赖时区。
+- 记住：事务开始时日期。
+- 查语法时搜：=CURRENT_DATE=。
 
 ** SQL-TIME-002 NOW
 :PROPERTIES:
@@ -267,14 +261,14 @@ SELECT current_date;
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT now();
 #+end_src
-- 预期输出：当前事务时间戳。
-- 关键边界：同事务内固定。
-- 最小 Chunk：事务开始时间，带时区。
-- 语法锚点：=now()=。
+- 应得到：当前事务时间戳。
+- 注意：同事务内固定。
+- 记住：事务开始时间，带时区。
+- 查语法时搜：=now()=。
 
 ** SQL-TIME-003 AT TIME ZONE
 :PROPERTIES:
@@ -283,14 +277,14 @@ SELECT now();
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT TIMESTAMP '2026-12-01 10:00:00' AT TIME ZONE 'UTC';
 #+end_src
-- 预期输出：对应UTC时刻。
-- 关键边界：显示依赖会话时区。
-- 最小 Chunk：无时区输入解释为时间点；带时区输入转本地时间。
-- 语法锚点：=x AT TIME ZONE 'Asia/Shanghai'=。
+- 应得到：对应UTC时刻。
+- 注意：显示依赖会话时区。
+- 记住：无时区输入解释为时间点；带时区输入转本地时间。
+- 查语法时搜：=x AT TIME ZONE 'Asia/Shanghai'=。
 
 ** SQL-TIME-004 DATE subtraction
 :PROPERTIES:
@@ -299,14 +293,14 @@ SELECT TIMESTAMP '2026-12-01 10:00:00' AT TIME ZONE 'UTC';
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT DATE '2026-12-03'-DATE '2026-12-01';
 #+end_src
-- 预期输出：2。
-- 关键边界：日期差为天数。
-- 最小 Chunk：返回8天；时间戳相减则返回 INTERVAL。
-- 语法锚点：=DATE '2026-12-01' - DATE '2026-11-23'=。
+- 应得到：2。
+- 注意：日期差为天数。
+- 记住：返回8天；时间戳相减则返回 INTERVAL。
+- 查语法时搜：=DATE '2026-12-01' - DATE '2026-11-23'=。
 
 ** SQL-TIME-005 DATE_DIFF
 :PROPERTIES:
@@ -316,16 +310,16 @@ SELECT DATE '2026-12-03'-DATE '2026-12-01';
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：计算跨越日期边界数。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:01:00');
 #+end_src
-- 预期输出：1。
-- 关键边界：跨一天边界不等于经过24小时。
+- 应得到：1。
+- 注意：跨一天边界不等于经过24小时。
 - 关联模型：M07,M11。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：跨越单位边界，不是完整时长。
-- 语法锚点：=date_diff('day',a,b)=。
+- 记住：跨越单位边界，不是完整时长。
+- 查语法时搜：=date_diff('day',a,b)=。
 
 ** SQL-TIME-006 DATE_SUB
 :PROPERTIES:
@@ -334,14 +328,14 @@ SELECT date_diff('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT date_sub('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:01:00');
 #+end_src
-- 预期输出：0。
-- 关键边界：完整单位而非边界数。
-- 最小 Chunk：完整单位数，截断。
-- 语法锚点：=date_sub('day',a,b)=。
+- 应得到：0。
+- 注意：完整单位而非边界数。
+- 记住：完整单位数，截断。
+- 查语法时搜：=date_sub('day',a,b)=。
 
 ** SQL-TIME-007 DATE_TRUNC
 :PROPERTIES:
@@ -350,14 +344,14 @@ SELECT date_sub('day',TIMESTAMP '2026-12-01 23:59:00',TIMESTAMP '2026-12-02 00:0
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT date_trunc('month',DATE '2026-12-24');
 #+end_src
-- 预期输出：2026-12-01。
-- 关键边界：截断不是格式化。
-- 最小 Chunk：截断而非舍入。
-- 语法锚点：=date_trunc('month',x)=。
+- 应得到：2026-12-01。
+- 注意：截断不是格式化。
+- 记住：截断而非舍入。
+- 查语法时搜：=date_trunc('month',x)=。
 
 ** SQL-TIME-008 TIME_BUCKET
 :PROPERTIES:
@@ -366,14 +360,14 @@ SELECT date_trunc('month',DATE '2026-12-24');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT time_bucket(INTERVAL '1 month',DATE '2026-12-24');
 #+end_src
-- 预期输出：2026-12-01。
-- 关键边界：桶起点影响归属。
-- 最小 Chunk：固定网格分桶，注意锚点。
-- 语法锚点：=time_bucket(INTERVAL '1 week',x)=。
+- 应得到：2026-12-01。
+- 注意：桶起点影响归属。
+- 记住：固定网格分桶，注意锚点。
+- 查语法时搜：=time_bucket(INTERVAL '1 week',x)=。
 
 ** SQL-TIME-009 AGE
 :PROPERTIES:
@@ -382,14 +376,14 @@ SELECT time_bucket(INTERVAL '1 month',DATE '2026-12-24');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT age(TIMESTAMP '2026-12-03',TIMESTAMP '2026-12-01');
 #+end_src
-- 预期输出：2 days。
-- 关键边界：日历间隔非固定秒数。
-- 最小 Chunk：返回 INTERVAL，参数顺序与 DATE_DIFF 不同。
-- 语法锚点：=age(end_time,start_time)=。
+- 应得到：2 days。
+- 注意：日历间隔非固定秒数。
+- 记住：返回 INTERVAL，参数顺序与 DATE_DIFF 不同。
+- 查语法时搜：=age(end_time,start_time)=。
 
 ** SQL-TIME-010 EXTRACT
 :PROPERTIES:
@@ -398,14 +392,14 @@ SELECT age(TIMESTAMP '2026-12-03',TIMESTAMP '2026-12-01');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT extract(month FROM DATE '2026-12-24');
 #+end_src
-- 预期输出：12。
-- 关键边界：提取分量。
-- 最小 Chunk：提取成分，不是总时长。
-- 语法锚点：=extract(month FROM x) 或 date_part('month',x)=。
+- 应得到：12。
+- 注意：提取分量。
+- 记住：提取成分，不是总时长。
+- 查语法时搜：=extract(month FROM x) 或 date_part('month',x)=。
 
 ** SQL-TIME-011 EPOCH
 :PROPERTIES:
@@ -414,14 +408,14 @@ SELECT extract(month FROM DATE '2026-12-24');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT epoch(TIMESTAMP '1970-01-01 00:00:01');
 #+end_src
-- 预期输出：1。
-- 关键边界：单位为秒。
-- 最小 Chunk：时间点相对纪元秒数或间隔秒数。
-- 语法锚点：=epoch(x)=。
+- 应得到：1。
+- 注意：单位为秒。
+- 记住：时间点相对纪元秒数或间隔秒数。
+- 查语法时搜：=epoch(x)=。
 
 ** SQL-TIME-012 STRPTIME
 :PROPERTIES:
@@ -430,14 +424,14 @@ SELECT epoch(TIMESTAMP '1970-01-01 00:00:01');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT strptime('2026/12/24','%Y/%m/%d');
 #+end_src
-- 预期输出：2026-12-24 00:00:00。
-- 关键边界：非法输入报错。
-- 最小 Chunk：文本转时间戳，格式不符报错。
-- 语法锚点：=strptime(s,'%d/%m/%Y')=。
+- 应得到：2026-12-24 00:00:00。
+- 注意：非法输入报错。
+- 记住：文本转时间戳，格式不符报错。
+- 查语法时搜：=strptime(s,'%d/%m/%Y')=。
 
 ** SQL-TIME-013 TRY_STRPTIME
 :PROPERTIES:
@@ -446,14 +440,14 @@ SELECT strptime('2026/12/24','%Y/%m/%d');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT try_strptime('bad','%Y/%m/%d');
 #+end_src
-- 预期输出：NULL。
-- 关键边界：区分解析失败。
-- 最小 Chunk：失败返回 NULL。
-- 语法锚点：=try_strptime(s,'%d/%m/%Y')=。
+- 应得到：NULL。
+- 注意：区分解析失败。
+- 记住：失败返回 NULL。
+- 查语法时搜：=try_strptime(s,'%d/%m/%Y')=。
 
 ** SQL-TIME-014 STRFTIME
 :PROPERTIES:
@@ -462,14 +456,14 @@ SELECT try_strptime('bad','%Y/%m/%d');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT strftime(DATE '2026-12-24','%Y%m%d');
 #+end_src
-- 预期输出：20261224文本。
-- 关键边界：返回字符串。
-- 最小 Chunk：返回文本，%m 月份与 %M 分钟不同。
-- 语法锚点：=strftime(x,'%Y-%m')=。
+- 应得到：20261224文本。
+- 注意：返回字符串。
+- 记住：返回文本，%m 月份与 %M 分钟不同。
+- 查语法时搜：=strftime(x,'%Y-%m')=。
 
 ** SQL-TIME-015 DATE arithmetic
 :PROPERTIES:
@@ -478,17 +472,17 @@ SELECT strftime(DATE '2026-12-24','%Y%m%d');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT DATE '2026-12-24'+3;
 #+end_src
-- 预期输出：2026-12-27。
-- 关键边界：整数日期加法以天为单位。
-- 最小 Chunk：检查输出类型与月末边界。
-- 语法锚点：=d + INTERVAL '7 days'=。
+- 应得到：2026-12-27。
+- 注意：整数日期加法以天为单位。
+- 记住：检查输出类型与月末边界。
+- 查语法时搜：=d + INTERVAL '7 days'=。
 
 * 读取与输出（12）
-来源组：B,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：B,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-QUERY-001 SELECT
 :PROPERTIES:
@@ -497,15 +491,14 @@ SELECT DATE '2026-12-24'+3;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (VALUES (1,2)) t(x,y);
 #+end_src
-- 预期输出：1。
-- 关键边界：只投影指定列。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：决定输出列。
-- 语法锚点：=SELECT account_id,balance=。
+- 应得到：1。
+- 注意：只投影指定列。
+- 记住：决定输出列。
+- 查语法时搜：=SELECT account_id,balance=。
 
 ** SQL-QUERY-002 FROM
 :PROPERTIES:
@@ -514,15 +507,14 @@ SELECT x FROM (VALUES (1,2)) t(x,y);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM (VALUES (1),(2)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,2。
-- 关键边界：来源决定输入粒度。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：指定输入关系。
-- 语法锚点：=FROM account=。
+- 应得到：1,2。
+- 注意：来源决定输入粒度。
+- 记住：指定输入关系。
+- 查语法时搜：=FROM account=。
 
 ** SQL-QUERY-003 AS
 :PROPERTIES:
@@ -531,15 +523,14 @@ SELECT * FROM (VALUES (1),(2)) t(x) ORDER BY x;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 1 AS amount;
 #+end_src
-- 预期输出：amount=1。
-- 关键边界：别名不修改原表。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：命名输出列或关系。
-- 语法锚点：=balance AS amount=。
+- 应得到：amount=1。
+- 注意：别名不修改原表。
+- 记住：命名输出列或关系。
+- 查语法时搜：=balance AS amount=。
 
 ** SQL-QUERY-004 VALUES
 :PROPERTIES:
@@ -548,15 +539,14 @@ SELECT 1 AS amount;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 VALUES (1),(2);
 #+end_src
-- 预期输出：两行1、2。
-- 关键边界：列类型需兼容。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：构造可复现数据。
-- 语法锚点：=VALUES (1,10),(2,20)=。
+- 应得到：两行1、2。
+- 注意：列类型需兼容。
+- 记住：构造可复现数据。
+- 查语法时搜：=VALUES (1,10),(2,20)=。
 
 ** SQL-QUERY-005 ORDER BY
 :PROPERTIES:
@@ -565,15 +555,14 @@ VALUES (1),(2);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (VALUES (2),(1)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,2。
-- 关键边界：并列需稳定排序键。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：并列时增加稳定键。
-- 语法锚点：=ORDER BY balance DESC,account_id=。
+- 应得到：1,2。
+- 注意：并列需稳定排序键。
+- 记住：并列时增加稳定键。
+- 查语法时搜：=ORDER BY balance DESC,account_id=。
 
 ** SQL-QUERY-006 LIMIT
 :PROPERTIES:
@@ -582,15 +571,14 @@ SELECT x FROM (VALUES (2),(1)) t(x) ORDER BY x;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (VALUES (2),(1)) t(x) ORDER BY x LIMIT 1;
 #+end_src
-- 预期输出：1。
-- 关键边界：无排序不保证取哪行。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：不保证保留全部并列。
-- 语法锚点：=LIMIT 10=。
+- 应得到：1。
+- 注意：无排序不保证取哪行。
+- 记住：不保证保留全部并列。
+- 查语法时搜：=LIMIT 10=。
 
 ** SQL-QUERY-007 OFFSET
 :PROPERTIES:
@@ -599,15 +587,14 @@ SELECT x FROM (VALUES (2),(1)) t(x) ORDER BY x LIMIT 1;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (VALUES (1),(2),(3)) t(x) ORDER BY x LIMIT 1 OFFSET 1;
 #+end_src
-- 预期输出：2。
-- 关键边界：分页需稳定排序。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：需要稳定排序。
-- 语法锚点：=LIMIT 10 OFFSET 20=。
+- 应得到：2。
+- 注意：分页需稳定排序。
+- 记住：需要稳定排序。
+- 查语法时搜：=LIMIT 10 OFFSET 20=。
 
 ** SQL-QUERY-008 DISTINCT
 :PROPERTIES:
@@ -616,15 +603,14 @@ SELECT x FROM (VALUES (1),(2),(3)) t(x) ORDER BY x LIMIT 1 OFFSET 1;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT DISTINCT x FROM (VALUES (1),(1),(2)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,2。
-- 关键边界：按所有投影列去重。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：按全部输出列组合去重。
-- 语法锚点：=SELECT DISTINCT currency_code=。
+- 应得到：1,2。
+- 注意：按所有投影列去重。
+- 记住：按全部输出列组合去重。
+- 查语法时搜：=SELECT DISTINCT currency_code=。
 
 ** SQL-QUERY-009 DISTINCT ON
 :PROPERTIES:
@@ -633,15 +619,14 @@ SELECT DISTINCT x FROM (VALUES (1),(1),(2)) t(x) ORDER BY x;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT DISTINCT ON (id) id,v FROM (VALUES (1,10),(1,20)) t(id,v) ORDER BY id,v DESC;
 #+end_src
-- 预期输出：1,20。
-- 关键边界：排序决定保留记录。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：排序决定保留记录。
-- 语法锚点：=SELECT DISTINCT ON (account_id) * FROM t ORDER BY account_id,ts DESC=。
+- 应得到：1,20。
+- 注意：排序决定保留记录。
+- 记住：排序决定保留记录。
+- 查语法时搜：=SELECT DISTINCT ON (account_id) * FROM t ORDER BY account_id,ts DESC=。
 
 ** SQL-QUERY-010 SAMPLE
 :PROPERTIES:
@@ -650,15 +635,14 @@ SELECT DISTINCT ON (id) id,v FROM (VALUES (1,10),(1,20)) t(id,v) ORDER BY id,v D
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM range(10) USING SAMPLE 2 ROWS;
 #+end_src
-- 预期输出：两行，值不固定。
-- 关键边界：随机样本不保证代表性。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：样本不能冒充全量。
-- 语法锚点：=FROM t USING SAMPLE 10 ROWS=。
+- 应得到：两行，值不固定。
+- 注意：随机样本不保证代表性。
+- 记住：样本不能冒充全量。
+- 查语法时搜：=FROM t USING SAMPLE 10 ROWS=。
 - 官方核验：[[http://duckdb.org/docs/sql/samples][Sampling 官方文档]]：固定行数默认 reservoir。
 
 ** SQL-QUERY-011 RANGE generator
@@ -668,15 +652,14 @@ SELECT * FROM range(10) USING SAMPLE 2 ROWS;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM range(1,4);
 #+end_src
-- 预期输出：1,2,3。
-- 关键边界：结束值排除。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：结束值不包含。
-- 语法锚点：=SELECT * FROM range(0,10)=。
+- 应得到：1,2,3。
+- 注意：结束值排除。
+- 记住：结束值不包含。
+- 查语法时搜：=SELECT * FROM range(0,10)=。
 
 ** SQL-QUERY-012 GENERATE_SERIES
 :PROPERTIES:
@@ -685,18 +668,17 @@ SELECT * FROM range(1,4);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM generate_series(1,4);
 #+end_src
-- 预期输出：1,2,3,4。
-- 关键边界：结束值包含。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：结束值可包含。
-- 语法锚点：=SELECT * FROM generate_series(0,10)=。
+- 应得到：1,2,3,4。
+- 注意：结束值包含。
+- 记住：结束值可包含。
+- 查语法时搜：=SELECT * FROM generate_series(0,10)=。
 
 * 条件与缺失值（15）
-来源组：B,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：B,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-COND-001 WHERE
 :PROPERTIES:
@@ -705,15 +687,14 @@ SELECT * FROM generate_series(1,4);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (VALUES (1),(2),(NULL)) t(x) WHERE x>1;
 #+end_src
-- 预期输出：2。
-- 关键边界：UNKNOWN不保留。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：只保留 TRUE。
-- 语法锚点：=WHERE balance > 0=。
+- 应得到：2。
+- 注意：UNKNOWN不保留。
+- 记住：只保留 TRUE。
+- 查语法时搜：=WHERE balance > 0=。
 
 ** SQL-COND-002 AND OR NOT
 :PROPERTIES:
@@ -722,15 +703,14 @@ SELECT x FROM (VALUES (1),(2),(NULL)) t(x) WHERE x>1;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT TRUE AND FALSE, TRUE OR FALSE, NOT TRUE;
 #+end_src
-- 预期输出：false,true,false。
-- 关键边界：混合条件加括号。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：注意优先级与三值逻辑。
-- 语法锚点：=WHERE a AND (b OR c)=。
+- 应得到：false,true,false。
+- 注意：混合条件加括号。
+- 记住：注意优先级与三值逻辑。
+- 查语法时搜：=WHERE a AND (b OR c)=。
 
 ** SQL-COND-003 Comparison
 :PROPERTIES:
@@ -739,15 +719,14 @@ SELECT TRUE AND FALSE, TRUE OR FALSE, NOT TRUE;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 2>1, 2=1;
 #+end_src
-- 预期输出：true,false。
-- 关键边界：NULL比较返回未知。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：明确等号边界。
-- 语法锚点：=x >= 500=。
+- 应得到：true,false。
+- 注意：NULL比较返回未知。
+- 记住：明确等号边界。
+- 查语法时搜：=x >= 500=。
 
 ** SQL-COND-004 BETWEEN
 :PROPERTIES:
@@ -756,15 +735,14 @@ SELECT 2>1, 2=1;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 2 BETWEEN 1 AND 2;
 #+end_src
-- 预期输出：true。
-- 关键边界：两端包含。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：两端包含；时间常用左闭右开。
-- 语法锚点：=x BETWEEN 1 AND 10=。
+- 应得到：true。
+- 注意：两端包含。
+- 记住：两端包含；时间常用左闭右开。
+- 查语法时搜：=x BETWEEN 1 AND 10=。
 
 ** SQL-COND-005 IN
 :PROPERTIES:
@@ -773,15 +751,14 @@ SELECT 2 BETWEEN 1 AND 2;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 2 IN (1,2), 3 IN (1,NULL);
 #+end_src
-- 预期输出：true,NULL。
-- 关键边界：NOT IN遇NULL需谨慎。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：NOT IN 遇 NULL 需谨慎。
-- 语法锚点：=x IN ('USD','CNY')=。
+- 应得到：true,NULL。
+- 注意：NOT IN遇NULL需谨慎。
+- 记住：NOT IN 遇 NULL 需谨慎。
+- 查语法时搜：=x IN ('USD','CNY')=。
 
 ** SQL-COND-006 LIKE
 :PROPERTIES:
@@ -790,15 +767,14 @@ SELECT 2 IN (1,2), 3 IN (1,NULL);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 'abc' LIKE 'a%';
 #+end_src
-- 预期输出：true。
-- 关键边界：百分号匹配任意长度。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：% 任意长度，_ 单字符。
-- 语法锚点：=x LIKE 'A%'=。
+- 应得到：true。
+- 注意：百分号匹配任意长度。
+- 记住：% 任意长度，_ 单字符。
+- 查语法时搜：=x LIKE 'A%'=。
 
 ** SQL-COND-007 ILIKE
 :PROPERTIES:
@@ -807,15 +783,14 @@ SELECT 'abc' LIKE 'a%';
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 'ABC' ILIKE 'a%';
 #+end_src
-- 预期输出：true。
-- 关键边界：不区分大小写。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：不同于普通 LIKE。
-- 语法锚点：=x ILIKE 'a%'=。
+- 应得到：true。
+- 注意：不区分大小写。
+- 记住：不同于普通 LIKE。
+- 查语法时搜：=x ILIKE 'a%'=。
 
 ** SQL-COND-008 IS NULL
 :PROPERTIES:
@@ -824,15 +799,14 @@ SELECT 'ABC' ILIKE 'a%';
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT NULL IS NULL, 0 IS NULL;
 #+end_src
-- 预期输出：true,false。
-- 关键边界：零不是缺失。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：不能用 = NULL。
-- 语法锚点：=x IS NULL=。
+- 应得到：true,false。
+- 注意：零不是缺失。
+- 记住：不能用 = NULL。
+- 查语法时搜：=x IS NULL=。
 
 ** SQL-COND-009 IS DISTINCT FROM
 :PROPERTIES:
@@ -841,15 +815,14 @@ SELECT NULL IS NULL, 0 IS NULL;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT NULL IS DISTINCT FROM NULL, NULL IS DISTINCT FROM 1;
 #+end_src
-- 预期输出：false,true。
-- 关键边界：NULL安全比较。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：两个 NULL 可视为相等。
-- 语法锚点：=a IS NOT DISTINCT FROM b=。
+- 应得到：false,true。
+- 注意：NULL安全比较。
+- 记住：两个 NULL 可视为相等。
+- 查语法时搜：=a IS NOT DISTINCT FROM b=。
 
 ** SQL-COND-010 EXISTS
 :PROPERTIES:
@@ -858,15 +831,14 @@ SELECT NULL IS DISTINCT FROM NULL, NULL IS DISTINCT FROM 1;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT EXISTS (SELECT 1 WHERE FALSE);
 #+end_src
-- 预期输出：false。
-- 关键边界：判断存在而非数量。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：只检查是否有行。
-- 语法锚点：=EXISTS (SELECT 1 FROM t WHERE t.id=s.id)=。
+- 应得到：false。
+- 注意：判断存在而非数量。
+- 记住：只检查是否有行。
+- 查语法时搜：=EXISTS (SELECT 1 FROM t WHERE t.id=s.id)=。
 
 ** SQL-COND-011 CASE WHEN
 :PROPERTIES:
@@ -875,15 +847,14 @@ SELECT EXISTS (SELECT 1 WHERE FALSE);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT CASE WHEN 10>=10 THEN 'hit' ELSE 'no' END;
 #+end_src
-- 预期输出：hit。
-- 关键边界：条件按顺序匹配。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：首个命中分支生效。
-- 语法锚点：=CASE WHEN x>0 THEN '正' ELSE '其他' END=。
+- 应得到：hit。
+- 注意：条件按顺序匹配。
+- 记住：首个命中分支生效。
+- 查语法时搜：=CASE WHEN x>0 THEN '正' ELSE '其他' END=。
 
 ** SQL-COND-012 IF
 :PROPERTIES:
@@ -892,15 +863,14 @@ SELECT CASE WHEN 10>=10 THEN 'hit' ELSE 'no' END;
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT IF(TRUE,1,0);
 #+end_src
-- 预期输出：1。
-- 关键边界：未知条件走否则分支。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：简单双分支。
-- 语法锚点：=if(x>0,1,0)=。
+- 应得到：1。
+- 注意：未知条件走否则分支。
+- 记住：简单双分支。
+- 查语法时搜：=if(x>0,1,0)=。
 
 ** SQL-COND-013 COALESCE
 :PROPERTIES:
@@ -910,16 +880,16 @@ SELECT IF(TRUE,1,0);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：无交易时将聚合空值显示为零。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT COALESCE(NULL,0), COALESCE(5,0);
 #+end_src
-- 预期输出：0,5。
-- 关键边界：未知金额不能直接填零。
+- 应得到：0,5。
+- 注意：未知金额不能直接填零。
 - 关联模型：M04,M12。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：首个非 NULL；零不等于缺失。
-- 语法锚点：=coalesce(x,0)=。
+- 记住：首个非 NULL；零不等于缺失。
+- 查语法时搜：=coalesce(x,0)=。
 
 ** SQL-COND-014 NULLIF
 :PROPERTIES:
@@ -929,16 +899,16 @@ SELECT COALESCE(NULL,0), COALESCE(5,0);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：避免分母为零。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 #+end_src
-- 预期输出：NULL,5。
-- 关键边界：零分母表示比率未定义。
+- 应得到：NULL,5。
+- 注意：零分母表示比率未定义。
 - 关联模型：M05,M13。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：常用于防止零分母。
-- 语法锚点：=nullif(x,0)=。
+- 记住：常用于防止零分母。
+- 查语法时搜：=nullif(x,0)=。
 
 ** SQL-COND-015 Three-valued logic
 :PROPERTIES:
@@ -947,18 +917,17 @@ SELECT 10.0/NULLIF(0,0), 10.0/NULLIF(2,0);
 :SOURCE_GROUP: B,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT NULL AND FALSE, NULL OR TRUE, NOT NULL;
 #+end_src
-- 预期输出：false,true,NULL。
-- 关键边界：未知不是false。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：UNKNOWN 不等于 FALSE。
-- 语法锚点：=NULL AND TRUE=。
+- 应得到：false,true,NULL。
+- 注意：未知不是false。
+- 记住：UNKNOWN 不等于 FALSE。
+- 查语法时搜：=NULL AND TRUE=。
 
 * 数值计算（17）
-来源组：T,B。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：T,B。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-NUM-001 Arithmetic
 :PROPERTIES:
@@ -967,15 +936,14 @@ SELECT NULL AND FALSE, NULL OR TRUE, NOT NULL;
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 10+2,10-2,10*2,10/2;
 #+end_src
-- 预期输出：12,8,20,5。
-- 关键边界：除法检查类型。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：单位与分母必须合法。
-- 语法锚点：=a+b,a-b,a*b,a/b=。
+- 应得到：12,8,20,5。
+- 注意：除法检查类型。
+- 记住：单位与分母必须合法。
+- 查语法时搜：=a+b,a-b,a*b,a/b=。
 
 ** SQL-NUM-002 ROUND
 :PROPERTIES:
@@ -984,15 +952,14 @@ SELECT 10+2,10-2,10*2,10/2;
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT round(1.25::DECIMAL(3,2),1);
 #+end_src
-- 预期输出：1.3。
-- 关键边界：舍入规则影响金额。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：展示舍入不要提前污染计算。
-- 语法锚点：=round(x,2)=。
+- 应得到：1.3。
+- 注意：舍入规则影响金额。
+- 记住：展示舍入不要提前污染计算。
+- 查语法时搜：=round(x,2)=。
 
 ** SQL-NUM-003 ROUND_EVEN
 :PROPERTIES:
@@ -1001,15 +968,14 @@ SELECT round(1.25::DECIMAL(3,2),1);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT round_even(2.5,0),round_even(3.5,0);
 #+end_src
-- 预期输出：2,4。
-- 关键边界：中点取偶。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：中点取偶。
-- 语法锚点：=round_even(x,2)=。
+- 应得到：2,4。
+- 注意：中点取偶。
+- 记住：中点取偶。
+- 查语法时搜：=round_even(x,2)=。
 
 ** SQL-NUM-004 CEIL
 :PROPERTIES:
@@ -1018,15 +984,14 @@ SELECT round_even(2.5,0),round_even(3.5,0);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT ceil(-1.2);
 #+end_src
-- 预期输出：-1。
-- 关键边界：向正无穷取整。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：朝正无穷。
-- 语法锚点：=ceil(x)=。
+- 应得到：-1。
+- 注意：向正无穷取整。
+- 记住：朝正无穷。
+- 查语法时搜：=ceil(x)=。
 
 ** SQL-NUM-005 FLOOR
 :PROPERTIES:
@@ -1035,15 +1000,14 @@ SELECT ceil(-1.2);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT floor(-1.2);
 #+end_src
-- 预期输出：-2。
-- 关键边界：向负无穷取整。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：朝负无穷。
-- 语法锚点：=floor(x)=。
+- 应得到：-2。
+- 注意：向负无穷取整。
+- 记住：朝负无穷。
+- 查语法时搜：=floor(x)=。
 
 ** SQL-NUM-006 TRUNC
 :PROPERTIES:
@@ -1052,15 +1016,14 @@ SELECT floor(-1.2);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT trunc(-1.2);
 #+end_src
-- 预期输出：-1。
-- 关键边界：向零截断。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：朝零截断。
-- 语法锚点：=trunc(x,2)=。
+- 应得到：-1。
+- 注意：向零截断。
+- 记住：朝零截断。
+- 查语法时搜：=trunc(x,2)=。
 
 ** SQL-NUM-007 ABS
 :PROPERTIES:
@@ -1069,15 +1032,14 @@ SELECT trunc(-1.2);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT abs(-5);
 #+end_src
-- 预期输出：5。
-- 关键边界：丢失方向。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：丢失方向信息。
-- 语法锚点：=abs(x)=。
+- 应得到：5。
+- 注意：丢失方向。
+- 记住：丢失方向信息。
+- 查语法时搜：=abs(x)=。
 
 ** SQL-NUM-008 Integer division
 :PROPERTIES:
@@ -1086,15 +1048,14 @@ SELECT abs(-5);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 7//2;
 #+end_src
-- 预期输出：3。
-- 关键边界：整数除法。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：与普通除法不同。
-- 语法锚点：=a // b=。
+- 应得到：3。
+- 注意：整数除法。
+- 记住：与普通除法不同。
+- 查语法时搜：=a // b=。
 
 ** SQL-NUM-009 MOD
 :PROPERTIES:
@@ -1103,15 +1064,14 @@ SELECT 7//2;
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT mod(7,3);
 #+end_src
-- 预期输出：1。
-- 关键边界：除数不可为零。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：注意负数规则。
-- 语法锚点：=a % b=。
+- 应得到：1。
+- 注意：除数不可为零。
+- 记住：注意负数规则。
+- 查语法时搜：=a % b=。
 
 ** SQL-NUM-010 SIGN
 :PROPERTIES:
@@ -1120,15 +1080,14 @@ SELECT mod(7,3);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT sign(-5),sign(0),sign(5);
 #+end_src
-- 预期输出：-1,0,1。
-- 关键边界：仅方向。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：返回正负零标记。
-- 语法锚点：=sign(x)=。
+- 应得到：-1,0,1。
+- 注意：仅方向。
+- 记住：返回正负零标记。
+- 查语法时搜：=sign(x)=。
 
 ** SQL-NUM-011 POWER
 :PROPERTIES:
@@ -1137,15 +1096,14 @@ SELECT sign(-5),sign(0),sign(5);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT power(2,3);
 #+end_src
-- 预期输出：8。
-- 关键边界：注意浮点。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：注意定义域。
-- 语法锚点：=power(x,2)=。
+- 应得到：8。
+- 注意：注意浮点。
+- 记住：注意定义域。
+- 查语法时搜：=power(x,2)=。
 
 ** SQL-NUM-012 SQRT
 :PROPERTIES:
@@ -1154,15 +1112,14 @@ SELECT power(2,3);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT sqrt(9);
 #+end_src
-- 预期输出：3。
-- 关键边界：负数不适用实数平方根。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：负数不适用实数平方根。
-- 语法锚点：=sqrt(x)=。
+- 应得到：3。
+- 注意：负数不适用实数平方根。
+- 记住：负数不适用实数平方根。
+- 查语法时搜：=sqrt(x)=。
 
 ** SQL-NUM-013 LOG
 :PROPERTIES:
@@ -1171,15 +1128,14 @@ SELECT sqrt(9);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT log(100);
 #+end_src
-- 预期输出：2。
-- 关键边界：log为十进制。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：正数定义域。
-- 语法锚点：=ln(x),log10(x)=。
+- 应得到：2。
+- 注意：log为十进制。
+- 记住：正数定义域。
+- 查语法时搜：=ln(x),log10(x)=。
 
 ** SQL-NUM-014 GREATEST LEAST
 :PROPERTIES:
@@ -1188,15 +1144,14 @@ SELECT log(100);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT greatest(1,3),least(1,3);
 #+end_src
-- 预期输出：3,1。
-- 关键边界：NULL处理需核验。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：不同于跨行 MAX。
-- 语法锚点：=greatest(a,b)=。
+- 应得到：3,1。
+- 注意：NULL处理需核验。
+- 记住：不同于跨行 MAX。
+- 查语法时搜：=greatest(a,b)=。
 
 ** SQL-NUM-015 RANDOM
 :PROPERTIES:
@@ -1205,15 +1160,14 @@ SELECT greatest(1,3),least(1,3);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT random();
 #+end_src
-- 预期输出：0至1之间，不含1。
-- 关键边界：非确定性。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：非确定性。
-- 语法锚点：=random()=。
+- 应得到：0至1之间，不含1。
+- 注意：非确定性。
+- 记住：非确定性。
+- 查语法时搜：=random()=。
 
 ** SQL-NUM-016 Safe division
 :PROPERTIES:
@@ -1222,15 +1176,14 @@ SELECT random();
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 10.0/nullif(0,0);
 #+end_src
-- 预期输出：NULL。
-- 关键边界：零分母未定义。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：缺失结果按业务处理。
-- 语法锚点：=a/nullif(b,0)=。
+- 应得到：NULL。
+- 注意：零分母未定义。
+- 记住：缺失结果按业务处理。
+- 查语法时搜：=a/nullif(b,0)=。
 
 ** SQL-NUM-017 ISFINITE ISNAN
 :PROPERTIES:
@@ -1239,18 +1192,17 @@ SELECT 10.0/nullif(0,0);
 :SOURCE_GROUP: T,B
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 #+end_src
-- 预期输出：false,true。
-- 关键边界：特殊浮点值不等于NULL。
-- 使用场景：根据本条关键词定位相应操作；先用上述输入验证语义，再替换业务数据。
-- 最小 Chunk：无穷大与 NaN 不等于 NULL。
-- 语法锚点：=isfinite(x),isnan(x)=。
+- 应得到：false,true。
+- 注意：特殊浮点值不等于NULL。
+- 记住：无穷大与 NaN 不等于 NULL。
+- 查语法时搜：=isfinite(x),isnan(x)=。
 
 * 文本处理（18）
-来源组：A,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：A,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-TEXT-001 FORMAT
 :PROPERTIES:
@@ -1259,14 +1211,14 @@ SELECT isfinite('Infinity'::DOUBLE),isnan('NaN'::DOUBLE);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT format('{}-{}','A',1);
 #+end_src
-- 预期输出：A-1。
-- 关键边界：占位符数量匹配。
-- 最小 Chunk：返回 VARCHAR。
-- 语法锚点：=format('{}元',x)=。
+- 应得到：A-1。
+- 注意：占位符数量匹配。
+- 记住：返回 VARCHAR。
+- 查语法时搜：=format('{}元',x)=。
 
 ** SQL-TEXT-002 LEFT RIGHT
 :PROPERTIES:
@@ -1275,14 +1227,14 @@ SELECT format('{}-{}','A',1);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT left('abc',2),right('abc',2);
 #+end_src
-- 预期输出：ab,bc。
-- 关键边界：按字符截取。
-- 最小 Chunk：字符数量。
-- 语法锚点：=left(s,3),right(s,3)=。
+- 应得到：ab,bc。
+- 注意：按字符截取。
+- 记住：字符数量。
+- 查语法时搜：=left(s,3),right(s,3)=。
 
 ** SQL-TEXT-003 SUBSTRING
 :PROPERTIES:
@@ -1291,14 +1243,14 @@ SELECT left('abc',2),right('abc',2);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT substring('abcd',2,2);
 #+end_src
-- 预期输出：bc。
-- 关键边界：位置从1开始。
-- 最小 Chunk：起始位置从1开始。
-- 语法锚点：=substring(s,2,3)=。
+- 应得到：bc。
+- 注意：位置从1开始。
+- 记住：起始位置从1开始。
+- 查语法时搜：=substring(s,2,3)=。
 
 ** SQL-TEXT-004 LENGTH
 :PROPERTIES:
@@ -1307,14 +1259,14 @@ SELECT substring('abcd',2,2);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT length('abc');
 #+end_src
-- 预期输出：3。
-- 关键边界：字符数不是字节数。
-- 最小 Chunk：不等同字节数。
-- 语法锚点：=length(s)=。
+- 应得到：3。
+- 注意：字符数不是字节数。
+- 记住：不等同字节数。
+- 查语法时搜：=length(s)=。
 
 ** SQL-TEXT-005 TRIM
 :PROPERTIES:
@@ -1323,14 +1275,14 @@ SELECT length('abc');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT trim(' a ');
 #+end_src
-- 预期输出：a。
-- 关键边界：默认去空格。
-- 最小 Chunk：保留内部空格。
-- 语法锚点：=trim(s)=。
+- 应得到：a。
+- 注意：默认去空格。
+- 记住：保留内部空格。
+- 查语法时搜：=trim(s)=。
 
 ** SQL-TEXT-006 LOWER UPPER
 :PROPERTIES:
@@ -1339,14 +1291,14 @@ SELECT trim(' a ');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT lower('ABC'),upper('abc');
 #+end_src
-- 预期输出：abc,ABC。
-- 关键边界：大小写归一不等于身份相同。
-- 最小 Chunk：标准化匹配。
-- 语法锚点：=lower(s),upper(s)=。
+- 应得到：abc,ABC。
+- 注意：大小写归一不等于身份相同。
+- 记住：标准化匹配。
+- 查语法时搜：=lower(s),upper(s)=。
 
 ** SQL-TEXT-007 REPLACE
 :PROPERTIES:
@@ -1355,14 +1307,14 @@ SELECT lower('ABC'),upper('abc');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT replace('aba','a','x');
 #+end_src
-- 预期输出：xbx。
-- 关键边界：替换全部匹配。
-- 最小 Chunk：普通文本非正则。
-- 语法锚点：=replace(s,'a','b')=。
+- 应得到：xbx。
+- 注意：替换全部匹配。
+- 记住：普通文本非正则。
+- 查语法时搜：=replace(s,'a','b')=。
 
 ** SQL-TEXT-008 CONCAT
 :PROPERTIES:
@@ -1371,14 +1323,14 @@ SELECT replace('aba','a','x');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT concat('A',NULL,'B');
 #+end_src
-- 预期输出：AB。
-- 关键边界：NULL被跳过。
-- 最小 Chunk：注意 NULL 与 。
-- 语法锚点：=concat(a,b)=。
+- 应得到：AB。
+- 注意：NULL被跳过。
+- 记住：注意 NULL 与 。
+- 查语法时搜：=concat(a,b)=。
 
 ** SQL-TEXT-009 SPLIT_PART
 :PROPERTIES:
@@ -1387,14 +1339,14 @@ SELECT concat('A',NULL,'B');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT split_part('a,b',',',2);
 #+end_src
-- 预期输出：b。
-- 关键边界：索引从1开始。
-- 最小 Chunk：位置从1开始。
-- 语法锚点：=split_part(s,',',1)=。
+- 应得到：b。
+- 注意：索引从1开始。
+- 记住：位置从1开始。
+- 查语法时搜：=split_part(s,',',1)=。
 
 ** SQL-TEXT-010 STRING_SPLIT
 :PROPERTIES:
@@ -1403,14 +1355,14 @@ SELECT split_part('a,b',',',2);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT string_split('a,b',',');
 #+end_src
-- 预期输出：[a,b]。
-- 关键边界：返回列表。
-- 最小 Chunk：返回 LIST。
-- 语法锚点：=string_split(s,',')=。
+- 应得到：[a,b]。
+- 注意：返回列表。
+- 记住：返回 LIST。
+- 查语法时搜：=string_split(s,',')=。
 
 ** SQL-TEXT-011 STRPOS
 :PROPERTIES:
@@ -1419,14 +1371,14 @@ SELECT string_split('a,b',',');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT strpos('abc','b');
 #+end_src
-- 预期输出：2。
-- 关键边界：找不到返回0。
-- 最小 Chunk：找不到返回0。
-- 语法锚点：=strpos(s,'a')=。
+- 应得到：2。
+- 注意：找不到返回0。
+- 记住：找不到返回0。
+- 查语法时搜：=strpos(s,'a')=。
 
 ** SQL-TEXT-012 CONTAINS
 :PROPERTIES:
@@ -1435,14 +1387,14 @@ SELECT strpos('abc','b');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT contains('abc','b');
 #+end_src
-- 预期输出：true。
-- 关键边界：区分大小写。
-- 最小 Chunk：返回布尔。
-- 语法锚点：=contains(s,'a')=。
+- 应得到：true。
+- 注意：区分大小写。
+- 记住：返回布尔。
+- 查语法时搜：=contains(s,'a')=。
 
 ** SQL-TEXT-013 PREFIX SUFFIX
 :PROPERTIES:
@@ -1451,14 +1403,14 @@ SELECT contains('abc','b');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT prefix('abc','a'),suffix('abc','c');
 #+end_src
-- 预期输出：true,true。
-- 关键边界：匹配首尾。
-- 最小 Chunk：字面匹配。
-- 语法锚点：=prefix(s,'A'),suffix(s,'Z')=。
+- 应得到：true,true。
+- 注意：匹配首尾。
+- 记住：字面匹配。
+- 查语法时搜：=prefix(s,'A'),suffix(s,'Z')=。
 
 ** SQL-TEXT-014 LPAD RPAD
 :PROPERTIES:
@@ -1467,14 +1419,14 @@ SELECT prefix('abc','a'),suffix('abc','c');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT lpad('7',3,'0'),rpad('7',3,'0');
 #+end_src
-- 预期输出：007,700。
-- 关键边界：目标长度不足会截断。
-- 最小 Chunk：编号应保留文本。
-- 语法锚点：=lpad(s,6,'0')=。
+- 应得到：007,700。
+- 注意：目标长度不足会截断。
+- 记住：编号应保留文本。
+- 查语法时搜：=lpad(s,6,'0')=。
 
 ** SQL-TEXT-015 REGEXP_MATCHES
 :PROPERTIES:
@@ -1483,14 +1435,14 @@ SELECT lpad('7',3,'0'),rpad('7',3,'0');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT regexp_matches('abc123','[0-9]+');
 #+end_src
-- 预期输出：true。
-- 关键边界：默认部分匹配。
-- 最小 Chunk：匹配部分文本。
-- 语法锚点：=regexp_matches(s,'[0-9]')=。
+- 应得到：true。
+- 注意：默认部分匹配。
+- 记住：匹配部分文本。
+- 查语法时搜：=regexp_matches(s,'[0-9]')=。
 
 ** SQL-TEXT-016 REGEXP_EXTRACT
 :PROPERTIES:
@@ -1499,14 +1451,14 @@ SELECT regexp_matches('abc123','[0-9]+');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT regexp_extract('abc123','([0-9]+)',1);
 #+end_src
-- 预期输出：123。
-- 关键边界：无匹配返回空字符串。
-- 最小 Chunk：检查未匹配返回值。
-- 语法锚点：=regexp_extract(s,'([0-9]+)',1)=。
+- 应得到：123。
+- 注意：无匹配返回空字符串。
+- 记住：检查未匹配返回值。
+- 查语法时搜：=regexp_extract(s,'([0-9]+)',1)=。
 
 ** SQL-TEXT-017 REGEXP_REPLACE
 :PROPERTIES:
@@ -1515,14 +1467,14 @@ SELECT regexp_extract('abc123','([0-9]+)',1);
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT regexp_replace('a1b2','[0-9]','X','g');
 #+end_src
-- 预期输出：aXbX。
-- 关键边界：g表示全局替换。
-- 最小 Chunk：g 表示全局替换。
-- 语法锚点：=regexp_replace(s,'[0-9]','x','g')=。
+- 应得到：aXbX。
+- 注意：g表示全局替换。
+- 记住：g 表示全局替换。
+- 查语法时搜：=regexp_replace(s,'[0-9]','x','g')=。
 
 ** SQL-TEXT-018 LEVENSHTEIN
 :PROPERTIES:
@@ -1531,17 +1483,17 @@ SELECT regexp_replace('a1b2','[0-9]','X','g');
 :SOURCE_GROUP: A,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT levenshtein('cat','cut');
 #+end_src
-- 预期输出：1。
-- 关键边界：编辑距离不是身份确认。
-- 最小 Chunk：相似不代表同一实体。
-- 语法锚点：=levenshtein(a,b)=。
+- 应得到：1。
+- 注意：编辑距离不是身份确认。
+- 记住：相似不代表同一实体。
+- 查语法时搜：=levenshtein(a,b)=。
 
 * 分组聚合（22）
-来源组：C,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：C,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-AGG-001 GROUP BY
 :PROPERTIES:
@@ -1551,16 +1503,16 @@ SELECT levenshtein('cat','cut');
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：按币种汇总余额。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT c,SUM(b) FROM (VALUES ('USDT',100),('USDT',200),('USDC',50)) t(c,b) GROUP BY c ORDER BY c;
 #+end_src
-- 预期输出：USDC 50；USDT 300。
-- 关键边界：输出一行代表一个币种。
+- 应得到：USDC 50；USDT 300。
+- 注意：输出一行代表一个币种。
 - 关联模型：M02。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：普通分组每组一行。
-- 语法锚点：=GROUP BY currency_code=。
+- 记住：普通分组每组一行。
+- 查语法时搜：=GROUP BY currency_code=。
 
 ** SQL-AGG-002 COUNT
 :PROPERTIES:
@@ -1570,16 +1522,16 @@ SELECT c,SUM(b) FROM (VALUES ('USDT',100),('USDT',200),('USDC',50)) t(c,b) GROUP
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：比较行数与非空值数。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT COUNT(*),COUNT(x),COUNT(DISTINCT x) FROM (VALUES (1),(1),(NULL)) t(x);
 #+end_src
-- 预期输出：3,2,1。
-- 关键边界：LEFT JOIN 无匹配仍有一行。
+- 应得到：3,2,1。
+- 注意：LEFT JOIN 无匹配仍有一行。
 - 关联模型：M04,M14。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：分别统计行、非空值、不同非空值。
-- 语法锚点：=count(*),count(x),count(DISTINCT x)=。
+- 记住：分别统计行、非空值、不同非空值。
+- 查语法时搜：=count(*),count(x),count(DISTINCT x)=。
 
 ** SQL-AGG-003 SUM
 :PROPERTIES:
@@ -1589,16 +1541,16 @@ SELECT COUNT(*),COUNT(x),COUNT(DISTINCT x) FROM (VALUES (1),(1),(NULL)) t(x);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：计算金额合计。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT SUM(x) FROM (VALUES (100),(-30),(NULL)) t(x);
 #+end_src
-- 预期输出：70。
-- 关键边界：SUM忽略NULL；全空返回NULL。
+- 应得到：70。
+- 注意：SUM忽略NULL；全空返回NULL。
 - 关联模型：M02,M12。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：不混合币种。
-- 语法锚点：=sum(balance)=。
+- 记住：不混合币种。
+- 查语法时搜：=sum(balance)=。
 
 ** SQL-AGG-004 AVG
 :PROPERTIES:
@@ -1608,16 +1560,16 @@ SELECT SUM(x) FROM (VALUES (100),(-30),(NULL)) t(x);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：计算非空值均值。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 #+end_src
-- 预期输出：15。
-- 关键边界：分母为非空记录数。
+- 应得到：15。
+- 注意：分母为非空记录数。
 - 关联模型：M03。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：忽略 NULL。
-- 语法锚点：=avg(balance)=。
+- 记住：忽略 NULL。
+- 查语法时搜：=avg(balance)=。
 
 ** SQL-AGG-005 MIN MAX
 :PROPERTIES:
@@ -1626,14 +1578,14 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT min(x),max(x) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：1,3。
-- 关键边界：忽略NULL。
-- 最小 Chunk：不自动返回极值对应整行。
-- 语法锚点：=min(x),max(x)=。
+- 应得到：1,3。
+- 注意：忽略NULL。
+- 记住：不自动返回极值对应整行。
+- 查语法时搜：=min(x),max(x)=。
 
 ** SQL-AGG-006 FILTER
 :PROPERTIES:
@@ -1642,14 +1594,14 @@ SELECT min(x),max(x) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT sum(x) FILTER(WHERE x>1) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：5。
-- 关键边界：只过滤该聚合。
-- 最小 Chunk：只限制所属聚合。
-- 语法锚点：=count(*) FILTER (WHERE x>0)=。
+- 应得到：5。
+- 注意：只过滤该聚合。
+- 记住：只限制所属聚合。
+- 查语法时搜：=count(*) FILTER (WHERE x>0)=。
 
 ** SQL-AGG-007 HAVING
 :PROPERTIES:
@@ -1658,14 +1610,14 @@ SELECT sum(x) FILTER(WHERE x>1) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,count(*) FROM (VALUES (1),(1),(2)) t(x) GROUP BY x HAVING count(*)>1;
 #+end_src
-- 预期输出：1,2。
-- 关键边界：聚合后筛选。
-- 最小 Chunk：过滤分组结果。
-- 语法锚点：=HAVING sum(x)>100=。
+- 应得到：1,2。
+- 注意：聚合后筛选。
+- 记住：过滤分组结果。
+- 查语法时搜：=HAVING sum(x)>100=。
 
 ** SQL-AGG-008 WEIGHTED_AVG
 :PROPERTIES:
@@ -1674,14 +1626,14 @@ SELECT x,count(*) FROM (VALUES (1),(1),(2)) t(x) GROUP BY x HAVING count(*)>1;
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT weighted_avg(x,w) FROM (VALUES (10,1),(20,3)) t(x,w);
 #+end_src
-- 预期输出：17.5。
-- 关键边界：权重口径须一致。
-- 最小 Chunk：明确权重含义。
-- 语法锚点：=weighted_avg(x,w)=。
+- 应得到：17.5。
+- 注意：权重口径须一致。
+- 记住：明确权重含义。
+- 查语法时搜：=weighted_avg(x,w)=。
 
 ** SQL-AGG-009 MEDIAN
 :PROPERTIES:
@@ -1690,14 +1642,14 @@ SELECT weighted_avg(x,w) FROM (VALUES (10,1),(20,3)) t(x,w);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT median(x) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：2。
-- 关键边界：偶数样本可能插值。
-- 最小 Chunk：分布中间位置。
-- 语法锚点：=median(x)=。
+- 应得到：2。
+- 注意：偶数样本可能插值。
+- 记住：分布中间位置。
+- 查语法时搜：=median(x)=。
 
 ** SQL-AGG-010 MODE
 :PROPERTIES:
@@ -1706,14 +1658,14 @@ SELECT median(x) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT mode(x) FROM (VALUES (1),(1),(2)) t(x);
 #+end_src
-- 预期输出：1。
-- 关键边界：并列众数需定义规则。
-- 最小 Chunk：最常见值，注意并列。
-- 语法锚点：=mode(x)=。
+- 应得到：1。
+- 注意：并列众数需定义规则。
+- 记住：最常见值，注意并列。
+- 查语法时搜：=mode(x)=。
 
 ** SQL-AGG-011 STDDEV VARIANCE
 :PROPERTIES:
@@ -1722,14 +1674,14 @@ SELECT mode(x) FROM (VALUES (1),(1),(2)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT stddev_samp(x),var_samp(x) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：1,1。
-- 关键边界：样本与总体公式不同。
-- 最小 Chunk：区分样本与总体。
-- 语法锚点：=stddev_samp(x),var_pop(x)=。
+- 应得到：1,1。
+- 注意：样本与总体公式不同。
+- 记住：区分样本与总体。
+- 查语法时搜：=stddev_samp(x),var_pop(x)=。
 
 ** SQL-AGG-012 QUANTILE
 :PROPERTIES:
@@ -1738,14 +1690,14 @@ SELECT stddev_samp(x),var_samp(x) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT quantile_cont(x,0.5) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：2。
-- 关键边界：连续分位可能插值。
-- 最小 Chunk：连续插值与离散分位不同。
-- 语法锚点：=quantile_cont(x,0.95)=。
+- 应得到：2。
+- 注意：连续分位可能插值。
+- 记住：连续插值与离散分位不同。
+- 查语法时搜：=quantile_cont(x,0.95)=。
 
 ** SQL-AGG-013 APPROX_COUNT_DISTINCT
 :PROPERTIES:
@@ -1754,14 +1706,14 @@ SELECT quantile_cont(x,0.5) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT approx_count_distinct(x) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：约3。
-- 关键边界：近似结果不作精确对账。
-- 最小 Chunk：不是精确对账值。
-- 语法锚点：=approx_count_distinct(x)=。
+- 应得到：约3。
+- 注意：近似结果不作精确对账。
+- 记住：不是精确对账值。
+- 查语法时搜：=approx_count_distinct(x)=。
 
 ** SQL-AGG-014 APPROX_QUANTILE
 :PROPERTIES:
@@ -1770,14 +1722,14 @@ SELECT approx_count_distinct(x) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT approx_quantile(x,0.5) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：约2。
-- 关键边界：近似算法。
-- 最小 Chunk：近似统计。
-- 语法锚点：=approx_quantile(x,0.95)=。
+- 应得到：约2。
+- 注意：近似算法。
+- 记住：近似统计。
+- 查语法时搜：=approx_quantile(x,0.95)=。
 
 ** SQL-AGG-015 ARG_MAX ARG_MIN
 :PROPERTIES:
@@ -1786,14 +1738,14 @@ SELECT approx_quantile(x,0.5) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT arg_max(id,b),arg_min(id,b) FROM (VALUES ('A',10),('B',20)) t(id,b);
 #+end_src
-- 预期输出：B,A。
-- 关键边界：并列需明确排序。
-- 最小 Chunk：并列需另定规则。
-- 语法锚点：=arg_max(name,balance)=。
+- 应得到：B,A。
+- 注意：并列需明确排序。
+- 记住：并列需另定规则。
+- 查语法时搜：=arg_max(name,balance)=。
 
 ** SQL-AGG-016 STRING_AGG
 :PROPERTIES:
@@ -1802,14 +1754,14 @@ SELECT arg_max(id,b),arg_min(id,b) FROM (VALUES ('A',10),('B',20)) t(id,b);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT string_agg(x,',' ORDER BY x) FROM (VALUES ('b'),('a')) t(x);
 #+end_src
-- 预期输出：a,b。
-- 关键边界：排序影响拼接。
-- 最小 Chunk：明确顺序。
-- 语法锚点：=string_agg(name,',' ORDER BY name)=。
+- 应得到：a,b。
+- 注意：排序影响拼接。
+- 记住：明确顺序。
+- 查语法时搜：=string_agg(name,',' ORDER BY name)=。
 
 ** SQL-AGG-017 LIST aggregate
 :PROPERTIES:
@@ -1818,14 +1770,14 @@ SELECT string_agg(x,',' ORDER BY x) FROM (VALUES ('b'),('a')) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT list(x ORDER BY x) FROM (VALUES (1),(2),(3)) t(x);
 #+end_src
-- 预期输出：[1,2,3]。
-- 关键边界：列表保留重复。
-- 最小 Chunk：跨行生成列表。
-- 语法锚点：=list(x ORDER BY x)=。
+- 应得到：[1,2,3]。
+- 注意：列表保留重复。
+- 记住：跨行生成列表。
+- 查语法时搜：=list(x ORDER BY x)=。
 
 ** SQL-AGG-018 GROUP BY ALL
 :PROPERTIES:
@@ -1834,14 +1786,14 @@ SELECT list(x ORDER BY x) FROM (VALUES (1),(2),(3)) t(x);
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT c,sum(b) FROM (VALUES ('A',1),('A',2)) t(c,b) GROUP BY ALL;
 #+end_src
-- 预期输出：A,3。
-- 关键边界：非聚合投影决定分组。
-- 最小 Chunk：非聚合输出列决定粒度。
-- 语法锚点：=GROUP BY ALL=。
+- 应得到：A,3。
+- 注意：非聚合投影决定分组。
+- 记住：非聚合输出列决定粒度。
+- 查语法时搜：=GROUP BY ALL=。
 
 ** SQL-AGG-019 GROUPING SETS
 :PROPERTIES:
@@ -1850,14 +1802,14 @@ SELECT c,sum(b) FROM (VALUES ('A',1),('A',2)) t(c,b) GROUP BY ALL;
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY GROUPING SETS ((c),()) ORDER BY c NULLS LAST;
 #+end_src
-- 预期输出：A,1；B,2；NULL,3。
-- 关键边界：汇总NULL与原始NULL须区分。
-- 最小 Chunk：区分汇总行与真实 NULL。
-- 语法锚点：=GROUP BY GROUPING SETS ((a),(b),())=。
+- 应得到：A,1；B,2；NULL,3。
+- 注意：汇总NULL与原始NULL须区分。
+- 记住：区分汇总行与真实 NULL。
+- 查语法时搜：=GROUP BY GROUPING SETS ((a),(b),())=。
 
 ** SQL-AGG-020 ROLLUP
 :PROPERTIES:
@@ -1866,14 +1818,14 @@ SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY GROUPING SETS ((c)
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY ROLLUP(c) ORDER BY c NULLS LAST;
 #+end_src
-- 预期输出：A,1；B,2；NULL,3。
-- 关键边界：生成层级小计。
-- 最小 Chunk：按层级生成小计。
-- 语法锚点：=GROUP BY ROLLUP(a,b)=。
+- 应得到：A,1；B,2；NULL,3。
+- 注意：生成层级小计。
+- 记住：按层级生成小计。
+- 查语法时搜：=GROUP BY ROLLUP(a,b)=。
 
 ** SQL-AGG-021 CUBE
 :PROPERTIES:
@@ -1882,14 +1834,14 @@ SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY ROLLUP(c) ORDER BY
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY CUBE(c) ORDER BY c NULLS LAST;
 #+end_src
-- 预期输出：A,1；B,2；NULL,3。
-- 关键边界：多维组合数量增长。
-- 最小 Chunk：维度组合可能膨胀。
-- 语法锚点：=GROUP BY CUBE(a,b)=。
+- 应得到：A,1；B,2；NULL,3。
+- 注意：多维组合数量增长。
+- 记住：维度组合可能膨胀。
+- 查语法时搜：=GROUP BY CUBE(a,b)=。
 
 ** SQL-AGG-022 CORR COVAR
 :PROPERTIES:
@@ -1898,17 +1850,17 @@ SELECT c,sum(b) FROM (VALUES ('A',1),('B',2)) t(c,b) GROUP BY CUBE(c) ORDER BY c
 :SOURCE_GROUP: C,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT corr(x,y),covar_pop(x,y) FROM (VALUES (1,2),(2,4),(3,6)) t(x,y);
 #+end_src
-- 预期输出：1,约1.3333。
-- 关键边界：相关不代表因果。
-- 最小 Chunk：相关不代表因果。
-- 语法锚点：=corr(x,y),covar_pop(x,y)=。
+- 应得到：1,约1.3333。
+- 注意：相关不代表因果。
+- 记住：相关不代表因果。
+- 查语法时搜：=corr(x,y),covar_pop(x,y)=。
 
 * 窗口与时序（21）
-来源组：D,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：D,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-WIN-001 OVER
 :PROPERTIES:
@@ -1917,14 +1869,14 @@ SELECT corr(x,y),covar_pop(x,y) FROM (VALUES (1,2),(2,4),(3,6)) t(x,y);
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,sum(x) OVER() FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,6；2,6；3,6。
-- 关键边界：保留明细。
-- 最小 Chunk：窗口计算本身保留输入行。
-- 语法锚点：=sum(x) OVER ()=。
+- 应得到：1,6；2,6；3,6。
+- 注意：保留明细。
+- 记住：窗口计算本身保留输入行。
+- 查语法时搜：=sum(x) OVER ()=。
 
 ** SQL-WIN-002 PARTITION BY
 :PROPERTIES:
@@ -1934,16 +1886,16 @@ SELECT x,sum(x) OVER() FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：保留明细计算组内总额。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT c,b,SUM(b) OVER(PARTITION BY c) AS total FROM (VALUES ('U',10),('U',20),('C',5)) t(c,b) ORDER BY c,b;
 #+end_src
-- 预期输出：C,5,5；U,10,30；U,20,30。
-- 关键边界：分区不减少行数。
+- 应得到：C,5,5；U,10,30；U,20,30。
+- 注意：分区不减少行数。
 - 关联模型：M03。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：不折叠明细。
-- 语法锚点：=OVER (PARTITION BY currency_code)=。
+- 记住：不折叠明细。
+- 查语法时搜：=OVER (PARTITION BY currency_code)=。
 
 ** SQL-WIN-003 Window ORDER BY
 :PROPERTIES:
@@ -1952,14 +1904,14 @@ SELECT c,b,SUM(b) OVER(PARTITION BY c) AS total FROM (VALUES ('U',10),('U',20),(
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,row_number() OVER(ORDER BY x DESC) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,3；2,2；3,1。
-- 关键边界：窗口排序不保证最终输出排序。
-- 最小 Chunk：不保证最终展示顺序。
-- 语法锚点：=OVER (ORDER BY ts,id)=。
+- 应得到：1,3；2,2；3,1。
+- 注意：窗口排序不保证最终输出排序。
+- 记住：不保证最终展示顺序。
+- 查语法时搜：=OVER (ORDER BY ts,id)=。
 
 ** SQL-WIN-004 WINDOW
 :PROPERTIES:
@@ -1968,14 +1920,14 @@ SELECT x,row_number() OVER(ORDER BY x DESC) FROM (VALUES (1),(2),(3)) t(x) ORDER
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,sum(x) OVER win FROM (VALUES (1),(2),(3)) t(x) WINDOW win AS (ORDER BY x ROWS UNBOUNDED PRECEDING) ORDER BY x;
 #+end_src
-- 预期输出：1,1；2,3；3,6。
-- 关键边界：命名窗口复用。
-- 最小 Chunk：复用窗口定义。
-- 语法锚点：=WINDOW w AS (PARTITION BY id)=。
+- 应得到：1,1；2,3；3,6。
+- 注意：命名窗口复用。
+- 记住：复用窗口定义。
+- 查语法时搜：=WINDOW w AS (PARTITION BY id)=。
 
 ** SQL-WIN-005 ROWS
 :PROPERTIES:
@@ -1984,14 +1936,14 @@ SELECT x,sum(x) OVER win FROM (VALUES (1),(2),(3)) t(x) WINDOW win AS (ORDER BY 
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,sum(x) OVER(ORDER BY x ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,1；2,3；3,5。
-- 关键边界：按行数取范围。
-- 最小 Chunk：最近三条不是最近三天。
-- 语法锚点：=ROWS BETWEEN 2 PRECEDING AND CURRENT ROW=。
+- 应得到：1,1；2,3；3,5。
+- 注意：按行数取范围。
+- 记住：最近三条不是最近三天。
+- 查语法时搜：=ROWS BETWEEN 2 PRECEDING AND CURRENT ROW=。
 
 ** SQL-WIN-006 RANGE frame
 :PROPERTIES:
@@ -2000,14 +1952,14 @@ SELECT x,sum(x) OVER(ORDER BY x ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,sum(x) OVER(ORDER BY x RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (VALUES (1),(3),(4)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,1；3,3；4,7。
-- 关键边界：按排序值距离。
-- 最小 Chunk：注意排序值与并列。
-- 语法锚点：=RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW=。
+- 应得到：1,1；3,3；4,7。
+- 注意：按排序值距离。
+- 记住：注意排序值与并列。
+- 查语法时搜：=RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW=。
 
 ** SQL-WIN-007 RANK
 :PROPERTIES:
@@ -2017,16 +1969,16 @@ SELECT x,sum(x) OVER(ORDER BY x RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM 
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：并列排名且跳号。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,RANK() OVER(ORDER BY x DESC) FROM (VALUES (100),(100),(50)) t(x) ORDER BY x DESC;
 #+end_src
-- 预期输出：100→1；100→1；50→3。
-- 关键边界：并列后跳号。
+- 应得到：100→1；100→1；50→3。
+- 注意：并列后跳号。
 - 关联模型：M03。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：1,1,3。
-- 语法锚点：=rank() OVER (ORDER BY x DESC)=。
+- 记住：1,1,3。
+- 查语法时搜：=rank() OVER (ORDER BY x DESC)=。
 
 ** SQL-WIN-008 DENSE_RANK
 :PROPERTIES:
@@ -2036,16 +1988,16 @@ SELECT x,RANK() OVER(ORDER BY x DESC) FROM (VALUES (100),(100),(50)) t(x) ORDER 
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：并列排名不跳号。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,DENSE_RANK() OVER(ORDER BY x DESC) FROM (VALUES (100),(100),(50)) t(x) ORDER BY x DESC;
 #+end_src
-- 预期输出：100→1；100→1；50→2。
-- 关键边界：同值同排名。
+- 应得到：100→1；100→1；50→2。
+- 注意：同值同排名。
 - 关联模型：M03。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：1,1,2。
-- 语法锚点：=dense_rank() OVER (ORDER BY x DESC)=。
+- 记住：1,1,2。
+- 查语法时搜：=dense_rank() OVER (ORDER BY x DESC)=。
 
 ** SQL-WIN-009 ROW_NUMBER
 :PROPERTIES:
@@ -2055,16 +2007,16 @@ SELECT x,DENSE_RANK() OVER(ORDER BY x DESC) FROM (VALUES (100),(100),(50)) t(x) 
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：每组选择唯一最新记录。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT id,ROW_NUMBER() OVER(ORDER BY ts DESC,id DESC) AS rn FROM (VALUES (1,10),(2,10),(3,9)) t(id,ts) ORDER BY rn;
 #+end_src
-- 预期输出：2→1；1→2；3→3。
-- 关键边界：排序必须有稳定的并列决胜键。
+- 应得到：2→1；1→2；3→3。
+- 注意：排序必须有稳定的并列决胜键。
 - 关联模型：M11。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：稳定键解决并列。
-- 语法锚点：=row_number() OVER (ORDER BY x DESC,id)=。
+- 记住：稳定键解决并列。
+- 查语法时搜：=row_number() OVER (ORDER BY x DESC,id)=。
 
 ** SQL-WIN-010 LAG
 :PROPERTIES:
@@ -2074,16 +2026,16 @@ SELECT id,ROW_NUMBER() OVER(ORDER BY ts DESC,id DESC) AS rn FROM (VALUES (1,10),
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：取得前一条余额。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT n,b,LAG(b) OVER(ORDER BY n) AS prev FROM (VALUES (1,100),(2,130),(3,90)) t(n,b) ORDER BY n;
 #+end_src
-- 预期输出：1,100,NULL；2,130,100；3,90,130。
-- 关键边界：前一行不一定是前一天或前一次充值。
+- 应得到：1,100,NULL；2,130,100；3,90,130。
+- 注意：前一行不一定是前一天或前一次充值。
 - 关联模型：M06,M08。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：不保证上一自然周期。
-- 语法锚点：=lag(x) OVER (ORDER BY ts)=。
+- 记住：不保证上一自然周期。
+- 查语法时搜：=lag(x) OVER (ORDER BY ts)=。
 
 ** SQL-WIN-011 LEAD
 :PROPERTIES:
@@ -2093,16 +2045,16 @@ SELECT n,b,LAG(b) OVER(ORDER BY n) AS prev FROM (VALUES (1,100),(2,130),(3,90)) 
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：取得下一条事件时间。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT n,LEAD(n) OVER(ORDER BY n) FROM (VALUES (1),(3),(7)) t(n) ORDER BY n;
 #+end_src
-- 预期输出：1→3；3→7；7→NULL。
-- 关键边界：末行无后继。
+- 应得到：1→3；3→7；7→NULL。
+- 注意：末行无后继。
 - 关联模型：M08。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：边界可返回 NULL。
-- 语法锚点：=lead(x) OVER (ORDER BY ts)=。
+- 记住：边界可返回 NULL。
+- 查语法时搜：=lead(x) OVER (ORDER BY ts)=。
 
 ** SQL-WIN-012 NTILE
 :PROPERTIES:
@@ -2111,14 +2063,14 @@ SELECT n,LEAD(n) OVER(ORDER BY n) FROM (VALUES (1),(3),(7)) t(n) ORDER BY n;
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,ntile(2) OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,1；2,1；3,2。
-- 关键边界：分桶行数尽量均衡。
-- 最小 Chunk：按行数分桶。
-- 语法锚点：=ntile(4) OVER (ORDER BY x)=。
+- 应得到：1,1；2,1；3,2。
+- 注意：分桶行数尽量均衡。
+- 记住：按行数分桶。
+- 查语法时搜：=ntile(4) OVER (ORDER BY x)=。
 
 ** SQL-WIN-013 PERCENT_RANK
 :PROPERTIES:
@@ -2127,14 +2079,14 @@ SELECT x,ntile(2) OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,percent_rank() OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,0；2,0.5；3,1。
-- 关键边界：基于排名。
-- 最小 Chunk：不是金额占比。
-- 语法锚点：=percent_rank() OVER (ORDER BY x)=。
+- 应得到：1,0；2,0.5；3,1。
+- 注意：基于排名。
+- 记住：不是金额占比。
+- 查语法时搜：=percent_rank() OVER (ORDER BY x)=。
 
 ** SQL-WIN-014 CUME_DIST
 :PROPERTIES:
@@ -2143,14 +2095,14 @@ SELECT x,percent_rank() OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,cume_dist() OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,1/3；2,2/3；3,1。
-- 关键边界：含并列值。
-- 最小 Chunk：包含同值行。
-- 语法锚点：=cume_dist() OVER (ORDER BY x)=。
+- 应得到：1,1/3；2,2/3；3,1。
+- 注意：含并列值。
+- 记住：包含同值行。
+- 查语法时搜：=cume_dist() OVER (ORDER BY x)=。
 
 ** SQL-WIN-015 FIRST_VALUE LAST_VALUE
 :PROPERTIES:
@@ -2159,14 +2111,14 @@ SELECT x,cume_dist() OVER(ORDER BY x) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,first_value(x) OVER(ORDER BY x ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING),last_value(x) OVER(ORDER BY x ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：每行首值1末值3。
-- 关键边界：显式指定完整窗口。
-- 最小 Chunk：末值依赖窗口范围。
-- 语法锚点：=last_value(x) OVER (ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)=。
+- 应得到：每行首值1末值3。
+- 注意：显式指定完整窗口。
+- 记住：末值依赖窗口范围。
+- 查语法时搜：=last_value(x) OVER (ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)=。
 
 ** SQL-WIN-016 QUALIFY
 :PROPERTIES:
@@ -2176,16 +2128,16 @@ SELECT x,first_value(x) OVER(ORDER BY x ROWS BETWEEN UNBOUNDED PRECEDING AND UNB
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：筛选窗口排名结果。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,20)) t(id,x) QUALIFY rn=1;
 #+end_src
-- 预期输出：2,20,1。
-- 关键边界：WHERE在窗口计算之前。
+- 应得到：2,20,1。
+- 注意：WHERE在窗口计算之前。
 - 关联模型：M03,M11。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：窗口计算后筛选。
-- 语法锚点：=QUALIFY row_number() OVER (ORDER BY x DESC)=1=。
+- 记住：窗口计算后筛选。
+- 查语法时搜：=QUALIFY row_number() OVER (ORDER BY x DESC)=1=。
 
 ** SQL-WIN-017 Running total
 :PROPERTIES:
@@ -2194,14 +2146,14 @@ SELECT id,x,ROW_NUMBER() OVER(ORDER BY x DESC,id) AS rn FROM (VALUES (1,10),(2,2
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,sum(x) OVER(ORDER BY x ROWS UNBOUNDED PRECEDING) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,1；2,3；3,6。
-- 关键边界：同时间需稳定排序。
-- 最小 Chunk：稳定顺序。
-- 语法锚点：=sum(x) OVER (ORDER BY ts,id ROWS UNBOUNDED PRECEDING)=。
+- 应得到：1,1；2,3；3,6。
+- 注意：同时间需稳定排序。
+- 记住：稳定顺序。
+- 查语法时搜：=sum(x) OVER (ORDER BY ts,id ROWS UNBOUNDED PRECEDING)=。
 
 ** SQL-WIN-018 Moving average
 :PROPERTIES:
@@ -2210,14 +2162,14 @@ SELECT x,sum(x) OVER(ORDER BY x ROWS UNBOUNDED PRECEDING) FROM (VALUES (1),(2),(
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,avg(x) OVER(ORDER BY x ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1,1；2,1.5；3,2.5。
-- 关键边界：行窗口不是时间窗口。
-- 最小 Chunk：区分记录数与时间。
-- 语法锚点：=avg(x) OVER (ORDER BY ts ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)=。
+- 应得到：1,1；2,1.5；3,2.5。
+- 注意：行窗口不是时间窗口。
+- 记住：区分记录数与时间。
+- 查语法时搜：=avg(x) OVER (ORDER BY ts ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)=。
 
 ** SQL-WIN-019 Group share
 :PROPERTIES:
@@ -2226,14 +2178,14 @@ SELECT x,avg(x) OVER(ORDER BY x ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,x*1.0/nullif(sum(x) OVER(),0) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：1/6,2/6,3/6。
-- 关键边界：分母口径一致。
-- 最小 Chunk：逐行验证，非仅总和。
-- 语法锚点：=x/nullif(sum(x) OVER (PARTITION BY c),0)=。
+- 应得到：1/6,2/6,3/6。
+- 注意：分母口径一致。
+- 记住：逐行验证，非仅总和。
+- 查语法时搜：=x/nullif(sum(x) OVER (PARTITION BY c),0)=。
 
 ** SQL-WIN-020 Growth rate
 :PROPERTIES:
@@ -2242,14 +2194,14 @@ SELECT x,x*1.0/nullif(sum(x) OVER(),0) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,(x-lag(x) OVER(ORDER BY x))*1.0/nullif(lag(x) OVER(ORDER BY x),0) FROM (VALUES (1),(2),(3)) t(x) ORDER BY x;
 #+end_src
-- 预期输出：NULL,1,0.5。
-- 关键边界：首期和零基数未定义。
-- 最小 Chunk：先核验相邻周期。
-- 语法锚点：= (x-prev)/nullif(prev,0)=。
+- 应得到：NULL,1,0.5。
+- 注意：首期和零基数未定义。
+- 记住：先核验相邻周期。
+- 查语法时搜：= (x-prev)/nullif(prev,0)=。
 
 ** SQL-WIN-021 Sessionization
 :PROPERTIES:
@@ -2258,17 +2210,17 @@ SELECT x,(x-lag(x) OVER(ORDER BY x))*1.0/nullif(lag(x) OVER(ORDER BY x),0) FROM 
 :SOURCE_GROUP: D,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 WITH t AS (SELECT x,lag(x) OVER(ORDER BY x) p FROM (VALUES (1),(2),(10)) v(x)) SELECT x,sum(CASE WHEN p IS NULL OR x-p>3 THEN 1 ELSE 0 END) OVER(ORDER BY x ROWS UNBOUNDED PRECEDING) FROM t ORDER BY x;
 #+end_src
-- 预期输出：1,1；2,1；10,2。
-- 关键边界：阈值3为教学设定。
-- 最小 Chunk：阈值与时间边界由业务定义。
-- 语法锚点：=LAG + CASE + cumulative SUM=。
+- 应得到：1,1；2,1；10,2。
+- 注意：阈值3为教学设定。
+- 记住：阈值与时间边界由业务定义。
+- 查语法时搜：=LAG + CASE + cumulative SUM=。
 
 * 关系连接（9）
-来源组：T,C。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：T,C。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-JOIN-001 INNER JOIN
 :PROPERTIES:
@@ -2277,14 +2229,14 @@ WITH t AS (SELECT x,lag(x) OVER(ORDER BY x) p FROM (VALUES (1),(2),(10)) v(x)) S
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT a.x FROM (VALUES (1),(2)) a(x) INNER JOIN (VALUES (2),(3)) b(x) USING(x);
 #+end_src
-- 预期输出：2。
-- 关键边界：只保留匹配。
-- 最小 Chunk：只保留匹配。
-- 语法锚点：=a INNER JOIN b ON a.id=b.id=。
+- 应得到：2。
+- 注意：只保留匹配。
+- 记住：只保留匹配。
+- 查语法时搜：=a INNER JOIN b ON a.id=b.id=。
 
 ** SQL-JOIN-002 LEFT JOIN
 :PROPERTIES:
@@ -2294,16 +2246,16 @@ SELECT a.x FROM (VALUES (1),(2)) a(x) INNER JOIN (VALUES (2),(3)) b(x) USING(x);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：保留无交易账户。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,11)) t(id,tx) ON a.id=t.id GROUP BY a.id ORDER BY a.id;
 #+end_src
-- 预期输出：1→2；2→0。
-- 关键边界：右表筛选放WHERE可能丢失无匹配行。
+- 应得到：1→2；2→0。
+- 注意：右表筛选放WHERE可能丢失无匹配行。
 - 关联模型：M04。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：保留左表，右侧多匹配会增行。
-- 语法锚点：=a LEFT JOIN b ON a.id=b.id=。
+- 记住：保留左表，右侧多匹配会增行。
+- 查语法时搜：=a LEFT JOIN b ON a.id=b.id=。
 
 ** SQL-JOIN-003 RIGHT JOIN
 :PROPERTIES:
@@ -2312,14 +2264,14 @@ SELECT a.id,COUNT(t.tx) FROM (VALUES (1),(2)) a(id) LEFT JOIN (VALUES (1,10),(1,
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT a.x,b.x FROM (VALUES (1)) a(x) RIGHT JOIN (VALUES (2)) b(x) ON a.x=b.x;
 #+end_src
-- 预期输出：NULL,2。
-- 关键边界：保留右表。
-- 最小 Chunk：保留右表。
-- 语法锚点：=a RIGHT JOIN b ON a.id=b.id=。
+- 应得到：NULL,2。
+- 注意：保留右表。
+- 记住：保留右表。
+- 查语法时搜：=a RIGHT JOIN b ON a.id=b.id=。
 
 ** SQL-JOIN-004 FULL JOIN
 :PROPERTIES:
@@ -2328,14 +2280,14 @@ SELECT a.x,b.x FROM (VALUES (1)) a(x) RIGHT JOIN (VALUES (2)) b(x) ON a.x=b.x;
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT a.x,b.x FROM (VALUES (1)) a(x) FULL JOIN (VALUES (2)) b(x) ON a.x=b.x ORDER BY a.x NULLS LAST;
 #+end_src
-- 预期输出：1,NULL；NULL,2。
-- 关键边界：保留双方未匹配。
-- 最小 Chunk：保留双方未匹配。
-- 语法锚点：=a FULL JOIN b ON a.id=b.id=。
+- 应得到：1,NULL；NULL,2。
+- 注意：保留双方未匹配。
+- 记住：保留双方未匹配。
+- 查语法时搜：=a FULL JOIN b ON a.id=b.id=。
 
 ** SQL-JOIN-005 CROSS JOIN
 :PROPERTIES:
@@ -2344,14 +2296,14 @@ SELECT a.x,b.x FROM (VALUES (1)) a(x) FULL JOIN (VALUES (2)) b(x) ON a.x=b.x ORD
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT count(*) FROM (VALUES (1),(2)) a(x) CROSS JOIN (VALUES (3),(4)) b(y);
 #+end_src
-- 预期输出：4。
-- 关键边界：笛卡尔积。
-- 最小 Chunk：行数乘积。
-- 语法锚点：=a CROSS JOIN b=。
+- 应得到：4。
+- 注意：笛卡尔积。
+- 记住：行数乘积。
+- 查语法时搜：=a CROSS JOIN b=。
 
 ** SQL-JOIN-006 SEMI JOIN
 :PROPERTIES:
@@ -2360,14 +2312,14 @@ SELECT count(*) FROM (VALUES (1),(2)) a(x) CROSS JOIN (VALUES (3),(4)) b(y);
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT a.x FROM (VALUES (1),(2)) a(x) SEMI JOIN (VALUES (2),(2)) b(x) USING(x);
 #+end_src
-- 预期输出：2。
-- 关键边界：右侧重复不放大左表。
-- 最小 Chunk：保留左表有匹配行。
-- 语法锚点：=a SEMI JOIN b ON a.id=b.id=。
+- 应得到：2。
+- 注意：右侧重复不放大左表。
+- 记住：保留左表有匹配行。
+- 查语法时搜：=a SEMI JOIN b ON a.id=b.id=。
 
 ** SQL-JOIN-007 ANTI JOIN
 :PROPERTIES:
@@ -2376,14 +2328,14 @@ SELECT a.x FROM (VALUES (1),(2)) a(x) SEMI JOIN (VALUES (2),(2)) b(x) USING(x);
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT a.x FROM (VALUES (1),(2)) a(x) ANTI JOIN (VALUES (2)) b(x) USING(x);
 #+end_src
-- 预期输出：1。
-- 关键边界：检查未匹配。
-- 最小 Chunk：保留左表无匹配行。
-- 语法锚点：=a ANTI JOIN b ON a.id=b.id=。
+- 应得到：1。
+- 注意：检查未匹配。
+- 记住：保留左表无匹配行。
+- 查语法时搜：=a ANTI JOIN b ON a.id=b.id=。
 
 ** SQL-JOIN-008 ASOF JOIN
 :PROPERTIES:
@@ -2393,16 +2345,16 @@ SELECT a.x FROM (VALUES (1),(2)) a(x) ANTI JOIN (VALUES (2)) b(x) USING(x);
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：匹配最近更早的事件。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT w.t,d.t FROM (VALUES (30),(31)) w(t) ASOF LEFT JOIN (VALUES (10),(30)) d(t) ON w.t>d.t ORDER BY w.t;
 #+end_src
-- 预期输出：30→10；31→30。
-- 关键边界：同时间不匹配；右侧并列时间需先处理。
+- 应得到：30→10；31→30。
+- 注意：同时间不匹配；右侧并列时间需先处理。
 - 关联模型：M08。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：按指定时间方向最近匹配。
-- 语法锚点：=a ASOF LEFT JOIN b ON a.id=b.id AND a.ts>=b.ts=。
+- 记住：按指定时间方向最近匹配。
+- 查语法时搜：=a ASOF LEFT JOIN b ON a.id=b.id AND a.ts>=b.ts=。
 
 ** SQL-JOIN-009 JOIN cardinality
 :PROPERTIES:
@@ -2411,17 +2363,17 @@ SELECT w.t,d.t FROM (VALUES (30),(31)) w(t) ASOF LEFT JOIN (VALUES (10),(30)) d(
 :SOURCE_GROUP: T,C
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT count(*) FROM (VALUES (1),(1)) a(x) JOIN (VALUES (1),(1),(1)) b(x) USING(x);
 #+end_src
-- 预期输出：6。
-- 关键边界：多对多会放大金额。
-- 最小 Chunk：连接前后核对金额及键。
-- 语法锚点：=1:1,1:N,N:M=。
+- 应得到：6。
+- 注意：多对多会放大金额。
+- 记住：连接前后核对金额及键。
+- 查语法时搜：=1:1,1:N,N:M=。
 
 * 集合运算（7）
-来源组：T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-SET-001 UNION
 :PROPERTIES:
@@ -2430,14 +2382,14 @@ SELECT count(*) FROM (VALUES (1),(1)) a(x) JOIN (VALUES (1),(1),(1)) b(x) USING(
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 1 UNION SELECT 1;
 #+end_src
-- 预期输出：一行1。
-- 关键边界：去重。
-- 最小 Chunk：按位置对齐。
-- 语法锚点：=SELECT * FROM a UNION SELECT * FROM b=。
+- 应得到：一行1。
+- 注意：去重。
+- 记住：按位置对齐。
+- 查语法时搜：=SELECT * FROM a UNION SELECT * FROM b=。
 
 ** SQL-SET-002 UNION ALL
 :PROPERTIES:
@@ -2447,16 +2399,16 @@ SELECT 1 UNION SELECT 1;
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：合并结果并保留重复。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 1 AS x UNION ALL SELECT 1;
 #+end_src
-- 预期输出：两行1。
-- 关键边界：不要把重复记录误认为唯一业务事件。
+- 应得到：两行1。
+- 注意：不要把重复记录误认为唯一业务事件。
 - 关联模型：M12。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：保留频次。
-- 语法锚点：=SELECT * FROM a UNION ALL SELECT * FROM b=。
+- 记住：保留频次。
+- 查语法时搜：=SELECT * FROM a UNION ALL SELECT * FROM b=。
 
 ** SQL-SET-003 UNION BY NAME
 :PROPERTIES:
@@ -2465,14 +2417,14 @@ SELECT 1 AS x UNION ALL SELECT 1;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 1 AS a UNION BY NAME SELECT 2 AS b ORDER BY a NULLS LAST;
 #+end_src
-- 预期输出：1,NULL；NULL,2。
-- 关键边界：缺列补NULL。
-- 最小 Chunk：缺列补 NULL。
-- 语法锚点：=SELECT * FROM a UNION ALL BY NAME SELECT * FROM b=。
+- 应得到：1,NULL；NULL,2。
+- 注意：缺列补NULL。
+- 记住：缺列补 NULL。
+- 查语法时搜：=SELECT * FROM a UNION ALL BY NAME SELECT * FROM b=。
 
 ** SQL-SET-004 INTERSECT
 :PROPERTIES:
@@ -2481,14 +2433,14 @@ SELECT 1 AS a UNION BY NAME SELECT 2 AS b ORDER BY a NULLS LAST;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT 1 INTERSECT SELECT 1;
 #+end_src
-- 预期输出：一行1。
-- 关键边界：交集去重。
-- 最小 Chunk：去重。
-- 语法锚点：=SELECT * FROM a INTERSECT SELECT * FROM b=。
+- 应得到：一行1。
+- 注意：交集去重。
+- 记住：去重。
+- 查语法时搜：=SELECT * FROM a INTERSECT SELECT * FROM b=。
 
 ** SQL-SET-005 INTERSECT ALL
 :PROPERTIES:
@@ -2497,14 +2449,14 @@ SELECT 1 INTERSECT SELECT 1;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM (VALUES (1),(1)) t(x) INTERSECT ALL SELECT 1;
 #+end_src
-- 预期输出：一行1。
-- 关键边界：重复次数取最小。
-- 最小 Chunk：保留最小重复次数。
-- 语法锚点：=SELECT * FROM a INTERSECT ALL SELECT * FROM b=。
+- 应得到：一行1。
+- 注意：重复次数取最小。
+- 记住：保留最小重复次数。
+- 查语法时搜：=SELECT * FROM a INTERSECT ALL SELECT * FROM b=。
 
 ** SQL-SET-006 EXCEPT
 :PROPERTIES:
@@ -2513,14 +2465,14 @@ SELECT * FROM (VALUES (1),(1)) t(x) INTERSECT ALL SELECT 1;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM (VALUES (1),(2)) t(x) EXCEPT SELECT 2;
 #+end_src
-- 预期输出：1。
-- 关键边界：差集去重。
-- 最小 Chunk：去重差集。
-- 语法锚点：=SELECT * FROM a EXCEPT SELECT * FROM b=。
+- 应得到：1。
+- 注意：差集去重。
+- 记住：去重差集。
+- 查语法时搜：=SELECT * FROM a EXCEPT SELECT * FROM b=。
 
 ** SQL-SET-007 EXCEPT ALL
 :PROPERTIES:
@@ -2529,17 +2481,17 @@ SELECT * FROM (VALUES (1),(2)) t(x) EXCEPT SELECT 2;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM (VALUES (1),(1)) t(x) EXCEPT ALL SELECT 1;
 #+end_src
-- 预期输出：一行1。
-- 关键边界：按重复次数扣减。
-- 最小 Chunk：按频次扣减，适合对账。
-- 语法锚点：=SELECT * FROM a EXCEPT ALL SELECT * FROM b=。
+- 应得到：一行1。
+- 注意：按重复次数扣减。
+- 记住：按频次扣减，适合对账。
+- 查语法时搜：=SELECT * FROM a EXCEPT ALL SELECT * FROM b=。
 
 * 查询组织与重塑（7）
-来源组：A,E,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：A,E,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-STRUCT-001 CTE
 :PROPERTIES:
@@ -2549,16 +2501,16 @@ SELECT * FROM (VALUES (1),(1)) t(x) EXCEPT ALL SELECT 1;
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：将中间结果命名。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 WITH q AS (SELECT 10 AS x) SELECT x+1 FROM q;
 #+end_src
-- 预期输出：11。
-- 关键边界：CTE作用域限当前语句。
+- 应得到：11。
+- 注意：CTE作用域限当前语句。
 - 关联模型：M04。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：当前语句有效，不保证只执行一次。
-- 语法锚点：=WITH q AS (SELECT 1 AS x) SELECT * FROM q=。
+- 记住：当前语句有效，不保证只执行一次。
+- 查语法时搜：=WITH q AS (SELECT 1 AS x) SELECT * FROM q=。
 
 ** SQL-STRUCT-002 Subquery
 :PROPERTIES:
@@ -2567,14 +2519,14 @@ WITH q AS (SELECT 10 AS x) SELECT x+1 FROM q;
 :SOURCE_GROUP: A,E,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (SELECT 1 AS x) t;
 #+end_src
-- 预期输出：1。
-- 关键边界：子查询有独立作用域。
-- 最小 Chunk：中间关系。
-- 语法锚点：=SELECT * FROM (SELECT 1 AS x) q=。
+- 应得到：1。
+- 注意：子查询有独立作用域。
+- 记住：中间关系。
+- 查语法时搜：=SELECT * FROM (SELECT 1 AS x) q=。
 
 ** SQL-STRUCT-003 WITH RECURSIVE
 :PROPERTIES:
@@ -2583,14 +2535,14 @@ SELECT x FROM (SELECT 1 AS x) t;
 :SOURCE_GROUP: A,E,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n<3) SELECT n FROM t ORDER BY n;
 #+end_src
-- 预期输出：1,2,3。
-- 关键边界：必须有终止条件。
-- 最小 Chunk：起点、递推、停止条件。
-- 语法锚点：=WITH RECURSIVE q AS (...) SELECT * FROM q=。
+- 应得到：1,2,3。
+- 注意：必须有终止条件。
+- 记住：起点、递推、停止条件。
+- 查语法时搜：=WITH RECURSIVE q AS (...) SELECT * FROM q=。
 
 ** SQL-STRUCT-004 PIVOT
 :PROPERTIES:
@@ -2600,16 +2552,16 @@ WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n<3) SELECT n
 :STATUS: indexed-not-runtime-tested
 :END:
 - 使用场景：将币种行转为列。
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','C') USING SUM(b) GROUP BY id;
 #+end_src
-- 预期输出：A,U=10,C=5。
-- 关键边界：聚合可能丢失明细。
+- 应得到：A,U=10,C=5。
+- 注意：聚合可能丢失明细。
 - 关联模型：M02。
 - 来源：[[https://duckdb.org/docs/stable/][DuckDB 官方文档入口]]；未逐项核验。
-- 最小 Chunk：聚合可能丢失明细。
-- 语法锚点：=PIVOT account ON currency_code USING sum(balance) GROUP BY account_type=。
+- 记住：聚合可能丢失明细。
+- 查语法时搜：=PIVOT account ON currency_code USING sum(balance) GROUP BY account_type=。
 
 ** SQL-STRUCT-005 UNPIVOT
 :PROPERTIES:
@@ -2618,14 +2570,14 @@ PIVOT (SELECT * FROM (VALUES ('A','U',10),('A','C',5)) t(id,c,b)) ON c IN ('U','
 :SOURCE_GROUP: A,E,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 UNPIVOT (SELECT 1 AS a,2 AS b) ON a,b INTO NAME k VALUE v;
 #+end_src
-- 预期输出：a,1；b,2。
-- 关键边界：列转行。
-- 最小 Chunk：默认排除 NULL。
-- 语法锚点：=UNPIVOT report ON CNY,USD INTO NAME currency_code VALUE total_balance=。
+- 应得到：a,1；b,2。
+- 注意：列转行。
+- 记住：默认排除 NULL。
+- 查语法时搜：=UNPIVOT report ON CNY,USD INTO NAME currency_code VALUE total_balance=。
 
 ** SQL-STRUCT-006 INCLUDE NULLS
 :PROPERTIES:
@@ -2634,14 +2586,14 @@ UNPIVOT (SELECT 1 AS a,2 AS b) ON a,b INTO NAME k VALUE v;
 :SOURCE_GROUP: A,E,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT * FROM (SELECT 1 AS a,NULL::INTEGER AS b) UNPIVOT INCLUDE NULLS (v FOR k IN (a,b));
 #+end_src
-- 预期输出：a,1；b,NULL。
-- 关键边界：保留缺失值。
-- 最小 Chunk：标准形式须放在 FROM 源之后。
-- 语法锚点：=UNPIVOT INCLUDE NULLS (v FOR c IN (CNY,USD))=。
+- 应得到：a,1；b,NULL。
+- 注意：保留缺失值。
+- 记住：标准形式须放在 FROM 源之后。
+- 查语法时搜：=UNPIVOT INCLUDE NULLS (v FOR c IN (CNY,USD))=。
 - 官方核验：[[http://duckdb.org/docs/stable/sql/statements/unpivot.html][UNPIVOT 官方文档]]：标准语法支持 INCLUDE NULLS。
 
 ** SQL-STRUCT-007 COLUMNS
@@ -2651,17 +2603,17 @@ SELECT * FROM (SELECT 1 AS a,NULL::INTEGER AS b) UNPIVOT INCLUDE NULLS (v FOR k 
 :SOURCE_GROUP: A,E,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 #+end_src
-- 预期输出：a=1。
-- 关键边界：正则匹配列名。
-- 最小 Chunk：检查新增列是否符合口径。
-- 语法锚点：=COLUMNS(* EXCLUDE (account_type))=。
+- 应得到：a=1。
+- 注意：正则匹配列名。
+- 记住：检查新增列是否符合口径。
+- 查语法时搜：=COLUMNS(* EXCLUDE (account_type))=。
 
 * 嵌套数据（18）
-来源组：T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-NEST-001 LIST ARRAY
 :PROPERTIES:
@@ -2670,14 +2622,14 @@ SELECT COLUMNS('^a') FROM (SELECT 1 AS a,2 AS b);
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT [1,2] AS l, [1,2]::INTEGER[2] AS a;
 #+end_src
-- 预期输出：两个含1、2的值。
-- 关键边界：ARRAY固定长度，LIST可变。
-- 最小 Chunk：SQL 列表索引从1开始。
-- 语法锚点：=[1,2,3]=。
+- 应得到：两个含1、2的值。
+- 注意：ARRAY固定长度，LIST可变。
+- 记住：SQL 列表索引从1开始。
+- 查语法时搜：=[1,2,3]=。
 
 ** SQL-NEST-002 STRUCT
 :PROPERTIES:
@@ -2686,14 +2638,14 @@ SELECT [1,2] AS l, [1,2]::INTEGER[2] AS a;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT {'id':1,'amount':10} AS s;
 #+end_src
-- 预期输出：含id与amount的结构。
-- 关键边界：字段有独立类型。
-- 最小 Chunk：命名字段。
-- 语法锚点：={'id':1,'name':'A'}=。
+- 应得到：含id与amount的结构。
+- 注意：字段有独立类型。
+- 记住：命名字段。
+- 查语法时搜：={'id':1,'name':'A'}=。
 
 ** SQL-NEST-003 MAP
 :PROPERTIES:
@@ -2702,14 +2654,14 @@ SELECT {'id':1,'amount':10} AS s;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT map(['A','B'],[1,2]);
 #+end_src
-- 预期输出：A→1,B→2。
-- 关键边界：键唯一。
-- 最小 Chunk：键值访问。
-- 语法锚点：=map(['a'],[1])=。
+- 应得到：A→1,B→2。
+- 注意：键唯一。
+- 记住：键值访问。
+- 查语法时搜：=map(['a'],[1])=。
 
 ** SQL-NEST-004 JSON
 :PROPERTIES:
@@ -2718,14 +2670,14 @@ SELECT map(['A','B'],[1,2]);
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT '{"a":1}'::JSON;
 #+end_src
-- 预期输出：JSON对象。
-- 关键边界：文本需合法JSON。
-- 最小 Chunk：JSON 数组索引从0开始。
-- 语法锚点：=JSON '{"a":1}'=。
+- 应得到：JSON对象。
+- 注意：文本需合法JSON。
+- 记住：JSON 数组索引从0开始。
+- 查语法时搜：=JSON '{"a":1}'=。
 
 ** SQL-NEST-005 LIST access
 :PROPERTIES:
@@ -2734,14 +2686,14 @@ SELECT '{"a":1}'::JSON;
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT [10,20][1];
 #+end_src
-- 预期输出：10。
-- 关键边界：列表索引从1开始。
-- 最小 Chunk：注意索引。
-- 语法锚点：=xs[1]=。
+- 应得到：10。
+- 注意：列表索引从1开始。
+- 记住：注意索引。
+- 查语法时搜：=xs[1]=。
 
 ** SQL-NEST-006 LIST length
 :PROPERTIES:
@@ -2750,14 +2702,14 @@ SELECT [10,20][1];
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT len([1,2,3]);
 #+end_src
-- 预期输出：3。
-- 关键边界：空列表长度0。
-- 最小 Chunk：元素数非表行数。
-- 语法锚点：=len(xs)=。
+- 应得到：3。
+- 注意：空列表长度0。
+- 记住：元素数非表行数。
+- 查语法时搜：=len(xs)=。
 
 ** SQL-NEST-007 LIST_CONTAINS
 :PROPERTIES:
@@ -2766,14 +2718,14 @@ SELECT len([1,2,3]);
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT list_contains([1,2],2);
 #+end_src
-- 预期输出：true。
-- 关键边界：NULL语义需区分。
-- 最小 Chunk：普通等值不能判断 NULL。
-- 语法锚点：=list_contains(xs,1)=。
+- 应得到：true。
+- 注意：NULL语义需区分。
+- 记住：普通等值不能判断 NULL。
+- 查语法时搜：=list_contains(xs,1)=。
 
 ** SQL-NEST-008 LIST_DISTINCT LIST_SORT
 :PROPERTIES:
@@ -2782,14 +2734,14 @@ SELECT list_contains([1,2],2);
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT list_sort(list_distinct([2,1,2]));
 #+end_src
-- 预期输出：[1,2]。
-- 关键边界：去重不保留原顺序。
-- 最小 Chunk：去重可能改变顺序并去除 NULL。
-- 语法锚点：=list_sort(list_distinct(xs))=。
+- 应得到：[1,2]。
+- 注意：去重不保留原顺序。
+- 记住：去重可能改变顺序并去除 NULL。
+- 查语法时搜：=list_sort(list_distinct(xs))=。
 
 ** SQL-NEST-009 LIST_SUM LIST_AVG
 :PROPERTIES:
@@ -2798,14 +2750,14 @@ SELECT list_sort(list_distinct([2,1,2]));
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT list_sum([1,2]),list_avg([1,2]);
 #+end_src
-- 预期输出：3,1.5。
-- 关键边界：空列表聚合需检查。
-- 最小 Chunk：不改变外层粒度。
-- 语法锚点：=list_sum(xs)=。
+- 应得到：3,1.5。
+- 注意：空列表聚合需检查。
+- 记住：不改变外层粒度。
+- 查语法时搜：=list_sum(xs)=。
 
 ** SQL-NEST-010 UNNEST
 :PROPERTIES:
@@ -2814,14 +2766,14 @@ SELECT list_sum([1,2]),list_avg([1,2]);
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT unnest([1,2]);
 #+end_src
-- 预期输出：两行1、2。
-- 关键边界：空列表不产生行。
-- 最小 Chunk：空列表和 NULL 列表不产生行。
-- 语法锚点：=SELECT unnest(xs) FROM t=。
+- 应得到：两行1、2。
+- 注意：空列表不产生行。
+- 记住：空列表和 NULL 列表不产生行。
+- 查语法时搜：=SELECT unnest(xs) FROM t=。
 
 ** SQL-NEST-011 STRUCT_EXTRACT
 :PROPERTIES:
@@ -2830,14 +2782,14 @@ SELECT unnest([1,2]);
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT struct_extract({'a':1},'a');
 #+end_src
-- 预期输出：1。
-- 关键边界：字段必须存在。
-- 最小 Chunk：字段名匹配。
-- 语法锚点：=struct_extract(s,'id')=。
+- 应得到：1。
+- 注意：字段必须存在。
+- 记住：字段名匹配。
+- 查语法时搜：=struct_extract(s,'id')=。
 
 ** SQL-NEST-012 MAP_KEYS MAP_VALUES
 :PROPERTIES:
@@ -2846,14 +2798,14 @@ SELECT struct_extract({'a':1},'a');
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT map_keys(map(['A'],[1])),map_values(map(['A'],[1]));
 #+end_src
-- 预期输出：[A],[1]。
-- 关键边界：键值位置对应。
-- 最小 Chunk：返回列表。
-- 语法锚点：=map_keys(m),map_values(m)=。
+- 应得到：[A],[1]。
+- 注意：键值位置对应。
+- 记住：返回列表。
+- 查语法时搜：=map_keys(m),map_values(m)=。
 
 ** SQL-NEST-013 JSON_EXTRACT
 :PROPERTIES:
@@ -2862,14 +2814,14 @@ SELECT map_keys(map(['A'],[1])),map_values(map(['A'],[1]));
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT json_extract('{"a":1}','$.a');
 #+end_src
-- 预期输出：JSON数字1。
-- 关键边界：返回JSON而非普通整数。
-- 最小 Chunk：JSON 与文本提取类型不同。
-- 语法锚点：=json_extract(j,'$.a')=。
+- 应得到：JSON数字1。
+- 注意：返回JSON而非普通整数。
+- 记住：JSON 与文本提取类型不同。
+- 查语法时搜：=json_extract(j,'$.a')=。
 
 ** SQL-NEST-014 JSON_VALID
 :PROPERTIES:
@@ -2878,14 +2830,14 @@ SELECT json_extract('{"a":1}','$.a');
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT json_valid('bad');
 #+end_src
-- 预期输出：false。
-- 关键边界：先验证再解析。
-- 最小 Chunk：合法不代表业务结构正确。
-- 语法锚点：=json_valid(s)=。
+- 应得到：false。
+- 注意：先验证再解析。
+- 记住：合法不代表业务结构正确。
+- 查语法时搜：=json_valid(s)=。
 
 ** SQL-NEST-015 JSON_KEYS JSON_TYPE
 :PROPERTIES:
@@ -2894,14 +2846,14 @@ SELECT json_valid('bad');
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT json_keys('{"a":1}'),json_type('{"a":1}');
 #+end_src
-- 预期输出：[a],OBJECT。
-- 关键边界：键列表不等于字段类型。
-- 最小 Chunk：检查键及类型。
-- 语法锚点：=json_keys(j),json_type(j)=。
+- 应得到：[a],OBJECT。
+- 注意：键列表不等于字段类型。
+- 记住：检查键及类型。
+- 查语法时搜：=json_keys(j),json_type(j)=。
 
 ** SQL-NEST-016 JSON_TRANSFORM
 :PROPERTIES:
@@ -2910,14 +2862,14 @@ SELECT json_keys('{"a":1}'),json_type('{"a":1}');
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT json_transform('{"a":1}','{"a":"INTEGER"}');
 #+end_src
-- 预期输出：结构a=1。
-- 关键边界：转换失败可能为NULL。
-- 最小 Chunk：核验转换失败。
-- 语法锚点：=json_transform(j,'{"a":"INTEGER"}')=。
+- 应得到：结构a=1。
+- 注意：转换失败可能为NULL。
+- 记住：核验转换失败。
+- 查语法时搜：=json_transform(j,'{"a":"INTEGER"}')=。
 
 ** SQL-NEST-017 JSON_EACH JSON_TREE
 :PROPERTIES:
@@ -2926,14 +2878,14 @@ SELECT json_transform('{"a":1}','{"a":"INTEGER"}');
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT key,value FROM json_each('{"a":1}');
 #+end_src
-- 预期输出：a,JSON数字1。
-- 关键边界：json_tree递归展开。
-- 最小 Chunk：当前层与递归树不同。
-- 语法锚点：=FROM json_each(j)=。
+- 应得到：a,JSON数字1。
+- 注意：json_tree递归展开。
+- 记住：当前层与递归树不同。
+- 查语法时搜：=FROM json_each(j)=。
 
 ** SQL-NEST-018 LIST_FILTER LIST_TRANSFORM
 :PROPERTIES:
@@ -2942,18 +2894,18 @@ SELECT key,value FROM json_each('{"a":1}');
 :SOURCE_GROUP: T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT list_filter([1,2,3],lambda x : x>1),list_transform([1,2],lambda x : x*2);
 #+end_src
-- 预期输出：[2,3],[2,4]。
-- 关键边界：lambda变量作用域局部；语法依版本。
-- 最小 Chunk：检查版本与 lambda 语法。
-- 语法锚点：=list_filter(xs,lambda x: x>0)=。
+- 应得到：[2,3],[2,4]。
+- 注意：lambda变量作用域局部；语法依版本。
+- 记住：检查版本与 lambda 语法。
+- 查语法时搜：=list_filter(xs,lambda x: x>0)=。
 - 官方核验：[[https://duckdb.org/docs/2.0/sql/functions/lambda][Lambda 官方文档]]：Python 风格自1.3支持；2.0默认禁用旧箭头语法。
 
 * 文件与连接（13）
-来源组：T,V。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：T,V。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-IO-001 READ_CSV
 :PROPERTIES:
@@ -2962,14 +2914,14 @@ SELECT list_filter([1,2,3],lambda x : x>1),list_transform([1,2],lambda x : x*2);
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER); SELECT * FROM read_csv('chunk_demo.csv');
 #+end_src
-- 预期输出：id=1。
-- 关键边界：仅在空白临时目录运行；文件路径和类型推断需检查。
-- 最小 Chunk：检查类型推断和坏行。
-- 语法锚点：=read_csv('a.csv',header=true)=。
+- 应得到：id=1。
+- 注意：仅在空白临时目录运行；文件路径和类型推断需检查。
+- 记住：检查类型推断和坏行。
+- 查语法时搜：=read_csv('a.csv',header=true)=。
 
 ** SQL-IO-002 READ_XLSX
 :PROPERTIES:
@@ -2978,14 +2930,14 @@ COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER); SELECT * FROM read_csv('chun
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 LOAD excel; COPY (SELECT 1 AS id) TO 'chunk_demo.xlsx' (FORMAT XLSX); SELECT * FROM read_xlsx('chunk_demo.xlsx');
 #+end_src
-- 预期输出：id=1。
-- 关键边界：需要已安装excel扩展；版本支持需核验。
-- 最小 Chunk：依赖扩展及工作表范围。
-- 语法锚点：=read_xlsx('a.xlsx',sheet='Sheet1',range='A1:D9')=。
+- 应得到：id=1。
+- 注意：需要已安装excel扩展；版本支持需核验。
+- 记住：依赖扩展及工作表范围。
+- 查语法时搜：=read_xlsx('a.xlsx',sheet='Sheet1',range='A1:D9')=。
 - 官方核验：[[https://duckdb.org/docs/current/guides/file_formats/excel_import][Excel 导入官方指南]]：支持 xlsx，不支持 xls；写入示例仍待验证。
 
 ** SQL-IO-003 READ_PARQUET
@@ -2995,14 +2947,14 @@ LOAD excel; COPY (SELECT 1 AS id) TO 'chunk_demo.xlsx' (FORMAT XLSX); SELECT * F
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 COPY (SELECT 1 AS id) TO 'chunk_demo.parquet' (FORMAT PARQUET); SELECT * FROM read_parquet('chunk_demo.parquet');
 #+end_src
-- 预期输出：id=1。
-- 关键边界：检查文件schema。
-- 最小 Chunk：检查模式。
-- 语法锚点：=read_parquet('a.parquet')=。
+- 应得到：id=1。
+- 注意：检查文件schema。
+- 记住：检查模式。
+- 查语法时搜：=read_parquet('a.parquet')=。
 
 ** SQL-IO-004 READ_JSON
 :PROPERTIES:
@@ -3011,14 +2963,14 @@ COPY (SELECT 1 AS id) TO 'chunk_demo.parquet' (FORMAT PARQUET); SELECT * FROM re
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 COPY (SELECT 1 AS id) TO 'chunk_demo.json' (FORMAT JSON); SELECT * FROM read_json('chunk_demo.json');
 #+end_src
-- 预期输出：id=1。
-- 关键边界：JSON结构影响推断。
-- 最小 Chunk：检查嵌套结构。
-- 语法锚点：=read_json('a.json')=。
+- 应得到：id=1。
+- 注意：JSON结构影响推断。
+- 记住：检查嵌套结构。
+- 查语法时搜：=read_json('a.json')=。
 
 ** SQL-IO-005 Glob
 :PROPERTIES:
@@ -3027,14 +2979,14 @@ COPY (SELECT 1 AS id) TO 'chunk_demo.json' (FORMAT JSON); SELECT * FROM read_jso
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 COPY (SELECT 1 AS id) TO 'chunk_a.csv' (HEADER); SELECT * FROM glob('chunk_*.csv');
 #+end_src
-- 预期输出：至少包含chunk_a.csv。
-- 关键边界：空白目录避免误读其他文件。
-- 最小 Chunk：核对文件范围。
-- 语法锚点：=read_csv('data/*.csv')=。
+- 应得到：至少包含chunk_a.csv。
+- 注意：空白目录避免误读其他文件。
+- 记住：核对文件范围。
+- 查语法时搜：=read_csv('data/*.csv')=。
 
 ** SQL-IO-006 Filename provenance
 :PROPERTIES:
@@ -3043,14 +2995,14 @@ COPY (SELECT 1 AS id) TO 'chunk_a.csv' (HEADER); SELECT * FROM glob('chunk_*.csv
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER); SELECT id,filename FROM read_csv('chunk_demo.csv',filename=true);
 #+end_src
-- 预期输出：id=1及来源路径。
-- 关键边界：文件名不等于可信来源。
-- 最小 Chunk：保留来源追踪。
-- 语法锚点：=read_csv('data/*.csv',filename=true)=。
+- 应得到：id=1及来源路径。
+- 注意：文件名不等于可信来源。
+- 记住：保留来源追踪。
+- 查语法时搜：=read_csv('data/*.csv',filename=true)=。
 
 ** SQL-IO-007 COPY
 :PROPERTIES:
@@ -3059,14 +3011,14 @@ COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER); SELECT id,filename FROM read
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER);
 #+end_src
-- 预期输出：生成一行CSV。
-- 关键边界：检查目标路径，避免覆盖。
-- 最小 Chunk：回读核对。
-- 语法锚点：=COPY (SELECT * FROM t) TO 'out.csv' (FORMAT CSV, HEADER true)=。
+- 应得到：生成一行CSV。
+- 注意：检查目标路径，避免覆盖。
+- 记住：回读核对。
+- 查语法时搜：=COPY (SELECT * FROM t) TO 'out.csv' (FORMAT CSV, HEADER true)=。
 
 ** SQL-IO-008 INSTALL LOAD
 :PROPERTIES:
@@ -3075,14 +3027,14 @@ COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER);
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 INSTALL excel; LOAD excel;
 #+end_src
-- 预期输出：扩展安装并加载成功。
-- 关键边界：需要网络和受信扩展；非默认执行。
-- 最小 Chunk：安装与加载不同。
-- 语法锚点：=INSTALL excel; LOAD excel;=。
+- 应得到：扩展安装并加载成功。
+- 注意：需要网络和受信扩展；非默认执行。
+- 记住：安装与加载不同。
+- 查语法时搜：=INSTALL excel; LOAD excel;=。
 
 ** SQL-IO-009 ATTACH DETACH
 :PROPERTIES:
@@ -3091,14 +3043,14 @@ INSTALL excel; LOAD excel;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 ATTACH ':memory:' AS demo; CREATE TABLE demo.main.t AS SELECT 1 AS x; SELECT * FROM demo.main.t; DETACH demo;
 #+end_src
-- 预期输出：1。
-- 关键边界：连接生命周期与权限。
-- 最小 Chunk：区分连接与持久文件。
-- 语法锚点：=ATTACH 'a.duckdb' AS a=。
+- 应得到：1。
+- 注意：连接生命周期与权限。
+- 记住：区分连接与持久文件。
+- 查语法时搜：=ATTACH 'a.duckdb' AS a=。
 
 ** SQL-IO-010 SET
 :PROPERTIES:
@@ -3107,14 +3059,14 @@ ATTACH ':memory:' AS demo; CREATE TABLE demo.main.t AS SELECT 1 AS x; SELECT * F
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 SET threads=1; SELECT current_setting('threads');
 #+end_src
-- 预期输出：1。
-- 关键边界：仅隔离连接修改设置。
-- 最小 Chunk：配置影响结果。
-- 语法锚点：=SET TimeZone='UTC'=。
+- 应得到：1。
+- 注意：仅隔离连接修改设置。
+- 记住：配置影响结果。
+- 查语法时搜：=SET TimeZone='UTC'=。
 
 ** SQL-IO-011 USE
 :PROPERTIES:
@@ -3123,14 +3075,14 @@ SET threads=1; SELECT current_setting('threads');
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 ATTACH ':memory:' AS demo; USE demo; SELECT current_database();
 #+end_src
-- 预期输出：demo。
-- 关键边界：改变当前目录；隔离连接。
-- 最小 Chunk：明确当前数据库或模式。
-- 语法锚点：=USE a=。
+- 应得到：demo。
+- 注意：改变当前目录；隔离连接。
+- 记住：明确当前数据库或模式。
+- 查语法时搜：=USE a=。
 
 ** SQL-IO-012 Catalog inspection
 :PROPERTIES:
@@ -3139,14 +3091,14 @@ ATTACH ':memory:' AS demo; USE demo; SELECT current_database();
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(x INTEGER); SELECT table_name FROM information_schema.tables WHERE table_name='demo_t';
 #+end_src
-- 预期输出：demo_t。
-- 关键边界：目录范围与同名表需区分。
-- 最小 Chunk：检查当前对象范围。
-- 语法锚点：=SHOW TABLES=。
+- 应得到：demo_t。
+- 注意：目录范围与同名表需区分。
+- 记住：检查当前对象范围。
+- 查语法时搜：=SHOW TABLES=。
 
 ** SQL-IO-013 EXPLAIN
 :PROPERTIES:
@@ -3155,17 +3107,17 @@ CREATE TEMP TABLE demo_t(x INTEGER); SELECT table_name FROM information_schema.t
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 EXPLAIN SELECT 1;
 #+end_src
-- 预期输出：查询计划。
-- 关键边界：计划不是实际耗时。
-- 最小 Chunk：计划不证明结果正确。
-- 语法锚点：=EXPLAIN SELECT * FROM t=。
+- 应得到：查询计划。
+- 注意：计划不是实际耗时。
+- 记住：计划不证明结果正确。
+- 查语法时搜：=EXPLAIN SELECT * FROM t=。
 
 * 对象与数据维护（19）
-来源组：T,V。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：T,V。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-DDL-001 CREATE TABLE
 :PROPERTIES:
@@ -3174,14 +3126,14 @@ EXPLAIN SELECT 1;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER); DESCRIBE demo_t;
 #+end_src
-- 预期输出：id INTEGER。
-- 关键边界：表名不得冲突。
-- 最小 Chunk：定义结构与约束。
-- 语法锚点：=CREATE TABLE t(id INTEGER PRIMARY KEY)=。
+- 应得到：id INTEGER。
+- 注意：表名不得冲突。
+- 记住：定义结构与约束。
+- 查语法时搜：=CREATE TABLE t(id INTEGER PRIMARY KEY)=。
 
 ** SQL-DDL-002 CTAS
 :PROPERTIES:
@@ -3190,14 +3142,14 @@ CREATE TEMP TABLE demo_t(id INTEGER); DESCRIBE demo_t;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t AS SELECT 1 AS id; SELECT * FROM demo_t;
 #+end_src
-- 预期输出：1。
-- 关键边界：CTAS不自动继承约束。
-- 最小 Chunk：检查类型与约束是否继承。
-- 语法锚点：=CREATE TABLE t AS SELECT * FROM s=。
+- 应得到：1。
+- 注意：CTAS不自动继承约束。
+- 记住：检查类型与约束是否继承。
+- 查语法时搜：=CREATE TABLE t AS SELECT * FROM s=。
 
 ** SQL-DDL-003 TEMP TABLE
 :PROPERTIES:
@@ -3206,14 +3158,14 @@ CREATE TEMP TABLE demo_t AS SELECT 1 AS id; SELECT * FROM demo_t;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t AS SELECT 1 AS id; SELECT * FROM demo_t;
 #+end_src
-- 预期输出：1。
-- 关键边界：仅当前连接可见。
-- 最小 Chunk：连接范围。
-- 语法锚点：=CREATE TEMP TABLE t AS SELECT 1 AS x=。
+- 应得到：1。
+- 注意：仅当前连接可见。
+- 记住：连接范围。
+- 查语法时搜：=CREATE TEMP TABLE t AS SELECT 1 AS x=。
 
 ** SQL-DDL-004 CREATE VIEW
 :PROPERTIES:
@@ -3222,14 +3174,14 @@ CREATE TEMP TABLE demo_t AS SELECT 1 AS id; SELECT * FROM demo_t;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
 #+end_src
-- 预期输出：1。
-- 关键边界：隔离内存库；视图不存结果。
-- 最小 Chunk：保存查询定义。
-- 语法锚点：=CREATE VIEW v AS SELECT * FROM t=。
+- 应得到：1。
+- 注意：隔离内存库；视图不存结果。
+- 记住：保存查询定义。
+- 查语法时搜：=CREATE VIEW v AS SELECT * FROM t=。
 
 ** SQL-DDL-005 TEMP VIEW
 :PROPERTIES:
@@ -3238,14 +3190,14 @@ CREATE VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
 #+end_src
-- 预期输出：1。
-- 关键边界：连接结束失效。
-- 最小 Chunk：连接范围。
-- 语法锚点：=CREATE TEMP VIEW v AS SELECT * FROM t=。
+- 应得到：1。
+- 注意：连接结束失效。
+- 记住：连接范围。
+- 查语法时搜：=CREATE TEMP VIEW v AS SELECT * FROM t=。
 
 ** SQL-DDL-006 CREATE MACRO
 :PROPERTIES:
@@ -3254,14 +3206,14 @@ CREATE TEMP VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE MACRO demo_double(x) AS x*2; SELECT demo_double(3);
 #+end_src
-- 预期输出：6。
-- 关键边界：宏展开需检查类型。
-- 最小 Chunk：复用表达式。
-- 语法锚点：=CREATE MACRO f(x) AS x+1=。
+- 应得到：6。
+- 注意：宏展开需检查类型。
+- 记住：复用表达式。
+- 查语法时搜：=CREATE MACRO f(x) AS x+1=。
 
 ** SQL-DDL-007 CREATE SEQUENCE
 :PROPERTIES:
@@ -3270,14 +3222,14 @@ CREATE MACRO demo_double(x) AS x*2; SELECT demo_double(3);
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE SEQUENCE demo_s START 1; SELECT nextval('demo_s');
 #+end_src
-- 预期输出：1。
-- 关键边界：序列不保证无间隙。
-- 最小 Chunk：生成序号不保证无缺口。
-- 语法锚点：=CREATE SEQUENCE seq START 1=。
+- 应得到：1。
+- 注意：序列不保证无间隙。
+- 记住：生成序号不保证无缺口。
+- 查语法时搜：=CREATE SEQUENCE seq START 1=。
 
 ** SQL-DDL-008 CREATE INDEX
 :PROPERTIES:
@@ -3286,14 +3238,14 @@ CREATE SEQUENCE demo_s START 1; SELECT nextval('demo_s');
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TABLE demo_t(id INTEGER); CREATE INDEX demo_i ON demo_t(id); SELECT index_name FROM duckdb_indexes() WHERE index_name='demo_i';
 #+end_src
-- 预期输出：demo_i。
-- 关键边界：索引有维护成本。
-- 最小 Chunk：性能需实测。
-- 语法锚点：=CREATE INDEX idx ON t(id)=。
+- 应得到：demo_i。
+- 注意：索引有维护成本。
+- 记住：性能需实测。
+- 查语法时搜：=CREATE INDEX idx ON t(id)=。
 
 ** SQL-DDL-009 ALTER TABLE
 :PROPERTIES:
@@ -3302,14 +3254,14 @@ CREATE TABLE demo_t(id INTEGER); CREATE INDEX demo_i ON demo_t(id); SELECT index
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TABLE demo_t(id INTEGER); ALTER TABLE demo_t ADD COLUMN amount INTEGER; DESCRIBE demo_t;
 #+end_src
-- 预期输出：id与amount。
-- 关键边界：结构变更需评估依赖。
-- 最小 Chunk：检查依赖。
-- 语法锚点：=ALTER TABLE t ADD COLUMN note VARCHAR=。
+- 应得到：id与amount。
+- 注意：结构变更需评估依赖。
+- 记住：检查依赖。
+- 查语法时搜：=ALTER TABLE t ADD COLUMN note VARCHAR=。
 
 ** SQL-DDL-010 COMMENT ON
 :PROPERTIES:
@@ -3318,14 +3270,14 @@ CREATE TABLE demo_t(id INTEGER); ALTER TABLE demo_t ADD COLUMN amount INTEGER; D
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TABLE demo_t(id INTEGER); COMMENT ON TABLE demo_t IS 'demo'; SELECT comment FROM duckdb_tables() WHERE table_name='demo_t';
 #+end_src
-- 预期输出：demo。
-- 关键边界：注释不执行约束。
-- 最小 Chunk：元数据。
-- 语法锚点：=COMMENT ON TABLE t IS '说明'=。
+- 应得到：demo。
+- 注意：注释不执行约束。
+- 记住：元数据。
+- 查语法时搜：=COMMENT ON TABLE t IS '说明'=。
 
 ** SQL-DDL-011 INSERT
 :PROPERTIES:
@@ -3334,14 +3286,14 @@ CREATE TABLE demo_t(id INTEGER); COMMENT ON TABLE demo_t IS 'demo'; SELECT comme
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER); INSERT INTO demo_t VALUES (1); SELECT * FROM demo_t;
 #+end_src
-- 预期输出：1。
-- 关键边界：检查重复键。
-- 最小 Chunk：核对目标列。
-- 语法锚点：=INSERT INTO t VALUES (1)=。
+- 应得到：1。
+- 注意：检查重复键。
+- 记住：核对目标列。
+- 查语法时搜：=INSERT INTO t VALUES (1)=。
 
 ** SQL-DDL-012 UPDATE
 :PROPERTIES:
@@ -3350,14 +3302,14 @@ CREATE TEMP TABLE demo_t(id INTEGER); INSERT INTO demo_t VALUES (1); SELECT * FR
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER); INSERT INTO demo_t VALUES (1); UPDATE demo_t SET id=2 WHERE id=1; SELECT * FROM demo_t;
 #+end_src
-- 预期输出：2。
-- 关键边界：无WHERE可能更新全表。
-- 最小 Chunk：先检查影响范围。
-- 语法锚点：=UPDATE t SET x=1 WHERE id=2=。
+- 应得到：2。
+- 注意：无WHERE可能更新全表。
+- 记住：先检查影响范围。
+- 查语法时搜：=UPDATE t SET x=1 WHERE id=2=。
 
 ** SQL-DDL-013 DELETE
 :PROPERTIES:
@@ -3366,14 +3318,14 @@ CREATE TEMP TABLE demo_t(id INTEGER); INSERT INTO demo_t VALUES (1); UPDATE demo
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t AS SELECT 1 AS id; DELETE FROM demo_t WHERE id=1; SELECT count(*) FROM demo_t;
 #+end_src
-- 预期输出：0。
-- 关键边界：仅测试表。
-- 最小 Chunk：缺 WHERE 可能删除全部。
-- 语法锚点：=DELETE FROM t WHERE id=2=。
+- 应得到：0。
+- 注意：仅测试表。
+- 记住：缺 WHERE 可能删除全部。
+- 查语法时搜：=DELETE FROM t WHERE id=2=。
 
 ** SQL-DDL-014 ON CONFLICT
 :PROPERTIES:
@@ -3382,14 +3334,14 @@ CREATE TEMP TABLE demo_t AS SELECT 1 AS id; DELETE FROM demo_t WHERE id=1; SELEC
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY,v INTEGER); INSERT INTO demo_t VALUES (1,10); INSERT INTO demo_t VALUES (1,20) ON CONFLICT(id) DO UPDATE SET v=excluded.v; SELECT * FROM demo_t;
 #+end_src
-- 预期输出：1,20。
-- 关键边界：冲突键须有唯一约束。
-- 最小 Chunk：依赖唯一约束。
-- 语法锚点：=INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING=。
+- 应得到：1,20。
+- 注意：冲突键须有唯一约束。
+- 记住：依赖唯一约束。
+- 查语法时搜：=INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING=。
 
 ** SQL-DDL-015 MERGE INTO
 :PROPERTIES:
@@ -3398,14 +3350,14 @@ CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY,v INTEGER); INSERT INTO demo_t V
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t AS SELECT 1 AS id,10 AS v; MERGE INTO demo_t t USING (SELECT 1 AS id,20 AS v) s ON t.id=s.id WHEN MATCHED THEN UPDATE SET v=s.v; SELECT * FROM demo_t;
 #+end_src
-- 预期输出：1,20。
-- 关键边界：版本及源键唯一性需检查。
-- 最小 Chunk：核对匹配唯一性。
-- 语法锚点：=MERGE INTO t USING s ON t.id=s.id WHEN MATCHED THEN UPDATE SET x=s.x=。
+- 应得到：1,20。
+- 注意：版本及源键唯一性需检查。
+- 记住：核对匹配唯一性。
+- 查语法时搜：=MERGE INTO t USING s ON t.id=s.id WHEN MATCHED THEN UPDATE SET x=s.x=。
 - 官方核验：[[https://duckdb.org/docs/stable/guides/sql_features/merge][MERGE 官方指南]]：1.4.0起支持。
 
 ** SQL-DDL-016 TRUNCATE
@@ -3415,14 +3367,14 @@ CREATE TEMP TABLE demo_t AS SELECT 1 AS id,10 AS v; MERGE INTO demo_t t USING (S
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t AS SELECT 1 AS id; TRUNCATE demo_t; SELECT count(*) FROM demo_t;
 #+end_src
-- 预期输出：0。
-- 关键边界：清空全表；仅测试表。
-- 最小 Chunk：保留表结构。
-- 语法锚点：=TRUNCATE t=。
+- 应得到：0。
+- 注意：清空全表；仅测试表。
+- 记住：保留表结构。
+- 查语法时搜：=TRUNCATE t=。
 
 ** SQL-DDL-017 DROP
 :PROPERTIES:
@@ -3431,14 +3383,14 @@ CREATE TEMP TABLE demo_t AS SELECT 1 AS id; TRUNCATE demo_t; SELECT count(*) FRO
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER); DROP TABLE demo_t;
 #+end_src
-- 预期输出：测试表删除。
-- 关键边界：不可对业务表直接执行。
-- 最小 Chunk：破坏性操作。
-- 语法锚点：=DROP TABLE t=。
+- 应得到：测试表删除。
+- 注意：不可对业务表直接执行。
+- 记住：破坏性操作。
+- 查语法时搜：=DROP TABLE t=。
 
 ** SQL-DDL-018 Transaction
 :PROPERTIES:
@@ -3447,14 +3399,14 @@ CREATE TEMP TABLE demo_t(id INTEGER); DROP TABLE demo_t;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER); BEGIN; INSERT INTO demo_t VALUES (1); ROLLBACK; SELECT count(*) FROM demo_t;
 #+end_src
-- 预期输出：0。
-- 关键边界：事务需同连接。
-- 最小 Chunk：明确提交与回滚。
-- 语法锚点：=BEGIN; COMMIT; 或 ROLLBACK;=。
+- 应得到：0。
+- 注意：事务需同连接。
+- 记住：明确提交与回滚。
+- 查语法时搜：=BEGIN; COMMIT; 或 ROLLBACK;=。
 
 ** SQL-DDL-019 Constraints
 :PROPERTIES:
@@ -3463,17 +3415,17 @@ CREATE TEMP TABLE demo_t(id INTEGER); BEGIN; INSERT INTO demo_t VALUES (1); ROLL
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY); INSERT INTO demo_t VALUES (1); INSERT INTO demo_t VALUES (1);
 #+end_src
-- 预期输出：第二次插入报唯一约束错误。
-- 关键边界：预期失败测试。
-- 最小 Chunk：约束不替代业务口径。
-- 语法锚点：=PRIMARY KEY,FOREIGN KEY,UNIQUE,NOT NULL,CHECK=。
+- 应得到：第二次插入报唯一约束错误。
+- 注意：预期失败测试。
+- 记住：约束不替代业务口径。
+- 查语法时搜：=PRIMARY KEY,FOREIGN KEY,UNIQUE,NOT NULL,CHECK=。
 
 * 业务语义与验证（10）
-来源组：S,T。来源组表示本类检索依据，不代表每项均逐字见于该来源；扩展项为待官方逐项核验的检索种子。
+检索来源组：S,T。它们指向本类知识的查找入口，不代表每项都来自原文的逐字表述；扩展项尚待逐项核验。
 
 ** SQL-CHECK-001 Grain
 :PROPERTIES:
@@ -3482,14 +3434,14 @@ CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY); INSERT INTO demo_t VALUES (1);
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT count(*)=count(DISTINCT id) AS grain_ok FROM (VALUES (1),(1)) t(id);
 #+end_src
-- 预期输出：false。
-- 关键边界：单键粒度示例；复合键需联合检查。
-- 最小 Chunk：先定义输出粒度。
-- 语法锚点：=一行代表一个账户或一笔交易=。
+- 应得到：false。
+- 注意：单键粒度示例；复合键需联合检查。
+- 记住：先定义输出粒度。
+- 查语法时搜：=一行代表一个账户或一笔交易=。
 
 ** SQL-CHECK-002 Business key
 :PROPERTIES:
@@ -3498,14 +3450,14 @@ SELECT count(*)=count(DISTINCT id) AS grain_ok FROM (VALUES (1),(1)) t(id);
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT id,count(*) FROM (VALUES (1),(1),(2)) t(id) GROUP BY id HAVING count(*)>1;
 #+end_src
-- 预期输出：1,2。
-- 关键边界：业务键需另查NULL。
-- 最小 Chunk：名称不一定唯一。
-- 语法锚点：=account_id=。
+- 应得到：1,2。
+- 注意：业务键需另查NULL。
+- 记住：名称不一定唯一。
+- 查语法时搜：=account_id=。
 
 ** SQL-CHECK-003 Unit currency
 :PROPERTIES:
@@ -3514,14 +3466,14 @@ SELECT id,count(*) FROM (VALUES (1),(1),(2)) t(id) GROUP BY id HAVING count(*)>1
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT currency,sum(amount) FROM (VALUES ('USDT',10),('TRY',20)) t(currency,amount) GROUP BY currency ORDER BY currency;
 #+end_src
-- 预期输出：TRY,20；USDT,10。
-- 关键边界：禁止跨币种直接加总。
-- 最小 Chunk：禁止无汇率跨币种加总。
-- 语法锚点：=GROUP BY currency_code=。
+- 应得到：TRY,20；USDT,10。
+- 注意：禁止跨币种直接加总。
+- 记住：禁止无汇率跨币种加总。
+- 查语法时搜：=GROUP BY currency_code=。
 
 ** SQL-CHECK-004 NULL vs zero
 :PROPERTIES:
@@ -3530,14 +3482,14 @@ SELECT currency,sum(amount) FROM (VALUES ('USDT',10),('TRY',20)) t(currency,amou
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT count(x),count(*) FROM (VALUES (0),(NULL)) t(x);
 #+end_src
-- 预期输出：1,2。
-- 关键边界：零是有效值。
-- 最小 Chunk：无记录不等于零。
-- 语法锚点：=IS NULL vs =0=。
+- 应得到：1,2。
+- 注意：零是有效值。
+- 记住：无记录不等于零。
+- 查语法时搜：=IS NULL vs =0=。
 
 ** SQL-CHECK-005 Time boundary
 :PROPERTIES:
@@ -3546,14 +3498,14 @@ SELECT count(x),count(*) FROM (VALUES (0),(NULL)) t(x);
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x FROM (VALUES (DATE '2026-12-01'),(DATE '2027-01-01')) t(x) WHERE x>=DATE '2026-12-01' AND x<DATE '2027-01-01';
 #+end_src
-- 预期输出：2026-12-01。
-- 关键边界：左闭右开。
-- 最小 Chunk：明确时区和闭开区间。
-- 语法锚点：=ts>=start AND ts<end=。
+- 应得到：2026-12-01。
+- 注意：左闭右开。
+- 记住：明确时区和闭开区间。
+- 查语法时搜：=ts>=start AND ts<end=。
 
 ** SQL-CHECK-006 Independent oracle
 :PROPERTIES:
@@ -3562,14 +3514,14 @@ SELECT x FROM (VALUES (DATE '2026-12-01'),(DATE '2027-01-01')) t(x) WHERE x>=DAT
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT (SELECT sum(x) FROM (VALUES (10),(20)) t(x))=30 AS pass;
 #+end_src
-- 预期输出：true。
-- 关键边界：预期值须独立推导。
-- 最小 Chunk：不能用待测SQL证明自身。
-- 语法锚点：=手算或独立程序=。
+- 应得到：true。
+- 注意：预期值须独立推导。
+- 记住：不能用待测SQL证明自身。
+- 查语法时搜：=手算或独立程序=。
 
 ** SQL-CHECK-007 Regression
 :PROPERTIES:
@@ -3578,14 +3530,14 @@ SELECT (SELECT sum(x) FROM (VALUES (10),(20)) t(x))=30 AS pass;
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 WITH actual AS (SELECT 1 AS x), expected AS (SELECT 1 AS x) SELECT count(*) FROM ((SELECT * FROM actual EXCEPT ALL SELECT * FROM expected) UNION ALL (SELECT * FROM expected EXCEPT ALL SELECT * FROM actual)) d;
 #+end_src
-- 预期输出：0。
-- 关键边界：双向差集保留重复次数。
-- 最小 Chunk：有限样本不证明全域正确。
-- 语法锚点：=重跑正常、边界、反例=。
+- 应得到：0。
+- 注意：双向差集保留重复次数。
+- 记住：有限样本不证明全域正确。
+- 查语法时搜：=重跑正常、边界、反例=。
 
 ** SQL-CHECK-008 Execution evidence
 :PROPERTIES:
@@ -3594,14 +3546,14 @@ WITH actual AS (SELECT 1 AS x), expected AS (SELECT 1 AS x) SELECT count(*) FROM
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT version() AS engine_version;
 #+end_src
-- 预期输出：实际引擎版本。
-- 关键边界：另存输入、SQL、输出与执行时间。
-- 最小 Chunk：未执行不得声称 PASS。
-- 语法锚点：=记录引擎版本、实际结果=。
+- 应得到：实际引擎版本。
+- 注意：另存输入、SQL、输出与执行时间。
+- 记住：未执行不得声称 PASS。
+- 查语法时搜：=记录引擎版本、实际结果=。
 
 ** SQL-CHECK-009 Logical order
 :PROPERTIES:
@@ -3610,14 +3562,14 @@ SELECT version() AS engine_version;
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT x,count(*) AS n FROM (VALUES (1),(1),(2)) t(x) WHERE x>0 GROUP BY x HAVING count(*)>1;
 #+end_src
-- 预期输出：1,2。
-- 关键边界：WHERE先于聚合，HAVING后于聚合。
-- 最小 Chunk：教学近似流程，不是物理执行计划。
-- 语法锚点：=FROM WHERE GROUP BY HAVING WINDOW QUALIFY SELECT DISTINCT ORDER BY LIMIT=。
+- 应得到：1,2。
+- 注意：WHERE先于聚合，HAVING后于聚合。
+- 记住：教学近似流程，不是物理执行计划。
+- 查语法时搜：=FROM WHERE GROUP BY HAVING WINDOW QUALIFY SELECT DISTINCT ORDER BY LIMIT=。
 
 ** SQL-CHECK-010 Snapshot vs flow
 :PROPERTIES:
@@ -3626,14 +3578,14 @@ SELECT x,count(*) AS n FROM (VALUES (1),(1),(2)) t(x) WHERE x>0 GROUP BY x HAVIN
 :SOURCE_GROUP: S,T
 :STATUS: indexed-not-runtime-tested
 :END:
-- 最小独立示例（待运行）：
+- 先跑这个最小示例（待运行）：
 #+begin_src sql
 SELECT max(b) FILTER(WHERE day=2)-max(b) FILTER(WHERE day=1) FROM (VALUES (1,100),(2,130)) t(day,b);
 #+end_src
-- 预期输出：30。
-- 关键边界：快照差不等于已核实交易流。
-- 最小 Chunk：跨时间快照不可直接当流水加总。
-- 语法锚点：=余额 vs 交易金额=。
+- 应得到：30。
+- 注意：快照差不等于已核实交易流。
+- 记住：跨时间快照不可直接当流水加总。
+- 查语法时搜：=余额 vs 交易金额=。
 
 
 * 关联检索路径
@@ -3657,7 +3609,7 @@ SELECT max(b) FILTER(WHERE day=2)-max(b) FILTER(WHERE day=1) FROM (VALUES (1,100
 - S：[[https://lovemoganna.github.io/org-notes/pages/collected/programming/sql-business-thinking/e1e502b9-f876-47d6-813f-e4d5ea51983a.html][原文]]
 - U：[[https://mp.weixin.qq.com/s/YMbOHe798nqd2ybKsDOEAw][原文]]
 - I：[[https://lovemoganna.github.io/org-notes/pages/sql/duckdb.html][原文]]
-本轮读取网站索引、全景教程摘录、视频课目录、最小入门、SQL 盲测文章和五篇公众号教程，并沿全景教程反向链接追踪视频课。原稿日期、类型、格式化、CTE、PIVOT 知识全部纳入；同义语法合并。未逐页穷尽网站、未逐项核对官方文档或执行所有语法。部分关键词为基于章节主题补充的候选。后续按实际咨询增量核验；不把索引状态当作掌握状态或执行通过状态。
+整理这份索引时，先查网站索引、全景教程摘录、视频课目录、最小入门、SQL 盲测文章和五篇公众号教程，再沿全景教程中的反向链接追到视频课。原稿中的日期、类型、格式化、CTE、PIVOT 均已纳入，同义语法合并。没有逐页遍历整个网站，也未逐项核对官方文档或执行所有语法；一些关键词只是依据章节主题补充的候选项。之后遇到真实疑问，再逐项核验。索引收录不意味着已经运行通过，更不意味着学习者已掌握。
 
 * V2 主职责分类映射（保留原 ID）
 | 主职责 | 原分类或例外 |
@@ -3677,8 +3629,8 @@ SELECT max(b) FILTER(WHERE day=2)-max(b) FILTER(WHERE day=1) FROM (VALUES (1,100
 | 结果输出 | QUERY-005至009；IO-007 |
 | 数据维护 | DDL；IO-008至012 |
 | 查询验证 | CHECK；IO-013 |
-每个 ID 只映射一个主职责；原章节保留以兼容已有链接。组合应用通过模型引用。V2 累计增强 216 个条目，全部具有示例及预期结果；尚未逐项运行验证，不得视为已验收。
+每个 ID 只归给一项主职责，原章节保持不变，旧链接仍然可以使用。组合应用从模型库引用多个 Chunk。V2 已为 216 个条目补上示例与预期结果，但尚未逐项实跑，不能标记为全部验收通过。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][局部本体模型库]]
 
 * V2 结构审计（2026-12-24）
-修复全部示例误插入 Org 属性抽屉的问题；属性抽屉只保留属性行，示例移至正文。216个ID与示例保留。上述5项完成指定官方语义核验，未执行SQL；其余仍待逐项核验。
+2026-12-24 修正了示例误放入 Org 属性抽屉的问题，把示例移回正文，抽屉只留下属性行。216 个 ID 和示例均保留。原记录中指定的 5 项已核对官方语义，但未执行 SQL；其余条目仍待逐项核验。

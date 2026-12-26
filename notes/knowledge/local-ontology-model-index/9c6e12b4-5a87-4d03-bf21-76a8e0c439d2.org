@@ -1,4 +1,4 @@
-#+TITLE: 局部本体模型库：SQL 实践与模型检索索引
+#+TITLE: 14 个局部本体模型：业务问题怎么变成 SQL
 #+WIKI_ID: 9c6e12b4-5a87-4d03-bf21-76a8e0c439d2
 #+CATEGORY: 学习方法
 #+FILETAGS: :ontology:model:sql:chunk:
@@ -7,219 +7,235 @@
 #+INGEST_ID: 7a2d04e1-6c39-4b85-9f12-83d6e0a741c5
 #+WIKI_STATUS: published
 
-模型库用于按实际问题检索已有模型，再补齐必要知识。编号是学习索引，不是领域本体的完整分类。
+遇到新问题时，不必每次从空白纸上画模型。先问自己希望得到什么：查余额、算汇总、比均值、关联交易，还是追溯一个风险结论？按问题找已有模型，再补齐缺少的知识。
 
 * V2 检索规则
-按输出职责选主模型：属性、汇总、比较、关联、约束、变化、窗口、序列、网络、判断、生命周期、守恒、归因、溯源。组合问题引用多个编号，不重复定义。以下均为虚构测试样本，预期结果为人工推导，未实际运行。
+按输出的主要职责选主模型：属性、汇总、比较、关联、约束、变化、窗口、序列、网络、判断、生命周期、守恒、归因、溯源。复杂问题可以组合多个编号，不重复定义模型。这里的编号只服务学习检索，不是整个业务本体的完整分类。
+
+以下 14 个模型均使用虚构样本。预期结果来自手算，尚未实际运行，各模型的验收状态保持不变。练习时根据给出的输入和规则独立写 SQL，再和预期结果逐项比对。
 
 * M01 对象属性
 :PROPERTIES:
 :CUSTOM_ID: m01
 :END:
-- 问题与检索词：账户余额是多少。
-- 对象及必要属性：Account(id,currency,balance)。
-- 关系与规则：id 唯一；余额为指定快照时点。
-- 输出粒度：账户。
-- 最小测试输入：A/USDT/100。
-- 预期输出：A,USDT,100。
-- 反例与边界：重复 id 必须报错。
-- 关联 Chunk：SELECT,FROM。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+只想查一个账户的余额，就从账户本身出发。不先引入交易。
+
+- 要回答：账户余额是多少。
+- 用哪些对象和字段：Account(id,currency,balance)。
+- 按什么规则计算：id 唯一；余额为指定快照时点。
+- 每行代表：账户。
+- 拿这组数据测试：A/USDT/100。
+- 应得到：A,USDT,100。
+- 别漏掉：重复 id 必须报错。
+- 需要查的 Chunk：SELECT,FROM。
 - 状态：已设计，未运行验证。
 
 * M02 对象分组
 :PROPERTIES:
 :CUSTOM_ID: m02
 :END:
-- 问题与检索词：各币种余额总额。
-- 对象及必要属性：Account(id,currency,balance)。
-- 关系与规则：同币种求和；禁止跨币种加总。
-- 输出粒度：币种。
-- 最小测试输入：A/USDT/100; B/USDT/200; C/USDC/50。
-- 预期输出：USDT=300; USDC=50。
-- 反例与边界：未知币种单独核验。
-- 关联 Chunk：GROUP BY,SUM,COUNT。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+想知道各种币的总余额，就把同币种账户归在一起。
+
+- 要回答：各币种余额总额。
+- 用哪些对象和字段：Account(id,currency,balance)。
+- 按什么规则计算：同币种求和；禁止跨币种加总。
+- 每行代表：币种。
+- 拿这组数据测试：A/USDT/100; B/USDT/200; C/USDC/50。
+- 应得到：USDT=300; USDC=50。
+- 别漏掉：未知币种单独核验。
+- 需要查的 Chunk：GROUP BY,SUM,COUNT。
 - 状态：已设计，未运行验证。
 
 * M03 组内比较
 :PROPERTIES:
 :CUSTOM_ID: m03
 :END:
-- 问题与检索词：哪些账户高于同币种均值。
-- 对象及必要属性：Account(id,currency,balance)。
-- 关系与规则：严格大于同组均值。
-- 输出粒度：账户。
-- 最小测试输入：A/USDT/100; B/USDT/200; C/USDC/50。
-- 预期输出：B。
-- 反例与边界：单账户组不命中；相等不命中。
-- 关联 Chunk：AVG,OVER,PARTITION BY,QUALIFY。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+既要比较同币种平均值，又要留下具体账户，就用组内比较模型。
+
+- 要回答：哪些账户高于同币种均值。
+- 用哪些对象和字段：Account(id,currency,balance)。
+- 按什么规则计算：严格大于同组均值。
+- 每行代表：账户。
+- 拿这组数据测试：A/USDT/100; B/USDT/200; C/USDC/50。
+- 应得到：B。
+- 别漏掉：单账户组不命中；相等不命中。
+- 需要查的 Chunk：AVG,OVER,PARTITION BY,QUALIFY。
 - 状态：已设计，未运行验证。
 
 * M04 对象关联
 :PROPERTIES:
 :CUSTOM_ID: m04
 :END:
-- 问题与检索词：每个账户有多少交易。
-- 对象及必要属性：Account(id); Transaction(tx_id,account_id,amount)。
-- 关系与规则：账户 1:N 交易；保留无交易账户。
-- 输出粒度：账户。
-- 最小测试输入：A,B; T1/A/10,T2/A/20。
-- 预期输出：A=2笔; B=0笔。
-- 反例与边界：COUNT(tx_id) 而非 COUNT(*)。
-- 关联 Chunk：LEFT JOIN,COUNT,COALESCE。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+要统计账户的交易笔数，先把账户与交易关联起来，再数真实匹配的交易。
+
+- 要回答：每个账户有多少交易。
+- 用哪些对象和字段：Account(id); Transaction(tx_id,account_id,amount)。
+- 按什么规则计算：账户 1:N 交易；保留无交易账户。
+- 每行代表：账户。
+- 拿这组数据测试：A,B; T1/A/10,T2/A/20。
+- 应得到：A=2笔; B=0笔。
+- 别漏掉：COUNT(tx_id) 而非 COUNT(*)。
+- 需要查的 Chunk：LEFT JOIN,COUNT,COALESCE。
 - 状态：已设计，未运行验证。
 
 * M05 资源约束
 :PROPERTIES:
 :CUSTOM_ID: m05
 :END:
-- 问题与检索词：分类是否超预算。
-- 对象及必要属性：Budget(category,currency,period,limit); Transaction(id,category,currency,time,type,amount)。
-- 关系与规则：仅周期内消费计入；预算键唯一。
-- 输出粒度：分类×币种×周期。
-- 最小测试输入：餐饮/USDT/12月/100; 消费80、30、退款20。
-- 预期输出：支出110; 超额10。
-- 反例与边界：零预算使用率未定义；无预算不等于零预算。
-- 关联 Chunk：SUM,FILTER,NULLIF,CASE。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+要判断是否花超预算，先确定消费口径和预算所属的币种与周期。
+
+- 要回答：分类是否超预算。
+- 用哪些对象和字段：Budget(category,currency,period,limit); Transaction(id,category,currency,time,type,amount)。
+- 按什么规则计算：仅周期内消费计入；预算键唯一。
+- 每行代表：分类×币种×周期。
+- 拿这组数据测试：餐饮/USDT/12月/100; 消费80、30、退款20。
+- 应得到：支出110; 超额10。
+- 别漏掉：零预算使用率未定义；无预算不等于零预算。
+- 需要查的 Chunk：SUM,FILTER,NULLIF,CASE。
 - 状态：已设计，未运行验证。
 
 * M06 状态变化
 :PROPERTIES:
 :CUSTOM_ID: m06
 :END:
-- 问题与检索词：余额何时增加或减少。
-- 对象及必要属性：Snapshot(account_id,currency,time,balance)。
-- 关系与规则：同账户同币种按时间比较；首条无前值。
-- 输出粒度：快照。
-- 最小测试输入：A/USDT/09:00/100; 10:00/130; 11:00/90。
-- 预期输出：变化 NULL,+30,-40。
-- 反例与边界：同一时点冲突须核验；快照差不证明资金流。
-- 关联 Chunk：LAG,PARTITION BY。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+想知道余额什么时候变了，就比较同一账户前后两次快照。
+
+- 要回答：余额何时增加或减少。
+- 用哪些对象和字段：Snapshot(account_id,currency,time,balance)。
+- 按什么规则计算：同账户同币种按时间比较；首条无前值。
+- 每行代表：快照。
+- 拿这组数据测试：A/USDT/09:00/100; 10:00/130; 11:00/90。
+- 应得到：变化 NULL,+30,-40。
+- 别漏掉：同一时点冲突须核验；快照差不证明资金流。
+- 需要查的 Chunk：LAG,PARTITION BY。
 - 状态：已设计，未运行验证。
 
 * M07 时间窗口
 :PROPERTIES:
 :CUSTOM_ID: m07
 :END:
-- 问题与检索词：指定时段资金流入多少。
-- 对象及必要属性：Transaction(id,account_id,currency,time,amount)。
-- 关系与规则：统一时区；左闭右开；正数为流入。
-- 输出粒度：账户×币种×窗口。
-- 最小测试输入：09:59/+10;10:00/+20;10:59/+30;11:00/+40；窗口10至11点。
-- 预期输出：50。
-- 反例与边界：结束时点排除；负数不计流入。
-- 关联 Chunk：WHERE,INTERVAL,SUM。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+要统计一个时段的资金流入，先把窗口的起点、终点和时区说清楚。
+
+- 要回答：指定时段资金流入多少。
+- 用哪些对象和字段：Transaction(id,account_id,currency,time,amount)。
+- 按什么规则计算：统一时区；左闭右开；正数为流入。
+- 每行代表：账户×币种×窗口。
+- 拿这组数据测试：09:59/+10;10:00/+20;10:59/+30;11:00/+40；窗口10至11点。
+- 应得到：50。
+- 别漏掉：结束时点排除；负数不计流入。
+- 需要查的 Chunk：WHERE,INTERVAL,SUM。
 - 状态：已设计，未运行验证。
 
 * M08 行为序列
 :PROPERTIES:
 :CUSTOM_ID: m08
 :END:
-- 问题与检索词：充值后30分钟内是否提现。
-- 对象及必要属性：Event(id,account_id,currency,time,type,amount)。
-- 关系与规则：每笔提现匹配最近严格更早同账户同币种充值；时间差≤30分钟。
-- 输出粒度：提现事件。
-- 最小测试输入：D1/A/USDT/10:00; W1/10:30; W2/10:31。
-- 预期输出：W1命中；W2不命中。
-- 反例与边界：同时间不算先后；不证明资金来源；教学阈值。
-- 关联 Chunk：ASOF JOIN,ROW_NUMBER,INTERVAL。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+要判断充值后是否很快提现，先按账户、币种和时间建立事件先后关系。
+
+- 要回答：充值后30分钟内是否提现。
+- 用哪些对象和字段：Event(id,account_id,currency,time,type,amount)。
+- 按什么规则计算：每笔提现匹配最近严格更早同账户同币种充值；时间差≤30分钟。
+- 每行代表：提现事件。
+- 拿这组数据测试：D1/A/USDT/10:00; W1/10:30; W2/10:31。
+- 应得到：W1命中；W2不命中。
+- 别漏掉：同时间不算先后；不证明资金来源；教学阈值。
+- 需要查的 Chunk：ASOF JOIN,ROW_NUMBER,INTERVAL。
 - 状态：已设计，未运行验证。
 
 * M09 关系网络
 :PROPERTIES:
 :CUSTOM_ID: m09
 :END:
-- 问题与检索词：哪些账户共享设备。
-- 对象及必要属性：Account(id); Link(account_id,device_id,observed_at)。
-- 关系与规则：账户与设备 N:M；去重；共享不等于同人。
-- 输出粒度：无序账户对。
-- 最小测试输入：A/D1; B/D1; C/D2; A/D1重复。
-- 预期输出：A-B。
-- 反例与边界：排除自关联；公共设备降低证据强度。
-- 关联 Chunk：SELF JOIN,DISTINCT,COUNT。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+怀疑账户之间共享设备时，先把共享关系查出来，再讨论证据意味着什么。
+
+- 要回答：哪些账户共享设备。
+- 用哪些对象和字段：Account(id); Link(account_id,device_id,observed_at)。
+- 按什么规则计算：账户与设备 N:M；去重；共享不等于同人。
+- 每行代表：无序账户对。
+- 拿这组数据测试：A/D1; B/D1; C/D2; A/D1重复。
+- 应得到：A-B。
+- 别漏掉：排除自关联；公共设备降低证据强度。
+- 需要查的 Chunk：SELF JOIN,DISTINCT,COUNT。
 - 状态：已设计，未运行验证。
 
 * M10 规则判断
 :PROPERTIES:
 :CUSTOM_ID: m10
 :END:
-- 问题与检索词：哪些事件满足金额阈值。
-- 对象及必要属性：Event(id,currency,amount); Rule(id,version,currency,threshold)。
-- 关系与规则：币种一致且金额≥阈值；规则版本固定。
-- 输出粒度：事件×规则版本。
-- 最小测试输入：USDT阈值100; E1=99,E2=100,E3=NULL。
-- 预期输出：E2命中；E3未知。
-- 反例与边界：未知不能当作无风险；阈值为教学示例。
-- 关联 Chunk：CASE,JOIN,IS NULL。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+判断事件是否触发某个阈值，先固定规则版本、币种和金额口径。
+
+- 要回答：哪些事件满足金额阈值。
+- 用哪些对象和字段：Event(id,currency,amount); Rule(id,version,currency,threshold)。
+- 按什么规则计算：币种一致且金额≥阈值；规则版本固定。
+- 每行代表：事件×规则版本。
+- 拿这组数据测试：USDT阈值100; E1=99,E2=100,E3=NULL。
+- 应得到：E2命中；E3未知。
+- 别漏掉：未知不能当作无风险；阈值为教学示例。
+- 需要查的 Chunk：CASE,JOIN,IS NULL。
 - 状态：已设计，未运行验证。
 
 * M11 事件生命周期
 :PROPERTIES:
 :CUSTOM_ID: m11
 :END:
-- 问题与检索词：案件是否超时未结。
-- 对象及必要属性：Case(id,opened_at); StatusEvent(case_id,time,status)。
-- 关系与规则：以观察时点前最后状态为准；已结案排除。
-- 输出粒度：案件。
-- 最小测试输入：A开启12月1日未结; B同日开启2日结案；观察10日；阈值7天。
-- 预期输出：A超时。
-- 反例与边界：重开须重新定义计时起点；未来事件排除。
-- 关联 Chunk：ROW_NUMBER,DATE_DIFF,QUALIFY。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+判断工单有没有超时，必须回到观察时点，查当时最后的案件状态。
+
+- 要回答：案件是否超时未结。
+- 用哪些对象和字段：Case(id,opened_at); StatusEvent(case_id,time,status)。
+- 按什么规则计算：以观察时点前最后状态为准；已结案排除。
+- 每行代表：案件。
+- 拿这组数据测试：A开启12月1日未结; B同日开启2日结案；观察10日；阈值7天。
+- 应得到：A超时。
+- 别漏掉：重开须重新定义计时起点；未来事件排除。
+- 需要查的 Chunk：ROW_NUMBER,DATE_DIFF,QUALIFY。
 - 状态：已设计，未运行验证。
 
 * M12 资金守恒
 :PROPERTIES:
 :CUSTOM_ID: m12
 :END:
-- 问题与检索词：期末余额是否可对账。
-- 对象及必要属性：Snapshot(account,currency,time,balance); Ledger(id,account,currency,time,signed_amount)。
-- 关系与规则：期初+期间已入账净变动=期末；费用计入账本。
-- 输出粒度：账户×币种×期间。
-- 最小测试输入：期初100; +50,-20,-2费用;期末128。
-- 预期输出：差额0。
-- 反例与边界：未入账、重复流水、精度差单独核验。
-- 关联 Chunk：SUM,DECIMAL,JOIN。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+核对期末资金余额，就用期初余额加上期间真实入账的净变动。
+
+- 要回答：期末余额是否可对账。
+- 用哪些对象和字段：Snapshot(account,currency,time,balance); Ledger(id,account,currency,time,signed_amount)。
+- 按什么规则计算：期初+期间已入账净变动=期末；费用计入账本。
+- 每行代表：账户×币种×期间。
+- 拿这组数据测试：期初100; +50,-20,-2费用;期末128。
+- 应得到：差额0。
+- 别漏掉：未入账、重复流水、精度差单独核验。
+- 需要查的 Chunk：SUM,DECIMAL,JOIN。
 - 状态：已设计，未运行验证。
 
 * M13 指标归因
 :PROPERTIES:
 :CUSTOM_ID: m13
 :END:
-- 问题与检索词：总告警变化由哪些类别贡献。
-- 对象及必要属性：Metric(period,category,count)。
-- 关系与规则：分类互斥；两期同口径；缺失与零区分。
-- 输出粒度：类别。
-- 最小测试输入：Fraud 10→15; AML 20→18。
-- 预期输出：贡献+5,-2;总变化+3。
-- 反例与边界：分类变更先映射；总变化为零不算贡献率。
-- 关联 Chunk：FULL JOIN,SUM,NULLIF。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+看到总告警量变化，先拆开互斥的类别，看每类贡献了多少。
+
+- 要回答：总告警变化由哪些类别贡献。
+- 用哪些对象和字段：Metric(period,category,count)。
+- 按什么规则计算：分类互斥；两期同口径；缺失与零区分。
+- 每行代表：类别。
+- 拿这组数据测试：Fraud 10→15; AML 20→18。
+- 应得到：贡献+5,-2;总变化+3。
+- 别漏掉：分类变更先映射；总变化为零不算贡献率。
+- 需要查的 Chunk：FULL JOIN,SUM,NULLIF。
 - 状态：已设计，未运行验证。
 
 * M14 证据溯源
 :PROPERTIES:
 :CUSTOM_ID: m14
 :END:
-- 问题与检索词：风险结论依据什么。
-- 对象及必要属性：Finding(id,rule_version); Evidence(id,source,time); FindingEvidence(finding_id,evidence_id)。
-- 关系与规则：多对多；证据可追溯；事实与推断分开。
-- 输出粒度：结论×证据。
-- 最小测试输入：F1关联E1,E2; F2无证据。
-- 预期输出：F1两条证据; F2待核验。
-- 反例与边界：证据数量不等于可信度；保留来源和版本。
-- 关联 Chunk：LEFT JOIN,COUNT,DISTINCT。
-- 独立练习：根据输入和规则自行实现 SQL，再与预期结果比较。
+想复核一个风险结论，就追到它使用的每条证据。
+
+- 要回答：风险结论依据什么。
+- 用哪些对象和字段：Finding(id,rule_version); Evidence(id,source,time); FindingEvidence(finding_id,evidence_id)。
+- 按什么规则计算：多对多；证据可追溯；事实与推断分开。
+- 每行代表：结论×证据。
+- 拿这组数据测试：F1关联E1,E2; F2无证据。
+- 应得到：F1两条证据; F2待核验。
+- 别漏掉：证据数量不等于可信度；保留来源和版本。
+- 需要查的 Chunk：LEFT JOIN,COUNT,DISTINCT。
 - 状态：已设计，未运行验证。
 
 * 关联笔记
