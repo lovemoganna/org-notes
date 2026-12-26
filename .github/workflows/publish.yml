@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: cd3914ac5cf48503d92cc0a43108a5632af38bcd
+          ref: 158320b5f84e8982dd267afaee24040a53eefb90
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -61,6 +61,11 @@ jobs:
         run: emacs -Q --batch -L _publisher -l _publisher/test/org-museum-table-test.el -f ert-run-tests-batch-and-exit
       - name: Regression test boxed query result cells
         run: emacs -Q --batch -L _publisher -l _publisher/test/org-museum-box-results-test.el -f ert-run-tests-batch-and-exit
+      - name: Test staged page lookup and lab boundaries
+        run: |
+          emacs -Q --batch -L _publisher -l _publisher/test/org-museum-pipeline-path-test.el -f ert-run-tests-batch-and-exit
+          python3 -m unittest discover -s _publisher/test -p test_labs.py
+          node _publisher/test/labs_worker.cjs
       - name: Verify source contract and publisher pin
         run: |
           python3 - <<'PY'
@@ -156,6 +161,8 @@ jobs:
           if(fs.existsSync(related)){const old=fs.readFileSync(related,"utf8"),r=normalizeHeadingNumbers(old,true);if(r.html!==old){assert.equal(normalizeHeadingNumbers(r.html,true).html,r.html);fs.writeFileSync(related,r.html);console.log("HEADING_NUMBER_RELATED_FIX",r.headings,r.toc,r.index);}}
           console.log("HEADING_NUMBER_AUDIT",JSON.stringify({files,changed,headings,toc,index}));
           NODE
+      - name: Verify interactive lesson payloads and runtime assets
+        run: python3 _publisher/tools/verify_labs.py . --site _site
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
@@ -215,7 +222,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: cd3914ac5cf48503d92cc0a43108a5632af38bcd
+          ref: 158320b5f84e8982dd267afaee24040a53eefb90
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
@@ -228,6 +235,8 @@ jobs:
           fetch-depth: 0
           path: _source
           persist-credentials: false
+      - name: Verify published lessons and SQLite runtime
+        run: python3 _publisher/tools/verify_labs.py _source --live "$GITHUB_SHA"
       - name: Verify public Bu Xihuan MP3 bytes and player
         run: |
           python3 - <<'PY'
