@@ -82,6 +82,10 @@
 - 需要查的 Chunk：LEFT JOIN,COUNT,COALESCE。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_LAB: {"v":2,"kind":"relation","unit":"m04","question":"同一账户有两笔交易，算不算重复？","data":{"nodes":[["A","账户 A","可有多笔交易"],["B","账户 B","可有多笔交易"],["X","交易 T1","金额 10"],["Y","交易 T2","金额 20"]],"edges":[["A","发生","X"],["A","发生","Y"]],"unique":false},"expected":[1,0]}
+
+从账户沿箭头数交易。A 连到 T1 和 T2，B 没有连线，所以有交易的账户只有一个，交易却有两笔。若规定每个账户最多只能连出一条边，A 就会被误判为冲突。想想看，应该限制账户的交易笔数，还是每笔交易归属的账户数？
+
 * M05 资源约束
 :PROPERTIES:
 :CUSTOM_ID: m05
@@ -241,6 +245,10 @@
 - 别漏掉：证据数量不等于可信度；保留来源和版本。
 - 需要查的 Chunk：LEFT JOIN,COUNT,DISTINCT。
 - 状态：已设计，未运行验证。
+
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"m14","question":"F3 引用了两份报告。现在能通过复核吗？","data":{"facts":["两份报告都支持 F3，但出自同一份记录","记录缺少来源和规则版本"],"options":["两份报告足以通过复核","暂缓确认，追溯原始记录"],"answer":1,"evidence":"两份报告共用一条记录，无法相互印证。记录的来源和规则版本也尚未核实。","condition":"查明来源、时间与适用的规则版本，验证原始记录确实支持 F3 后再决定。"},"expected":"暂缓确认，追溯原始记录"}
+
+换一个情境。F3 引用了两份报告，但两份报告来自同一条记录，而且来源和规则版本均未注明。先判断能否通过复核，再想想，补充什么信息会让你改变判断？
 
 * 关联笔记
 - [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/local-ontology-learning/7a2d04e1-6c39-4b85-9f12-83d6e0a741c5.org][局部本体建模学习法]]

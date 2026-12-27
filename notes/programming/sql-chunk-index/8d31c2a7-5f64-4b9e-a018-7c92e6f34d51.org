@@ -1635,6 +1635,10 @@ SELECT weighted_avg(x,w) FROM (VALUES (10,1),(20,3)) t(x,w);
 - 记住：明确权重含义。
 - 查语法时搜：=weighted_avg(x,w)=。
 
+#+MUSEUM_LAB: {"v":2,"kind":"variable","unit":"sql-agg-008","question":"10 和 20 的加权平均值能达到 17 吗？","data":{"terms":[["样本甲",10,1],["样本乙",20,3]],"threshold":17},"expected":[70,4,true]}
+
+把权重想成份数。甲有一份 10，乙有三份 20，一共四份，总和是 70，平均值是 17.5。若只把甲的权重改成 3，两边份数相同，平均值就回到 15。试着只改权重，让平均值恰好等于 17。
+
 ** SQL-AGG-009 MEDIAN
 :PROPERTIES:
 :CUSTOM_ID: sql-agg-009

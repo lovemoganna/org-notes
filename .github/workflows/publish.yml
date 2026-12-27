@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 158320b5f84e8982dd267afaee24040a53eefb90
+          ref: a80d048b8ac4d66550e9dd92acad7c00670ae16f
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -64,7 +64,7 @@ jobs:
       - name: Test staged page lookup and lab boundaries
         run: |
           emacs -Q --batch -L _publisher -l _publisher/test/org-museum-pipeline-path-test.el -f ert-run-tests-batch-and-exit
-          python3 -m unittest discover -s _publisher/test -p test_labs.py
+          python3 -m unittest discover -s _publisher/test -p 'test*labs.py'
           node _publisher/test/labs_worker.cjs
       - name: Verify source contract and publisher pin
         run: |
@@ -163,6 +163,14 @@ jobs:
           NODE
       - name: Verify interactive lesson payloads and runtime assets
         run: python3 _publisher/tools/verify_labs.py . --site _site
+      - name: Exercise reading and all seven lessons in Chromium
+        run: |
+          python3 -m pip install 'playwright==1.58.0'
+          python3 -m http.server 19834 --bind 127.0.0.1 --directory _site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 6 --retry-connrefused --fail --silent http://127.0.0.1:19834/museum-release.json -o /dev/null
+          MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_browser.py http://127.0.0.1:19834/
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
@@ -222,7 +230,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 158320b5f84e8982dd267afaee24040a53eefb90
+          ref: a80d048b8ac4d66550e9dd92acad7c00670ae16f
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
