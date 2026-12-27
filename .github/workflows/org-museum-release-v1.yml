@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Run V1 malicious-input regression
         run: python3 tools/test_org_museum_release_v1.py
+      - name: Run Wiki integrity regression
+        run: python3 tools/test_wiki_integrity.py
       - name: Checkout fixed Org Museum publisher
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -51,6 +53,18 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${PR_BASE}" ]; then BASE="$PR_BASE"; else BASE="$(git rev-parse HEAD^)"; fi
+          # A test-only PR has no article to audit; all test and publisher checks still run.
+          if [ -n "${PR_BASE}" ]; then
+            mapfile -t changed < <(git diff --name-only "$BASE"...HEAD)
+            test_only=true
+            for path in "${changed[@]}"; do
+              if [[ ! "$path" =~ ^tools/test_[^/]+\.py$ ]]; then test_only=false; break; fi
+            done
+            if [ "${#changed[@]}" -gt 0 ] && [ "$test_only" = true ]; then
+              printf 'TEST_ONLY_NO_ARTICLE_AUDIT: %s\n' "${changed[@]}"
+              exit 0
+            fi
+          fi
           if [ -f _review/fixtures.json ]; then
             python3 tools/org_museum_release_v1.py audit --base "$BASE" --fixtures _review/fixtures.json --site _site
           else
