@@ -614,6 +614,9 @@
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
           sendCurrentMessage();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          setOpen(false, true);
         }
       });
       chatInput.addEventListener("input", function () {
@@ -683,6 +686,13 @@
       document.body.classList.toggle("museum-ai-open", open);
       panel.inert = !open;
       panel.setAttribute("aria-hidden", String(!open));
+      if (open) {
+        panel.removeAttribute("hidden");
+        panel.style.display = "flex";
+      } else {
+        panel.setAttribute("hidden", "");
+        panel.style.display = "none";
+      }
       if (trigger) trigger.setAttribute("aria-expanded", String(open));
       if (userAction) {
         try { localStorage.setItem("copilot_sidebar_open", String(open)); } catch (_) {}
@@ -774,10 +784,8 @@
 
 
     renderChat();
-    var savedOpen = null;
-    try { savedOpen = localStorage.getItem("copilot_sidebar_open"); } catch (_) {}
-    var shouldOpen = savedOpen === "true";
-    setOpen(shouldOpen, false);
+    // Articles always open with the AI chat panel hidden.
+    setOpen(false, false);
     if (toc) {
       var tocButtons = all("[data-toc-toggle]");
       var hoverTimer;

@@ -4,6 +4,15 @@
 function init(){
   var inp=document.getElementById('org-museum-search-input');if(!inp)return;
   var empty=document.querySelector('[data-sidebar-search-empty]');
+  if(inp.addEventListener){
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&this.value){
+        e.stopPropagation();
+        this.value='';
+        this.dispatchEvent(new Event('input'));
+      }
+    });
+  }
   inp.addEventListener('input',function(){
     var t=this.value.toLowerCase().trim();
     var matches=0;
@@ -34,6 +43,16 @@ function init(){
     });
     if(empty)empty.hidden=!t||matches>0;
   });
+  try {
+    var curFile = (location.pathname||'').split('/').pop() || 'index.html';
+    document.querySelectorAll('#org-museum-sidebar .sidebar-category li a').forEach(function(a){
+      var targetFile = (a.getAttribute('href')||'').split('/').pop();
+      if(targetFile && targetFile === curFile){
+        a.parentElement.classList.add('is-current-page');
+        a.setAttribute('aria-current', 'page');
+      }
+    });
+  } catch(e) {}
 }
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',init);
@@ -44,6 +63,37 @@ else init();
 
 (function(){
 'use strict';
+
+var Visual = (typeof window !== 'undefined' && window.OrgMuseumVisual) ||
+  (typeof require === 'function' ? (function(){
+    try { return require('./org-museum-visual-spec.js'); } catch(_e){ return null; }
+  })() : null);
+if (!Visual) {
+  Visual = {
+    Formatter: {
+      formatNumber: function(v){ return String(v == null ? 0 : v); },
+      formatPercent: function(v, t){ return (!t ? '0.0%' : ((v/t)*100).toFixed(1)+'%'); },
+      formatValueWithUnit: function(v, u){ return String(v) + (u ? ' ' + u : ''); },
+      formatAxisTick: function(v){ return String(v); }
+    },
+    ChartSpec: {
+      computeAxisScale: function(max){
+        var ceiling = max<=3?3:max<=6?6:max<=10?10:Math.ceil(max/5)*5;
+        return { ceiling: ceiling, ticks: [ceiling, Math.round(ceiling/2), 0] };
+      },
+      computeLabelLayout: function(p){
+        var h = p.barHeight || 0;
+        if (p.value === 0) return { placement: 'hidden' };
+        if (h >= 85) return { placement: 'top-submerged' };
+        return { placement: 'outside' };
+      },
+      buildTooltipText: function(p){
+        return (p.title || '') + (p.items || []).map(function(it){ return ' · ' + it.label + '：' + it.value + (it.unit || '篇'); }).join('');
+      }
+    }
+  };
+}
+
 
 var dataEl=document.getElementById('org-museum-index-data');
 var data={pages:[],generatedAt:''};
@@ -64,7 +114,7 @@ var clearButton=document.querySelector('[data-clear-index-filters]');
 var resetLink=document.querySelector('[data-index-reset]');
 var dynamicFilters=document.getElementById('index-dynamic-filters');
 var filterPanel=document.querySelector('details.dashboard-filter-panel');
-if(filterPanel&&typeof window.matchMedia==='function'&&window.matchMedia('(max-width: 760px)').matches)
+if(filterPanel&&typeof window.matchMedia==='function'&&window.matchMedia('(max-width: 900px)').matches)
   filterPanel.open=false;
 var typeChart=document.getElementById('index-type-chart');
 var typeExpand=document.getElementById('index-type-expand');
@@ -568,7 +618,11 @@ function renderMetrics(){
   [['total',metrics.total],['recent-created',metrics.recentCreated],
    ['recent-updated',metrics.recentUpdated]].forEach(function(item){
     var target=document.querySelector('[data-dashboard-metric="'+item[0]+'"]');
-    if(target)target.textContent=String(item[1]);
+    if(target){
+      target.textContent=String(item[1]);
+      target.setAttribute('data-metric-unit', '篇');
+      target.title=(labelMap[item[0]]||'总笔记')+'：'+Visual.Formatter.formatValueWithUnit(item[1], '篇');
+    }
     if(labelMap[item[0]]){
       var labelEl=document.querySelector('[data-dashboard-metric-label="'+item[0]+'"]');
       if(!labelEl&&target&&target.parentElement){
@@ -609,13 +663,19 @@ function renderTypeChart(){
     var row=button('','dashboard-type-row'+(active?' is-active':''),active);
     row.dataset.chartType=item.value;
     var label=categoryLabel(item.value);
-    row.title=label+' · '+item.count+' 篇';
+    var totalVisible=visibleItems.reduce(function(acc,it){return acc+it.count;},0);
+    var percentStr=Visual.Formatter.formatPercent(item.count, totalVisible);
+    row.title=Visual.ChartSpec.buildTooltipText({
+      title: label,
+      items: [{ label: '数量', value: item.count, unit: '篇', percent: percentStr }]
+    });
     row.setAttribute('aria-label',row.title+'；点击'+(active?'取消':'筛选'));
     var name=document.createElement('span');name.textContent=label;
     var track=document.createElement('span');track.className='dashboard-type-track';
     var fill=document.createElement('i');fill.style.width=(item.count/max*100)+'%';track.appendChild(fill);
     var number=document.createElement('strong');number.textContent=String(item.count);
-    row.appendChild(name);row.appendChild(track);row.appendChild(number);
+    var ratio=document.createElement('span');ratio.className='dashboard-type-ratio';ratio.textContent=percentStr;
+    row.appendChild(name);row.appendChild(track);row.appendChild(number);row.appendChild(ratio);
     row.addEventListener('click',function(){setDimension('category',item.value);});
     typeChart.appendChild(row);
   });
@@ -636,34 +696,51 @@ function renderTrend(){
     return;
   }
   var max=Math.max(1,...bins.map(function(bin){return Math.max(bin.created,bin.updated);}));
-  var ceiling=max<=3?3:max<=6?6:max<=10?10:Math.ceil(max/5)*5;
+  var scaleInfo=Visual.ChartSpec.computeAxisScale(max);
+  var ceiling=scaleInfo.ceiling;
   if(trendAxis){
     trendAxis.textContent='';
-    [ceiling,Math.round(ceiling/2),0].forEach(function(value){
-      var tick=document.createElement('span');tick.textContent=String(value);
+    scaleInfo.ticks.forEach(function(value){
+      var tick=document.createElement('span');tick.textContent=Visual.Formatter.formatAxisTick(value);
       trendAxis.appendChild(tick);
     });
   }
+  var isDense=bins.length>14;
   trendChart.style.gridTemplateColumns='repeat('+bins.length+',minmax(0,1fr))';
   bins.forEach(function(bin,index){
     var selected=state.filters.timeRange&&
       (!state.filters.timeRange.end||bin.start<=state.filters.timeRange.end)&&
       (!state.filters.timeRange.start||bin.end>=state.filters.timeRange.start);
-    var cell=button('','dashboard-trend-bin'+(selected?' is-active':''),Boolean(selected));
+    var cellClass='dashboard-trend-bin'+(selected?' is-active':'')+(isDense?' is-dense-grid':'');
+    var cell=button('',cellClass,Boolean(selected));
     cell.dataset.trendIndex=String(index);
     var text=bin.start===bin.end?bin.start:bin.start+' ~ '+bin.end;
-    cell.title='日期：'+text+' · 新增：'+bin.created+' · 更新：'+bin.updated;
+    cell.title=Visual.ChartSpec.buildTooltipText({
+      title: '日期：'+text,
+      items: [
+        { label: '新增', value: bin.created, unit: '篇' },
+        { label: '更新', value: bin.updated, unit: '篇' }
+      ]
+    });
     cell.setAttribute('aria-label',cell.title+'；点击筛选，拖动选择范围');
     var columns=document.createElement('span');columns.className='dashboard-trend-columns';
 
+    var createdH=bin.created?Math.max(8,Math.round(bin.created/ceiling*100)):0;
+    var createdLayout=Visual.ChartSpec.computeLabelLayout({
+      barHeight: createdH,
+      containerHeight: 110,
+      value: bin.created
+    });
     var createdBar=document.createElement('i');
     createdBar.className='dashboard-trend-created';
-    createdBar.style.height=bin.created?Math.max(8,Math.round(bin.created/ceiling*100))+'%':'0%';
+    createdBar.style.height=createdH?createdH+'%':'0%';
     createdBar.dataset.value=String(bin.created);
     createdBar.dataset.label=String(bin.created);
     createdBar.title='新增：'+bin.created;
     var createdVal=document.createElement('span');
-    createdVal.className='dashboard-trend-value dashboard-trend-label';
+    var createdValClass='dashboard-trend-value dashboard-trend-label'+
+      (createdLayout.placement==='top-submerged'?' is-top-submerged':' is-outside');
+    createdVal.className=createdValClass;
     createdVal.setAttribute('aria-hidden','true');
     createdVal.dataset.value=String(bin.created);
     createdVal.dataset.label=String(bin.created);
@@ -671,14 +748,22 @@ function renderTrend(){
     createdBar.appendChild(createdVal);
     columns.appendChild(createdBar);
 
+    var updatedH=bin.updated?Math.max(8,Math.round(bin.updated/ceiling*100)):0;
+    var updatedLayout=Visual.ChartSpec.computeLabelLayout({
+      barHeight: updatedH,
+      containerHeight: 110,
+      value: bin.updated
+    });
     var updatedBar=document.createElement('i');
     updatedBar.className='dashboard-trend-updated';
-    updatedBar.style.height=bin.updated?Math.max(8,Math.round(bin.updated/ceiling*100))+'%':'0%';
+    updatedBar.style.height=updatedH?updatedH+'%':'0%';
     updatedBar.dataset.value=String(bin.updated);
     updatedBar.dataset.label=String(bin.updated);
     updatedBar.title='更新：'+bin.updated;
     var updatedVal=document.createElement('span');
-    updatedVal.className='dashboard-trend-value dashboard-trend-label';
+    var updatedValClass='dashboard-trend-value dashboard-trend-label'+
+      (updatedLayout.placement==='top-submerged'?' is-top-submerged':' is-outside');
+    updatedVal.className=updatedValClass;
     updatedVal.setAttribute('aria-hidden','true');
     updatedVal.dataset.value=String(bin.updated);
     updatedVal.dataset.label=String(bin.updated);
@@ -750,6 +835,20 @@ function renderResults(){
         header.appendChild(statusBadge);
       }
       row.appendChild(header);
+
+      var descText=page.description||(match.context?match.context:'');
+      if(!descText&&Array.isArray(page.headings)&&page.headings.length){
+        var headingTitles=page.headings.slice(0,3).map(function(h){
+          return h.title?h.title.replace(/^\d+[\.\s]*/,''):'';
+        }).filter(Boolean);
+        if(headingTitles.length)descText='包含章节：'+headingTitles.join(' · ');
+      }
+      if(descText){
+        var descEl=document.createElement('p');
+        descEl.className='dashboard-result-desc';
+        descEl.textContent=descText;
+        row.appendChild(descEl);
+      }
 
       var meta=document.createElement('div');meta.className='dashboard-result-meta';
       var categoryVal=page.category||'';
@@ -1076,9 +1175,10 @@ if(search){
           return;
         }
       }
+      event.preventDefault();
       closeSuggest();
-      var firstLink=resultList&&resultList.querySelector('a[href]');
-      if(firstLink){event.preventDefault();firstLink.click();}
+      if(heading&&typeof heading.focus==='function'){heading.focus();}
+      return;
     }else if(event.key==='Escape'){
       event.preventDefault();
       if(suggestEl&&!suggestEl.hidden){
@@ -1114,9 +1214,11 @@ document.addEventListener('keydown',function(event){
   }
 });
 if(clearButton)clearButton.addEventListener('click',clearAll);
-if(resetLink)resetLink.addEventListener('click',function(event){
-  event.preventDefault();clearAll();
-  var target=document.getElementById('recent-updates');if(target)target.scrollIntoView({block:'start'});
+document.querySelectorAll('[data-index-reset]').forEach(function(btn){
+  btn.addEventListener('click',function(event){
+    event.preventDefault();clearAll();
+    var target=document.getElementById('recent-updates');if(target)target.scrollIntoView({block:'start'});
+  });
 });
 if(sortControl)sortControl.addEventListener('change',function(){state.sort=sortControl.value;update('push',false);});
 if(typeExpand)typeExpand.addEventListener('click',function(){
@@ -1269,13 +1371,24 @@ function renderResume(records){
   if(resumeCount)resumeCount.textContent='/ '+count(records.length);
   if(!records.length){
     var box=document.createElement('div');box.className='resume-empty-state';
-    var title=document.createElement('strong');title.textContent='还没有有效阅读轨迹';
+    var title=document.createElement('strong');title.textContent='推荐从新手入门开始';
     var copy=document.createElement('small');
-    copy.textContent='停留 30 秒或阅读超过 3% 后，才会保存最近位置。';
+    copy.textContent='停留 30 秒或阅读超过 3% 后会自动保留阅读进度。新手推荐首选：';
     box.appendChild(title);box.appendChild(copy);
-    if(state.sourceData.length){var start=document.createElement('a');
-      start.href=state.sourceData.slice().sort(function(a,b){return (b.modified||0)-(a.modified||0);})[0].href;
-      start.textContent='从全部笔记开始 →';box.appendChild(start);}
+    var recWrap=document.createElement('div');recWrap.className='resume-recommendations';
+    var recDuck=document.createElement('a');
+    recDuck.className='resume-rec-link';
+    recDuck.href=window.orgMuseumThemeUrl?window.orgMuseumThemeUrl('pages/sql/duckdb.html'):'pages/sql/duckdb.html';
+    recDuck.innerHTML='<span class="rec-tag">SQL</span><strong>00 DuckDB 最小入门</strong> →';
+    var recOrg=document.createElement('a');
+    recOrg.className='resume-rec-link';
+    recOrg.href=window.orgMuseumThemeUrl?window.orgMuseumThemeUrl('pages/Emacs/Org/org-babel-01-execution-foundations.html'):'pages/Emacs/Org/org-babel-01-execution-foundations.html';
+    recOrg.innerHTML='<span class="rec-tag">Org</span><strong>Org Babel 01 执行基础</strong> →';
+    recWrap.appendChild(recDuck);recWrap.appendChild(recOrg);
+    box.appendChild(recWrap);
+    var allLink=document.createElement('a');allLink.className='resume-all-link';
+    allLink.href='#recent-updates';allLink.textContent='浏览全部笔记列表 ↓';
+    box.appendChild(allLink);
     resumeList.appendChild(box);resume.hidden=false;return;
   }
   records.forEach(function(record,index){
@@ -1318,6 +1431,14 @@ document.addEventListener('click',function(e){
   if(catBtn&&catBtn.dataset&&catBtn.dataset.categoryLink){
     e.preventDefault();
     setDimension('category',catBtn.dataset.categoryLink);
+    return;
+  }
+  var tagBtn=e.target&&e.target.closest?e.target.closest('[data-filter-tag]'):null;
+  if(tagBtn&&tagBtn.dataset&&tagBtn.dataset.filterTag){
+    e.preventDefault();
+    setDimension('tags',tagBtn.dataset.filterTag);
+    var head=document.getElementById('recent-updates')||document.getElementById('index-results-heading');
+    if(head&&typeof head.scrollIntoView==='function')head.scrollIntoView({behavior:'smooth'});
   }
 });
 readUrl();validateFilters();writeUrl('replace');render();

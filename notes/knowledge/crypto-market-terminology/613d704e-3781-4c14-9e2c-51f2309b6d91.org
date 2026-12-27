@@ -1,0 +1,372 @@
+#+TITLE: 技术分析术语速查：按场景理解、验证与排错
+#+WIKI_ID: 613d704e-3781-4c14-9e2c-51f2309b6d91
+#+CATEGORY: 加密市场结构
+#+FILETAGS: :crypto:glossary:wyckoff:ohlcv:accumulation:market-structure:
+#+DATE: 2026-10-21
+#+SOURCE: 原文 [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/crypto-market-structure/8a74a4c2-50ad-4c11-a60e-1180d479ff56.org][《加密货币吸筹：从 K 线识别到验证》]]；Wyckoff Analytics、Binance Spot API、Glassnode 官方资料；2026-10-21 检索核验
+#+INGEST_ID: c3a9e789-4d2c-4c4b-894a-2222c4a8f61b
+#+WIKI_STATUS: published
+
+* 使用方式
+
+按场景查术语及判断边界。图示非实时行情。
+
+关联阅读：[[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/technical-analysis/595eb2a8-d945-564d-96b7-150c71cefec9.html][《技术分析地图：从数据到可验证的交易系统》]] 和 [[wiki:8a74a4c2-50ad-4c11-a60e-1180d479ff56][《加密货币吸筹：从 K 线识别到验证》]]。
+
+| 要解决的问题 | 直达场景 |
+|-
+| 看盘界面：价格、盘口与合约数据 | [[#scene-screen][看盘术语：交易界面速读]] |
+| K 线与成交量 | [[#scene-candle][价格与 K 线]] |
+| 趋势、区间与突破 | [[#scene-structure][趋势与结构]] |
+| 双顶、头肩、三角形 | [[#scene-pattern][形态识别]] |
+| 技术指标选择 | [[#scene-indicators][指标选择]] |
+| 成交分布与订单流 | [[#scene-flow][成交与订单流]] |
+| 吸筹、派发与威科夫 | [[#scene-wyckoff][吸筹与派发]] |
+| 现货、链上与合约持仓 | [[#scene-holdings][持仓证据]] |
+| 斐波那契、江恩与周期 | [[#scene-math][比例与周期]] |
+| 交易规则与回测 | [[#scene-system][交易系统]] |
+| 三周横盘综合案例 | [[#scene-case-three-weeks][综合案例]] |
+
+** 看盘术语：从交易界面读到市场状态〔补〕
+:PROPERTIES:
+:CUSTOM_ID: scene-screen
+:END:
+
+区分已成交数据（K 线、最新价、成交量）、未成交委托（订单簿）和合约参考数据（标记价、OI、资金费率）。不同平台、现货及永续合约的字段口径可能不同。
+
+*** 顶部行情与图表
+
+#+CAPTION: 图 1：BTCUSDT K 线、周期、均线与成交量的屏幕位置（静态示意；非实时报价）
+#+ATTR_HTML: :width 100% :style max-width:1200px;height:auto;display:block;margin:0 auto
+[[https://raw.githubusercontent.com/lovemoganna/org-notes/main/assets/market-anatomy/613d704e-3781-4c14-9e2c-51f2309b6d91/01-chart-anatomy.svg]]
+
+| 看盘术语 | 通常在哪儿 | 表示什么 | 不能据此推出什么 |
+|-
+| 交易对（Symbol）／产品类型 | 顶部，如 =ETHUSDT · 永续= | 先固定基础资产、计价资产、现货或合约、保证金种类 | 不同产品的价格、成交量和仓位口径不能直接混算 |
+| 最新成交价（Last Price） | 顶部大数字、K 线右侧 | 最近一笔实际成交的价格；通常用于成交 K 线 | 不是当前挂单价格，也未必是强平计算价 |
+| 标记价格（Mark Price） | 合约行情附加字段 | 交易所按其规则形成的风险参考价，常用于未实现盈亏和强平判断 | 不等于最近成交价；跨平台计算规则可能不同 |
+| 指数价格（Index Price） | 合约详细信息 | 根据参考现货市场形成的价格指数 | 不是任一交易所内可立即成交的报价 |
+| 24h 最高／最低 | 最新价附近的 24 小时统计区 | 滚动统计窗口内的成交价上下界 | 不等于当前 K 线周期或自然日的高低点 |
+| 成交量（Volume）／成交额（Quote Volume） | 24h 统计、VOL 副图 | 成交量需注明基础币、合约张数等单位；成交额常以计价资产表示 | “64 万 ETH”与“15 亿 USDT”不是同一种量纲 |
+| K 线周期（1m／15m／1h／1d） | K 线顶部切换栏 | 每根 K 线汇总多少时间的 OHLCV | 不同周期可以同时出现相反的局部趋势 |
+| 未收盘 K 线（Live Candle） | K 线图最右端 | 当前周期仍在变化的开高低收与成交量 | 不能把尚未收盘的突破视作收盘确认 |
+| MA／EMA 与 VOL | K 线叠加曲线、下方成交量柱 | MA／EMA 平滑历史价格；VOL 衡量指定周期的交易规模 | 均线粘合不必然反转；放量不直接表明净买入 |
+
+*** 盘口、逐笔成交与流动性
+
+#+CAPTION: 图 2：BTCUSDT 买一卖一、买卖价差与挂单深度（历史快照示例；非实时）
+#+ATTR_HTML: :width 100% :style max-width:1200px;height:auto;display:block;margin:0 auto
+[[https://raw.githubusercontent.com/lovemoganna/org-notes/main/assets/market-anatomy/613d704e-3781-4c14-9e2c-51f2309b6d91/02-orderbook.svg]]
+
+| 看盘术语 | 通常在哪儿 | 表示什么 | 不能据此推出什么 |
+|-
+| 订单簿（Order Book） | K 线下方或侧边“盘口／订单簿” | 某时点按价位排列的可见未成交买卖限价单 | 挂单可新增、成交、撤销；快照不是成交记录 |
+| 买一／卖一（Best Bid／Ask） | 买盘最高价／卖盘最低价 | 目前可见的最优买卖报价 | 与最新成交价不必相同 |
+| 买卖价差（Bid–Ask Spread） | 买一与卖一之间 | =最优卖价 − 最优买价=；例如买一 100、卖一 100.10，价差为 0.10 | 不含手续费、吃单深度和最终滑点 |
+| 深度（Market Depth）／深度图 | 盘口累计挂单、深度切换 | 在不同价格档可见的累计待成交数量 | 深度大不保证价格受支撑，也不保证能够按显示数量成交 |
+| 买卖挂单比例（Bid／Ask Ratio） | 盘口百分比条 | 特定价位范围内可见买卖挂单的相对规模 | 买盘 56% 不等于主动买入成交 56%，也不证明未来上涨 |
+| 逐笔成交（Recent Trades） | “成交”标签 | 已执行的交易价格、数量、时间；部分平台还标示主动方向 | 无法由一笔成交识别最终账户或主力身份 |
+| 主动成交（Taker Buy／Sell） | 成交方向、Delta 类指标 | 主动买单吃卖盘，主动卖单吃买盘；=Delta = 主动买量 − 主动卖量= | 成交永远有买卖双方，Delta 不等于账户净增仓 |
+| 挂单墙／吸收（Wall／Absorption） | 盘口厚档、逐价成交与价格反应 | 观察同一价位挂单补充、撤销、被消耗后价格能否推进 | 单张订单簿截图不足以确认吸收、诱单或操纵 |
+
+*** 永续合约与交易执行
+
+| 看盘术语 | 通常在哪儿 | 表示什么 | 不能据此推出什么 |
+|-
+| 未平仓量（Open Interest，OI） | 持仓统计／合约指标 | 尚未平掉的合约规模；须注明张数、币量或名义价值 | OI 增加不代表净多头增加，亦非现货净流入 |
+| 多空比（Long／Short Ratio） | 合约数据 | 按账户或仓位统计的多空比例，必须先读统计口径 | 账户数多空比不能替代仓位规模比，也不是预测概率 |
+| 资金费率（Funding Rate） | 永续合约顶部／详情 | 永续合约多空之间按规则支付的持仓费用率；通常正费率为多头支付空头 | 正费率不保证后续下跌，结算间隔和计算口径依产品变化 |
+| 杠杆／全仓／逐仓 | 下单区 | 杠杆影响保证金占用与风险；全仓／逐仓影响保证金覆盖范围 | 杠杆倍数不等于实际账户风险，必须结合仓位、保证金和强平规则 |
+| 限价单／市价单（Limit／Market） | 下单区 | 限价单约束价格但可能不成交；市价单优先立即按可用深度撮合 | 市价单无法保证最终成交价；限价单也不保证全部成交 |
+
+*** 五步看盘：把术语连成判断
+
+#+CAPTION: 图 3：行情定位、价格结构、成交确认与盘口观察的关系（教学流程图）
+#+ATTR_HTML: :width 100% :style max-width:1200px;height:auto;display:block;margin:0 auto
+[[https://raw.githubusercontent.com/lovemoganna/org-notes/main/assets/market-anatomy/613d704e-3781-4c14-9e2c-51f2309b6d91/03-reading-flow.svg]]
+
+1. *锁定口径*：记录平台、币对、现货／永续、计价单位、时区和 K 线周期。
+2. *读价格结构*：先用较高周期识别 HH／HL、LH／LL、区间上下沿，再看当前价离关键价位多远。
+3. *核成交事实*：检查 K 线是否收盘、突破是否有效、成交量是否相对同周期历史基准扩大。
+4. *核盘口与合约证据*：区分买卖挂单和主动成交；若使用 OI、资金费率或多空比，先确认平台与统计窗口一致。
+5. *写可证伪结论*：例如“15 分钟 K 线收于预设支撑下方，且成交量高于既定基准”为观察；下一步须写明重新收回支撑时该判断如何失效，而不是直接推断“庄家砸盘”。
+
+*数据口径*：[[https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data][Binance USDⓈ-M]]；[[https://www.binance.com/en/academy/glossary/bid-ask-spread][Binance 价差]]；[[https://www.okx.com/en-us/help/ii-mark-price-and-last-price][OKX 标记价]]。
+
+* 场景：看懂 K 线与价格反应
+:PROPERTIES:
+:CUSTOM_ID: scene-candle
+:END:
+
+#+CAPTION: 场景 1：OHLCV、长上影线、Pin Bar、吞没、内包线、成交量与主动买量（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/01-price-action.png]]
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| K 线（Candlestick） | 固定周期的开高低收；实体＝开收差，影线＝高低极值 | 不显示逐笔交易路径、买卖账户 |
+| OHLCV | 开、高、低、收、成交量；先确认时区与数量单位 | 成交量不能推导净增持 |
+| 长上影线 | 上探高价后收回；比较影线与实体、所处价位 | 只记录价格受阻，不指认卖方 |
+| 吞没形态（Engulfing） | 后一实体覆盖前一实体；事先确定方向与实体标准 | 形态出现不等于趋势反转 |
+| Pin Bar | 小实体、一侧长影线；明确影线／实体比例 | 下影针不等于庄家洗盘 |
+| 内包线（Inside Bar） | 后根最高不高于前高、最低不低于前低 | 表示区间收缩，方向未知 |
+| 价格行为（Price Action） | 把 K 线放入趋势、区间、关键价位解释 | 不能替代胜率与成本验证 |
+| 成交量／放量／缩量 | 对比同币对、同周期的历史基准 | 交易双方同时存在，非净买入量 |
+| 主动买入／卖出（Taker） | 吃单方向；Binance 现货 K 线提供主动买方基础资产量 | 不包含账户归属或净持仓 |
+
+* 场景：判定趋势、区间与突破
+:PROPERTIES:
+:CUSTOM_ID: scene-structure
+:END:
+
+#+CAPTION: 场景 2：高低点结构、支撑阻力、失败突破、突破与回踩（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/02-market-structure.png]]
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| 摆动高点／低点（Swing） | 局部波段顶底；固定确认所需的左右窗口 | 需要未来 K 线确认的点不可回填为实时信号 |
+| HH／HL | 波段高点抬高／低点抬高 | 只在统一周期与波段规则下比较 |
+| LH／LL | 波段高点降低／低点降低 | 不是任意两根相邻 K 线的涨跌 |
+| 交易区间（TR） | 价格反复测试相近上、下沿 | 先固定边界、容差及观察期 |
+| 支撑（Support） | 此前下探后出现承接的候选区域 | 不是保证不跌破的价格 |
+| 阻力（Resistance） | 此前上探后回落的候选区域 | 不是保证不能突破的价格 |
+| 趋势线（Trendline） | 连接选定波段点的参考线 | 连线点、斜率与偏差须可复现 |
+| 突破（Breakout） | 价格越过事先定义的上／下边界 | 指定影线、收盘或连续收盘口径 |
+| 失败突破（Failed Breakout） | 越界后回到原区间；例如 High > H 且 Close < H | 先确定 H，不用结果挑选边界 |
+| 回踩（Retest） | 突破后回访旧阻力／支撑区域 | 固定等待窗口、成交量基准与失效线 |
+| 供需／卖压／承接 | 比较同类测试的价格推进、成交量、回收幅度 | 是供需假设，不能反推参与者身份 |
+
+*跨周期*：日线 HH／HL 可与小时线 LH／LL 同时成立；跨周期前先注明分析层级。
+
+* 场景：确认双顶、头肩与整理形态
+:PROPERTIES:
+:CUSTOM_ID: scene-pattern
+:END:
+
+#+CAPTION: 场景 3：双顶、双底、头肩顶、旗形、通道和颈线（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/03-patterns.png]]
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| 双顶（Double Top） | 两个近似高点及中间低点形成的颈线 | 跌破颈线的确认方式、双峰容差须预设 |
+| 双底（Double Bottom） | 两个近似低点及中间高点形成的颈线 | 突破颈线前只是候选结构 |
+| 头肩顶（Head and Shoulders） | 较高头部、两侧肩部与颈线 | 肩部容差及跌破条件不能事后改 |
+| 旗形（Flag） | 急涨／急跌后短时近似平行通道整理 | 需有旗杆、整理时长与出区规则 |
+| 三角形（Triangle） | 高点下降与／或低点抬高，边界收敛 | 触点与突破方向应由事先规则确认 |
+| 通道（Channel） | 价格在近似平行的上下轨之间运行 | 画线选点与有效越界规则须固定 |
+| V 形反转（V Reversal） | 快速下跌后快速回升的价格路径 | 事后可见的 V 未必能实时识别 |
+| 颈线（Neckline） | 双顶、双底、头肩等形态的确认边界 | 画法随波段节点变化 |
+
+*确认顺序*：先定形态形成条件，再定触发、失效与退出；不拿事后成功图反推规则。
+
+* 场景：在技术指标之间做选择
+:PROPERTIES:
+:CUSTOM_ID: scene-indicators
+:END:
+
+#+CAPTION: 场景 4：K 线与 MA、EMA、VWAP、MACD、RSI、KDJ、ADX、ATR（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/04-indicators.png]]
+
+*图表口径*：MA／EMA／MACD／RSI／KDJ 使用合成价格计算；VWAP 为收盘价量加权近似，ADX／ATR 为简化代理曲线，不能直接用于回测。
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| MA／SMA | 固定窗口价格算术平均；观察平滑趋势 | 滞后指标，不能预知拐点 |
+| EMA | 近期数据权重更高的均线；响应更快 | 更快不等于更准 |
+| MACD | 快慢 EMA 差、信号线及其差值柱 | 测量价格动量，不是资金流 |
+| RSI | 窗口内涨幅与跌幅相对强弱，通常 0–100 | RSI > 70 不是自动卖出信号 |
+| KDJ | 由区间随机位置生成 K、D、J；参数依平台 | 三线并非三份独立证据 |
+| ADX | 由方向性运动计算趋势强度 | 不指示价格涨跌方向 |
+| ATR | 平滑真实波幅（含跳空） | 测量波动，非方向预测 |
+| VWAP | 按成交量加权的均价；固定成交价格口径和起点 | 不能等同机构真实建仓成本 |
+
+*选指标*：同源价格指标同时出现信号，不算多份独立证据；按趋势、动量、波动、成交成本分别选一种。
+
+* 场景：用成交分布与订单流解释价格
+:PROPERTIES:
+:CUSTOM_ID: scene-flow
+:END:
+
+#+CAPTION: 场景 5：成交量轮廓、TPO、POC 与订单流概念（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/05-orderflow.png]]
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| Volume Profile（成交量分布） | 按价格档汇总实际成交量；比较交易密集区 | 先限定交易场所、分档及时间窗 |
+| Market Profile／TPO | 按时间片记录价格访问次数 | 衡量时间，不是成交量 |
+| POC | 选定轮廓中成交量／TPO 最密集价位 | 必须写清是成交量 POC 还是 TPO POC |
+| 价值区域（Value Area） | 按规则覆盖指定比例的活动量 | 不是市场客观公允价值 |
+| Footprint（逐价成交图） | 逐价位列主动买卖成交及数量 | 只描述执行方向，不识别最终控制人 |
+| Delta（主动买卖差） | 主动买入量 − 主动卖出量 | 正 Delta 不等于有人净增仓 |
+| 订单簿（Order Book） | 某时点尚未成交的可见委托 | 挂单可撤销，不能视作成交 |
+| 买卖价差（Spread） | 最优卖价 − 最优买价 | 不包含冲击成本与全部滑点 |
+| 吸收（Absorption） | 成交活跃但价格推进有限的候选现象 | 须结合逐价成交和委托变化；不等于操盘 |
+| 平台范围（Venue Scope） | 明确交易所、币对、现货／合约、时间窗、单位 | 不同平台不校准不可合并 |
+
+* 场景：判断吸筹、再吸筹或派发
+:PROPERTIES:
+:CUSTOM_ID: scene-wyckoff
+:END:
+
+#+CAPTION: 场景 6：威科夫候选吸筹结构、A–E 阶段、Spring、SOS 与 LPS（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/06-wyckoff.png]]
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| Wyckoff Method | 用量价、交易区间及阶段测试建立市场结构假设 | 是解释框架，不是账户调查结论 |
+| Composite Man（综合人） | 把多方市场行为抽象为一个分析主体 | 不是已经发现的单一庄家 |
+| 吸筹（Accumulation） | 候选底部积累结构；观察下跌减速、供应测试和后续需求 | 区间横盘不证明净增持 |
+| 再吸筹（Re-accumulation） | 已有上行趋势中的候选整理与再积累 | 走势也可能演变为派发 |
+| 派发（Distribution） | 候选顶部持仓分配结构；观察反弹衰弱、失守支撑 | 不能仅凭横盘认定卖出主体 |
+| Phase A | 原下跌可能止住：PS／SC／AR | 不能据此宣布底部 |
+| Phase B | 区间反复测试：观察支撑、阻力及相对量 | 时间长不等于正在吸筹 |
+| Phase C | 测试剩余供应：可出现 Spring，也可无 Spring | 不要求每个模型必须插针 |
+| Phase D | SOS 上冲与 LPS 回调，需求可能加强 | 回调失败须重新判断 |
+| Phase E | 价格脱离区间后的新趋势阶段 | 离开区间后仍可能失败 |
+| PS／SC | 初步支撑／抛售高潮：下跌减速与急售后反应 | 需由量价共同支持，非每例都有 |
+| AR／ST | 自动反弹／二次测试：构成区间上沿和供应复测 | ST 不必精确回到旧低点 |
+| Spring | 短暂跌破预设下沿并重回区间的供应测试候选 | 未观察到净持仓与主体意图 |
+| Shakeout | 急跌后快速反应的甩仓式走势 | 不能直接证明诱导者 |
+| SOS（Sign of Strength） | 上涨价差及相对成交量扩大；检查持续性 | 不是官方买入建议 |
+| LPS（Last Point of Support） | SOS 后回调的候选支撑点；观察缩量、旧阻力 | 可能多次出现，也可能失守 |
+| BU（Back Up） | 突破后回访原阻力附近 | 回踩破位会削弱结构 |
+| UTAD | 候选派发区间上破后迅速回落 | 长上影线本身不足以确认 |
+| SOW（Sign of Weakness） | 派发侧明显弱势下跌、支撑受损 | 单根下跌不足以定性 |
+
+** 从《威科夫操盘法》读后感提炼可验证的看盘规则〔补〕
+:PROPERTIES:
+:CUSTOM_ID: scene-wyckoff-post-review
+:END:
+
+*材料来源*：2024-12-27，[[https://x.com/DtDt666/status/1872628083347615960][看不懂的SOL《威科夫操盘法》读后感]]提出“耗／震／迷”。这是帖文作者对市场行为的归纳，不是已证实的操纵行为，也不能直接当作威科夫原著表述。
+
+*** 三条量价法则：观察、解释、反证
+
+| 威科夫法则 | 盘面上看什么 | 可操作的验证与失效条件 |
+|-
+| 供需（Supply and Demand） | 预先划定支撑／阻力区域，比较价格推进方向、回撤程度与同市场同周期成交量 | 同一水平反复下探而跌幅减小，可提出“供应减弱”假设；若后续持续放量跌破并站不回区间，该假设转弱。成交总量不等于资金净流入 |
+| 因果（Cause and Effect） | 区间形成的持续时间、宽度及其后实际脱离区间的走势；经典方法可另参考点数图（P&F）计数 | 整理区间可被看作潜在“因”，但区间长短并不自动给出未来涨幅；先确认边界和有效突破，再比较事后结果 |
+| 努力与结果（Effort versus Result） | *努力*主要以成交量作代理；*结果*是同周期价格波幅、收盘位置及价格推进 | 放量却不能推进，提示可能存在对手盘承接／阻挡；还需观察后续测试与突破方向，不能仅凭“高量小实体”断言有人吸筹或派发 |
+
+三条法则见 [[https://chartschool.stockcharts.com/table-of-contents/market-analysis/wyckoff-analysis-articles/the-wyckoff-method-a-tutorial][StockCharts 教程]]、[[https://www.wyckoffanalytics.com/wyckoff-method][Wyckoff Analytics]]；以上判断未做交易回测。
+
+*** 将帖文中的 A–E 叙事转成阶段检验
+
+A–E 定义见上方术语表。重点核查 *C 阶段的供应测试*（Spring 并非必需）、*D 阶段的 SOS／LPS 量价*、*E 阶段突破后的延续*。跌回区间则需重新分类，参见 [[#scene-case-three-weeks][三周横盘案例]]。
+
+*** 把“耗、震、迷”转换为可记录而非读心的证据
+
+- *耗（时间）*：记录区间时长、波动收敛和假突破次数；不能推断交易者意图。
+- *震（价格）*：记录放量波幅、破位收复速度及后续测试；插针不证明操纵。
+- *迷（信息）*：对齐消息发布时间和价格波动；操纵归因需要传播链及账户证据。
+
+*使用顺序*：定高周期边界及量能基准 → 比较关键价位的量与价格推进 → 等待后续测试 → 预设失效条件和风险预算。“无量阴线”“量价背离”“区间持续时间”均不能单独触发交易；止损仍可能产生滑点。
+
+* 场景：区分现货、链上与合约持仓
+:PROPERTIES:
+:CUSTOM_ID: scene-holdings
+:END:
+
+#+CAPTION: 场景 7：现货 K 线、链上流向、OI、资金费率与积累评分的数据层差异（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/07-position-data.png]]
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| 现货（Spot） | 实际资产买卖成交 | 公开行情不展示受益所有人 |
+| 筹码／主力／庄家 | 持仓分布／高影响力交易者的口语称呼 | 不是可直接查询的链上身份标签 |
+| 链上地址余额 | 某地址持有的链上资产数量 | 一个地址未必对应一个人或实体 |
+| 实体净持仓变化 | 归属同一实体的多个地址净余额变化 | 先排除内部划转、托管迁移和标签误差 |
+| 交易所净流出（Net Outflow） | 某窗口内流出交易所多于流入；符号口径另核 | 净流出不等于现货净买入 |
+| Accumulation Trend Score | Glassnode 按实体规模和近月余额变化加权，部分实体按方法排除 | 接近 1 偏积累；不定位具体买家 |
+| OI（未平仓量） | 尚未了结的衍生品合约数量／名义规模 | 增加并不等于净现货增持 |
+| 多空比（Long/Short Ratio） | 按账户数或持仓量统计多空比；注明平台口径 | 并非全市场方向预测 |
+| 资金费率（Funding Rate） | 永续合约多空之间定期结算的资金费用率 | 成本／拥挤度参考，不保证涨跌 |
+
+*认定特定主体吸筹的最低条件*：账户或链上实体归属 + 可复核净持仓变化 + 排除内部划转及替代解释。缺一项，只能说量价结构与假设相容。
+
+* 场景：使用比例、几何与时间周期工具
+:PROPERTIES:
+:CUSTOM_ID: scene-math
+:END:
+
+#+CAPTION: 场景 8：斐波那契回撤、延伸与固定端点（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/08-fibonacci.png]]
+
+*计算示例*：低点 80、高点 120、振幅 40；38.2% 回撤 =104.72=，61.8% 回撤 =95.28=，自低点 1.618 延伸 =144.72=。公式与锚点不得混用。
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| Fibonacci Retracement（回撤） | 固定高低端点，以波段振幅计算 38.2%、50%、61.8% 等候选位 | 50% 常用但非斐波那契比率 |
+| Fibonacci Extension（延伸） | 固定端点及锚定公式，投射区间外候选位 | 不等于必达价格 |
+| Harmonic Patterns（谐波） | 按 XABCD 等波段比率寻找候选结构 | 先固定端点、容差和失效条件 |
+| Gann Tools（江恩） | 用价格—时间刻度构造几何线／周期假设 | 缩放比例改变角度意义 |
+| Cycle Analysis（周期） | 统计行情重复时间间隔 | 需样本外证据，不能见几次就认定规律 |
+
+* 场景：把观察变成交易系统
+:PROPERTIES:
+:CUSTOM_ID: scene-system
+:END:
+
+#+CAPTION: 场景 9：入场、止损、失效边界、目标价与回测要素（独立绘制；合成教学数据，非真实行情截图）
+#+ATTR_HTML: :width 100% :style max-width:1180px;height:auto;display:block;margin:0 auto
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/09-risk-system.png]]
+
+*图内数字*：入场 105、止损 101，单单位风险 4；目标 109／113／117 对应 1R／2R／3R。账户 100,000 U、预算 1,000 U，理论 250 单位；胜率 45%、平均盈利 2.5R、平均亏损 1R，期望 =0.575R=（未扣费用）。
+
+| 术语 | 用于观察或定义什么 | 判断边界 |
+|-
+| 交易假设 | 在指定市场、周期写清信号、失败条件和结果窗口 | 必须可证伪 |
+| 入场信号 | 用入场当时已知的价格／指标触发 | 不可回填未来确认的高低点 |
+| 失效条件 | 预先定义推翻假设的价格或事件 | 亏损后不得任意移动 |
+| 止损（Stop Loss） | 预设条件触发退出指令 | 跳空、滑点下不保证设定价成交 |
+| 仓位（Position Size） | 计划风险额 ÷ 单单位风险（含成本） | 还需受杠杆与保证金限制 |
+| R 倍数 | 单笔盈亏 ÷ 预先定义的风险额 | 1R 不保证最大实际亏损 |
+| 期望收益（Expectancy） | 胜率 × 平均盈利 − 亏损率 × 平均亏损 | 必须使用成本后数据及足够样本 |
+| 最大回撤（MDD） | 历史资金曲线从峰至谷的最大跌幅 | 历史上限不是未来上限 |
+| 回测（Backtest） | 历史时间线上按冻结规则模拟成交 | 需逐笔记录、滑点、手续费 |
+| 样本外检验（OOS） | 在未调参数据上评估冻结规则 | 再次用它调参就不再独立 |
+| 前视偏差（Look-ahead Bias） | 误用交易时点后才会产生的字段 | 例如未来 K 线确认的摆动点 |
+| 滑点／手续费／资金费用 | 订单价格偏差、交易费及衍生品持有成本 | 零成本盈利不等于实盘盈利 |
+| 模拟盘（Paper Trading） | 实时行情模拟下单但不动用资金 | 撮合与冲击成本不同于实盘 |
+
+* 场景：某币横盘三周、插针收回又放量上涨
+:PROPERTIES:
+:CUSTOM_ID: scene-case-three-weeks
+:END:
+
+[[file:../../../note-assets/613d704e-3781-4c14-9e2c-51f2309b6d91/qa-20261022/10-three-week-spring-breakout.png]]
+
+*数据口径*：虚构 ABC/USDT 日线；D1–D21 是连续 21 天。依据 D1–D16 预先画出约 =100–110= 的区间；量的单位是千枚／日。
+
+| 时点 | 图中事实 | 判断／反证 |
+|-
+| D1–D16、D18–D21 | 主要在 =100–110= 内波动；D21 收 =109.2= | *交易区间*；边界不可事后重画 |
+| D17 | 最低 =97.6=、收 =103.6=、量 =105= | *Spring 候选*；若持续跌破 =100= 乃至 =97.6=，假设转弱 |
+| D22 | 收 =112.8=、量 =185=；前 21 日中位量 =72=，即 =2.57 倍= | *放量突破／SOS 候选*；跌回 =110= 下方且无法收复是反证 |
+| D23–D24 | D23 最低 =109.8=、收 =111.1=、量 =88=；D24 收 =114.6= | *回踩／LPS 候选*；单次守住不等于确认支撑 |
+
+*账户调查的额外证据*：逐笔成交、买卖方向、账户净持仓与关联账户。仅靠量价、主动买量或 OI，不能确认有人吸筹。
+
+* 高质量学习资料
+
+| 需要核验什么 | 原始资料 | 重点 |
+|-
+| 技术分析整体脉络 | [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/technical-analysis/595eb2a8-d945-564d-96b7-150c71cefec9.html][技术分析地图]] | 价格观察如何走到规则与验证 |
+| 现货 K 线字段 | [[https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market][Binance Spot API]] | OHLCV、主动买量、单位与时间戳 |
+| 动量与波动 | [[https://www.tradingview.com/support/solutions/43000502338-relative-strength-index-rsi][RSI]] / [[https://www.tradingview.com/support/solutions/43000501823-average-true-range-atr/][ATR]] / [[https://www.tradingview.com/support/solutions/43000502344-moving-average-convergence-divergence-macd-indicator/][MACD]] | 指标原始计算与输入差异 |
+| 价格成交分布 | [[https://www.tradingview.com/support/solutions/43000502040-volume-profile-indicators-basic-concepts/][Volume Profile]] | 成交价位分档与 POC |
+| 时间价格分布 | [[https://www.tradingview.com/support/solutions/43000713306-time-price-opportunity-tpo-indicator/][TPO]] | 与成交量分布的统计对象区别 |
+| 合约持仓 | [[https://www.cmegroup.com/education/lessons/open-interest][CME Open Interest]] | 合约未平仓量不等于现货净买 |
+| 威科夫结构 | [[https://www.wyckoffanalytics.com/wyckoff-method/][Wyckoff Analytics]] | Spring、SOS、LPS 与阶段变体 |
+| 威科夫三条量价法则 | [[https://chartschool.stockcharts.com/table-of-contents/market-analysis/wyckoff-analysis-articles/the-wyckoff-method-a-tutorial][StockCharts Wyckoff Tutorial]] | 供需、因果、努力与结果、Phase A–E 与无 Spring 的变体 |
+| 社交媒体二手读后感 | [[https://x.com/DtDt666/status/1872628083347615960][看不懂的SOL（2024-12-27）]] | “耗、震、迷”是作者归纳，不等于直接证据 |
+| 链上实体余额 | [[https://docs.glassnode.com/further-information/metric-guides/accumulation-trend-score][Glassnode 方法]] | Accumulation Trend Score 的输入与排除项 |
+| 吸筹案例 | [[wiki:8a74a4c2-50ad-4c11-a60e-1180d479ff56][本站案例]] | 从 K 线形态走向独立验证 |
+

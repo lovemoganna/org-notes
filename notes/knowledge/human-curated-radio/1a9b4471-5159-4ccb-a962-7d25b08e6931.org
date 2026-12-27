@@ -1,0 +1,77 @@
+#+TITLE: 16 家值得听的网络电台，以及 2 个找歌工具
+#+WIKI_ID: 1a9b4471-5159-4ccb-a962-7d25b08e6931
+#+CATEGORY: 音乐发现
+#+FILETAGS: :music:radio:human-curated:music-discovery:ambient:indie:electronic:
+#+DATE: 2026-10-31
+#+SOURCE: KEXP、BBC Radio 6 Music、KCRW、NTS、Worldwide FM、dublab、FIP、SomaFM、Radio Paradise、WFMU 及补充资源的官方网站（2026-10-31 核对）；推荐用途为编辑判断
+#+INGEST_ID: 5bb7b3c0-c36e-4331-91a0-c5991e42b700
+#+WIKI_STATUS: published
+
+想听好音乐，不一定要靠算法推荐。电台里的 DJ 会把自己挖到的歌放给你听，有时还会讲音乐人和作品背后的故事。它的好处不是“必然更好听”，而是有机会听到你本来不会搜索的音乐。
+
+不必把十几家都收藏。先按自己想做的事选。
+
+* 从这 6 个入口开始
+
+| 你想做什么 | 打开哪里 | 为什么 |
+|------------+----------+--------|
+| 找没听过的音乐 | [[https://www.nts.live/radio][NTS]] | 从 DJ、风格和过往节目里挖歌 |
+| 找新乐队、看现场 | [[https://www.kexp.org/][KEXP]] | 有大量独立音乐人的现场演出 |
+| 什么风格都听一点 | [[https://www.radiofrance.fr/fip][FIP]] | 爵士、摇滚、电子等混着播，转场自然 |
+| 写代码、阅读 | [[https://somafm.com/][SomaFM]] | 可选舒缓电子乐或几乎没有鼓点的环境音乐 |
+| 想长时间听，兼顾音质 | [[https://radioparadise.com/][Radio Paradise]] | 不间断的人工选曲，有无损音频选项 |
+| 想听地下电子舞曲 | [[https://www.rinse.fm/][Rinse FM]] | 能听到英国俱乐部音乐及不同 DJ 的混音 |
+
+* 电台清单：原有 10 家
+
+| 电台 | 主要听什么 | 值得打开的理由 | 官方入口 |
+|------+------------+----------------+----------|
+| KEXP（美国） | 独立摇滚、另类音乐 | 现场演出多，适合从一场演出认识新乐队 | [[https://www.kexp.org/][收听]] |
+| BBC Radio 6 Music（英国） | 英国独立音乐、新歌、老唱片 | 主持人会介绍歌曲和音乐人；海外收听有限制 | [[https://www.bbc.co.uk/sounds/play/live/bbc_6music][收听]] |
+| KCRW Eclectic24（美国） | 独立流行、灵魂乐、电子乐 | 全天连续播歌，不用专门挑节目 | [[https://www.kcrw.com/shows/eclectic24][收听]] |
+| NTS Radio（英国） | 地下电子、爵士、冷门唱片 | 按 DJ、风格、心情找往期节目 | [[https://www.nts.live/radio][收听]] |
+| Worldwide FM（英国） | 爵士、放克、非洲及世界各地音乐 | 适合听不同国家的音乐如何相互影响 | [[https://www.worldwidefm.net/][收听]] |
+| dublab（美国） | 实验电子、环境音乐、另类节拍 | 洛杉矶社区 DJ 的选曲，不太受流行榜单限制 | [[https://www.dublab.com/][收听]] |
+| FIP（法国） | 爵士、摇滚、古典、世界音乐 | 不插商业广告，适合从头听到尾 | [[https://www.radiofrance.fr/fip][收听]] |
+| SomaFM（美国） | 舒缓电子、环境音乐、复古配乐 | 频道分得清楚，工作时容易找到合适的声音 | [[https://somafm.com/][收听]] |
+| Radio Paradise（美国） | 摇滚、电子、世界音乐 | 选曲连贯，支持 FLAC 无损音频 | [[https://radioparadise.com/][收听]] |
+| WFMU（美国） | 车库摇滚、噪音、怪奇旧录音 | DJ 自由选曲，常能碰到意想不到的内容 | [[https://www.wfmu.org/][收听]] |
+
+* 再补 6 家：各有不同的用处
+
+| 电台 | 主要听什么 | 补充价值 | 官方入口 |
+|------+------------+----------+----------|
+| Rinse FM（英国） | Garage、Grime、鼓打贝斯、地下舞曲 | 想深入英国电子舞曲，就听它 | [[https://www.rinse.fm/][收听]] |
+| The Lot Radio（美国） | House、Disco、Hip-Hop | 听纽约本地 DJ 和现场混音 | [[https://www.thelotradio.com/][收听]] |
+| Kiosk Radio（比利时） | House、爵士、实验电子 | 布鲁塞尔社区电台，可看 DJ 表演和回放 | [[https://www.kioskradio.com/][收听]] |
+| Refuge Worldwide（德国） | 电子、爵士、全球音乐、访谈 | 不只放歌，也能认识柏林的音乐社区 | [[https://refugeworldwide.com/radio][收听]] |
+| Radio Alhara（巴勒斯坦） | 地方音乐、实验音乐、文化节目 | 听欧美主流电台较少涉及的地区和声音 | [[https://radioalhara.net/][收听]] |
+| Jazz24（美国） | 爵士乐 | 不想频繁换台，只想一直听爵士 | [[https://www.jazz24.org/listening][收听]] |
+
+* 两个更适合主动找歌的工具
+
+| 工具 | 怎么玩 | 链接 |
+|------+--------+------|
+| Radiooooo | 选一个国家，再选一个年代，例如“日本 + 1970 年代”，听当时的音乐 | [[https://radiooooo.com/][打开]] |
+| Radio Garden | 转动世界地图，点一个城市，直接听当地正在播的电台 | [[https://radio.garden/][打开]] |
+
+Radio Garden 是电台地图，收录的不全是独立电台；Radiooooo 是按国家和年代找歌的工具，不是传统实时广播。
+
+* 用起来：先听，再决定收藏什么
+
+- *工作：* 从 SomaFM 的 [[https://somafm.com/groovesalad/][Groove Salad]] 开始；如果节拍分散注意力，换 [[https://somafm.com/dronezone/][Drone Zone]]。
+- *发现新歌：* 打开 [[https://kexp.org/podcasts/live-on-kexp][Live on KEXP]]，从一场现场演出找喜欢的音乐人。
+- *拓宽口味：* 去 [[https://www.nts.live/explore][NTS Explore]]，挑一个从没听过的类型，听一整期节目。
+- *只想听着舒服：* 轮流试试 FIP 和 Radio Paradise，看哪个更想长期留着。
+
+听到喜欢的歌，就记下歌曲、艺术家和电台节目。试一周，保留真正帮你找到好歌的频道即可。
+
+* 收听前知道这几件事
+
+- *BBC Radio 6 Music：* BBC 调整过英国境外的收听方式，海外直播与回放是否可用要看所在地区。[[https://www.bbc.co.uk/sounds/help/questions/listening-outside-the-uk/outside-uk-changes][官方说明]]
+- *NTS：* 可以听直播和大量往期节目，但部分曲目时间戳、筛选功能需要会员。[[https://www.nts.live/supporters][会员说明]]
+- *KEXP：* [[https://kexp.org/archive/][普通节目回听]]主要保留近两周；[[https://kexp.org/podcasts/live-on-kexp][现场演出]]另有长期归档。
+- *Radio Paradise：* 有 [[https://radioparadise.com/listen/stream-links][FLAC 等音频格式]]可选，但无损格式不代表每首歌都一定更好听。
+- *FIP：* 无商业广告，但不等于完全没有主持人说话。
+- *WFMU：* 官方称其为美国持续运营时间最长的自由格式电台，不是“全球历史最久”。
+- *核对范围：* 2026-10-31 核查了官方网站和节目资料，没有在所有地区、设备上逐条实测播放。以上推荐是用途判断，不是统一的音质或受欢迎程度排名。

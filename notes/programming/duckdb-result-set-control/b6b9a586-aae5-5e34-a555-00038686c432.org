@@ -1,0 +1,235 @@
+#+TITLE: DuckDB SQL · Result Set Control · 筛选、排序与去重
+#+WIKI_ID: b6b9a586-aae5-5e34-a555-00038686c432
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+按查询阶段过滤记录，确定输出次序与重复判定口径。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。进阶练习：[[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][条件筛选与比较运算]]。
+
+* 筛选与行过滤
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-03-overview.png]]
+
+** 筛选与行过滤 · 基础行过滤（多条件勾选）
+*M31* · WHERE Clause (行级前置过滤)。SQL 入口：WHERE condition。
+
+对应在 Excel 自动筛选中勾选条件或设定区间；在执行任何聚合汇总前剔除不符合要求的底层明细行。
+
+过滤后行数不超过原行数，列结构不变。
+
+#+CAPTION: 小节 06｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-06-where.png]]
+
+#+begin_src sql :exports code
+-- 只保留薪资不低于 6000 的员工记录
+SELECT *
+FROM (
+  VALUES (1, 'Alice', 5000),
+   (2, 'Bob', 7000)
+) t(id, name, salary)
+WHERE salary >= 6000;
+#+end_src
+
+** 筛选与行过滤 · 汇总指标过滤（透视表值筛选）
+*M32* · HAVING Clause (聚合组后置过滤)。SQL 入口：HAVING aggregate_condition。
+
+类似 Excel 透视表值筛选，例如部门总薪资 > 8000；HAVING 在聚合后过滤分组。
+
+过滤后组数不超过聚合结果原组数。
+
+#+CAPTION: 小节 07｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-07-having.png]]
+
+#+begin_src sql :exports code
+-- 按部门汇总薪资，再保留薪资总额超过 8000 的部门
+SELECT dept, SUM(salary) AS total
+FROM (
+  VALUES ('Sales', 5000),
+   ('Sales', 6000),
+   ('Tech', 7000)
+) t(dept, salary)
+GROUP BY dept
+HAVING SUM(salary) > 8000;
+#+end_src
+
+** 筛选与行过滤 · 排名位次筛选（每组前 N 名）
+*M33* · QUALIFY Clause (窗口专用过滤)。SQL 入口：QUALIFY window_condition。
+
+QUALIFY 根据窗口结果过滤记录，例如保留各部门第一名，无需再包一层子查询。
+
+#+CAPTION: 小节 08｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-08-qualify.png]]
+
+#+begin_src sql :exports code
+-- 分别在每个部门按薪资降序编号，只保留组内第一名
+SELECT *
+FROM (
+  VALUES ('Alice', 'Sales', 5000),
+   ('Charlie', 'Sales', 6000),
+   ('Bob', 'Tech', 7000)
+) t(name, dept, salary)
+-- 窗口排名后只保留每个部门第一行
+QUALIFY ROW_NUMBER() OVER (PARTITION BY dept
+  ORDER BY salary DESC) = 1;
+#+end_src
+
+** 本节归纳：在什么阶段筛选记录
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-filtering-stages.png]]
+
+三种过滤子句的差别在于判断对象。WHERE 在聚合前筛选员工明细，HAVING 根据汇总结果筛选部门，QUALIFY 根据窗口计算结果筛选员工。它们在各自阶段保留符合条件的记录或分组；如果需要保留全部员工并标记是否达标，则应使用 SELECT 中的 CASE。
+
+| 条件涉及什么 | 使用 |
+|--------------+------|
+| 员工薪资达到 6000 | WHERE |
+| 部门薪资总额超过 8000 | HAVING |
+| 员工在部门内排名第一 | QUALIFY |
+
+延伸阅读：[[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][条件筛选与比较运算]]，比较运算、区间及名单筛选、NULL 和条件优先级。
+
+* 排序与取前 N 行
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-04-overview.png]]
+
+** 排序与取前 N 行 · 确定性展示次序（升序/降序）
+*M34* · ORDER BY Clause (排序子句)。SQL 入口：ORDER BY col [ASC|DESC]。
+
+对应在 Excel“数据 - 排序”并设置主要与次要关键字；改变输出行的展示顺序，不改变行数与列结构。
+
+排序不改变行数；排序键并列时需额外键保证确定性。
+
+#+CAPTION: 小节 09｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-09-order-by.png]]
+
+#+begin_src sql :exports code
+-- 按员工编号升序展示结果，不依赖原数据输入顺序
+SELECT *
+FROM (
+  VALUES (2, 'Bob'),
+   (1, 'Alice')
+) t(id, name)
+ORDER BY id ASC;
+#+end_src
+
+** 排序与取前 N 行 · 截取最高/头部数据（Top N）
+*M35* · LIMIT Clause (行数限制子句)。SQL 入口：LIMIT n [OFFSET m]。
+
+类似 Excel 取前 10 项；LIMIT 限制返回行数，排名需要 ORDER BY。
+
+最多返回 n 行。
+
+#+CAPTION: 小节 10｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-10-limit.png]]
+
+#+begin_src sql :exports code
+-- 按薪资从高到低排序，取薪资最高的两条记录
+SELECT *
+FROM (
+  VALUES ('Alice', 5000),
+   ('Bob', 7000),
+   ('Charlie', 6000)
+) t(name, salary)
+ORDER BY salary DESC
+LIMIT 2;
+#+end_src
+
+** 本节归纳：排序与截取的区别
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sort-limit.png]]
+
+ORDER BY 只确定展示顺序，LIMIT 限制返回数量。要获取薪资最高的两位员工，应先按薪资降序排序，再取两行；单独使用 LIMIT 不能保证取到最高薪资。如果薪资相同且需要稳定选出特定员工，还应补充能够区分并列记录的排序字段。
+
+* 分页查询
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-04-overview.png]]
+
+** 排序与取前 N 行 · 分页跳过前 N 行
+*M74* · OFFSET Clause (结果偏移子句)。SQL 入口：OFFSET n。
+
+OFFSET 跳过结果中的指定行数，通常与 ORDER BY、LIMIT 配合分页。
+
+#+CAPTION: 小节 47｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-47-offset.png]]
+
+#+begin_src sql :exports code
+-- 先按 x 排序，再跳过第一行，返回接下来的两行
+SELECT x
+FROM (
+  VALUES (1),
+   (2),
+   (3)
+) t(x)
+ORDER BY x
+LIMIT 2
+OFFSET 1;
+#+end_src
+
+** 本节归纳：分页的起点与数量
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-pagination.png]]
+
+OFFSET 决定跳过多少条记录，LIMIT 决定接下来返回多少条记录。本例将 1、2、3 排序后跳过第一条，返回 2 和 3。分页需要稳定的 ORDER BY，否则不同查询可能无法连续覆盖同一批数据；当数据在两次查询之间发生变化时，页间也可能出现遗漏或重复。
+
+* 消除重复
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-05-overview.png]]
+
+** 消除重复 · 提取唯一不重复清单
+*M36* · DISTINCT Clause (结果集去重)。SQL 入口：SELECT DISTINCT col1, ...。
+
+对应在 Excel 中点击“删除重复项”或动态数组公式 =UNIQUE()；剔除完全相同的冗余行，仅保留唯一行组合。
+
+#+CAPTION: 小节 11｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-11-distinct.png]]
+
+#+begin_src sql :exports code
+-- 从重复出现的部门记录中生成唯一部门清单
+SELECT DISTINCT dept
+FROM (
+  VALUES ('Sales'),
+   ('Tech'),
+   ('Sales'),
+   ('Tech')
+) t(dept);
+#+end_src
+
+** 本节归纳：先确定什么算重复
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-columns.png]]
+
+DISTINCT 根据 SELECT 中的全部输出表达式判断两行是否重复。本例只选取 dept，因此只保留 Sales 和 Tech 两个部门；如果同时选取 name，同一部门的不同员工仍可分别保留。需要按员工 ID 去重并选择一条完整记录时，应使用后文的 DISTINCT ON 或窗口排名，并明确保留规则。
+
+* 按键去重
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-05-overview.png]]
+
+** 消除重复 · 按键保留排序第一条
+*M75* · DISTINCT ON Clause (按键保留单行)。SQL 入口：SELECT DISTINCT ON (key) ... ORDER BY ...。
+
+DISTINCT ON 按业务键保留一条记录；ORDER BY 决定保留哪条。普通 DISTINCT 按全部选中字段去重。
+
+#+CAPTION: 小节 48｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-48-distinct-on.png]]
+
+#+begin_src sql :exports code
+-- 按 k 分组保留 v 最小的一行；排序规则决定保留哪条
+SELECT DISTINCT ON (k) k, v
+FROM (
+  VALUES ('a', 2),
+   ('a', 1),
+   ('b', 3)
+) t(k, v)
+ORDER BY k, v;
+#+end_src
+
+** 本节归纳：整行去重与按键选行
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-distinct-on.png]]
+
+DISTINCT 判断全部选中字段的组合是否重复，DISTINCT ON 则针对指定键保留一条符合排序规则的记录。本例中 a 对应 2 和 1，按 k、v 升序排序后保留 a 对应的 1，而 b 保留 3。去重前应明确业务键及需要保留哪条记录；如果排序字段仍然并列，结果的选择可能不稳定。
+

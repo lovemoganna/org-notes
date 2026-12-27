@@ -6,6 +6,7 @@
 #+SOURCE: 2026-10-09 公开检索；[[https://skills.sh/][Skills.sh]] 排行与各项目 GitHub README、SKILL.md（原始地址见各条）
 #+INGEST_ID: e04aac70-b019-4952-9ed8-75fa2b3c6bc4
 #+WIKI_STATUS: published
+#+OPTIONS: num:nil
 
 * 我真正要解决的问题
 不是知道 16 个 Skill 的名字，而是碰到具体问题能在 30 秒内选对工具、正确加载、拿到可验证的结果。

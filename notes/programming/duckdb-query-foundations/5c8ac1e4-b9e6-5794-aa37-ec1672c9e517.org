@@ -1,0 +1,181 @@
+#+TITLE: DuckDB SQL · Query Foundations · 数据来源与基础查询
+#+WIKI_ID: 5c8ac1e4-b9e6-5794-aa37-ec1672c9e517
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+从数据来源、选择字段、关系命名、序列生成与抽样理解基础查询。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 查看/选择数据
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-01-overview.png]]
+
+** 查看/选择数据 · 浏览整表数据网格
+*M01* · SELECT Statement (全量查询语句)。SQL 入口：SELECT ...。
+
+发起完整查询并返回结果 Relation；对应在 Excel 中打开工作表直接查看全部网格数据。
+
+#+CAPTION: 小节 01｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-01-select.png]]
+
+#+begin_src sql :exports code
+-- 预览模拟员工表的全部字段和记录，先了解数据结构
+SELECT *
+FROM (
+  VALUES (1, 'Alice', 'Sales', 5000),
+   (2, 'Bob', 'Tech', 7000)
+) t(id, name, dept, salary);
+#+end_src
+
+** 查看/选择数据 · 选取特定几列（隐藏无关列）
+*M02* · Projection / SELECT Clause (列级投影)。SQL 入口：SELECT col1, col2 FROM ...。
+
+对应在 Excel 中隐藏不需要的列或仅复制目标列；SQL 在 SELECT 子句按需指定输出列表达式。
+
+仅选择已有字段或计算普通标量表达式时，行数不变；可以减少输出列或新增计算列。聚合、去重或展开列表则可能改变行数。
+
+#+CAPTION: 小节 02｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-02-select-columns.png]]
+
+#+begin_src sql :exports code
+-- 只输出员工姓名和薪资，原始编号不进入查询结果
+SELECT name, salary
+FROM (
+  VALUES (1, 'Alice', 5000),
+   (2, 'Bob', 7000)
+) t(id, name, salary);
+#+end_src
+
+** 查看/选择数据 · 手工录入静态小表格
+*M03* · VALUES Clause (固定行构造器)。SQL 入口：VALUES (...), (...)。
+
+类似在 Excel 空白网格手工录入 3~5 行数据。VALUES 可以直接返回这些行，也可以作为 FROM 的数据源或 INSERT INTO 的输入；它本身不会创建临时表。
+
+VALUES 无需外部数据源，可构造 N 行 M 列的测试数据。
+
+#+CAPTION: 小节 03｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-03-values.png]]
+
+#+begin_src sql :exports code
+-- 直接构造三条员工部门记录，不依赖外部表
+VALUES (1, 'Alice', 'Sales'), (2, 'Bob', 'Tech'), (3, 'Charlie', 'Sales');
+#+end_src
+
+** 查看/选择数据 · 指定数据源（切换引用表）
+*M04* · FROM Clause (数据源子句)。SQL 入口：FROM relation。
+
+类似在 Excel 中指定公式引用的工作表或数据透视表的数据源。FROM 指定当前查询从哪些表、视图、子查询或表函数读取数据。
+
+#+CAPTION: 小节 04｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-04-from.png]]
+
+#+begin_src sql :exports code
+-- 从临时关系 t 读取字段 x，体验数据源与字段的对应关系
+SELECT x
+FROM (
+  VALUES (1),
+   (2)
+) AS t(x);
+#+end_src
+
+** 本节归纳：选择数据源与输出字段
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-projection.png]]
+
+图中的 VALUES 输出字段采用便于理解的示意名称，实际未指定别名时，字段名称由 DuckDB 自动生成。
+
+FROM 决定数据从哪里来，SELECT 决定结果展示哪些字段。VALUES 可以在没有外部表时直接构造测试数据，便于验证查询逻辑。单纯选取字段不会减少记录数；如果希望只查看某些记录，还需要后面介绍的 WHERE 或抽样方法。
+
+| 操作 | 改变什么 |
+|------+----------|
+| FROM | 输入数据源 |
+| VALUES | 构造指定行列的输入数据 |
+| SELECT * | 保留全部输入字段 |
+| SELECT name, salary | 只保留指定字段 |
+
+* 关系命名与别名
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-02-overview.png]]
+
+** 关系命名与别名 · 简化引用名称（区域简写）
+*M05* · Table Alias / AS alias (关系别名)。SQL 入口：FROM (...) AS t(col)。
+
+对应在 Excel 中给长引用区域或公式设置名称框简写；在当前查询内为复杂数据源或字段快速绑定局部短别名。
+
+别名只在当前查询有效，不改变数据。
+
+#+CAPTION: 小节 05｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-05-as-alias.png]]
+
+#+begin_src sql :exports code
+-- 将临时关系命名为 t，通过 t.name 明确字段所属关系
+SELECT t.name
+FROM (
+  VALUES ('Alice'),
+   ('Bob')
+) AS t(name);
+#+end_src
+
+** 本节归纳：别名的作用范围
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-aliases.png]]
+
+图中的 t.name 表示带表别名的字段引用，查询实际输出的字段名称为 name。
+
+表别名为查询中的数据源提供一个局部名称，列别名为输出字段命名。示例中的 t(name) 让后续表达式可以使用 t.name 引用数据；它不会重命名数据库中的原始表，也不会改变记录数。涉及多张表时，明确使用表别名还能区分来自不同数据源的同名字段。
+
+* 原生动态表生成
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-11-overview.png]]
+
+** 原生动态表生成 · 自动生成序列网格（序列填充）
+*M64* · Table Function Call (表函数调用)。SQL 入口：FROM range(n)。
+
+对应在 Excel 中使用“编辑 - 填充 - 序列”或动态数组公式 =SEQUENCE()；直接调用表函数生成结构化数据源。
+
+#+CAPTION: 小节 37｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-37-range.png]]
+
+#+begin_src sql :exports code
+-- 生成从 0 开始、不包含 3 的连续整数序列
+SELECT *
+FROM range(3) t(x);
+#+end_src
+
+** 本节归纳：生成数据与读取数据的区别
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-generate-read.png]]
+
+range 作为表函数使用时，可以直接生成一列整数序列，不需要事先建立数据表。本例 range(3) 产生 0、1、2 三个值，终点 3 不包含在结果中。适合构造序号、测试数据和规则化序列；如果需要读取已经存在的员工记录，则应指定实际数据源。
+
+* 数据抽样
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-01-overview.png]]
+
+** 查看/选择数据 · 随机抽样预览（大表快速摸底）
+*M67* · SAMPLE Clause (抽样子句)。SQL 入口：USING SAMPLE n [ROWS|%]。
+
+USING SAMPLE 在 FROM/JOIN 后、WHERE/聚合前抽样；与按条件筛选或按顺序截取不同。
+
+列结构不变，样本行数取决于采样方式及参数。
+
+#+CAPTION: 小节 40｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-40-using-sample.png]]
+
+#+begin_src sql :exports code
+-- 从 100 条序列记录中随机抽取 5 行用于快速观察
+SELECT *
+FROM range(100) t(x) USING SAMPLE 5 ROWS;
+#+end_src
+
+** 本节归纳：抽样、过滤与截取
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-sample-filter.png]]
+
+USING SAMPLE 用于快速观察数据的一部分，本例从 100 条序列记录中抽取 5 条。WHERE 根据业务条件决定哪些记录符合要求，ORDER BY 配合 LIMIT 可以选出指定顺序中的前几条。抽样不是筛选特定业务对象的替代方法，样本结果也不能直接当作全量统计结果。
+

@@ -1,0 +1,112 @@
+#+TITLE: 《不喜欢》｜歌曲与歌词
+#+WIKI_ID: b861d8ab-bcee-4e85-a44d-dc44ef826120
+#+CATEGORY: 音乐创作
+#+FILETAGS: :音乐:流行:RNB:讽刺:Suno:
+#+DATE: 2026-10-25
+#+SOURCE: 本次对话的《不喜欢》v1.1 原创歌词与 Suno Style 草稿；用户于 2026-10-25 上传 MP3 文件供归档
+#+INGEST_ID: e91893b6-f537-453e-8fe1-f17cbcd694d2
+#+WIKI_STATUS: published
+
+* 封面
+#+ATTR_HTML: :width 100%
+[[file:../../../note-assets/b861d8ab-bcee-4e85-a44d-dc44ef826120/banner-20261025-v2.webp][《不喜欢》雨夜都市横版头图]]
+
+* 作品简介
+分手以后，人人都劝你体面退场，把心碎叫作成长，把眼泪藏进一句“I'm fine”。可电影票仍是两张，面馆里仍会下意识多拿一双筷子。《不喜欢》用温暖的都市 R&B 律动，唱出成熟背后的逞强：拒绝把悲伤包装得漂亮，也允许自己不必立刻放下。直到那句“I'm not fine”终于说出口，承认难过才成为真正的释然。
+
+* 在线试听与下载
+[[file:../../../note-assets/b861d8ab-bcee-4e85-a44d-dc44ef826120/buxihuan.mp3][《不喜欢》完整音频（MP3）]]
+
+时长约 3 分 52 秒。
+
+* 创作回溯与快捷复用
+** 当时实际怎么创作
+1. 先提交《Suno 音乐创作元提示体系统 v2.0》，再说“用这个元提示创建一首名为 [不喜欢] 的歌曲”，得到 v1.0。
+2. 接着要求升级 v1.1：保持立意，曲风为“流行 R&B：旋律与情感并重”，重点强化“歌词讽刺力度”，语言选“国语+英文”。
+3. 最后要求“把上面的 Suno Style Prompt 压缩至1000字符以内”，随后在 Suno 生成作品并上传 MP3。
+
+=suno-songwriting= Skill 是这首歌创作完成后，才由元提示封装、经 Loop 质检并收录到远程仓库；v1.0 并非通过该 Skill 调用。
+
+** 核心创作选择
+“不喜欢”的对象不是旧爱，而是被要求体面、快速痊愈的失恋者角色。v1.1 用“奖状”“疗伤广告”“成绩单”讽刺情绪绩效化，以双人票、面馆多拿的一双筷子留住生活感。副歌重复“我不喜欢”；英文 =I'm fine=（伪装）→ =Move on=（催促）→ =I'm not fine=（承认难过）构成反转。
+
+曲风设计是华语流行 R&B／Neo-Soul，建议 84 BPM，Rhodes 电钢琴、温暖贝斯和克制鼓组打底，Bridge 留白、终副歌释放。这些是制作设想，不是对录音的实测数据。
+
+** 下次一条指令启动
+#+begin_example
+用 suno-songwriting 创作一首《[歌名]》。
+主题：[一句话冲突 + 具体画面]；曲风：[流派/情绪]；
+语言：[国语/国语+英文]；重点：[Hook/讽刺/情感]。
+输出完整分段歌词、1000字符以内的 Suno Style Prompt 和质量检查。
+#+end_example
+
+本曲示例：歌名《不喜欢》；主题“失恋后被迫把心碎叫作成长”；曲风“流行 R&B，旋律与情感并重”；重点“讽刺力度”；语言“国语+英文”。
+
+[[https://github.com/lovemoganna/Org-Skills/blob/main/skills/suno-songwriting/SKILL.md][suno-songwriting Skill 规则]]
+
+** Style Prompt（v1.1 文本留档）
+以下是对话中整理的 808 字符曲风提示词；尚未核实它与 Suno 后台最终使用的文本逐字一致。
+
+#+begin_src text
+Mandarin Pop, Contemporary R&B, Neo-Soul, Emotional Urban Ballad, 84 BPM, 4/4, Bittersweet, Melancholic, Subtly Satirical. Warm Expressive Male Tenor, Intimate Breathy Verses, Soulful Phrasing, Smooth Vocal Runs, Controlled Falsetto, Clear Mandarin-English Code Switching. Rhodes Piano, Clean Electric Guitar, Deep Bass, Tight R&B Drums, Syncopated Hi-Hats, Atmospheric Synth Pads, Cinematic Strings. Minimal Storytelling Verses, Rising Pre-Chorus, Catchy Repetitive "Wo Bu Xi Huan" Hook, English Narrative Hooks "I'm Fine", "Move On", "I'm Not Fine". Piano-Only Vulnerable Bridge, Dramatic Pause, Expansive Final Chorus, Layered Harmonies, Gentle Acoustic Outro. Warm Analog Texture, Modern Clear Mix, Humanized Timing, Spacious Reverb, Raw Vocal Emotion. Avoid EDM Drops, Aggressive Rap and Heavy Autotune.
+#+end_src
+
+* 歌词（创作稿）
+以下是创作阶段的歌词，可能与最终录音中的实际唱词不完全一致。
+
+#+begin_verse
+I'm fine...
+
+电梯镜子照见我的慌
+嘴角练习体面的模样
+朋友说放手才算成长
+仿佛心碎也值得鼓掌
+
+手机还存着旧票两张
+座位挨着人却已散场
+我说没事一切都正常
+说完手心还偷偷发烫
+
+他们夸我分手很漂亮
+没哭没闹值得被表扬
+原来懂事是一张奖状
+奖给最会藏伤的模样
+
+我不喜欢 不喜欢
+把心碎说成一种成长
+我不喜欢 不喜欢
+把逞强说得那么漂亮
+They say move on, move on
+连难过都要准时退场
+我说着 I'm fine, I'm fine
+却没人问我真的怎样
+
+广告推来疗伤的秘方
+承诺三天就能把你忘
+评论夸我终于很坚强
+像悲伤也得交出成绩单
+
+路过那家熟悉的面馆
+习惯拿起筷子又一双
+抬头才见对面空荡荡
+我把多的放回原地方
+
+如果流泪就算不够大方
+凭什么伤口也要化好妆
+No, I'm not fine.
+我只是终于敢承认受伤
+不再把眼泪说成坚强
+
+我不喜欢 不喜欢
+把心碎说成一种成长
+我不喜欢 不喜欢
+把逞强说得那么漂亮
+They say move on, move on
+可伤口哪有统一时长
+今天我不说 I'm fine
+我也有资格慢慢悲伤
+
+那张旧票还留在手上
+我终于不必装作无恙
+I'm not fine, and that's alright.
+#+end_verse

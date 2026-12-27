@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>从零开始，经营一家小饭店</title>
+<style>
+
+:root {
+  --bg: #f5f3ed;
+  --paper: #fffdf8;
+  --ink: #262d28;
+  --muted: #666d64;
+  --line: #dedfd6;
+  --accent: #315344;
+  --soft: #e7eee6;
+  --rust: #97523b;
+  --rail: 284px;
+  --head: 64px;
+  --body-size: 17px;
+  --shadow: 0 10px 30px #1e322409;
+  font-family: "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,input {
+  font: inherit;
+}
+button,a,input {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,a:focus-visible,input:focus-visible {
+  outline: 3px solid #b48248;
+  outline-offset: 3px;
+}
+a {
+  color: var(--accent);
+}
+button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+button:hover {
+  border-color: var(--accent);
+}
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.primary:hover {
+  opacity: .9;
+}
+.small {
+  font-size: 13px;
+}
+.muted {
+  color: var(--muted);
+}
+.top {
+  height: var(--head);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  gap: 14px;
+}
+.brand {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: white;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-family: serif;
+  font-size: 22px;
+}
+.top-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.top-actions button {
+  white-space: nowrap;
+}
+.mobile {
+  display: none;
+}
+.layout {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0,1fr);
+  min-height: calc(100vh - var(--head));
+}
+.sidebar {
+  position: sticky;
+  top: var(--head);
+  height: calc(100vh - var(--head));
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  padding: 20px 15px 28px;
+  scrollbar-width: thin;
+}
+.search {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.search input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 11px;
+  font-size: 14px;
+}
+.nav {
+  margin-top: 17px;
+}
+.nav a {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.nav a:hover,.nav a.active {
+  background: var(--soft);
+  color: var(--accent);
+}
+.nav a.active {
+  font-weight: 700;
+}
+.nav .num {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 19px;
+}
+.nav .done {
+  color: var(--accent);
+  margin-left: auto;
+  font-size: 12px;
+}
+.nav details {
+  margin-top: 12px;
+}
+.nav summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 7px 9px;
+}
+.nav summary::marker {
+  color: var(--rust);
+}
+.progress-mini {
+  margin-top: 16px;
+  padding: 12px 9px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.track {
+  height: 5px;
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 9px;
+}
+.track span {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+  transition: width .2s;
+}
+.main {
+  min-width: 0;
+  padding: 40px clamp(22px,4vw,64px) 64px;
+  max-width: 1300px;
+  width: 100%;
+  margin: auto;
+  align-self: start;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--rust);
+  font-weight: 700;
+}
+.hero {
+  padding: 32px 34px;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 200px;
+  align-items: center;
+  gap: 20px;
+  box-shadow: var(--shadow);
+}
+.hero h1 {
+  font-family: "Noto Serif CJK SC","Songti SC",SimSun,serif;
+  font-size: clamp(30px,4vw,46px);
+  letter-spacing: -1px;
+  line-height: 1.3;
+  margin: 16px 0;
+}
+.hero p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0 0 22px;
+}
+.hero-art {
+  width: 100%;
+  max-height: 200px;
+  color: var(--accent);
+}
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 34px 0 13px;
+}
+.section-title h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.section-title span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+}
+.chapter {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 21px;
+  background: var(--paper);
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.chapter-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chapter-num {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--rust);
+}
+.chapter h3 {
+  margin: 6px 0;
+  font-size: 21px;
+}
+.chapter p {
+  margin: 0 0 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chapter a,.toolcard {
+  display: flex;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.chapter a:hover,.toolcard:hover {
+  color: var(--rust);
+}
+.chapter a .n {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 20px;
+}
+.chapter a .tick {
+  margin-left: auto;
+  color: var(--accent);
+}
+.toolgrid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+.toolcard {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 16px;
+  align-items: center;
+  min-width: 0;
+  justify-content: space-between;
+}
+.toolcard strong {
+  font-size: 14px;
+}
+.toolcard span {
+  color: var(--rust);
+}
+.crumb {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.crumb a {
+  text-decoration: none;
+}
+.reader {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.reader h1 {
+  font-family: "Noto Serif CJK SC","Songti SC",SimSun,serif;
+  font-size: clamp(27px,3.2vw,40px);
+  line-height: 1.45;
+  letter-spacing: -.4px;
+  margin: 10px 0 15px;
+}
+.reader .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.reader .toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 27px;
+}
+.reader .toolbar button {
+  font-size: 13px;
+}
+.prose {
+  font-size: var(--body-size);
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.prose p {
+  margin: 0 0 1.15em;
+}
+.prose h2 {
+  font-size: 1.22em;
+  margin: 1.7em 0 .65em;
+}
+.prose li {
+  margin: .45em 0;
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .88em;
+  line-height: 1.55;
+  background: var(--paper);
+  margin: 1em 0;
+  min-width: 460px;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 1em 0;
+}
+.prose th,.prose td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  background: var(--soft);
+}
+.prose td:empty {
+  min-width: 90px;
+  height: 40px;
+}
+.related {
+  margin-top: 28px;
+  padding: 17px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.related h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.related a {
+  display: block;
+  text-decoration: none;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 25px;
+}
+.pagination a {
+  flex: 1;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 13px;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pagination a:last-child {
+  text-align: right;
+}
+.pagination small {
+  display: block;
+  color: var(--muted);
+}
+.results {
+  max-width: 900px;
+}
+.result {
+  display: block;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 18px 20px;
+  border-radius: 10px;
+  margin: 10px 0;
+  text-decoration: none;
+  color: var(--ink);
+}
+.result h3 {
+  margin: 5px 0;
+  font-size: 18px;
+}
+.result p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.calc {
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--paper);
+  margin: 24px 0;
+}
+.calc h3 {
+  margin: 0 0 8px;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.calc label {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+.calc input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+}
+.calc-output {
+  padding: 12px 0 0;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent);
+  line-height: 1.6;
+}
+.footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--accent);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 9px;
+  z-index: 40;
+  max-width: 90vw;
+  box-shadow: var(--shadow);
+}
+.hidden {
+  display: none!important;
+}
+.dark {
+  --bg: #171f1b;
+  --paper: #212b25;
+  --ink: #e7e9df;
+  --muted: #b0b9ac;
+  --line: #3b4940;
+  --accent: #8eb69c;
+  --soft: #304237;
+  --rust: #d6a083;
+  --shadow: none;
+}
+.dark .primary,.dark .mark,.dark .toast {
+  color: #15231b;
+}
+.dark .hero-art {
+  opacity: .8;
+}
+@media(min-width:1300px) {
+  .chapter-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  .chapter:last-child {
+    grid-column: span 2;
+  }
+}
+@media(max-width:850px) {
+  :root {
+    --rail: 250px;
+  }
+  .main {
+    padding: 24px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .hero-art {
+    display: none;
+  }
+  .chapter-grid,.toolgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .top {
+    padding: 0 14px;
+  }
+  .brand {
+    font-size: 14px;
+  }
+  .top-actions button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+}
+@media(max-width:650px) {
+  :root {
+    --head: 60px;
+  }
+  .layout {
+    display: block;
+  }
+  .mobile {
+    display: block;
+  }
+  .sidebar {
+    display: none;
+    position: fixed;
+    inset: var(--head) 0 0 0;
+    height: auto;
+    z-index: 30;
+    width: min(88vw,320px);
+    box-shadow: 20px 0 50px #0004;
+  }
+  .sidebar.open {
+    display: block;
+  }
+  .main {
+    padding: 22px 16px 36px;
+  }
+  .top {
+    gap: 7px;
+  }
+  .brand {
+    gap: 6px;
+    max-width: 54vw;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .mark {
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    font-size: 17px;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .top-actions button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .hero {
+    padding: 24px 20px;
+  }
+  .chapter-grid,.toolgrid {
+    grid-template-columns: 1fr;
+  }
+  .chapter {
+    padding: 17px;
+  }
+  .section-title span {
+    font-size: 12px;
+  }
+  .calc-grid {
+    grid-template-columns: 1fr;
+  }
+  .pagination a {
+    padding: 10px;
+  }
+  .reader .meta {
+    padding-bottom: 14px;
+  }
+}
+@media print {
+  .top,.sidebar,.toolbar,.pagination,.related,.footer,.crumb,.toast,.calc {
+    display: none!important;
+  }
+  .layout {
+    display: block;
+  }
+  .main {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
+  .reader {
+    max-width: none;
+  }
+  .reader h1 {
+    font-size: 24pt;
+  }
+  .prose {
+    font-size: 12pt;
+    line-height: 1.6;
+  }
+  .prose table {
+    font-size: 10pt;
+    min-width: 0;
+  }
+  .table-scroll {
+    overflow: visible;
+  }
+  .prose tr {
+    break-inside: avoid;
+  }
+  .reader .meta {
+    border: 0;
+  }
+  .reader {
+    color: #111;
+  }
+  body {
+    background: white;
+  }
+  a {
+    color: #111;
+  }
+  @page {
+    margin: 18mm;
+  }
+}
+/* Reading and template layout */
+.prose {
+  line-height: 1.9;
+  word-break: normal;
+}
+.prose p {
+  margin-bottom: 1.2em;
+}
+.prose h2, .prose h3 {
+  line-height: 1.5;
+  scroll-margin-top: calc(var(--head) + 20px);
+}
+.prose h3 {
+  font-size: 1.08em;
+  margin: 1.4em 0 .6em;
+}
+.prose a {
+  overflow-wrap: anywhere;
+  text-underline-offset: .16em;
+}
+.prose ul, .prose ol {
+  padding-inline-start: 1.5em;
+}
+.prose pre {
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  tab-size: 4;
+  padding: 1em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font: .88em/1.65 ui-monospace, Consolas, monospace;
+}
+.prose pre code {
+  white-space: inherit;
+  font: inherit;
+}
+.prose code {
+  font-family: ui-monospace, Consolas, monospace;
+}
+.formula-group {
+  margin: 1.1em 0 1.3em;
+  padding: .8em 1em;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.formula-group p {
+  margin: 0 0 .4em;
+}
+.formula-group p:last-child {
+  margin: 0;
+}
+.table-scroll {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.table-scroll table {
+  margin: 0;
+}
+.prose th, .prose td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.prose th {
+  font-weight: 600;
+}
+.prose td[style*="right"], .prose th[style*="right"] {
+  font-variant-numeric: tabular-nums;
+}
+.prose table:has(th:nth-child(6)) {
+  min-width: 700px;
+}
+.related h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.calc h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+#tools {
+  scroll-margin-top: calc(var(--head) + 16px);
+}
+@media(max-width:650px) {
+  .prose table {
+    min-width: 440px;
+  }
+  .prose table:not(:has(th:nth-child(3))) {
+    min-width: 0;
+  }
+  .prose th, .prose td {
+    padding: 9px 10px;
+  }
+  .prose td:empty {
+    min-width: 64px;
+  }
+  .formula-group {
+    padding: .65em .75em;
+  }
+}
+@media print {
+  :root, :root.dark {
+    --bg: #fff;
+    --paper: #fff;
+    --ink: #111;
+    --muted: #444;
+    --line: #aaa;
+    --accent: #333;
+    --soft: #eee;
+    --rust: #333;
+    color: #111;
+    background: #fff;
+  }
+  .prose table, .prose table:has(th:nth-child(6)) {
+    min-width: 0;
+  }
+  .prose th, .prose td {
+    padding: 5px 6px;
+    overflow-wrap: anywhere;
+  }
+  .prose td:empty {
+    min-width: 0;
+  }
+  .formula-group, .prose pre {
+    break-inside: avoid;
+  }
+  .prose pre {
+    white-space: pre-wrap;
+    overflow: visible;
+  }
+}
+
+/* Quiet reading layout */
+:root {--bg:#faf9f6;--paper:#fff;--ink:#252925;--muted:#646963;--line:#e2e3dd;--accent:#315344;--soft:#edf1eb;--rust:var(--accent);--rail:268px;--head:64px;--shadow:none;--body-size:17px}
+.dark {--bg:#181c19;--paper:#202521;--ink:#e8ebe5;--muted:#aeb7ad;--line:#39413b;--accent:#a5c7ae;--soft:#2c3930;--rust:var(--accent);--shadow:none}
+.top {display:grid;grid-template-columns:auto minmax(140px,380px) auto;gap:24px; padding:0 24px;justify-content:space-between}
+.top .search{width:100%;}.top .search input{padding:9px 12px;border-radius:5px;background:var(--bg)}
+.top-actions button,.reader .toolbar button{border-color:transparent;background:transparent;padding:8px;color:var(--muted);border-radius:4px}.reader .toolbar .primary{color:var(--accent);background:var(--soft)}.top-actions button:hover,.reader .toolbar button:hover{color:var(--accent);background:var(--soft)}
+.sidebar{padding:16px 14px;background:var(--bg)}.nav{margin-top:0}.nav details{margin-top:8px}.nav a{border-radius:3px}.nav summary{color:var(--ink);font-weight:600}.progress-mini{padding:12px 9px}.track{height:3px}.track span{transition:none}
+.main{max-width:1160px;padding:40px clamp(22px,4vw,56px) 56px}.hero{display:block;background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 12px}.hero h1{font-size:clamp(29px,3.3vw,43px);margin:0 0 12px;letter-spacing:0}.hero p{font-size:16px;margin-bottom:16px}.hero-actions button:not(.primary){background:none;border-color:transparent;color:var(--accent)}.hero-art{display:none}
+.section-title{margin:30px 0 12px}.chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 34px}.chapter,.chapter:last-child{grid-column:auto;padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.chapter h3{font-size:19px;margin:3px 0 6px}.chapter p{margin-bottom:5px}.chapter a{border:0;padding:7px 0;font-size:15px}.chapter a:hover,.toolcard:hover{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.toolgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.toolcard{border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:10px 0}.toolcard strong{font-weight:500}
+.reader{max-width:760px}.reader h1{font-size:clamp(28px,3.3vw,39px);letter-spacing:0;margin:8px 0 12px}.crumb{margin-bottom:12px}.reader .meta{padding-bottom:10px;border:0}.reader .toolbar{margin:0 0 24px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}.actions{font-size:13px;color:var(--muted)}.actions summary{cursor:pointer;padding:8px 0}.actions div{display:flex;gap:8px;flex-wrap:wrap}.prose{line-height:1.95;overflow-wrap:break-word}.prose p{margin-bottom:1.25em}.formula-group{background:none;border-left:2px solid var(--line);padding:.45em .9em}.related,.calc{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:20px 0 0}.related a{border:0;padding:7px 0}.pagination a{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:14px 0}.result{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:16px 0;margin:0}.result:hover h3{text-decoration:underline}.attachments{margin-top:32px;border-top:1px solid var(--line);padding-top:18px}.attachments h2{font-size:20px;margin:0 0 8px}.attachments p{line-height:1.7;font-size:14px}.attachment{display:flex;justify-content:space-between;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:14px 0}.attachment small{display:block;color:var(--muted);margin-top:4px}.attachment-links{display:flex;gap:15px;flex-wrap:wrap;font-size:14px}.attachment-links a{text-underline-offset:3px}.attachment-links .unavailable{color:var(--muted);text-decoration:none}.footer{margin-top:26px;padding:12px 0 0;border:0}.toast{box-shadow:none}
+@media(max-width:850px){:root{--rail:232px}.top{gap:12px;padding:0 15px}.main{padding:26px 22px}.chapter-grid{grid-template-columns:1fr;gap:20px}}
+@media(max-width:650px){:root{--head:100px}.top{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:42px 39px;gap:0 8px;padding:4px 14px 8px}.brand{max-width:none;white-space:nowrap;font-size:15px}.top .search{grid-column:1/-1;grid-row:2}.top-actions{grid-column:2;grid-row:1}.top-actions button{padding:7px 5px}.sidebar{width:min(90vw,340px);box-shadow:none;border-right:1px solid var(--line);background:var(--paper)}.main{padding:25px 19px 40px}.hero h1{font-size:30px}.chapter-grid,.toolgrid{grid-template-columns:1fr}.chapter{padding:12px 0 0}.reader h1{font-size:29px}.reader .toolbar{margin-bottom:20px}.attachment{gap:8px}.attachment-links{gap:10px}.prose{line-height:1.9}}
+@media print{.top,.sidebar,.toolbar,.pagination,.related,.footer,.crumb,.toast,.calc,.attachment-links{display:none!important}.main{padding:0;max-width:none}.reader{max-width:none}.prose{font-size:12pt;line-height:1.6}.hero,.chapter,.toolcard{background:none}.chapter-grid{display:block}.chapter{break-inside:avoid}.attachment{break-inside:avoid}}
+
+</style></head><body>
+<header class="top"><a class="brand" href="#home"><span>小饭店经营手册</span></a><div class="search"><input id="search" type="search" placeholder="搜索文章、工具…" aria-label="全文搜索"></div><div class="top-actions"><button class="mobile" id="menuBtn" aria-expanded="false">目录</button><button id="fontBtn" aria-label="调整阅读字号">字号</button><button id="themeBtn" aria-label="切换明暗主题">深色</button></div></header>
+<div class="layout"><aside class="sidebar" id="sidebar"><nav class="nav" id="nav"></nav><div class="progress-mini"><span id="progressLabel">阅读进度 0 / 24</span><div class="track"><span id="progressBar" style="width:0%"></span></div></div></aside><main class="main" id="main" tabindex="-1"></main></div><div id="toast" class="toast hidden" role="status"></div>
+<script type="application/json" id="data">
+{
+  "items": [
+    {
+      "id": "a1",
+      "type": "article",
+      "num": 1,
+      "title": "会做菜，为什么不一定适合开饭店？",
+      "raw": "# 会做菜，为什么不一定适合开饭店？\n\n在家做饭，只要把一家人的饭菜做好就行。开饭店却要同时照顾几桌客人，还得有人收货、备料、上菜、收钱和打扫卫生。能不能开店，要看饭点最忙的时候能稳定做好多少桌饭菜。\n\n挑6—8道准备卖的菜，用开店时的人手和锅灶，模拟2—3桌客人先后点菜。记下每桌几点点菜、第一道和最后一道菜几点做好，有没有错菜、漏菜、返工或食品安全问题。忙时不得压缩必要的熟制、清洁步骤。\n\n做完菜还要收拾厨房、清点食材、准备第二天的用料。换几种点菜组合多试几次，看看现有的人手和体力能不能每天坚持下来。\n\n以能稳定完成且质量合格的订单量设定接单上限。超过上限时调整菜品、排班或营业时段，不能按座位数量估算接待能力。\n",
+      "html": "\u003cp>在家做饭，只要把一家人的饭菜做好就行。开饭店却要同时照顾几桌客人，还得有人收货、备料、上菜、收钱和打扫卫生。能不能开店，要看饭点最忙的时候能稳定做好多少桌饭菜。\u003c/p>\n\u003cp>挑6—8道准备卖的菜，用开店时的人手和锅灶，模拟2—3桌客人先后点菜。记下每桌几点点菜、第一道和最后一道菜几点做好，有没有错菜、漏菜、返工或食品安全问题。忙时不得压缩必要的熟制、清洁步骤。\u003c/p>\n\u003cp>做完菜还要收拾厨房、清点食材、准备第二天的用料。换几种点菜组合多试几次，看看现有的人手和体力能不能每天坚持下来。\u003c/p>\n\u003cp>以能稳定完成且质量合格的订单量设定接单上限。超过上限时调整菜品、排班或营业时段，不能按座位数量估算接待能力。\u003c/p>\n",
+      "excerpt": "在家做饭，只要把一家人的饭菜做好就行。开饭店却要同时照顾几桌客人，还得有人收货、备料、上菜、收钱和打扫卫生。能不能开店，要看饭点最忙的时候能稳定做好多少桌饭菜。",
+      "related": [
+        1
+      ]
+    },
+    {
+      "id": "a2",
+      "type": "article",
+      "num": 2,
+      "title": "一家饭店的客人从哪里来？",
+      "raw": "# 一家饭店的客人从哪里来？\n\n开饭店之前，先想清楚谁会来吃饭、为什么来、愿意花多少钱。街上人多，不代表进店的人多；进店的人多，也不代表每个人都会点菜。\n\n找几家附近客群和价格相近的饭店，连续观察一周，工作日、周末、中午和晚上都要看。每次采用相同观察时长，记录新进店桌数、常见菜品、消费价格范围、同行人数、天气和异常事件；不要用某一刻的上座桌数代替实际客流。\n\n问问附近居民平时去哪儿吃饭、多久去一次、一顿花多少钱，以及为什么会换一家店吃。区分工作餐、家庭聚餐和路过消费，估算各自需求时段与菜品结构。\n\n按保守、常规、乐观三种客流情景测算收入，与保本桌数和后厨产能比对。竞争门店订单不等于本店订单；只有乐观情景才能保本的店址，应重新评估。\n",
+      "html": "\u003cp>开饭店之前，先想清楚谁会来吃饭、为什么来、愿意花多少钱。街上人多，不代表进店的人多；进店的人多，也不代表每个人都会点菜。\u003c/p>\n\u003cp>找几家附近客群和价格相近的饭店，连续观察一周，工作日、周末、中午和晚上都要看。每次采用相同观察时长，记录新进店桌数、常见菜品、消费价格范围、同行人数、天气和异常事件；不要用某一刻的上座桌数代替实际客流。\u003c/p>\n\u003cp>问问附近居民平时去哪儿吃饭、多久去一次、一顿花多少钱，以及为什么会换一家店吃。区分工作餐、家庭聚餐和路过消费，估算各自需求时段与菜品结构。\u003c/p>\n\u003cp>按保守、常规、乐观三种客流情景测算收入，与保本桌数和后厨产能比对。竞争门店订单不等于本店订单；只有乐观情景才能保本的店址，应重新评估。\u003c/p>\n",
+      "excerpt": "开饭店之前，先想清楚谁会来吃饭、为什么来、愿意花多少钱。街上人多，不代表进店的人多；进店的人多，也不代表每个人都会点菜。",
+      "related": [
+        1
+      ]
+    },
+    {
+      "id": "a3",
+      "type": "article",
+      "num": 3,
+      "title": "什么样的铺子值得租？",
+      "raw": "# 什么样的铺子值得租？\n\n铺子再便宜，如果不能办证或者需要花大钱改造，也不值得急着租。签合同前，先确认这里能不能经营你打算做的餐饮项目。准备地址、房屋用途、平面图及经营项目，向当地审批、市场监管及涉及的环保、消防部门核实适用要求，不能仅凭房东承诺判断能否办证。\n\n按照现行《生态环境法典》第二百五十条，产生油烟、异味、废气的餐饮项目，不得新建、改建、扩建在居民住宅楼、无专用烟道的商住综合楼及其紧邻居住层的商业楼层。核对排烟路径、给排水、供电、燃气、冷藏、消毒和消防条件。小餐饮登记或食品经营许可按当地适用规定确认。\n\n确认能经营之后，再请专业人员检查哪些设施需要改造，并问清费用。比较店址时，将房租、押金、必要改造和设备投入合并计算。\n\n签约前还要确认房东有没有权利出租这间铺子；如果是转租，要核实原出租人是否授权。合同写明租金、押金、装修期、设备归属、提前退租责任，以及因客观场地条件无法取得必需证照时的解除和退款安排。办证条件未确认前，不宜支付不可退的大额费用。\n",
+      "html": "\u003cp>铺子再便宜，如果不能办证或者需要花大钱改造，也不值得急着租。签合同前，先确认这里能不能经营你打算做的餐饮项目。准备地址、房屋用途、平面图及经营项目，向当地审批、市场监管及涉及的环保、消防部门核实适用要求，不能仅凭房东承诺判断能否办证。\u003c/p>\n\u003cp>按照现行《生态环境法典》第二百五十条，产生油烟、异味、废气的餐饮项目，不得新建、改建、扩建在居民住宅楼、无专用烟道的商住综合楼及其紧邻居住层的商业楼层。核对排烟路径、给排水、供电、燃气、冷藏、消毒和消防条件。小餐饮登记或食品经营许可按当地适用规定确认。\u003c/p>\n\u003cp>确认能经营之后，再请专业人员检查哪些设施需要改造，并问清费用。比较店址时，将房租、押金、必要改造和设备投入合并计算。\u003c/p>\n\u003cp>签约前还要确认房东有没有权利出租这间铺子；如果是转租，要核实原出租人是否授权。合同写明租金、押金、装修期、设备归属、提前退租责任，以及因客观场地条件无法取得必需证照时的解除和退款安排。办证条件未确认前，不宜支付不可退的大额费用。\u003c/p>\n",
+      "excerpt": "铺子再便宜，如果不能办证或者需要花大钱改造，也不值得急着租。签合同前，先确认这里能不能经营你打算做的餐饮项目。准备地址、房屋用途、平面图及经营项目，向当地审批、市场监管及涉及的环保、消防部门核实适用要求，不能仅凭房东承诺",
+      "related": [
+        1
+      ]
+    },
+    {
+      "id": "a4",
+      "type": "article",
+      "num": 4,
+      "title": "开饭店之前，先算清楚这笔账",
+      "raw": "# 开饭店之前，先算清楚这笔账\n\n开饭店每个月都有房租、人工等开支，即使没有客人也得付。要知道每天至少接待多少桌才能不亏钱，就要把一个月的固定成本、每桌实际餐费、直接成本和营业天数放在一起算。每桌餐费扣掉这桌直接花掉的钱，剩下的就是每桌贡献，用来支付房租、固定工资等费用。每桌贡献＝平均净餐费－每桌直接成本；保本桌数＝固定成本÷每桌贡献。直接成本包含随销量增加的食材、包装、平台费用等。\n\n示例：月固定成本9000元（含经营者基本劳动报酬），每桌净餐费100元、直接成本40元、营业30天。每桌贡献60元；每月需9000÷60＝150桌，平均每天至少5桌。若只营业25天，每天需6桌；若贡献降为50元，每月需180桌。结果向上取整。\n\n固定成本包含房租、固定人工、基本水电、应计固定税费、设备及装修的月度分摊。经营者劳动报酬已计入人工的，不得重复扣除。平均客单与直接成本按实际销售组合估算。\n\n算出每天至少要接多少桌以后，再看看附近有没有这么多潜在客人，自己的后厨能不能做得过来。所需订单超过实际产能时，应调整成本、售价、菜单或人手；每桌贡献小于或等于零时，不能靠增加桌数保本。\n",
+      "html": "\u003cp>开饭店每个月都有房租、人工等开支，即使没有客人也得付。要知道每天至少接待多少桌才能不亏钱，就要把一个月的固定成本、每桌实际餐费、直接成本和营业天数放在一起算。每桌餐费扣掉这桌直接花掉的钱，剩下的就是每桌贡献，用来支付房租、固定工资等费用。每桌贡献＝平均净餐费－每桌直接成本；保本桌数＝固定成本÷每桌贡献。直接成本包含随销量增加的食材、包装、平台费用等。\u003c/p>\n\u003cp>示例：月固定成本9000元（含经营者基本劳动报酬），每桌净餐费100元、直接成本40元、营业30天。每桌贡献60元；每月需9000÷60＝150桌，平均每天至少5桌。若只营业25天，每天需6桌；若贡献降为50元，每月需180桌。结果向上取整。\u003c/p>\n\u003cp>固定成本包含房租、固定人工、基本水电、应计固定税费、设备及装修的月度分摊。经营者劳动报酬已计入人工的，不得重复扣除。平均客单与直接成本按实际销售组合估算。\u003c/p>\n\u003cp>算出每天至少要接多少桌以后，再看看附近有没有这么多潜在客人，自己的后厨能不能做得过来。所需订单超过实际产能时，应调整成本、售价、菜单或人手；每桌贡献小于或等于零时，不能靠增加桌数保本。\u003c/p>\n",
+      "excerpt": "开饭店每个月都有房租、人工等开支，即使没有客人也得付。要知道每天至少接待多少桌才能不亏钱，就要把一个月的固定成本、每桌实际餐费、直接成本和营业天数放在一起算。每桌贡献＝平均净餐费－每桌直接成本；保本桌数＝固定成本÷每桌贡",
+      "related": [
+        2
+      ]
+    },
+    {
+      "id": "a5",
+      "type": "article",
+      "num": 5,
+      "title": "准备多少钱，才能把饭店开起来？",
+      "raw": "# 准备多少钱，才能把饭店开起来？\n\n把店开起来和把店经营下去，是两笔不同的账。除了开门前要花的钱，还要准备营业后的周转资金，以及家庭生活和关店时需要的钱。开办投入包含押金、装修、设备、手续费用和首批进货；周转资金支付开业后的食材、工资、租金及其他到期款项。\n\n开业后可能先付货款、后收到餐费，所以要按日期算钱够不够用。列出未来30天每天确定能收到的钱和必须付的钱，从零余额开始计算；没有把握的客流收入先不算进去。同日先付款后收款，或顺序不明时先记支出。期间最低余额为负时，其绝对值为最大资金缺口。已计入开办款的项目不得重复计入缺口。\n\n示例：开办投入45000元、30天最大周转缺口12000元、家庭和退出预留20000元，合计资金需求77000元。这仅适用于本例假设，不是统一标准。\n\n除了准备开店的钱，还要提前定好最多能亏多少钱、亏到什么程度就不再往里投钱。家庭基本生活、医疗和退出款不作为日常进货预算；开店资金与最多能承担的损失分别核算。\n",
+      "html": "\u003cp>把店开起来和把店经营下去，是两笔不同的账。除了开门前要花的钱，还要准备营业后的周转资金，以及家庭生活和关店时需要的钱。开办投入包含押金、装修、设备、手续费用和首批进货；周转资金支付开业后的食材、工资、租金及其他到期款项。\u003c/p>\n\u003cp>开业后可能先付货款、后收到餐费，所以要按日期算钱够不够用。列出未来30天每天确定能收到的钱和必须付的钱，从零余额开始计算；没有把握的客流收入先不算进去。同日先付款后收款，或顺序不明时先记支出。期间最低余额为负时，其绝对值为最大资金缺口。已计入开办款的项目不得重复计入缺口。\u003c/p>\n\u003cp>示例：开办投入45000元、30天最大周转缺口12000元、家庭和退出预留20000元，合计资金需求77000元。这仅适用于本例假设，不是统一标准。\u003c/p>\n\u003cp>除了准备开店的钱，还要提前定好最多能亏多少钱、亏到什么程度就不再往里投钱。家庭基本生活、医疗和退出款不作为日常进货预算；开店资金与最多能承担的损失分别核算。\u003c/p>\n",
+      "excerpt": "把店开起来和把店经营下去，是两笔不同的账。除了开门前要花的钱，还要准备营业后的周转资金，以及家庭生活和关店时需要的钱。开办投入包含押金、装修、设备、手续费用和首批进货；周转资金支付开业后的食材、工资、租金及其他到期款项。",
+      "related": [
+        2
+      ]
+    },
+    {
+      "id": "a6",
+      "type": "article",
+      "num": 6,
+      "title": "好菜单是怎么设计出来的？",
+      "raw": "# 好菜单是怎么设计出来的？\n\n菜单不是把自己会做的菜全部列出来，而是挑出客人愿意点、后厨做得过来、原料也能稳定买到的菜。工作餐重点考虑出餐速度及单人选择；家庭聚餐核对荤素、汤品、主食和多人份量。先保留熟练且供货稳定的菜，再按真实点餐习惯分组。\n\n每道菜至少标明菜名、售价、计价单位、主要食材或口味、实际份量。套餐另列菜品组成、数量和总价。图片须反映实际出品，不得将示意图冒充成菜。\n\n菜单上写的菜名、份量和售价，要与后厨菜谱及收银记录一致，避免客人点的、厨房做的和最后收的钱对不上。经营冷食、外卖等项目时先核对适用的经营条件。\n\n菜单印出来之前，找一个没参与设计的人试着点餐。看看他能不能弄清吃什么、有多少、要付多少钱。看不明白的地方先改清楚。\n",
+      "html": "\u003cp>菜单不是把自己会做的菜全部列出来，而是挑出客人愿意点、后厨做得过来、原料也能稳定买到的菜。工作餐重点考虑出餐速度及单人选择；家庭聚餐核对荤素、汤品、主食和多人份量。先保留熟练且供货稳定的菜，再按真实点餐习惯分组。\u003c/p>\n\u003cp>每道菜至少标明菜名、售价、计价单位、主要食材或口味、实际份量。套餐另列菜品组成、数量和总价。图片须反映实际出品，不得将示意图冒充成菜。\u003c/p>\n\u003cp>菜单上写的菜名、份量和售价，要与后厨菜谱及收银记录一致，避免客人点的、厨房做的和最后收的钱对不上。经营冷食、外卖等项目时先核对适用的经营条件。\u003c/p>\n\u003cp>菜单印出来之前，找一个没参与设计的人试着点餐。看看他能不能弄清吃什么、有多少、要付多少钱。看不明白的地方先改清楚。\u003c/p>\n",
+      "excerpt": "菜单不是把自己会做的菜全部列出来，而是挑出客人愿意点、后厨做得过来、原料也能稳定买到的菜。工作餐重点考虑出餐速度及单人选择；家庭聚餐核对荤素、汤品、主食和多人份量。先保留熟练且供货稳定的菜，再按真实点餐习惯分组。",
+      "related": [
+        3
+      ]
+    },
+    {
+      "id": "a7",
+      "type": "article",
+      "num": 7,
+      "title": "一盘菜到底应该卖多少钱？",
+      "raw": "# 一盘菜到底应该卖多少钱？\n\n一盘菜卖多少钱，不能只看隔壁饭店的价格。先算自己做这盘菜要花多少钱。买来的原料去皮、去骨或修切后，真正能用的部分叫净料。净料单价＝采购总成本÷可用净料重量。整菜直接成本还包含配料、油、调味料及随销售增加的包装、平台费用等。\n\n示例：10斤原料共180元，修切后可用8斤，净料每斤22.5元；一盘使用200克净料，主料成本9元。若整盘直接成本12元、售价24元，每份贡献12元；八折后售价19.2元，每份贡献仅7.2元。贡献还须覆盖房租、固定人工及折旧。\n\n实际做一遍，称一下原料买来多重、处理后剩多少、每盘用多少，并记录可用重量占原重量的比例（出成率）。油和调料按实际耗用分摊，不漏算也不重复算。折扣、套餐和平台渠道分别复算。\n\n算出成本之后，还要看客人愿不愿意付这个价，以及按这个价卖能不能支撑全店开支。成本不支持的菜，应调整配方、公开标价的小份规格或停止供应，不得私自减少已承诺的份量。不存在适用于所有饭店的固定食材成本率。\n",
+      "html": "\u003cp>一盘菜卖多少钱，不能只看隔壁饭店的价格。先算自己做这盘菜要花多少钱。买来的原料去皮、去骨或修切后，真正能用的部分叫净料。净料单价＝采购总成本÷可用净料重量。整菜直接成本还包含配料、油、调味料及随销售增加的包装、平台费用等。\u003c/p>\n\u003cp>示例：10斤原料共180元，修切后可用8斤，净料每斤22.5元；一盘使用200克净料，主料成本9元。若整盘直接成本12元、售价24元，每份贡献12元；八折后售价19.2元，每份贡献仅7.2元。贡献还须覆盖房租、固定人工及折旧。\u003c/p>\n\u003cp>实际做一遍，称一下原料买来多重、处理后剩多少、每盘用多少，并记录可用重量占原重量的比例（出成率）。油和调料按实际耗用分摊，不漏算也不重复算。折扣、套餐和平台渠道分别复算。\u003c/p>\n\u003cp>算出成本之后，还要看客人愿不愿意付这个价，以及按这个价卖能不能支撑全店开支。成本不支持的菜，应调整配方、公开标价的小份规格或停止供应，不得私自减少已承诺的份量。不存在适用于所有饭店的固定食材成本率。\u003c/p>\n",
+      "excerpt": "一盘菜卖多少钱，不能只看隔壁饭店的价格。先算自己做这盘菜要花多少钱。买来的原料去皮、去骨或修切后，真正能用的部分叫净料。净料单价＝采购总成本÷可用净料重量。整菜直接成本还包含配料、油、调味料及随销售增加的包装、平台费用等",
+      "related": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "a8",
+      "type": "article",
+      "num": 8,
+      "title": "为什么菜品越多，饭店可能越难挣钱？",
+      "raw": "# 为什么菜品越多，饭店可能越难挣钱？\n\n菜单多一道菜，后厨就可能多备一种原料、多占一块储存空间、多花一些切配和炒制时间。如果这道菜很少有人点，剩下的原料还可能放坏。\n\n上新前检查原料能否与现有菜共用、专用原料能否在安全保存期内用完、制作会否延误更常卖的订单。例如每周仅售两份但需单独采购鲜虾的菜，应重点核对报废风险。\n\n拿不准的新菜先少量试卖，记下卖了几份、实际卖价、直接成本、剩了多少专用原料，以及做一道菜需要多久。单盘贡献较高但挤占关键灶口的菜，还需检查对其他订单的影响。\n\n对销量少、损耗高或影响出餐的菜，缩减备货、改为预订供应或下架。一道菜值不值得长期保留，要看实际卖得怎么样、成本能不能控制住、忙时能不能做好。\n",
+      "html": "\u003cp>菜单多一道菜，后厨就可能多备一种原料、多占一块储存空间、多花一些切配和炒制时间。如果这道菜很少有人点，剩下的原料还可能放坏。\u003c/p>\n\u003cp>上新前检查原料能否与现有菜共用、专用原料能否在安全保存期内用完、制作会否延误更常卖的订单。例如每周仅售两份但需单独采购鲜虾的菜，应重点核对报废风险。\u003c/p>\n\u003cp>拿不准的新菜先少量试卖，记下卖了几份、实际卖价、直接成本、剩了多少专用原料，以及做一道菜需要多久。单盘贡献较高但挤占关键灶口的菜，还需检查对其他订单的影响。\u003c/p>\n\u003cp>对销量少、损耗高或影响出餐的菜，缩减备货、改为预订供应或下架。一道菜值不值得长期保留，要看实际卖得怎么样、成本能不能控制住、忙时能不能做好。\u003c/p>\n",
+      "excerpt": "菜单多一道菜，后厨就可能多备一种原料、多占一块储存空间、多花一些切配和炒制时间。如果这道菜很少有人点，剩下的原料还可能放坏。",
+      "related": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "a9",
+      "type": "article",
+      "num": 9,
+      "title": "怎样设计让顾客愿意买单的套餐？",
+      "raw": "# 怎样设计让顾客愿意买单的套餐？\n\n顾客点套餐，通常是为了省去选菜的麻烦。先想清楚几个人吃、能不能吃饱、荤素怎么搭配，再考虑给多少优惠。不得用滞销品凑数，也不得让套餐同时占用过多灶口。\n\n示例：青椒肉丝24元、时蔬16元、蛋花汤10元、两碗米饭4元，单点共54元。套餐49元，优惠5元；若直接成本23元，单套贡献26元，尚未扣固定经营费用。\n\n菜单列明菜名、份数、实际份量、总价和有依据的单点对照价。带骨、鱼刺、辛辣等特征在适用场景如实说明，不因套餐而缩减未告知的份量。\n\n套餐卖得出去，还得做得出来。试做时记下整套菜做完需要多久，看看几道菜会不会同时抢用同一个灶口。原料涨价后，重新算一遍每套还能留下多少钱。如果不够，就调整搭配或公开调整售价。\n",
+      "html": "\u003cp>顾客点套餐，通常是为了省去选菜的麻烦。先想清楚几个人吃、能不能吃饱、荤素怎么搭配，再考虑给多少优惠。不得用滞销品凑数，也不得让套餐同时占用过多灶口。\u003c/p>\n\u003cp>示例：青椒肉丝24元、时蔬16元、蛋花汤10元、两碗米饭4元，单点共54元。套餐49元，优惠5元；若直接成本23元，单套贡献26元，尚未扣固定经营费用。\u003c/p>\n\u003cp>菜单列明菜名、份数、实际份量、总价和有依据的单点对照价。带骨、鱼刺、辛辣等特征在适用场景如实说明，不因套餐而缩减未告知的份量。\u003c/p>\n\u003cp>套餐卖得出去，还得做得出来。试做时记下整套菜做完需要多久，看看几道菜会不会同时抢用同一个灶口。原料涨价后，重新算一遍每套还能留下多少钱。如果不够，就调整搭配或公开调整售价。\u003c/p>\n",
+      "excerpt": "顾客点套餐，通常是为了省去选菜的麻烦。先想清楚几个人吃、能不能吃饱、荤素怎么搭配，再考虑给多少优惠。不得用滞销品凑数，也不得让套餐同时占用过多灶口。",
+      "related": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "a10",
+      "type": "article",
+      "num": 10,
+      "title": "如何把一道菜做成稳定的商品？",
+      "raw": "# 如何把一道菜做成稳定的商品？\n\n客人今天吃着好，下次再来却发现味道或份量变了，就很难形成稳定的回头客。每道正式供应的菜都要有一份别人照着也能做出来的菜谱。字段包括原料毛重与净重、调料用量、处理方式、下锅顺序、火候与时间、成菜重量、盛装方式及食品安全控制点。\n\n用实际营业锅具和原料连续试做，记录各次出品重量、口味、耗时和熟制情况。需达到特定中心温度的食品按适用规范测量，不能仅凭颜色判断。换了原料规格或锅灶，要重新试做，确认原来的做法仍然适用。\n\n菜谱与顾客菜单保持菜名、份量和售价一致，成本按当期采购价更新，出品图片使用实际成菜。高峰期仍应执行规定的主料和份量。\n\n换个人、换个班次，照着菜谱也能做出合格的菜，才算把做法定下来。如果味道、份量或熟制情况有偏差，就记录下来，找出原因并修正做法。\n",
+      "html": "\u003cp>客人今天吃着好，下次再来却发现味道或份量变了，就很难形成稳定的回头客。每道正式供应的菜都要有一份别人照着也能做出来的菜谱。字段包括原料毛重与净重、调料用量、处理方式、下锅顺序、火候与时间、成菜重量、盛装方式及食品安全控制点。\u003c/p>\n\u003cp>用实际营业锅具和原料连续试做，记录各次出品重量、口味、耗时和熟制情况。需达到特定中心温度的食品按适用规范测量，不能仅凭颜色判断。换了原料规格或锅灶，要重新试做，确认原来的做法仍然适用。\u003c/p>\n\u003cp>菜谱与顾客菜单保持菜名、份量和售价一致，成本按当期采购价更新，出品图片使用实际成菜。高峰期仍应执行规定的主料和份量。\u003c/p>\n\u003cp>换个人、换个班次，照着菜谱也能做出合格的菜，才算把做法定下来。如果味道、份量或熟制情况有偏差，就记录下来，找出原因并修正做法。\u003c/p>\n",
+      "excerpt": "客人今天吃着好，下次再来却发现味道或份量变了，就很难形成稳定的回头客。每道正式供应的菜都要有一份别人照着也能做出来的菜谱。字段包括原料毛重与净重、调料用量、处理方式、下锅顺序、火候与时间、成菜重量、盛装方式及食品安全控制",
+      "related": [
+        4
+      ]
+    },
+    {
+      "id": "a11",
+      "type": "article",
+      "num": 11,
+      "title": "小饭店如何建立自己的品牌？",
+      "raw": "# 小饭店如何建立自己的品牌？\n\n小饭店的品牌不是先花钱做广告，而是让客人记住这家店，并且下次来还能吃到符合预期的饭菜。最基本的是：门头、菜单、收款信息与经营主体应对应，主打菜品、售价和份量不能互相矛盾。\n\n明确服务客群与用餐场景，再统一店名、版式、照片和标价。宣传须可验证：标明现炒的菜按实际方式制作，声称份量和食材来源应有记录。没有证据的“百年老店”“当地第一”等表述不得使用。\n\n客人记住的是实际体验，不只是店名。把客人反映的问题按菜名、原因和处理办法记下来。份量不稳核对称量，口味偏差核对菜谱和操作，价格争议核对菜单与收银单；复查调整后同类投诉是否下降。\n\n先把价格标清楚、把菜做好、把答应客人的事做到，再考虑花钱装修门头或做推广。\n",
+      "html": "\u003cp>小饭店的品牌不是先花钱做广告，而是让客人记住这家店，并且下次来还能吃到符合预期的饭菜。最基本的是：门头、菜单、收款信息与经营主体应对应，主打菜品、售价和份量不能互相矛盾。\u003c/p>\n\u003cp>明确服务客群与用餐场景，再统一店名、版式、照片和标价。宣传须可验证：标明现炒的菜按实际方式制作，声称份量和食材来源应有记录。没有证据的“百年老店”“当地第一”等表述不得使用。\u003c/p>\n\u003cp>客人记住的是实际体验，不只是店名。把客人反映的问题按菜名、原因和处理办法记下来。份量不稳核对称量，口味偏差核对菜谱和操作，价格争议核对菜单与收银单；复查调整后同类投诉是否下降。\u003c/p>\n\u003cp>先把价格标清楚、把菜做好、把答应客人的事做到，再考虑花钱装修门头或做推广。\u003c/p>\n",
+      "excerpt": "小饭店的品牌不是先花钱做广告，而是让客人记住这家店，并且下次来还能吃到符合预期的饭菜。最基本的是：门头、菜单、收款信息与经营主体应对应，主打菜品、售价和份量不能互相矛盾。",
+      "related": [
+        3
+      ]
+    },
+    {
+      "id": "a12",
+      "type": "article",
+      "num": 12,
+      "title": "每天应该买多少菜？",
+      "raw": "# 每天应该买多少菜？\n\n买多了容易放坏，买少了又可能耽误营业。每天先估计要卖多少份，再算每份用多少料，扣掉还能安全使用的库存，最后根据原料处理后的可用比例决定买多少。\n\n示例：拟做12份，每份150克净肉，需1800克；现有可安全使用净料500克，还缺1300克。毛料出成率80%时，需采购1300÷0.8＝1625克。其他共用该原料的菜合并计算需求，库存只扣一次。\n\n估计销量时，参考以往相近时段的生意，再加上已经确认的预订；不要把周末的销量直接当成工作日的销量。到货核对重量、质量、来源和批次，拒收过期、变质或安全状况不明的食材。\n\n每天收工记下卖了多少、剩下多少还能用、扔掉多少。下次遇到相近的营业日，就用这些记录调整采购量。易腐原料优先少量多次采购，不得通过延长不安全保存时间减少损耗。\n",
+      "html": "\u003cp>买多了容易放坏，买少了又可能耽误营业。每天先估计要卖多少份，再算每份用多少料，扣掉还能安全使用的库存，最后根据原料处理后的可用比例决定买多少。\u003c/p>\n\u003cp>示例：拟做12份，每份150克净肉，需1800克；现有可安全使用净料500克，还缺1300克。毛料出成率80%时，需采购1300÷0.8＝1625克。其他共用该原料的菜合并计算需求，库存只扣一次。\u003c/p>\n\u003cp>估计销量时，参考以往相近时段的生意，再加上已经确认的预订；不要把周末的销量直接当成工作日的销量。到货核对重量、质量、来源和批次，拒收过期、变质或安全状况不明的食材。\u003c/p>\n\u003cp>每天收工记下卖了多少、剩下多少还能用、扔掉多少。下次遇到相近的营业日，就用这些记录调整采购量。易腐原料优先少量多次采购，不得通过延长不安全保存时间减少损耗。\u003c/p>\n",
+      "excerpt": "买多了容易放坏，买少了又可能耽误营业。每天先估计要卖多少份，再算每份用多少料，扣掉还能安全使用的库存，最后根据原料处理后的可用比例决定买多少。",
+      "related": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "a13",
+      "type": "article",
+      "num": 13,
+      "title": "饭店里的食材是怎么浪费掉的？",
+      "raw": "# 饭店里的食材是怎么浪费掉的？\n\n发现肉或菜用得比预计多，先弄清楚重量是怎么记的。否则账面上看着少了，实际可能只是去皮、去骨造成的正常损耗。采购毛重、修切净重和成菜用量不能直接相减；出成损耗、员工餐、家庭自用、赠客和报废应分别登记。\n\n示例：期初净肉2斤、本期净进货10斤、期末3斤，家庭自用1斤、员工餐0.5斤、报废0.5斤，则用于售卖菜品的实际消耗为2＋10－3－1－0.5－0.5＝7斤。按售出份数和菜谱推算为6.5斤时，差额0.5斤须核查。\n\n发现差额后，先查有没有称错、原料处理后剩得少、漏记订单、每盘放料过多或坏货没登记。不能仅凭差额就认定有人偷拿。员工餐、赠客、报废属于经营成本，家庭自用与门店费用分开。\n\n每周清点重点食材，先查价格高、用量大或账实差额异常的品种。储存分区、标记日期、按安全期限周转，变质食材不得供应。\n",
+      "html": "\u003cp>发现肉或菜用得比预计多，先弄清楚重量是怎么记的。否则账面上看着少了，实际可能只是去皮、去骨造成的正常损耗。采购毛重、修切净重和成菜用量不能直接相减；出成损耗、员工餐、家庭自用、赠客和报废应分别登记。\u003c/p>\n\u003cp>示例：期初净肉2斤、本期净进货10斤、期末3斤，家庭自用1斤、员工餐0.5斤、报废0.5斤，则用于售卖菜品的实际消耗为2＋10－3－1－0.5－0.5＝7斤。按售出份数和菜谱推算为6.5斤时，差额0.5斤须核查。\u003c/p>\n\u003cp>发现差额后，先查有没有称错、原料处理后剩得少、漏记订单、每盘放料过多或坏货没登记。不能仅凭差额就认定有人偷拿。员工餐、赠客、报废属于经营成本，家庭自用与门店费用分开。\u003c/p>\n\u003cp>每周清点重点食材，先查价格高、用量大或账实差额异常的品种。储存分区、标记日期、按安全期限周转，变质食材不得供应。\u003c/p>\n",
+      "excerpt": "发现肉或菜用得比预计多，先弄清楚重量是怎么记的。否则账面上看着少了，实际可能只是去皮、去骨造成的正常损耗。采购毛重、修切净重和成菜用量不能直接相减；出成损耗、员工餐、家庭自用、赠客和报废应分别登记。",
+      "related": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "a14",
+      "type": "article",
+      "num": 14,
+      "title": "客人一多，为什么后厨容易乱？",
+      "raw": "# 客人一多，为什么后厨容易乱？\n\n饭点几桌客人同时点菜，只要有一个环节跟不上，后面的订单就会越积越多。决定接单能力的是人手、备料、灶口和做菜时间，而不是店里摆了多少张桌子。试营业使用实际设备模拟常见订单组合，记录各工序等待及末菜完成时间。\n\n饭点前先把能够安全提前处理的食材切配好，分类存放，避免客人点菜后才从头准备。每桌独立订单，标注桌号、菜名、份数、加退菜及上菜确认；前厅与后厨保持相同订单状态。\n\n对慢菜提前说明等待情况。超过实测产能时暂停接新单或临时停售慢菜；已接订单须按约处理。不得为赶时间跳过熟制、洗手和清洁步骤。\n\n收工后看看订单究竟卡在哪一步：是料没备好、灶口不够、菜做好没人端，还是收款太慢？每次先改一个主要问题，再比较相近时段的等菜时间、错单和退菜情况。\n",
+      "html": "\u003cp>饭点几桌客人同时点菜，只要有一个环节跟不上，后面的订单就会越积越多。决定接单能力的是人手、备料、灶口和做菜时间，而不是店里摆了多少张桌子。试营业使用实际设备模拟常见订单组合，记录各工序等待及末菜完成时间。\u003c/p>\n\u003cp>饭点前先把能够安全提前处理的食材切配好，分类存放，避免客人点菜后才从头准备。每桌独立订单，标注桌号、菜名、份数、加退菜及上菜确认；前厅与后厨保持相同订单状态。\u003c/p>\n\u003cp>对慢菜提前说明等待情况。超过实测产能时暂停接新单或临时停售慢菜；已接订单须按约处理。不得为赶时间跳过熟制、洗手和清洁步骤。\u003c/p>\n\u003cp>收工后看看订单究竟卡在哪一步：是料没备好、灶口不够、菜做好没人端，还是收款太慢？每次先改一个主要问题，再比较相近时段的等菜时间、错单和退菜情况。\u003c/p>\n",
+      "excerpt": "饭点几桌客人同时点菜，只要有一个环节跟不上，后面的订单就会越积越多。决定接单能力的是人手、备料、灶口和做菜时间，而不是店里摆了多少张桌子。试营业使用实际设备模拟常见订单组合，记录各工序等待及末菜完成时间。",
+      "related": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "a15",
+      "type": "article",
+      "num": 15,
+      "title": "怎样让客人愿意再来一次？",
+      "raw": "# 怎样让客人愿意再来一次？\n\n客人愿不愿意再来，不只取决于菜好不好吃。从进门到结账，任何一个让人不舒服的环节都可能影响下次选择。先检查这些基本事项：环境整洁安全、菜单价格及份量明确、缺货和慢菜提前说明、上菜准确、结账清楚。\n\n按原单核对错上、漏上和退菜并及时更正。对过敏等特殊饮食需求，核查原料及交叉接触风险；无法保证安全供应时明确告知，不作无法兑现的承诺。\n\n每周看看哪些问题被客人反复提起。嫌等菜慢，就查出菜时间；嫌份量不稳，就查称量记录；说味道变了，就查菜谱和当班做法。改完以后再看下一周有没有客人反映同样的问题，判断这次调整是否有效。\n\n复购效果依据可核实的回访或订单变化观察，不把优惠券发放量等同于回头客增长。记录顾客偏好须尊重本人意愿，不为促销过量收集个人信息。\n",
+      "html": "\u003cp>客人愿不愿意再来，不只取决于菜好不好吃。从进门到结账，任何一个让人不舒服的环节都可能影响下次选择。先检查这些基本事项：环境整洁安全、菜单价格及份量明确、缺货和慢菜提前说明、上菜准确、结账清楚。\u003c/p>\n\u003cp>按原单核对错上、漏上和退菜并及时更正。对过敏等特殊饮食需求，核查原料及交叉接触风险；无法保证安全供应时明确告知，不作无法兑现的承诺。\u003c/p>\n\u003cp>每周看看哪些问题被客人反复提起。嫌等菜慢，就查出菜时间；嫌份量不稳，就查称量记录；说味道变了，就查菜谱和当班做法。改完以后再看下一周有没有客人反映同样的问题，判断这次调整是否有效。\u003c/p>\n\u003cp>复购效果依据可核实的回访或订单变化观察，不把优惠券发放量等同于回头客增长。记录顾客偏好须尊重本人意愿，不为促销过量收集个人信息。\u003c/p>\n",
+      "excerpt": "客人愿不愿意再来，不只取决于菜好不好吃。从进门到结账，任何一个让人不舒服的环节都可能影响下次选择。先检查这些基本事项：环境整洁安全、菜单价格及份量明确、缺货和慢菜提前说明、上菜准确、结账清楚。",
+      "related": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "a16",
+      "type": "article",
+      "num": 16,
+      "title": "饭店每天收工后，应该算哪些账？",
+      "raw": "# 饭店每天收工后，应该算哪些账？\n\n每天收工后，先弄清今天卖了多少钱、实际收了多少钱、还有多少钱没收到。订金、以前的欠款和账户之间的转账要分开记，因为到账的钱不一定都是今天卖饭挣来的。\n\n先汇总当天已供餐订单的最终应收金额，折扣、退菜及退款不重复扣除，再核对今日收款、旧订金抵用和未收欠款。示例：今日收70元、退10元，抵用旧订金20元、尚欠10元，最终餐费为70－10＋20＋10＝90元；今日净收款60元。\n\n客人交了订金但还没吃饭，这笔钱要单独记。今天收回以前的欠款，也不能再算一次今天的餐费。把现金存进银行，只是钱换了地方，不是新收入。另记采购、工资、退款等实际支出。\n\n每日核对现金备用金、收银流水及平台应到账金额，记录手续费与到账日期。如果账上的钱和实际收到的钱对不上，就查订单、找零、退款和平台流水。当天查不清的差额也要记下来，不能直接抹掉。\n",
+      "html": "\u003cp>每天收工后，先弄清今天卖了多少钱、实际收了多少钱、还有多少钱没收到。订金、以前的欠款和账户之间的转账要分开记，因为到账的钱不一定都是今天卖饭挣来的。\u003c/p>\n\u003cp>先汇总当天已供餐订单的最终应收金额，折扣、退菜及退款不重复扣除，再核对今日收款、旧订金抵用和未收欠款。示例：今日收70元、退10元，抵用旧订金20元、尚欠10元，最终餐费为70－10＋20＋10＝90元；今日净收款60元。\u003c/p>\n\u003cp>客人交了订金但还没吃饭，这笔钱要单独记。今天收回以前的欠款，也不能再算一次今天的餐费。把现金存进银行，只是钱换了地方，不是新收入。另记采购、工资、退款等实际支出。\u003c/p>\n\u003cp>每日核对现金备用金、收银流水及平台应到账金额，记录手续费与到账日期。如果账上的钱和实际收到的钱对不上，就查订单、找零、退款和平台流水。当天查不清的差额也要记下来，不能直接抹掉。\u003c/p>\n",
+      "excerpt": "每天收工后，先弄清今天卖了多少钱、实际收了多少钱、还有多少钱没收到。订金、以前的欠款和账户之间的转账要分开记，因为到账的钱不一定都是今天卖饭挣来的。",
+      "related": [
+        6
+      ]
+    },
+    {
+      "id": "a17",
+      "type": "article",
+      "num": 17,
+      "title": "小饭店的钱是怎么悄悄亏掉的？",
+      "raw": "# 小饭店的钱是怎么悄悄亏掉的？\n\n饭店亏钱不一定是因为生意差。一笔货款付了两次、一桌饭没收到账、一次退款退多了，都会让本来能挣到的钱流失。重点检查采购付款、餐费到账、退款和交接。\n\n采购时核对送货数量及金额，在原单登记已付金额、时间、方式和剩余应付；分次付款不得重复结算。供应商更换收款账户时，使用既有可信联系方式确认，不仅相信新消息。\n\n顾客付款以本店实际到账或收银系统记录为准，付款截图不能替代核对。遇到索要验证码、要求先转账才能退款或向陌生账户收款，应停止操作，通过支付平台官方渠道核实。\n\n发现漏收、重复付款、找错钱或赠送没记账时，留下原单，记清损失多少钱、追回多少钱。每周看看哪些错误反复发生，先把容易出错的环节改好，不必给每笔正常收付款都增加审批。\n",
+      "html": "\u003cp>饭店亏钱不一定是因为生意差。一笔货款付了两次、一桌饭没收到账、一次退款退多了，都会让本来能挣到的钱流失。重点检查采购付款、餐费到账、退款和交接。\u003c/p>\n\u003cp>采购时核对送货数量及金额，在原单登记已付金额、时间、方式和剩余应付；分次付款不得重复结算。供应商更换收款账户时，使用既有可信联系方式确认，不仅相信新消息。\u003c/p>\n\u003cp>顾客付款以本店实际到账或收银系统记录为准，付款截图不能替代核对。遇到索要验证码、要求先转账才能退款或向陌生账户收款，应停止操作，通过支付平台官方渠道核实。\u003c/p>\n\u003cp>发现漏收、重复付款、找错钱或赠送没记账时，留下原单，记清损失多少钱、追回多少钱。每周看看哪些错误反复发生，先把容易出错的环节改好，不必给每笔正常收付款都增加审批。\u003c/p>\n",
+      "excerpt": "饭店亏钱不一定是因为生意差。一笔货款付了两次、一桌饭没收到账、一次退款退多了，都会让本来能挣到的钱流失。重点检查采购付款、餐费到账、退款和交接。",
+      "related": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "a18",
+      "type": "article",
+      "num": 18,
+      "title": "怎样防止食品安全事故？",
+      "raw": "# 怎样防止食品安全事故？\n\n食品安全不能只靠炒菜时把菜做熟。从买进食材到端上餐桌，每个环节都可能出问题，因此要从进货开始把关。查验供货者资质、食品来源及必要合格证明，保留进货凭证；拒收过期、变质或安全状态不明的原料。\n\n生肉、生鱼可能把污染带到已经做熟的食物上，所以要与熟食分区存放，刀、砧板和容器也要分开使用；标记日期，按标签、适用标准及实测温度管理冷藏冷冻与解冻。接触生肉、垃圾、钱款或如厕后重新洗手。\n\n需要烧熟的食品按操作规范控制中心温度，通常应达到70℃以上，并用洁净的食品温度计确认；特殊工艺按适用标准执行。餐具按规定清洗消毒。如果店里没有条件安全地冷却、保存和重新加热熟食，就不要为了出菜快而提前大量做好。\n\n冷荤、凉菜等项目须符合当地经营要求。人员出现可能影响食品安全的身体状况时停止接触食品并依规处理。发现隐患立即停止相关操作、隔离可疑食品，按规定报告与处置，不得以降低安全标准减少报废。\n",
+      "html": "\u003cp>食品安全不能只靠炒菜时把菜做熟。从买进食材到端上餐桌，每个环节都可能出问题，因此要从进货开始把关。查验供货者资质、食品来源及必要合格证明，保留进货凭证；拒收过期、变质或安全状态不明的原料。\u003c/p>\n\u003cp>生肉、生鱼可能把污染带到已经做熟的食物上，所以要与熟食分区存放，刀、砧板和容器也要分开使用；标记日期，按标签、适用标准及实测温度管理冷藏冷冻与解冻。接触生肉、垃圾、钱款或如厕后重新洗手。\u003c/p>\n\u003cp>需要烧熟的食品按操作规范控制中心温度，通常应达到70℃以上，并用洁净的食品温度计确认；特殊工艺按适用标准执行。餐具按规定清洗消毒。如果店里没有条件安全地冷却、保存和重新加热熟食，就不要为了出菜快而提前大量做好。\u003c/p>\n\u003cp>冷荤、凉菜等项目须符合当地经营要求。人员出现可能影响食品安全的身体状况时停止接触食品并依规处理。发现隐患立即停止相关操作、隔离可疑食品，按规定报告与处置，不得以降低安全标准减少报废。\u003c/p>\n",
+      "excerpt": "食品安全不能只靠炒菜时把菜做熟。从买进食材到端上餐桌，每个环节都可能出问题，因此要从进货开始把关。查验供货者资质、食品来源及必要合格证明，保留进货凭证；拒收过期、变质或安全状态不明的原料。",
+      "related": [
+        5
+      ]
+    },
+    {
+      "id": "a19",
+      "type": "article",
+      "num": 19,
+      "title": "饭店遇到突发事故怎么办？",
+      "raw": "# 饭店遇到突发事故怎么办？\n\n饭店出了事故，先保证人员安全，组织疏散和救助，再在安全条件允许时控制设备和财物损失。在明显位置保留店址、燃气抢修、监管部门及119、120、110联系方式。\n\n燃气报警或闻到异味：组织人员撤到室外，室内不得点火、开关电器或拨打电话。仅在安全时关闭气源并自然通风，到室外联系燃气抢修；有险情拨打119。使用燃气的餐饮经营单位依法安装并维护可燃气体报警装置，未经专业确认不得恢复使用。\n\n起火先疏散并拨119；油锅起火不泼水、不搬锅。触电先安全切断电源，不接触未脱离电源的伤者。重伤、呼吸困难或意识丧失等情况拨120，按急救指导处置。\n\n疑似食品安全事故：协助就医，停止相关食品经营，保存可疑食品、原料、票据和记录；依规及时向监管及卫生健康部门报告，不擅自销毁证据。停水导致不能安全清洗消毒时暂停操作；停电记录冷柜时间和温度，不能确认安全的食品停售。\n\n平时就要说清楚，出了事谁带客人撤离、谁报警、谁负责记录，不能等事故发生后才商量。事故处理完不等于可以马上开门。确认设备、人员和食品安全条件都符合要求后，才能恢复营业。\n",
+      "html": "\u003cp>饭店出了事故，先保证人员安全，组织疏散和救助，再在安全条件允许时控制设备和财物损失。在明显位置保留店址、燃气抢修、监管部门及119、120、110联系方式。\u003c/p>\n\u003cp>燃气报警或闻到异味：组织人员撤到室外，室内不得点火、开关电器或拨打电话。仅在安全时关闭气源并自然通风，到室外联系燃气抢修；有险情拨打119。使用燃气的餐饮经营单位依法安装并维护可燃气体报警装置，未经专业确认不得恢复使用。\u003c/p>\n\u003cp>起火先疏散并拨119；油锅起火不泼水、不搬锅。触电先安全切断电源，不接触未脱离电源的伤者。重伤、呼吸困难或意识丧失等情况拨120，按急救指导处置。\u003c/p>\n\u003cp>疑似食品安全事故：协助就医，停止相关食品经营，保存可疑食品、原料、票据和记录；依规及时向监管及卫生健康部门报告，不擅自销毁证据。停水导致不能安全清洗消毒时暂停操作；停电记录冷柜时间和温度，不能确认安全的食品停售。\u003c/p>\n\u003cp>平时就要说清楚，出了事谁带客人撤离、谁报警、谁负责记录，不能等事故发生后才商量。事故处理完不等于可以马上开门。确认设备、人员和食品安全条件都符合要求后，才能恢复营业。\u003c/p>\n",
+      "excerpt": "饭店出了事故，先保证人员安全，组织疏散和救助，再在安全条件允许时控制设备和财物损失。在明显位置保留店址、燃气抢修、监管部门及119、120、110联系方式。",
+      "related": [
+        5
+      ]
+    },
+    {
+      "id": "a20",
+      "type": "article",
+      "num": 20,
+      "title": "怎样处理顾客投诉和消费纠纷？",
+      "raw": "# 怎样处理顾客投诉和消费纠纷？\n\n顾客提出投诉时，先听清楚哪里出了问题、希望怎么处理。记下桌号、订单、菜品和时间，再核对事实。不要急着否认，也不要答应自己做不到的事。\n\n涉及异物、变质或疑似致病的，停止供应有关食品及可疑批次，保存实物、票据和操作记录；有人不适先协助就医，达到报告条件时按规定报告，不能仅以退款代替食品安全处置。\n\n错菜、漏菜、价格差错依原订单及明码标价核对，按事实协商重做、退换、退款或依法承担责任。退款核对原付款、已退金额和渠道并保留凭据；不得以删除评价为应退款条件，不得擅自公开顾客个人信息。\n\n现场谈不拢时，告诉顾客可以通过哪些正规渠道投诉；如果出现威胁或违法行为，先保证人员安全。处理完投诉，还要记下原因、处理办法和复查结果。如果同样的问题反复出现，就改后厨做法或服务流程，而不是每次只处理眼前的投诉。\n",
+      "html": "\u003cp>顾客提出投诉时，先听清楚哪里出了问题、希望怎么处理。记下桌号、订单、菜品和时间，再核对事实。不要急着否认，也不要答应自己做不到的事。\u003c/p>\n\u003cp>涉及异物、变质或疑似致病的，停止供应有关食品及可疑批次，保存实物、票据和操作记录；有人不适先协助就医，达到报告条件时按规定报告，不能仅以退款代替食品安全处置。\u003c/p>\n\u003cp>错菜、漏菜、价格差错依原订单及明码标价核对，按事实协商重做、退换、退款或依法承担责任。退款核对原付款、已退金额和渠道并保留凭据；不得以删除评价为应退款条件，不得擅自公开顾客个人信息。\u003c/p>\n\u003cp>现场谈不拢时，告诉顾客可以通过哪些正规渠道投诉；如果出现威胁或违法行为，先保证人员安全。处理完投诉，还要记下原因、处理办法和复查结果。如果同样的问题反复出现，就改后厨做法或服务流程，而不是每次只处理眼前的投诉。\u003c/p>\n",
+      "excerpt": "顾客提出投诉时，先听清楚哪里出了问题、希望怎么处理。记下桌号、订单、菜品和时间，再核对事实。不要急着否认，也不要答应自己做不到的事。",
+      "related": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "a21",
+      "type": "article",
+      "num": 21,
+      "title": "生意很好，为什么还是不挣钱？",
+      "raw": "# 生意很好，为什么还是不挣钱？\n\n每天店里坐满客人，不代表月底一定有钱挣。要算清这个月真正挣了多少，就要用本月实际供餐的净收入，减去对应的食材成本和经营费用，而不是简单用收款减进货付款。未供餐订金、借款和店主投入不是营业收入；折扣与退款只扣一次。\n\n食材耗用成本＝期初库存＋本月净进货－期末库存－家庭自用等非经营领用。示例：2000＋12000－3000－500＝10500元。员工餐、赠客和报废仍属经营成本，不能当作家庭自用扣除。\n\n若供餐净收入30000元、食材成本10500元、其他变动费用2000元、固定经营费用9000元（已含经营者劳动报酬与设备分摊），经营利润＝30000－10500－2000－9000＝8500元。未计入经营者劳动报酬的，另算劳动成本后判断收益。\n\n买设备时可能一次付清几万元，但算每月利润时，应按使用期间分摊设备成本，不能把购置款和每月折旧重复扣除。已发生未支付的费用计入所属期间；另列期末现金、未收款、未付款和未履行订金。账上有利润，不代表手里就有钱。如果餐费还没收回来，房租和货款却已经到期，饭店仍可能缺钱。\n",
+      "html": "\u003cp>每天店里坐满客人，不代表月底一定有钱挣。要算清这个月真正挣了多少，就要用本月实际供餐的净收入，减去对应的食材成本和经营费用，而不是简单用收款减进货付款。未供餐订金、借款和店主投入不是营业收入；折扣与退款只扣一次。\u003c/p>\n\u003cp>食材耗用成本＝期初库存＋本月净进货－期末库存－家庭自用等非经营领用。示例：2000＋12000－3000－500＝10500元。员工餐、赠客和报废仍属经营成本，不能当作家庭自用扣除。\u003c/p>\n\u003cp>若供餐净收入30000元、食材成本10500元、其他变动费用2000元、固定经营费用9000元（已含经营者劳动报酬与设备分摊），经营利润＝30000－10500－2000－9000＝8500元。未计入经营者劳动报酬的，另算劳动成本后判断收益。\u003c/p>\n\u003cp>买设备时可能一次付清几万元，但算每月利润时，应按使用期间分摊设备成本，不能把购置款和每月折旧重复扣除。已发生未支付的费用计入所属期间；另列期末现金、未收款、未付款和未履行订金。账上有利润，不代表手里就有钱。如果餐费还没收回来，房租和货款却已经到期，饭店仍可能缺钱。\u003c/p>\n",
+      "excerpt": "每天店里坐满客人，不代表月底一定有钱挣。要算清这个月真正挣了多少，就要用本月实际供餐的净收入，减去对应的食材成本和经营费用，而不是简单用收款减进货付款。未供餐订金、借款和店主投入不是营业收入；折扣与退款只扣一次。",
+      "related": [
+        6
+      ]
+    },
+    {
+      "id": "a22",
+      "type": "article",
+      "num": 22,
+      "title": "哪些菜应该保留，哪些菜应该淘汰？",
+      "raw": "# 哪些菜应该保留，哪些菜应该淘汰？\n\n有的菜一份能留下不少钱，却一个月也卖不了几份；有的菜每份留下的钱不多，但每天都有人点。决定留不留一道菜，要看它在一段时间内给饭店留下多少钱，而不只是看单份利润。单品贡献＝售出份数×（平均成交价－每份直接成本），折扣和退菜按实际订单计入。\n\n示例：青椒肉丝40份、每份贡献12元，合计480元；特色菜4份、每份贡献25元，合计100元。单份贡献高不代表全期贡献高，还须检查报废与灶口占用。\n\n除了算一道菜留下多少钱，还要看它是否浪费原料、占用灶口，以及有没有客人专门为它而来。可以这样调整：销量高且贡献稳定的保证供应；销量高但贡献低的核价；销量低且专用原料损耗高的减量或停卖；有订单证据证明带客作用的可尝试预订供应。\n\n调整前检查已有套餐与预订，之后同步更新菜单、后厨菜谱、收银价格和采购计划。调整后选相近的营业周期比较销量、贡献和损耗，不要因为节假日某一天卖得好或不好，就决定平时的菜单。\n",
+      "html": "\u003cp>有的菜一份能留下不少钱，却一个月也卖不了几份；有的菜每份留下的钱不多，但每天都有人点。决定留不留一道菜，要看它在一段时间内给饭店留下多少钱，而不只是看单份利润。单品贡献＝售出份数×（平均成交价－每份直接成本），折扣和退菜按实际订单计入。\u003c/p>\n\u003cp>示例：青椒肉丝40份、每份贡献12元，合计480元；特色菜4份、每份贡献25元，合计100元。单份贡献高不代表全期贡献高，还须检查报废与灶口占用。\u003c/p>\n\u003cp>除了算一道菜留下多少钱，还要看它是否浪费原料、占用灶口，以及有没有客人专门为它而来。可以这样调整：销量高且贡献稳定的保证供应；销量高但贡献低的核价；销量低且专用原料损耗高的减量或停卖；有订单证据证明带客作用的可尝试预订供应。\u003c/p>\n\u003cp>调整前检查已有套餐与预订，之后同步更新菜单、后厨菜谱、收银价格和采购计划。调整后选相近的营业周期比较销量、贡献和损耗，不要因为节假日某一天卖得好或不好，就决定平时的菜单。\u003c/p>\n",
+      "excerpt": "有的菜一份能留下不少钱，却一个月也卖不了几份；有的菜每份留下的钱不多，但每天都有人点。决定留不留一道菜，要看它在一段时间内给饭店留下多少钱，而不只是看单份利润。单品贡献＝售出份数×（平均成交价－每份直接成本），折扣和退菜",
+      "related": [
+        7
+      ]
+    },
+    {
+      "id": "a23",
+      "type": "article",
+      "num": 23,
+      "title": "生意不好，究竟是哪里出了问题？",
+      "raw": "# 生意不好，究竟是哪里出了问题？\n\n生意不好时，不要急着降价或换菜单。先看是来吃饭的桌数少了，还是每桌客人花的钱少了。这两种问题需要不同的解决办法。示例：原来每周100桌×100元＝10000元；降为70桌×100元应重点核查客流；仍是100桌但每桌70元，应核查点菜结构、折扣和客单价。两项同时下降则分别调查。\n\n比较生意时，要尽量选营业天数和时段相近的日子，并记下天气、节日、施工和临时停业等影响。否则可能把正常的客流变化误当成经营问题。区分门口客流减少、路过不进店、进店未点单和用餐后不复购，不用一个“生意差”概括原因。\n\n用订单验证判断：催菜多查出餐时间，退菜多查出品与服务，降价后贡献下降则重新测保本。先处理证据最明确的问题。\n\n每次先改一个主要问题，提前定好花多少钱、观察多久、看哪些数据。否则同时改价格、菜单和营业时间，即使生意变好了，也不知道是哪项改动起了作用。到期对比相近时段的桌数、贡献、等待及投诉，再决定保留或回退。\n",
+      "html": "\u003cp>生意不好时，不要急着降价或换菜单。先看是来吃饭的桌数少了，还是每桌客人花的钱少了。这两种问题需要不同的解决办法。示例：原来每周100桌×100元＝10000元；降为70桌×100元应重点核查客流；仍是100桌但每桌70元，应核查点菜结构、折扣和客单价。两项同时下降则分别调查。\u003c/p>\n\u003cp>比较生意时，要尽量选营业天数和时段相近的日子，并记下天气、节日、施工和临时停业等影响。否则可能把正常的客流变化误当成经营问题。区分门口客流减少、路过不进店、进店未点单和用餐后不复购，不用一个“生意差”概括原因。\u003c/p>\n\u003cp>用订单验证判断：催菜多查出餐时间，退菜多查出品与服务，降价后贡献下降则重新测保本。先处理证据最明确的问题。\u003c/p>\n\u003cp>每次先改一个主要问题，提前定好花多少钱、观察多久、看哪些数据。否则同时改价格、菜单和营业时间，即使生意变好了，也不知道是哪项改动起了作用。到期对比相近时段的桌数、贡献、等待及投诉，再决定保留或回退。\u003c/p>\n",
+      "excerpt": "生意不好时，不要急着降价或换菜单。先看是来吃饭的桌数少了，还是每桌客人花的钱少了。这两种问题需要不同的解决办法。示例：原来每周100桌×100元＝10000元；降为70桌×100元应重点核查客流；仍是100桌但每桌70元",
+      "related": [
+        7
+      ]
+    },
+    {
+      "id": "a24",
+      "type": "article",
+      "num": 24,
+      "title": "什么时候应该继续经营，什么时候应该停下来？",
+      "raw": "# 什么时候应该继续经营，什么时候应该停下来？\n\n决定饭店要不要继续开，关键是从今天开始还能不能挣到钱、需要再投多少钱，以及家里能不能承担继续亏损的后果。已经花掉的钱不能成为继续投入的理由。例如装修6万元、经营再亏2万元，不能仅为挽回既有8万元继续追加资金。\n\n开店前设累计亏损上限，按周检查未来30天到期付款与可确认收款，单独留出家庭生活、未履约订金和退出资金。出现无法弥补的支付缺口，先停止非必要投入，不能用新订金弥补旧订金缺口。\n\n如果找到了有依据的改善办法，可以试一次，但要事先定好最多再花多少钱、试多久。到期仍不能维持经营所需的收益和现金，或者追加投入超过能承担的上限，就应缩小经营规模或退出。\n\n决定关店后，先算清还能收回多少钱、还欠别人多少钱。列出设备出售收入、可退押金、未收餐费、未付货款、工资、税费、解约费用和需要退还的预订款。停止接受无法履行的新订单，按约处理已有顾客，依规完成退租、证照、税务及平台手续。\n",
+      "html": "\u003cp>决定饭店要不要继续开，关键是从今天开始还能不能挣到钱、需要再投多少钱，以及家里能不能承担继续亏损的后果。已经花掉的钱不能成为继续投入的理由。例如装修6万元、经营再亏2万元，不能仅为挽回既有8万元继续追加资金。\u003c/p>\n\u003cp>开店前设累计亏损上限，按周检查未来30天到期付款与可确认收款，单独留出家庭生活、未履约订金和退出资金。出现无法弥补的支付缺口，先停止非必要投入，不能用新订金弥补旧订金缺口。\u003c/p>\n\u003cp>如果找到了有依据的改善办法，可以试一次，但要事先定好最多再花多少钱、试多久。到期仍不能维持经营所需的收益和现金，或者追加投入超过能承担的上限，就应缩小经营规模或退出。\u003c/p>\n\u003cp>决定关店后，先算清还能收回多少钱、还欠别人多少钱。列出设备出售收入、可退押金、未收餐费、未付货款、工资、税费、解约费用和需要退还的预订款。停止接受无法履行的新订单，按约处理已有顾客，依规完成退租、证照、税务及平台手续。\u003c/p>\n",
+      "excerpt": "决定饭店要不要继续开，关键是从今天开始还能不能挣到钱、需要再投多少钱，以及家里能不能承担继续亏损的后果。已经花掉的钱不能成为继续投入的理由。例如装修6万元、经营再亏2万元，不能仅为挽回既有8万元继续追加资金。",
+      "related": [
+        2,
+        7
+      ]
+    },
+    {
+      "id": "t1",
+      "type": "tool",
+      "num": 1,
+      "title": "开店实地核对表",
+      "raw": "# 开店实地核对表\n\n店址：________　日期：________\n\n| 核对事项 | 实际情况 | 是否符合／下一步 |\n|---|---|---|\n| 房屋用途、产权、转租授权 | | |\n| 经营证照及允许项目 | | |\n| 排烟、供电、燃气、排水、消防 | | |\n| 租金、押金及办证失败退款约定 | | |\n| 必要设备和改造报价 | | |\n| 人手及营业时间 | | |\n| 试做能力（全天／同时接单） | | |\n| 开店预算、周转款 | | |\n\n## 客流观察\n\n午饭观察时段：________　晚饭观察时段：________（每次时长相同）\n\n| 日期 | 午饭新进桌数 | 晚饭新进桌数 | 消费价格、异常情况 |\n|---|---:|---:|---|\n| | | | |\n| | | | |\n| | | | |\n| | | | |\n| | | | |\n| | | | |\n| | | | |\n\n结论：________\n\n签大额合同、装修前确认经营条件；客流观察不等于本店收入。\n",
+      "html": "\u003cp>店址：________　日期：________\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>核对事项\u003c/th>\n  \u003cth>实际情况\u003c/th>\n  \u003cth>是否符合／下一步\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>房屋用途、产权、转租授权\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>经营证照及允许项目\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>排烟、供电、燃气、排水、消防\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>租金、押金及办证失败退款约定\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>必要设备和改造报价\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>人手及营业时间\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>试做能力（全天／同时接单）\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>开店预算、周转款\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003ch2>客流观察\u003c/h2>\n\u003cp>午饭观察时段：________　晚饭观察时段：________（每次时长相同）\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>日期\u003c/th>\n  \u003cth style=\"text-align:right\">午饭新进桌数\u003c/th>\n  \u003cth style=\"text-align:right\">晚饭新进桌数\u003c/th>\n  \u003cth>消费价格、异常情况\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>结论：________\u003c/p>\n\u003cp>签大额合同、装修前确认经营条件；客流观察不等于本店收入。\u003c/p>\n",
+      "excerpt": "店址：________　日期：________",
+      "related": [
+        1,
+        2,
+        3,
+        14
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "tool",
+      "num": 2,
+      "title": "开店成本与保本计算表",
+      "raw": "# 开店成本与保本计算表\n\n单位：元\n\n| 开办与资金安排 | 金额 |\n|---|---:|\n| 押金、装修、设备、手续、首批货合计 | |\n| 开业后30天最大资金缺口 | |\n| 家庭生活、看病及退出预留 | |\n| 合计需要的资金 | |\n| 可用总资金（未扣上述预留） | |\n| 资金余额 | |\n| 可承受累计经营亏损上限 | |\n\n| 每月保本计算 | 金额／数量 |\n|---|---:|\n| 房租、固定人工、基本水电、其他固定费用 | |\n| 装修设备月度分摊 | |\n| 经营者劳动报酬（已计人工不重复） | |\n| 固定成本合计 A | |\n| 每桌平均实收售价 B（按销售组合估计） | |\n| 每桌直接成本 C | |\n| 每桌留下 B－C | |\n| 预计营业天数 D | |\n| 每日保本桌数 A÷(B－C)÷D，向上取整 | |\n| 实测全天接待能力 | |\n\n直接成本应包括随销售增加的食材、包装、平台费、水电燃气等。若 B－C 不为正，不计算保本桌数，先调整经营方案。\n\n## 周转资金（逐日填写30天，可续表）\n\n| 日期、事项 | 确定能收 | 必须付 | 余额（从0开始） |\n|---|---:|---:|---:|\n| | | | |\n| | | | |\n| | | | |\n\n最大资金缺口＝最低余额的绝对值（余额始终非负则为0）。不重复计开办款；同日先付后收或顺序未知，先记付款。\n",
+      "html": "\u003cp>单位：元\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>开办与资金安排\u003c/th>\n  \u003cth style=\"text-align:right\">金额\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>押金、装修、设备、手续、首批货合计\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>开业后30天最大资金缺口\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>家庭生活、看病及退出预留\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>合计需要的资金\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>可用总资金（未扣上述预留）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>资金余额\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>可承受累计经营亏损上限\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>每月保本计算\u003c/th>\n  \u003cth style=\"text-align:right\">金额／数量\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>房租、固定人工、基本水电、其他固定费用\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>装修设备月度分摊\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>经营者劳动报酬（已计人工不重复）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>固定成本合计 A\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>每桌平均实收售价 B（按销售组合估计）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>每桌直接成本 C\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>每桌留下 B－C\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>预计营业天数 D\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>每日保本桌数 A÷(B－C)÷D，向上取整\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>实测全天接待能力\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>直接成本应包括随销售增加的食材、包装、平台费、水电燃气等。若 B－C 不为正，不计算保本桌数，先调整经营方案。\u003c/p>\n\u003ch2>周转资金（逐日填写30天，可续表）\u003c/h2>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>日期、事项\u003c/th>\n  \u003cth style=\"text-align:right\">确定能收\u003c/th>\n  \u003cth style=\"text-align:right\">必须付\u003c/th>\n  \u003cth style=\"text-align:right\">余额（从0开始）\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>最大资金缺口＝最低余额的绝对值（余额始终非负则为0）。不重复计开办款；同日先付后收或顺序未知，先记付款。\u003c/p>\n",
+      "excerpt": "单位：元",
+      "related": [
+        4,
+        5,
+        7,
+        24
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "tool",
+      "num": 3,
+      "title": "顾客菜单模板",
+      "raw": "# 顾客菜单模板\n\n店名：________\n\n| 菜名 | 售价（元） | 计价单位 | 主要食材、口味 | 份量 |\n|---|---:|---|---|---|\n| | | 份／碗／只／套 | | |\n| | | | | |\n| | | | | |\n\n图片放在对应菜名旁，使用真实出品照片；无实拍时不得造成误认。\n\n## 套餐\n\n套餐名称：________　价格：________元／套\n\n| 菜名 | 数量 | 每份份量 | 真实单点价格 |\n|---|---:|---|---:|\n| | | | |\n| | | | |\n| | | | |\n\n单点合计：________　套餐价：________　优惠：________\n\n上架前核对经营项目、价格、份量和后厨菜谱。\n",
+      "html": "\u003cp>店名：________\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>菜名\u003c/th>\n  \u003cth style=\"text-align:right\">售价（元）\u003c/th>\n  \u003cth>计价单位\u003c/th>\n  \u003cth>主要食材、口味\u003c/th>\n  \u003cth>份量\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>份／碗／只／套\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>图片放在对应菜名旁，使用真实出品照片；无实拍时不得造成误认。\u003c/p>\n\u003ch2>套餐\u003c/h2>\n\u003cp>套餐名称：________　价格：________元／套\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>菜名\u003c/th>\n  \u003cth style=\"text-align:right\">数量\u003c/th>\n  \u003cth>每份份量\u003c/th>\n  \u003cth style=\"text-align:right\">真实单点价格\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>单点合计：________　套餐价：________　优惠：________\u003c/p>\n\u003cp>上架前核对经营项目、价格、份量和后厨菜谱。\u003c/p>\n",
+      "excerpt": "店名：________",
+      "related": [
+        6,
+        9,
+        11,
+        15
+      ]
+    },
+    {
+      "id": "t4",
+      "type": "tool",
+      "num": 4,
+      "title": "标准后厨菜谱（每道菜一张）",
+      "raw": "# 标准后厨菜谱（每道菜一张）\n\n菜名：________　售价：________　成菜份量：________　出品照片：________\n\n| 主料、辅料、调料 | 毛重 | 净重或用量 |\n|---|---:|---:|\n| | | |\n| | | |\n| | | |\n| | | |\n\n## 制作\n\n预处理：________\n\n下锅顺序、火候与用时：________\n\n出锅标准（重量、口味、口感、熟制要求）：________\n\n储存与食品安全要求：________\n\n## 出品核对\n\n| 日期 | 份数 | 总食材成本 | 每份成本 | 成菜重量／温度 | 实际用时 | 调整 |\n|---|---:|---:|---:|---|---|---|\n| | | | | | | |\n| | | | | | | |\n\n成本按实际进货价和耗用量核算；采购规格变化后重新核价。\n",
+      "html": "\u003cp>菜名：________　售价：________　成菜份量：________　出品照片：________\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>主料、辅料、调料\u003c/th>\n  \u003cth style=\"text-align:right\">毛重\u003c/th>\n  \u003cth style=\"text-align:right\">净重或用量\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003ch2>制作\u003c/h2>\n\u003cp>预处理：________\u003c/p>\n\u003cp>下锅顺序、火候与用时：________\u003c/p>\n\u003cp>出锅标准（重量、口味、口感、熟制要求）：________\u003c/p>\n\u003cp>储存与食品安全要求：________\u003c/p>\n\u003ch2>出品核对\u003c/h2>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>日期\u003c/th>\n  \u003cth style=\"text-align:right\">份数\u003c/th>\n  \u003cth style=\"text-align:right\">总食材成本\u003c/th>\n  \u003cth style=\"text-align:right\">每份成本\u003c/th>\n  \u003cth>成菜重量／温度\u003c/th>\n  \u003cth>实际用时\u003c/th>\n  \u003cth>调整\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>成本按实际进货价和耗用量核算；采购规格变化后重新核价。\u003c/p>\n",
+      "excerpt": "菜名：________　售价：________　成菜份量：________　出品照片：________",
+      "related": [
+        7,
+        8,
+        9,
+        10,
+        12,
+        14
+      ]
+    },
+    {
+      "id": "t5",
+      "type": "tool",
+      "num": 5,
+      "title": "经营与安全检查表",
+      "raw": "# 经营与安全检查表\n\n日期：________　检查人：________\n\n| 时段 | 检查动作 | 已完成／异常 |\n|---|---|---|\n| 开门 | 人员健康、食材日期、冷柜温度 | |\n| 开门 | 气电、报警器（用气时）、灭火器、出口 | |\n| 开门 | 地面、收款码、洗手和消毒用品 | |\n| 营业 | 采购留票、生熟分开、洗手、烧熟、消毒 | |\n| 营业 | 点菜单、收款核对 | |\n| 收工 | 剩货、坏货、当天账 | |\n| 收工 | 清洁、垃圾和废油处理 | |\n| 收工 | 关气、水、非必要电器；冷柜和常开安全设备留电 | |\n| 收工 | 锁门、复查 | |\n\n## 应急联系\n\n店址：________　供气抢修：________　市场监管：________　卫生健康：________\n\n火警119　医疗急救120　报警110。\n\n燃气报警或起火：组织撤离，室外报警；燃气泄漏时不点火、不开关电器、不在室内打电话；只在安全时关气和自然通风。油锅起火不泼水、不搬锅。\n\n疑似食品事故：协助就医，停止相关经营，按规定报告，保留食品、原料和票据。设备故障经专业人员确认安全后使用。当地主管部门要求优先执行。\n\n异常：________　处置：________　复查结果：________\n",
+      "html": "\u003cp>日期：________　检查人：________\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>时段\u003c/th>\n  \u003cth>检查动作\u003c/th>\n  \u003cth>已完成／异常\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>开门\u003c/td>\n  \u003ctd>人员健康、食材日期、冷柜温度\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>开门\u003c/td>\n  \u003ctd>气电、报警器（用气时）、灭火器、出口\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>开门\u003c/td>\n  \u003ctd>地面、收款码、洗手和消毒用品\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>营业\u003c/td>\n  \u003ctd>采购留票、生熟分开、洗手、烧熟、消毒\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>营业\u003c/td>\n  \u003ctd>点菜单、收款核对\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>收工\u003c/td>\n  \u003ctd>剩货、坏货、当天账\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>收工\u003c/td>\n  \u003ctd>清洁、垃圾和废油处理\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>收工\u003c/td>\n  \u003ctd>关气、水、非必要电器；冷柜和常开安全设备留电\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>收工\u003c/td>\n  \u003ctd>锁门、复查\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003ch2>应急联系\u003c/h2>\n\u003cp>店址：________　供气抢修：________　市场监管：________　卫生健康：________\u003c/p>\n\u003cp>火警119　医疗急救120　报警110。\u003c/p>\n\u003cp>燃气报警或起火：组织撤离，室外报警；燃气泄漏时不点火、不开关电器、不在室内打电话；只在安全时关气和自然通风。油锅起火不泼水、不搬锅。\u003c/p>\n\u003cp>疑似食品事故：协助就医，停止相关经营，按规定报告，保留食品、原料和票据。设备故障经专业人员确认安全后使用。当地主管部门要求优先执行。\u003c/p>\n\u003cp>异常：________　处置：________　复查结果：________\u003c/p>\n",
+      "excerpt": "日期：________　检查人：________",
+      "related": [
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "id": "t6",
+      "type": "tool",
+      "num": 6,
+      "title": "经营账簿",
+      "raw": "# 经营账簿\n\n## 每日餐费核对（日期：________）\n\n| 项目 | 现金 | 扫码等 | 合计 |\n|---|---:|---:|---:|\n| 本日供餐收款（退款前，含当天已抵用订金） | | | |\n| 本日供餐退款 | | | |\n| 本日供餐净收款（以上相减） | | | |\n\n以前订金抵用：________　今天未收欠款：________　最后应收餐费：________\n\n核对：本日供餐净收款＋以前订金抵用＋未收欠款＝最后应收餐费。\n\n| 其他收支事项（不混入当天餐费） | 收钱 | 付钱 | 方式及原单 |\n|---|---:|---:|---|\n| 新收未用订金／旧欠款等 | | | |\n| 买菜／旧餐退款／未用订金退回等 | | | |\n| 取现、存银行、店主投入或取款等 | | | |\n\n现金：期初备用＋全部现金收入－全部现金支出＝应有现金。实际点到：________　差额：________。\n\n平台应到账：________　实际到账：________　差额原因：________。\n\n## 每月经营账（月份：________）\n\n| 项目 | 金额 |\n|---|---:|\n| 本月供餐净收入（折扣及本月餐费退款只扣一次） | |\n| 旧餐款本月退款 | |\n| 月初库存 | |\n| 净进货（扣退货） | |\n| 月末库存 | |\n| 家庭自用等非经营用货 | |\n| 食材成本＝月初＋净进货－月末－非经营用货 | |\n| 其他变动费用 | |\n| 房租、人工等固定费用 | |\n| 装修设备本月分摊 | |\n| 经营结余 | |\n| 经营者劳动报酬（已计工资不重复扣） | |\n| 扣除劳动报酬后剩余 | |\n| 期末现金和账户余额 | |\n| 未收欠款、未付账款、未用订金 | |\n\n员工餐、赠客、坏货计入经营成本。发生但未付款的经营费用计入对应月份，支付时不重复扣。借款、投入和未供餐订金不是营业收入。\n",
+      "html": "\u003ch2>每日餐费核对（日期：________）\u003c/h2>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>项目\u003c/th>\n  \u003cth style=\"text-align:right\">现金\u003c/th>\n  \u003cth style=\"text-align:right\">扫码等\u003c/th>\n  \u003cth style=\"text-align:right\">合计\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>本日供餐收款（退款前，含当天已抵用订金）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>本日供餐退款\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>本日供餐净收款（以上相减）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>以前订金抵用：________　今天未收欠款：________　最后应收餐费：________\u003c/p>\n\u003cp>核对：本日供餐净收款＋以前订金抵用＋未收欠款＝最后应收餐费。\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>其他收支事项（不混入当天餐费）\u003c/th>\n  \u003cth style=\"text-align:right\">收钱\u003c/th>\n  \u003cth style=\"text-align:right\">付钱\u003c/th>\n  \u003cth>方式及原单\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>新收未用订金／旧欠款等\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>买菜／旧餐退款／未用订金退回等\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>取现、存银行、店主投入或取款等\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>现金：期初备用＋全部现金收入－全部现金支出＝应有现金。实际点到：________　差额：________。\u003c/p>\n\u003cp>平台应到账：________　实际到账：________　差额原因：________。\u003c/p>\n\u003ch2>每月经营账（月份：________）\u003c/h2>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>项目\u003c/th>\n  \u003cth style=\"text-align:right\">金额\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>本月供餐净收入（折扣及本月餐费退款只扣一次）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>旧餐款本月退款\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>月初库存\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>净进货（扣退货）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>月末库存\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>家庭自用等非经营用货\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>食材成本＝月初＋净进货－月末－非经营用货\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>其他变动费用\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>房租、人工等固定费用\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>装修设备本月分摊\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>经营结余\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>经营者劳动报酬（已计工资不重复扣）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>扣除劳动报酬后剩余\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>期末现金和账户余额\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>未收欠款、未付账款、未用订金\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>员工餐、赠客、坏货计入经营成本。发生但未付款的经营费用计入对应月份，支付时不重复扣。借款、投入和未供餐订金不是营业收入。\u003c/p>\n",
+      "excerpt": "每日餐费核对（日期：________）",
+      "related": [
+        13,
+        16,
+        17,
+        21
+      ]
+    },
+    {
+      "id": "t7",
+      "type": "tool",
+      "num": 7,
+      "title": "每周经营复盘表",
+      "raw": "# 每周经营复盘表\n\n日期：________ 至 ________　对比期间：________\n\n| 经营数据 | 本期 | 对比期 |\n|---|---:|---:|\n| 营业天数 | | |\n| 实际供餐桌数 | | |\n| 每桌平均餐费 | | |\n| 净餐费收入 | | |\n| 退菜、催菜或投诉次数（实际记录） | | |\n\n| 重点菜名 | 销量 | 平均成交价 | 每份直接成本 | 总贡献 | 剩货、坏货 |\n|---|---:|---:|---:|---:|---|\n| | | | | | |\n| | | | | | |\n\n总贡献＝销量×（平均成交价－每份直接成本）。其他未计入的损耗另外核对，避免重复扣。\n\n本周最值得解决的问题：________\n\n事实依据：________\n\n本次只调整的事项：________　预计投入：________\n\n复查日期：________　对比结果：________\n\n## 资金检查\n\n| 日期、事项 | 确定能收 | 必须付 | 预计剩钱 | 仍需预留 |\n|---|---:|---:|---:|---:|\n| | | | | |\n| | | | | |\n\n未来30天按实际付款日逐笔续表，初始余额不含已单独存放的预留款。未用订金与仍在店款中的退出预留列为仍需预留；预计余额不足时处理资金缺口。\n",
+      "html": "\u003cp>日期：________ 至 ________　对比期间：________\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>经营数据\u003c/th>\n  \u003cth style=\"text-align:right\">本期\u003c/th>\n  \u003cth style=\"text-align:right\">对比期\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>营业天数\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>实际供餐桌数\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>每桌平均餐费\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>净餐费收入\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>退菜、催菜或投诉次数（实际记录）\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>重点菜名\u003c/th>\n  \u003cth style=\"text-align:right\">销量\u003c/th>\n  \u003cth style=\"text-align:right\">平均成交价\u003c/th>\n  \u003cth style=\"text-align:right\">每份直接成本\u003c/th>\n  \u003cth style=\"text-align:right\">总贡献\u003c/th>\n  \u003cth>剩货、坏货\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>总贡献＝销量×（平均成交价－每份直接成本）。其他未计入的损耗另外核对，避免重复扣。\u003c/p>\n\u003cp>本周最值得解决的问题：________\u003c/p>\n\u003cp>事实依据：________\u003c/p>\n\u003cp>本次只调整的事项：________　预计投入：________\u003c/p>\n\u003cp>复查日期：________　对比结果：________\u003c/p>\n\u003ch2>资金检查\u003c/h2>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>日期、事项\u003c/th>\n  \u003cth style=\"text-align:right\">确定能收\u003c/th>\n  \u003cth style=\"text-align:right\">必须付\u003c/th>\n  \u003cth style=\"text-align:right\">预计剩钱\u003c/th>\n  \u003cth style=\"text-align:right\">仍需预留\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n  \u003ctd style=\"text-align:right\">\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>未来30天按实际付款日逐笔续表，初始余额不含已单独存放的预留款。未用订金与仍在店款中的退出预留列为仍需预留；预计余额不足时处理资金缺口。\u003c/p>\n",
+      "excerpt": "日期：________ 至 ________　对比期间：________",
+      "related": [
+        8,
+        12,
+        13,
+        15,
+        20,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "source",
+      "num": 0,
+      "title": "参考依据与适用说明",
+      "raw": "# 参考依据与适用说明\n\n- 第03篇：生态环境法典第250条（2026年8月15日施行），https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml ；食品经营许可和备案管理办法，https://www.gov.cn/zhengce/202506/content_7027324.htm 。小餐饮具体登记要求以当地规则为准。\n- 第04、07、21篇：保本与贡献计算口径，https://bec.www.sba.gov/breakevenpointcalculator/calculate ；https://psu.pb.unizin.org/hmd329/chapter/cvp 。算例为自行构造，不代表行业平均或实际店铺。\n- 第06、09、15、20篇：明码标价和禁止价格欺诈规定，https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_9a1f82a007964950a1a0f6c056f2fedf.html ；餐饮业促进和经营管理办法，https://www.mofcom.gov.cn/zwgk/zcfb/art/2025/art_ff6f92ea3d0c4e2db8e0533da0448ae8.html 。\n- 第18、19、20篇：食品安全法第47、103条，https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6bff4ef87291497fa72949e1fc88efb5.html ；餐饮服务食品安全操作规范，https://www.samr.gov.cn/spjys/tzgg/art/2023/art_b34916e29ae945bf884d0fae61892402.html ；安全生产法第36条，https://www.mem.gov.cn/fw/flfgbz/fg/202107/t20210716_416558.shtml 。\n\n工具为未填写的通用模板，示例计算使用假设数据，不代表实际门店经营结果；法规及许可事项以经营所在地现行规定为准。\n",
+      "html": "\u003cul>\n\u003cli>第03篇：生态环境法典第250条（2026年8月15日施行），\u003ca href=\"https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml\">https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml\u003c/a> ；食品经营许可和备案管理办法，\u003ca href=\"https://www.gov.cn/zhengce/202506/content_7027324.htm\">https://www.gov.cn/zhengce/202506/content_7027324.htm\u003c/a> 。小餐饮具体登记要求以当地规则为准。\u003c/li>\n\u003cli>第04、07、21篇：保本与贡献计算口径，\u003ca href=\"https://bec.www.sba.gov/breakevenpointcalculator/calculate\">https://bec.www.sba.gov/breakevenpointcalculator/calculate\u003c/a> ；\u003ca href=\"https://psu.pb.unizin.org/hmd329/chapter/cvp\">https://psu.pb.unizin.org/hmd329/chapter/cvp\u003c/a> 。算例为自行构造，不代表行业平均或实际店铺。\u003c/li>\n\u003cli>第06、09、15、20篇：明码标价和禁止价格欺诈规定，\u003ca href=\"https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_9a1f82a007964950a1a0f6c056f2fedf.html\">https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_9a1f82a007964950a1a0f6c056f2fedf.html\u003c/a> ；餐饮业促进和经营管理办法，\u003ca href=\"https://www.mofcom.gov.cn/zwgk/zcfb/art/2025/art_ff6f92ea3d0c4e2db8e0533da0448ae8.html\">https://www.mofcom.gov.cn/zwgk/zcfb/art/2025/art_ff6f92ea3d0c4e2db8e0533da0448ae8.html\u003c/a> 。\u003c/li>\n\u003cli>第18、19、20篇：食品安全法第47、103条，\u003ca href=\"https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6bff4ef87291497fa72949e1fc88efb5.html\">https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6bff4ef87291497fa72949e1fc88efb5.html\u003c/a> ；餐饮服务食品安全操作规范，\u003ca href=\"https://www.samr.gov.cn/spjys/tzgg/art/2023/art_b34916e29ae945bf884d0fae61892402.html\">https://www.samr.gov.cn/spjys/tzgg/art/2023/art_b34916e29ae945bf884d0fae61892402.html\u003c/a> ；安全生产法第36条，\u003ca href=\"https://www.mem.gov.cn/fw/flfgbz/fg/202107/t20210716_416558.shtml\">https://www.mem.gov.cn/fw/flfgbz/fg/202107/t20210716_416558.shtml\u003c/a> 。\u003c/li>\n\u003c/ul>\n\u003cp>工具为未填写的通用模板，示例计算使用假设数据，不代表实际门店经营结果；法规及许可事项以经营所在地现行规定为准。\u003c/p>\n",
+      "excerpt": "",
+      "related": []
+    }
+  ],
+  "sections": [
+    [
+      "开店之前",
+      "核实客源、场地和资金",
+      1,
+      5
+    ],
+    [
+      "设计一家饭店",
+      "落实菜单、成本和出品",
+      6,
+      11
+    ],
+    [
+      "每天怎么经营",
+      "管理采购、订单和账目",
+      12,
+      16
+    ],
+    [
+      "保护经营成果",
+      "控制损失与安全风险",
+      17,
+      20
+    ],
+    [
+      "让生意持续下去",
+      "依据数据调整和退出",
+      21,
+      24
+    ]
+  ]
+}
+</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent),
+  items = D.items,
+  articles = items.filter(x => x.type === 'article'),
+  tools = items.filter(x => x.type === 'tool'),
+  byId = Object.fromEntries(items.map(x => [x.id, x]));
+const $ = id => document.getElementById(id),
+  esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+let state = { read: [], dark: false, font: 17 };
+try {
+  Object.assign(state, JSON.parse(localStorage.getItem('restaurant-handbook-v1') || '{}'));
+}
+catch (e) { }
+;
+state.read = Array.isArray(state.read) ? state.read.filter(x => articles.some(a => a.id === x)) : [];
+state.font = [17, 19, 21].includes(state.font) ? state.font : 17;
+const save = () => {
+  try {
+    localStorage.setItem('restaurant-handbook-v1', JSON.stringify(state));
+  }
+catch (e) { }
+};
+let current = 'home',
+  timer;
+function notify(s) {
+  $('toast').textContent = s;
+  $('toast').classList.remove('hidden');
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').classList.add('hidden'), 2400);
+}
+function theme() {
+  document.documentElement.classList.toggle('dark', !!state.dark);
+  $('themeBtn').textContent = state.dark ? '浅色' : '深色';
+  document.documentElement.style.setProperty('--body-size', state.font + 'px');
+  $('fontBtn').textContent = '字号 ' + state.font;
+}
+theme();
+$('themeBtn').onclick = () => {
+  state.dark = !state.dark;
+  theme();
+  save();
+};
+$('fontBtn').onclick = () => {
+  state.font = state.font === 17 ? 19 : state.font === 19 ? 21 : 17;
+  theme();
+  save();
+};
+function closeNav() {
+  $('sidebar').classList.remove('open');
+  $('menuBtn').setAttribute('aria-expanded', 'false');
+}
+$('menuBtn').onclick = () => {
+  const o = $('sidebar').classList.toggle('open');
+  $('menuBtn').setAttribute('aria-expanded', String(o));
+  if (o)
+    $('nav').querySelector('a')?.focus();
+};
+function link(x) {
+  return `<a href="#${x.id}" class="${current === x.id ? 'active' : ''}" ${current === x.id ? 'aria-current="page"' : ''}><span class="num">${x.type === 'article' ? pad(x.num) : '·'}</span><span>${esc(x.title)}</span>${state.read.includes(x.id) ? '<span class="done">✓</span>' : ''}</a>`;
+}
+function nav() {
+  let n = `<a href="#home" class="${current === 'home' ? 'active' : ''}">总览</a>`;
+  for (const [name, _, a, b] of D.sections) {
+    const list = articles.filter(x => x.num >= a && x.num <= b);
+    n += `<details ${list.some(x => x.id === current) ? 'open' : ''}><summary>${esc(name)} · ${list.length}</summary>${list.map(link).join('')}</details>`;
+  }
+  n += `<details ${current.startsWith('t') ? 'open' : ''}><summary>配套工具 · 7</summary>${tools.map(link).join('')}</details><a href="#sources" class="${current === 'sources' ? 'active' : ''}">参考资料</a><a href="#attachments">附件</a>`;
+  $('nav').innerHTML = n;
+  $('progressLabel').textContent = `阅读进度 ${state.read.length} / 24`;
+  $('progressBar').style.width = state.read.length / 24 * 100 + '%';
+}
+const art = `<svg class="hero-art" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="100" r="88" opacity=".18"/><path d="M28 91 100 48l72 43M38 91h124v63H38zM29 154h142M46 86l54-33 54 33M60 97v42M140 97v42M78 154v-38h44v38M44 99h112M52 106h18v22H52zM130 106h18v22h-18zM92 116v38M108 116v38M30 163h140M89 36q-9-10 0-19M104 32q9-10 0-19"/><path d="M75 68h50v16H75z"/><path d="M84 76h32"/></g></svg>`;
+function home() {
+  const next = articles.find(x => !state.read.includes(x.id)) || articles[0];
+  $('main').innerHTML = `<section class="hero"><div><h1>从零开始，经营一家小饭店</h1><p>从判断能否开店，到每天怎么做、月底如何算账。</p><div class="hero-actions"><button class="primary" onclick="location.hash='${next.id}'">${state.read.length === 24 ? '重新阅读' : state.read.length ? '继续阅读' : '开始阅读'} →</button><button onclick="document.getElementById('tools').scrollIntoView({block:'start'})">查看工具</button></div></div></section><div class="section-title"><h2>经营路径</h2></div><div class="chapter-grid">${D.sections.map(([name, desc, a, b], i) => `<section class="chapter"><div class="chapter-top"><div><h3>${esc(name)}</h3></div></div><p>${esc(desc)}</p>${articles.filter(x => x.num >= a && x.num <= b).map(x => `<a href="#${x.id}"><span class="n">${pad(x.num)}</span><span>${esc(x.title)}</span>${state.read.includes(x.id) ? '<span class="tick">✓</span>' : ''}</a>`).join('')}</section>`).join('')}</div><div class="section-title" id="tools"><h2>配套工具</h2></div><div class="toolgrid">${tools.map(x => `<a class="toolcard" href="#${x.id}"><strong>${esc(x.title)}</strong><span>↗</span></a>`).join('')}</div><div class="footer"><a href="#sources">参考资料与法规依据</a></div>${attachmentHTML()}`;
+  checkAttachments();
+}
+function reader(x) {
+  const isA = x.type === 'article',
+    isT = x.type === 'tool',
+    sec = D.sections.find(s => x.num >= s[2] && x.num <= s[3]);
+  let related = isA ? x.related.map(n => byId['t' + n]) : isT ? x.related.map(n => byId['a' + n]) : [];
+  let prev = isA && x.num > 1 ? byId['a' + (x.num - 1)] : null,
+    next = isA && x.num < 24 ? byId['a' + (x.num + 1)] : null;
+  $('main').innerHTML = `<div class="reader"><div class="crumb"><a href="#home">总览</a> / ${isA ? esc(sec[0]) : isT ? '配套工具' : '资料来源'}</div><h1>${esc(x.title)}</h1><div class="meta">${isA ? `<span>约 ${Math.ceil(x.raw.length / 350)} 分钟阅读</span>` : isT ? '通用模板 · 按实际情况填写' : '原始编辑核查资料'}</div><div class="toolbar"><details class="actions"><summary>文章操作</summary><div><button id="copyBtn">复制原文</button><button id="downloadBtn">下载 Markdown</button><button id="printBtn">打印</button></div></details>${isA ? `<button id="readBtn" class="${state.read.includes(x.id) ? '' : 'primary'}">${state.read.includes(x.id) ? '✓ 已读 · 取消' : '标记已读'}</button>` : ''}</div><article class="prose" id="prose">${x.html}</article>${x.id === 't2' ? calcHTML : ''}${related.length ? `<section class="related"><h2>${isA ? '对应工具' : '相关文章'}</h2>${related.map(t => `<a href="#${t.id}">${esc(t.title)} →</a>`).join('')}</section>` : ''}${isA ? `<div class="pagination">${prev ? `<a href="#${prev.id}"><small>← 上一篇</small>${esc(prev.title)}</a>` : '<a href="#home">← 返回总览</a>'}${next ? `<a href="#${next.id}"><small>下一篇 →</small>${esc(next.title)}</a>` : '<a href="#home">返回总览 →</a>'}</div>` : ''}</div>`;
+  document.querySelectorAll('.prose table').forEach(t => {
+    let w = document.createElement('div');
+    w.className = 'table-scroll';
+    w.tabIndex = 0;
+    w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', '表格：' + (t.querySelector('th')?.textContent || '记录'));
+    t.replaceWith(w);
+    w.append(t);
+  });
+  document.querySelectorAll('.prose a').forEach(a => {
+    if (a.href.startsWith('http')) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+  });
+  $('copyBtn').onclick = () => copy(x.raw);
+  $('downloadBtn').onclick = () => download(x);
+  $('printBtn').onclick = () => window.print();
+  if (isA)
+    $('readBtn').onclick = () => {
+    state.read = state.read.includes(x.id) ? state.read.filter(v => v !== x.id) : [...state.read, x.id];
+    save();
+    nav();
+    $('readBtn').textContent = state.read.includes(x.id) ? '✓ 已读 · 取消' : '标记已读';
+    $('readBtn').classList.toggle('primary', !state.read.includes(x.id));
+  };
+  if (x.id === 't2')
+    initCalc();
+}
+function download(x) {
+  const u = URL.createObjectURL(new Blob([x.raw], { type: 'text/markdown;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = x.title.replace(/[\\/:*?"<>|]/g, '') + '.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+async function copy(t) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(t);
+      notify('已复制原文');
+      return;
+    }
+  }
+catch (e) { }
+  let a = document.createElement('textarea');
+  a.value = t;
+  a.style.position = 'fixed';
+  a.style.opacity = '0';
+  document.body.append(a);
+  a.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  }
+catch (e) { }
+  a.remove();
+  if (ok)
+    notify('已复制原文');
+else
+    notify('浏览器禁止复制，请使用下载 Markdown');
+}
+const calcHTML = `<section class="calc"><h2>保本桌数计算器</h2><p class="muted small">输入实际数据；默认数值为第04篇假设算例。</p><div class="calc-grid"><label>每月固定成本（元）<input id="ca" type="number" min="0" step="any" value="9000"></label><label>每桌平均实收（元）<input id="cb" type="number" min="0" step="any" value="100"></label><label>每桌直接成本（元）<input id="cc" type="number" min="0" step="any" value="40"></label><label>每月营业天数<input id="cd" type="number" min="1" max="31" step="1" value="30"></label></div><div class="calc-output" id="co" aria-live="polite"></div></section>`;
+function initCalc() {
+  const ids = ['ca', 'cb', 'cc', 'cd'];
+  function decimal(s) {
+    const m = /^(?:([0-9]+)(?:\.([0-9]*))?|\.([0-9]+))(?:e([+-]?[0-9]+))?$/i.exec(s);
+    if (!m || !Number.isFinite(Number(s)) || s.length > 100) return null;
+    const fraction = m[2] ?? m[3] ?? '';
+    const exponent = Number(m[4] ?? '0');
+    if (!Number.isInteger(exponent) || Math.abs(exponent) > 324) return null;
+    return [BigInt((m[1] ?? '0') + fraction), fraction.length - exponent];
+  }
+  function calc() {
+    const inputs = ids.map($);
+    const ds = inputs.slice(0, 3).map(x => decimal(x.value));
+    const days = Number(inputs[3].value);
+    const invalid = () => $('co').textContent = '请填写有效数值，并确保每桌实收大于直接成本。';
+    if (inputs.some(x => x.value === '' || !x.validity.valid) || ds.some(x => x === null) || !Number.isInteger(days) || days < 1 || days > 31) return invalid();
+    const scale = Math.max(2, ...ds.map(x => x[1]));
+    const [cost, received, direct] = ds.map(([n, decimals]) => n * 10n ** BigInt(scale - decimals));
+    const margin = received - direct;
+    if (margin <= 0n) return invalid();
+    const divisor = margin * BigInt(days);
+    const tables = (cost + divisor - 1n) / divisor;
+    const perCent = 10n ** BigInt(scale - 2);
+    const cents = (margin + perCent / 2n) / perCent;
+    const display = cents / 100n + '.' + (cents % 100n).toString().padStart(2, '0');
+    $('co').textContent = '每桌留下 ' + display + ' 元 · 每天至少 ' + tables + ' 桌保本';
+  }
+  ids.forEach(id => $(id).addEventListener('input', calc));
+  calc();
+}
+function renderSearch(q) {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let matches = items.filter(x => words.every(w => (x.title + ' ' + x.raw).toLowerCase().includes(w)));
+  $('main').innerHTML = `<div class="results"><div class="eyebrow">全文搜索</div><h1>搜索结果</h1><p class="muted">${matches.length} 项 · ${esc(q)}</p>${matches.map(x => `<a class="result" href="#${x.id}"><span class="eyebrow">${x.type === 'article' ? '文章 ' + pad(x.num) : x.type === 'tool' ? '工具' : '资料'}</span><h3>${esc(x.title)}</h3><p>${esc((x.excerpt || x.raw.split('\n').slice(2).join(' ')).slice(0, 110))}</p></a>`).join('') || '<p>没有匹配内容，试试“采购”“保本”或“订金”。</p>'}</div>`;
+}
+function route() {
+  const h = location.hash.slice(1) || 'home';
+  current = h === 'attachments' ? h : byId[h] ? h : 'home';
+  $('search').value = '';
+  if (current === 'home')
+    home();
+else if (current === 'attachments')
+    showAttachments();
+  else
+    reader(byId[current]);
+  nav();
+  closeNav();
+  window.scrollTo(0, 0);
+  document.title = (current === 'home' ? '从零开始，经营一家小饭店' : (current === 'attachments' ? '配套附件' : byId[current].title) + '｜小饭店经营手册');
+}
+
+const attachmentFiles = [
+  ['经营与安全手册', '30页 · PDF', 'risk.pdf', '乡里人家_风控.pdf'],
+  ['后厨菜谱', '48页 · PDF', 'recipes.pdf', '乡里人家_菜谱.pdf'],
+  ['菜单', '12页 · PDF', 'menu.pdf', '乡里人家_菜单.pdf']
+];
+function attachmentHTML() {
+  return `<section class="attachments" id="attachment-list"><h2>配套附件</h2><p class="muted">实际菜馆案例资料，供参考；经营条件和食材成本以当地要求、实际采购为准。</p><details><summary>附件称重说明（使用或印刷前请看）</summary><p>菜单第4、5、8、12页及菜谱第15、19、40页：豆豉鱼炖豆腐的净鱼段400克、豆腐250克，拍黄瓜的净黄瓜300克，糖醋里脊的净猪里脊250克，均为备料重量，不是上桌实称。</p><p>四人团圆餐见菜谱第30页：净猪里脊250克只用于备料；芹菜香干约330克指整份菜。原配方和售价不变。</p></details>${attachmentFiles.map(([name,meta,file,original])=>`<div class="attachment"><div><strong>${name}</strong><small>${meta}</small></div><div class="attachment-links"><a class="pdf-open" href="attachments/${file}" target="_blank" rel="noopener" data-pdf="${file}">查看 PDF</a><a class="pdf-download" href="attachments/${file}" download="${original}" data-pdf="${file}">下载</a></div></div>`).join('')}<p id="attachment-status" role="status" class="muted small"></p></section>`;
+}
+async function checkAttachments() {
+  if (location.protocol === 'file:') return;
+  const section = document.getElementById('attachment-list');
+  if (!section) return;
+  await Promise.all(attachmentFiles.map(async ([name,meta,file])=>{
+    let ok=false;try{const r=await fetch('attachments/'+file,{method:'HEAD',cache:'no-cache'});ok=r.ok&&(/application\/pdf|application\/octet-stream/i.test(r.headers.get('content-type')||''));}catch(e){}
+    if(!ok && section.isConnected){section.querySelectorAll('[data-pdf="'+file+'"]').forEach(a=>{a.removeAttribute('href');a.removeAttribute('download');a.textContent='未上传';a.classList.add('unavailable');});const status=section.querySelector('#attachment-status');status.textContent='部分附件尚未在此网站部署。';}
+  }));
+}
+function showAttachments(){ $('main').innerHTML=`<div class="reader"><div class="crumb"><a href="#home">总览</a></div>${attachmentHTML()}</div>`;checkAttachments(); }
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeNav(); });
+window.addEventListener('hashchange', route);
+$('search').addEventListener('input', e => {
+  const q = e.target.value.trim();
+  if (q) {
+    closeNav();
+    renderSearch(q);
+  }
+else if (current === 'home')
+    home();
+else if (current === 'attachments')
+    showAttachments();
+  else
+    reader(byId[current]);
+});
+$('main').addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.hash === location.hash) {
+    e.preventDefault();
+    route();
+  }
+});
+$('nav').addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.hash === location.hash) {
+    e.preventDefault();
+    route();
+  }
+});
+route();
+</script></body></html>
