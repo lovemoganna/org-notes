@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 0cb1d14c6b489cd1e37abe721505c4446888a61b
+          ref: 922c8107020a2f765825186ca7e4f55d91719ade
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -163,7 +163,7 @@ jobs:
           NODE
       - name: Verify interactive lesson payloads and runtime assets
         run: python3 _publisher/tools/verify_labs.py . --site _site
-      - name: Exercise reading and all seven lessons in Chromium
+      - name: Exercise reading, interactive lessons and delayed SQLite startup in Chromium
         run: |
           python3 -m pip install 'playwright==1.58.0'
           python3 -m http.server 19834 --bind 127.0.0.1 --directory _site &
@@ -171,6 +171,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 6 --retry-connrefused --fail --silent http://127.0.0.1:19834/museum-release.json -o /dev/null
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_browser.py http://127.0.0.1:19834/
+          MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_cold_start.py _site
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
@@ -230,7 +231,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 0cb1d14c6b489cd1e37abe721505c4446888a61b
+          ref: 922c8107020a2f765825186ca7e4f55d91719ade
           path: _publisher
           persist-credentials: false
       - name: Verify live published content

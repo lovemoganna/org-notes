@@ -123,6 +123,9 @@ ABC Import LLC 有三名所有人及一名外部 CFO。取得股权结构，识�
 潜在名单命中不等于真实命中：核对身份标识，确认适用制裁项目及许可或豁免，再决定处置。详见 [[wiki:cecd9b2b-617d-46f3-8b6e-41bf8377bd37][Name Screening]] 和 [[wiki:b88150d7-779f-4e97-a919-ae410579122d][Sanctions Compliance]]。
 
 PEP（Politically Exposed Person，政治公众人物）身份不等于制裁身份，也不自动触发美国银行 EDD；特定私人银行账户另有高级外国政治人物强化审查要求。详见 [[wiki:8f2853d0-e189-4b8a-8f7d-3a7be0ada626][PEP 与 HIO]]。
+#+MUSEUM_LAB: {"v":2,"kind":"process","unit":"cip-workflow","question":"在本文的储蓄账户示例中，如果身份差异未查清，按顺序回放会停在哪一步？","data":{"steps":[["已告知并收集四项身份信息",true],["已交叉核验并查清身份差异",false],["已核对示例中的筛查结果",true],["已保存核验依据和结果",true]]},"expected":[1,false]}
+
+按表中顺序回放这个储蓄账户示例。先预测流程会停在哪里，再补齐第二步的核验依据，观察后续步骤。这里只演示示例中的顺序，不判断开户时点。
 
 * 06. Verification Failure — 异常处置
 :PROPERTIES:
