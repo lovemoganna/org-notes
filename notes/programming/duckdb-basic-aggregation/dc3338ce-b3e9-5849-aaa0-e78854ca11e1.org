@@ -7,7 +7,7 @@
 #+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
 #+WIKI_STATUS: published
 
-先确定结果粒度，再选择分组、基础指标和条件聚合口径。
+先确定结果表的一行代表什么：如果要看各部门工资总额，一行就是一个部门；如果要看每名员工的工资，则应保留每名员工一行。确定这一点后，再选 GROUP BY 分组字段以及 COUNT、SUM、AVG 等统计函数。
 
 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。进阶练习：[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]。
 
@@ -18,7 +18,7 @@
 ** 分类汇总与聚合 · 按维度折叠（透视表行标签）
 *M37* · GROUP BY Clause (分组子句)。SQL 入口：GROUP BY expr。
 
-对应在 Excel 透视表中将维度拖入“行区域”；将输入 Relation 依指定字段折叠为多个相互独立的聚合分组。
+就像把 Excel 透视表中的部门字段拖入行区域：SQL 把同一部门的记录放在一组。本例原有三行（Sales、Sales、Tech），按部门分组后只剩 Sales、Tech 两行。
 
 #+CAPTION: 小节 12｜SQL 运算机制与中文注释
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-12-group-by.png]]

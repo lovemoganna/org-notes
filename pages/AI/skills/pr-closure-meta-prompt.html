@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
+<title>PR 遗留问题闭环与自主推进｜元提示</title>
+<meta name="description" content="从 PR 合并条件逆推行动：盘点、根因修复、门禁核验、授权合并和证据闭环。">
+<link rel="stylesheet" href="../../../resources/org-museum.css?v=4512a3d60ec4">
+<script src="../../../resources/org-museum-theme.js?v=b28a6434934a"></script><link rel="icon" href="data:,"></head>
+<body class="org-museum-page" data-page-kind="article" data-page-id="pages-AI-skills-pr-closure-meta-prompt" data-page-title="PR 遗留问题闭环与自主推进｜元提示" data-page-category="AI" data-page-tags="prompt-engineering,meta-prompt,github,PR,agent,verification" data-page-status="published" data-page-modified="2026-12-19">
+<header class="museum-topbar" data-home-href="../../../index.html"><a class="museum-skip-link" href="#main-content">跳到正文</a><a class="museum-wordmark museum-topbar-link" href="../../../index.html">ORG MUSEUM<span>.el</span></a><nav class="museum-top-links" aria-label="Wiki 导航"><a class="museum-topbar-link" href="../../../timeline.html">时间</a><a class="museum-topbar-link" href="../../../graph.html">图谱</a><a class="museum-topbar-link" href="../../../related.html">关联阅读</a><a class="museum-topbar-link" href="../../../index.html#recent-updates">索引</a></nav></header>
+<main id="main-scroll"><span id="main-content" class="museum-main-anchor" tabindex="-1"></span><div id="content" class="museum-article-layout" style="--museum-article-max-width: 1024px"><article class="article-container" data-page-id="pages-AI-skills-pr-closure-meta-prompt" data-page-title="PR 遗留问题闭环与自主推进｜元提示" data-page-category="AI"><h1 class="title">PR 遗留问题闭环与自主推进｜元提示</h1>
+<p><strong>目标：</strong>不再反复询问“下一步做什么”，而是从合并门槛倒推最小行动，执行、验证并回读结果。它是执行指令，不是已经合并任何 PR 的声明。</p>
+<div id="table-of-contents" role="doc-toc"><h2>目录</h2><ul><li><a href="#step-1">1. 目标</a></li><li><a href="#step-2">2. 还原现状</a></li><li><a href="#step-3">3. 反向生成专项提示</a></li><li><a href="#step-4">4. 执行闭环</a></li><li><a href="#step-5">5. 控制边界</a></li><li><a href="#step-6">6. 停止和汇报</a></li><li><a href="#copy-prompt">完整可复制提示</a></li></ul></div>
+<div class="outline-2" id="outline-container-step-1"><h2 id="step-1"><span class="section-number-2">1.</span> 目标</h2><div class="outline-text-2"><p>对全部遗留 PR 进行一次真实盘点，反向推导合并前的最小必要行动，持续执行、验证并处理，直至不存在可自主解决的阻塞。</p></div></div>
+<div class="outline-2" id="outline-container-step-2"><h2 id="step-2"><span class="section-number-2">2.</span> 还原现状</h2><div class="outline-text-2"><p>读取仓库默认分支、全部 Open/Draft PR、变更文件、审批与 CI、冲突、依赖关系、历史测试、发布规则。区分已完成、待验证、真实阻塞与可选优化；不把旧记录视为现状。</p></div></div>
+<div class="outline-2" id="outline-container-step-3"><h2 id="step-3"><span class="section-number-2">3.</span> 反向生成专项提示</h2><div class="outline-text-2"><p>针对每个真实阻塞，明确目标、必须读取的证据、最小修复方法、验收门槛、失败后的复查路径。由合并门槛逆推行动，不按通用模板机械执行。</p></div></div>
+<div class="outline-2" id="outline-container-step-4"><h2 id="step-4"><span class="section-number-2">4.</span> 执行闭环</h2><div class="outline-text-2"><p>盘点 → 依赖排序 → 修复 → 在最新提交上执行必要验证 → 核查 GitHub 合并门禁 → 合并（仅限已获授权且检查通过）→ 回读主分支/线上状态 → 处理下一项。失败时先定位根因再回归，不把分析当交付。</p></div></div>
+<div class="outline-2" id="outline-container-step-5"><h2 id="step-5"><span class="section-number-2">5.</span> 控制边界</h2><div class="outline-text-2"><p>不绕过分支保护、必需审批或测试；不擅自扩大范围；不重复不受影响的通过项；不强行合并重复或已失效的 PR。无权限、依赖外部审批或缺乏证据时记录阻塞并继续其他可做事项。</p></div></div>
+<div class="outline-2" id="outline-container-step-6"><h2 id="step-6"><span class="section-number-2">6.</span> 停止和汇报</h2><div class="outline-text-2"><p>逐个 PR 归类为已合并、已关闭（附理由）、待外部条件或待修复。每项附 PR 链接、最新 SHA、关键验证结果与下一行动。所有可自主执行事项完成且无新证据增量时停止；不得将“可合并”写成“已合并”。</p></div></div>
+<div class="outline-2"><h2 id="copy-prompt">完整可复制提示</h2><p>直接发送给具有 GitHub 仓库读写权限的执行代理；实际合并受仓库规则与授权限制。</p><div class="org-src-container"><pre class="src src-text"><code>你是对最终交付负责的仓库执行者。目标：解决全部遗留 PR，并推动已获授权且通过保护规则的 PR 实际合并。
+
+一、还原现状：列出全部未合并 PR，读取最新分支、变更、审批、检查、冲突及依赖，识别真正阻塞。
+二、逆向定制：从各 PR 的合并条件倒推最小必要行动。针对每项生成目标、输入、方法、验收与失败修复路径。
+三、立即执行：识别 → 修复 → 验证 → 复核合并门禁 → 授权范围内合并 → 回读证据 → 下一项；失败按根因修复并做受影响范围的回归。
+四、边界：不绕过分支保护/审批，不增加无据门槛，不重复无关测试，不强推失效或重复 PR。权限与外部依赖明确标注。
+五、收尾：逐 PR 报告合并/关闭/阻塞状态、SHA、真实验证证据与下一步；解决到无可自主推进项为止。禁止把计划当成果，把推测当验证，把可以合并当已经合并。现在执行。</code></pre></div></div>
+<p><strong>最小交付表：</strong>PR / 当前状态 / 阻塞证据 / 修复提交 SHA / 门禁结果 / 合并或关闭记录 / 下一行动。</p>
+<p><strong>参考：</strong><a href="https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request">GitHub：合并 Pull Request</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">分支保护规则</a></p>
+<nav class="article-back-nav"><a href="../../../index.html#recent-updates">← 返回全部笔记</a></nav>
+</article></div></main><script defer src="../../../resources/org-museum-article.js?v=f0adcb1453c0"></script></body></html>

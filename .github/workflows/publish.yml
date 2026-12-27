@@ -8,6 +8,7 @@ on:
       - 'note-assets/**'
       - 'pages/**'
       - 'resources/**'
+      - 'restaurant-handbook/**'
       - 'assets/**'
       - '*.html'
       - 'assets.json'
@@ -41,7 +42,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 5d216bb932c64797cbc7ab5a98574f2cc01d7596
+          ref: 158320b5f84e8982dd267afaee24040a53eefb90
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -60,6 +61,11 @@ jobs:
         run: emacs -Q --batch -L _publisher -l _publisher/test/org-museum-table-test.el -f ert-run-tests-batch-and-exit
       - name: Regression test boxed query result cells
         run: emacs -Q --batch -L _publisher -l _publisher/test/org-museum-box-results-test.el -f ert-run-tests-batch-and-exit
+      - name: Test staged page lookup and lab boundaries
+        run: |
+          emacs -Q --batch -L _publisher -l _publisher/test/org-museum-pipeline-path-test.el -f ert-run-tests-batch-and-exit
+          python3 -m unittest discover -s _publisher/test -p test_labs.py
+          node _publisher/test/labs_worker.cjs
       - name: Verify source contract and publisher pin
         run: |
           python3 - <<'PY'
@@ -155,6 +161,8 @@ jobs:
           if(fs.existsSync(related)){const old=fs.readFileSync(related,"utf8"),r=normalizeHeadingNumbers(old,true);if(r.html!==old){assert.equal(normalizeHeadingNumbers(r.html,true).html,r.html);fs.writeFileSync(related,r.html);console.log("HEADING_NUMBER_RELATED_FIX",r.headings,r.toc,r.index);}}
           console.log("HEADING_NUMBER_AUDIT",JSON.stringify({files,changed,headings,toc,index}));
           NODE
+      - name: Verify interactive lesson payloads and runtime assets
+        run: python3 _publisher/tools/verify_labs.py . --site _site
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
@@ -185,6 +193,12 @@ jobs:
           PY
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Include standalone restaurant handbook
+        run: |
+          test -f restaurant-handbook/index.html
+          mkdir -p _site/restaurant-handbook
+          cp -a restaurant-handbook/. _site/restaurant-handbook/
+          diff -qr restaurant-handbook _site/restaurant-handbook
       - name: Upload validated site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
@@ -208,7 +222,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 5d216bb932c64797cbc7ab5a98574f2cc01d7596
+          ref: 158320b5f84e8982dd267afaee24040a53eefb90
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
@@ -221,6 +235,8 @@ jobs:
           fetch-depth: 0
           path: _source
           persist-credentials: false
+      - name: Verify published lessons and SQLite runtime
+        run: python3 _publisher/tools/verify_labs.py _source --live "$GITHUB_SHA"
       - name: Verify public Bu Xihuan MP3 bytes and player
         run: |
           python3 - <<'PY'
@@ -268,14 +284,49 @@ jobs:
       - name: Record verified URL source bindings for Chat
         run: |
           python3 - <<'PY'
-          import json, sys
+          import json, sys, time
           from pathlib import Path
+          from urllib.error import HTTPError
+          from unittest.mock import Mock
           sys.path.insert(0, '_publisher/tools')
           import museum_update, museum_pipeline
+
+          def resolve_with_retry(root, url, resolve=museum_update.resolve, sleep=time.sleep):
+              # A Pages gateway failure can be transient. Never retry identity or content
+              # validation failures, missing pages, or other permanent HTTP errors.
+              for attempt in range(3):
+                  try:
+                      return resolve(root, url)
+                  except HTTPError as error:
+                      if error.code not in {429, 502, 503, 504} or attempt == 2:
+                          raise
+                      delay = 2 ** (attempt + 1)
+                      print(f'MUSEUM-URL-RETRY status={error.code} delay={delay}s url={url}', flush=True)
+                      sleep(delay)
+
+          # Exercise the actual retry wrapper without making synthetic network requests.
+          sample = 'https://example.invalid/note.html'
+          err = lambda code: HTTPError(sample, code, 'test', None, None)
+          reader, sleeper = Mock(side_effect=[err(503), {'ok': True}]), Mock()
+          assert resolve_with_retry(None, sample, reader, sleeper) == {'ok': True}
+          assert reader.call_count == 2 and sleeper.call_count == 1
+          for failure, expected_calls in ((err(503), 3), (err(404), 1),
+                                          (museum_pipeline.Invalid('identity mismatch'), 1)):
+              reader, sleeper = Mock(side_effect=failure), Mock()
+              try:
+                  resolve_with_retry(None, sample, reader, sleeper)
+              except (HTTPError, museum_pipeline.Invalid) as caught:
+                  assert caught is failure
+              else:
+                  raise AssertionError('permanent failure was incorrectly accepted')
+              assert reader.call_count == expected_calls
+              assert sleeper.call_count == expected_calls - 1
+          print('MUSEUM-URL-RETRY-REGRESSION passed', flush=True)
+
           root = Path('_source').resolve()
           config = json.loads((root / 'museum.json').read_text())
           for note in museum_pipeline.validate(root):
               if note['status'] == 'published':
                   url = config['siteUrl'].rstrip('/') + '/' + note['href']
-                  print('MUSEUM-URL-RESOLVED ' + json.dumps(museum_update.resolve(root, url), ensure_ascii=False))
+                  print('MUSEUM-URL-RESOLVED ' + json.dumps(resolve_with_retry(root, url), ensure_ascii=False))
           PY
