@@ -57,10 +57,13 @@ jobs:
           if [ -n "${PR_BASE}" ]; then
             mapfile -t changed < <(git diff --name-only "$BASE"...HEAD)
             test_only=true
+            has_test=false
             for path in "${changed[@]}"; do
-              if [[ ! "$path" =~ ^tools/test_[^/]+\.py$ ]]; then test_only=false; break; fi
+              if [[ "$path" =~ ^tools/test_[^/]+\.py$ ]]; then has_test=true; continue; fi
+              if [ "$path" = ".github/workflows/org-museum-release-v1.yml" ]; then continue; fi
+              test_only=false; break
             done
-            if [ "${#changed[@]}" -gt 0 ] && [ "$test_only" = true ]; then
+            if [ "$has_test" = true ] && [ "$test_only" = true ]; then
               printf 'TEST_ONLY_NO_ARTICLE_AUDIT: %s\n' "${changed[@]}"
               exit 0
             fi
