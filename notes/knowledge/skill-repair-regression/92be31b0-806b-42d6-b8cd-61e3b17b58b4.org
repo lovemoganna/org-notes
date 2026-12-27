@@ -172,7 +172,16 @@ E 验收标准或用例错误。
 * 大型 Skill 的精简原则
 先判断一条规则的删除是否改变行为、判断、异常处理或验收。没有独立约束的重复说明可以合并；只在特定领域、异常或测试时使用的细节可以按需加载；关键安全限制不可因“太长”删除。未能证实冗余的规则先保留为待确认项。
 
-一次任务只选择一个主 Skill：需求交付可用 =bprd-plus=；SQL 业务分析可用 =sql-business-thinking=；本体约束分析可用 =ontology-constrained-analysis=；数据看板可用 =dataset-dashboard-builder=；可执行 Org 教程可用 =org-literate-engineering=；历史笔记可用 =note-reforge=。=loop-engineering-meta= 可辅助根因定位，但不能代替主 Skill。调用前核实当前仓库和工具可用性。
+一次任务只选择一个主 Skill，按交付目标选择：
+
+- 需求交付：=bprd-plus=。
+- SQL 业务分析：=sql-business-thinking=。
+- 本体约束分析：=ontology-constrained-analysis=。
+- 数据看板：=dataset-dashboard-builder=。
+- 可执行 Org 教程：=org-literate-engineering=。
+- 历史笔记：=note-reforge=。
+
+=loop-engineering-meta= 可辅助根因定位，但不能代替主 Skill。调用前核实当前仓库和工具可用性。
 
 连续两轮没有实质改进或出现重大回归时，停止补规则、保存失败证据并安全回退本轮改动；不得覆盖他人的新提交。
 

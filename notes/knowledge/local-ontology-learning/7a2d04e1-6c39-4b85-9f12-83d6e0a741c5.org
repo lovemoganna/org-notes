@@ -1,0 +1,302 @@
+#+TITLE: 遇到业务问题，先建一个足够用的小模型
+#+WIKI_ID: 7a2d04e1-6c39-4b85-9f12-83d6e0a741c5
+#+CATEGORY: 学习方法
+#+FILETAGS: :ontology:sql:duckdb:chunk:learning:
+#+DATE: 2026-12-24
+#+SOURCE: 本次对话；个人 SQL 学习笔记
+#+INGEST_ID: 7a2d04e1-6c39-4b85-9f12-83d6e0a741c5
+#+WIKI_STATUS: published
+
+* 为什么需要局部本体建模
+
+工作里很少有人直接问你会不会写 GROUP BY、JOIN 或窗口函数。真正的问题是：哪些账户的余额高于同币种平均值？哪些账户出现了异常资金流动？
+
+如果没想清楚要研究什么对象、如何关联、按什么口径判断，SQL 写得再熟也可能算错。先不急着构建整个业务领域的本体。围绕手头的问题，找出回答它必不可少的对象、属性、关系和规则，拼出一个足够用的小模型。这就是局部本体建模的学习思路。
+
+* 从熟悉的数据表理解本体
+
+| 数据表 | 业务对象 |
+| Account | 账户 |
+| Transaction | 交易 |
+| Category | 收支分类 |
+| Merchant | 商户 |
+| Budget | 预算 |
+
+账户记录余额和币种，交易记录金额和时间，预算记录额度和周期。一个账户可以产生多笔交易；交易可以归入某个分类，也可以关联商户。
+
+表结构告诉我们怎样保存和查询数据，本体还要说明对象是什么、彼此如何关联、哪些规则必须成立。这篇文章借关系模型来练习建模，不把 SQL 查询等同于 OWL 推理。
+
+** 最小充分性
+如果只想统计每种币种的余额，就保留 Account、account_id、currency、balance 和同币种汇总规则。交易、商户、预算暂时用不上，不必引入。但如果省略 currency，你就可能把美元和人民币直接相加。所谓最小，不是越少越好，而是少到不能再删，同时足够回答问题。
+
+* 建模要素
+| 要素 | 问题 | 示例 |
+| 对象 | 涉及什么事物 | Account |
+| 属性 | 需要什么信息 | balance、currency |
+| 关系 | 如何关联 | 账户与交易 |
+| 状态 | 当前是什么情况 | 当前余额 |
+| 过程 | 什么导致变化 | 充值、提现 |
+| 规则 | 如何计算或判断 | 同币种汇总 |
+
+逐个判断这些要素能不能帮助你回答当前问题；不需要的先别加。
+
+* 执行流程
+| 步骤 | 交付结果 |
+| 明确问题 | 问题描述 |
+| 确定输出 | 输出粒度、字段、完成标准 |
+| 局部建模 | 必要对象、属性、关系和规则 |
+| 识别缺口 | 知识或数据缺口 |
+| 补齐 Chunk | 最小知识单元 |
+| 实践验证 | 可核验结果和边界场景 |
+| 沉淀扩展 | 可复用笔记 |
+
+* M01 账户余额查询
+先从最简单的问题开始：每个账户有多少余额？结果每行对应一个账户，账户标识必须唯一。用 SELECT 选出字段，用 FROM 指定数据来源。
+以下为虚构练习数据；所有 SQL 在同一 DuckDB 连接中按顺序执行。原预期值为人工推导。2026-12-26 使用 MotherDuck v2.0.1 只读复测 M01—M04：把两段 TEMP TABLE 的 VALUES 数据原样改为 CTE，四条查询逻辑不变，实际结果分别为 4、2、1、4 行，逐值与下方预期一致。未测试原始 TEMP TABLE 建表路径，M05 和 V2 的其他边界样本尚未实跑。
+
+#+begin_src sql
+-- 构造账户练习数据
+CREATE OR REPLACE TEMP TABLE account AS
+SELECT *
+FROM (
+    VALUES
+        ('A01', 'USDT', 1000),
+        ('A02', 'USDT', 2000),
+        ('A03', 'USDC', 1500),
+        ('A04', 'USDT', 3000)
+) AS t(account_id, currency, balance);
+#+end_src
+
+#+begin_src sql
+-- 查询每个账户的币种和余额
+SELECT
+    account_id,
+    currency,
+    balance
+FROM account
+ORDER BY account_id;
+#+end_src
+
+预期四行：
+| account_id | currency | balance |
+| A01 | USDT | 1000 |
+| A02 | USDT | 2000 |
+| A03 | USDC | 1500 |
+| A04 | USDT | 3000 |
+
+* M02 分组统计
+接着问每种币种有多少账户、总余额是多少。仍然使用同一张账户表，只改一件事：把同币种的账户归到一组，每种币种输出一行。
+Chunk：GROUP BY、COUNT、SUM。
+
+#+begin_src sql
+-- 按币种统计账户数量和余额总和
+SELECT
+    currency,
+    COUNT(*) AS account_count,
+    SUM(balance) AS total_balance
+FROM account
+GROUP BY currency
+ORDER BY currency;
+#+end_src
+
+预期结果：
+| currency | account_count | total_balance |
+| USDC | 1 | 1500 |
+| USDT | 3 | 6000 |
+
+* M03 组内比较
+现在想找出高于同币种平均余额的账户。不能直接把明细汇总掉，要先为每个账户算出同币种平均余额，再筛掉没有严格超过均值的账户。
+Chunk：AVG、OVER、PARTITION BY、QUALIFY。
+
+#+begin_src sql
+-- 筛选余额高于同币种平均余额的账户
+SELECT
+    account_id,
+    currency,
+    balance,
+    AVG(balance) OVER (
+        PARTITION BY currency
+    ) AS avg_balance
+FROM account
+QUALIFY balance > avg_balance
+ORDER BY account_id;
+#+end_src
+
+预期结果：
+| account_id | currency | balance | avg_balance |
+| A04 | USDT | 3000 | 2000 |
+
+分组聚合改变输出粒度；窗口计算本身保留输入行，随后再筛选。
+
+* M04 账户与交易关联
+问题变了：每个账户在指定时间里发生几笔交易，净流入多少？这一次单靠余额表答不出来，必须引入 Transaction。账户和交易是一对多关系。练习使用账户币种，正数记流入，负数记流出；没有交易的账户也要留下。
+Chunk：LEFT JOIN、ON、COUNT、SUM、COALESCE、时间范围。
+
+#+begin_src sql
+-- 构造交易练习数据
+CREATE OR REPLACE TEMP TABLE transactions AS
+SELECT *
+FROM (
+    VALUES
+        ('T01', 'A01', DATE '2026-12-01', 500),
+        ('T02', 'A01', DATE '2026-12-02', -200),
+        ('T03', 'A02', DATE '2026-12-03', 1000),
+        ('T04', 'A02', DATE '2026-12-04', -300),
+        ('T05', 'A03', DATE '2026-11-30', 100)
+) AS t(
+    transaction_id,
+    account_id,
+    transaction_time,
+    amount
+);
+#+end_src
+
+#+begin_src sql
+-- 统计每个账户在 12 月的交易数量及资金净流入
+SELECT
+    a.account_id,
+    a.currency,
+    COUNT(t.transaction_id) AS trade_count,
+    COALESCE(SUM(t.amount), 0) AS net_flow
+FROM account AS a
+LEFT JOIN transactions AS t
+    ON a.account_id = t.account_id
+    AND t.transaction_time >= DATE '2026-12-01'
+    AND t.transaction_time < DATE '2027-01-01'
+GROUP BY
+    a.account_id,
+    a.currency
+ORDER BY a.account_id;
+#+end_src
+
+预期结果：
+| account_id | currency | trade_count | net_flow |
+| A01 | USDT | 2 | 300 |
+| A02 | USDT | 2 | 700 |
+| A03 | USDC | 0 | 0 |
+| A04 | USDT | 0 | 0 |
+
+边界：A03 有交易但不在统计期；A04 没有交易。两者均应保留。
+
+* M05 预算执行情况
+如果问题换成预算是否超额，就引入 Category、Budget 和 Transaction。每个分类、币种和周期只能对应一条预算。把负数消费交易取绝对值计入支出，本练习不把退款、转账算作消费。为了做到这一点，交易模型要补上分类、币种、交易类型，币种也可以借助账户关系取得。
+| 指标 | 规则 |
+| 实际支出 | 周期内符合条件的消费金额绝对值之和 |
+| 剩余预算 | 预算额度减实际支出 |
+| 使用率 | 实际支出除以预算额度 |
+| 超预算 | 实际支出大于预算额度 |
+
+Chunk：JOIN、GROUP BY、CASE WHEN、NULLIF、ROUND。
+本题不提供完整 SQL，独立构造数据并验证：
+| 场景 | 预期 |
+| 预算 1000，支出 600 | 剩余 400，未超预算 |
+| 预算 1000，支出 1200 | 剩余 -200，超预算 |
+| 预算 1000，无支出 | 剩余 1000 |
+| 预算 0，支出 100 | 超预算，使用率为空或单独标记 |
+| 其他周期支出 | 不计入 |
+| 不同币种支出 | 不混合计算 |
+
+* 模型如何扩展
+回看这五道题，前三道只需要账户表，却能回答不同问题；第四、第五道才需要增加对象和关系。模型变大，不一定意味着表变多。
+
+遇到新的问题再扩展：缺对象就加对象，缺字段就补字段，规则不对就修规则，反例过不了就补约束。等你真的需要跨系统共享语义或自动推理，再学习 RDF、OWL、SHACL、OPM。
+
+* 与 Chunk 学习法结合
+| 维度 | 局部本体建模 | Chunk 学习法 |
+| 起点 | 实际问题 | 当前疑惑 |
+| 处理对象 | 业务事实 | 知识缺口 |
+| 最小单元 | 局部模型 | 知识 Chunk |
+| 验证 | 查询与规则验证 | 独立理解和实践 |
+| 沉淀 | 模型库 | 知识库 |
+
+让 AI 帮你澄清问题、找对应的最小知识单元、准备反例、核对结果。如何建模、如何独立写 SQL、怎样改错，仍由学习者负责。除非明确要求，AI 不直接给出解题思路或完整答案。
+
+* 学习记录模板
+#+begin_example
+* 局部本体建模学习记录
+** 基本信息
+- 日期：
+- 模型编号：
+- 实际问题：
+** 输出要求
+- 输出粒度：
+- 目标字段：
+- 完成标准：
+** 局部模型
+- 对象：
+- 属性：
+- 关系：
+- 状态：
+- 过程：
+- 规则：
+** 知识缺口
+- 当前不会的知识：
+- 需要补齐的 Chunk：
+** 实践验证
+- 实例数据：
+- 验证方法：
+- 预期结果：
+- 实际结果：
+- 边界场景：
+** 模型复盘
+- 当前模型是否充分：
+- 是否存在冗余内容：
+- 尚未解决的问题：
+- 后续扩展条件：
+** 关联笔记
+- SQL Chunk：
+- 已有模型：
+- 参考资料：
+#+end_example
+
+记录当前问题确实用到的信息。能独立解题、结果正确、必要边界也通过，才算达标；写了多少篇笔记，不是验收标准。
+
+* 关联资料
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.org][局部本体模型库]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/knowledge/chunk-learning/e42a8b91-7c36-4f52-9d18-6b2a0c85e731.org][Chunk 学习法]]
+- [[https://github.com/lovemoganna/org-notes/blob/main/notes/programming/sql-chunk-index/8d31c2a7-5f64-4b9e-a018-7c92e6f34d51.org][SQL Chunk 知识库]]
+- [[https://lovemoganna.github.io/org-notes/pages/collected/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.html][DuckDB SQL 全景教程]]
+- [[https://lovemoganna.github.io/org-notes/pages/sql/sql.html][DuckDB 实战入门]]
+- [[https://duckdb.org/docs/stable/sql/introduction][DuckDB SQL 文档]]
+- [[https://www.w3.org/TR/owl2-primer/][OWL 2 Primer]]
+- [[https://www.w3.org/TR/shacl/][SHACL]]
+
+本文是个人学习方法，不是国际标准或正式本体描述语言。
+
+* V2 实操手册：从问题到可验收结果
+** 第一步：写清业务问题
+先写下对象范围、观察时间、指标和每行代表什么。比如：统计12月每个账户每种币种的已入账净流入，保留无交易账户。先把问题问清楚，别急着找 SQL 函数。
+** 第二步：检索主模型
+查阅 [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html][M01—M14 模型库]]。本例主模型 M04 对象关联，辅模型 M07 时间窗口。若要核对余额，再引入 M12，不提前引入无关模型。
+** 第三步：填写最小模型合同
+| 要素 | 本例 |
+| 对象 | Account、Transaction |
+| 身份 | account_id、transaction_id |
+| 属性 | currency、amount、time、status |
+| 关系 | 账户1:N交易；交易币种必须匹配账户币种 |
+| 时间 | 12月1日含至次年1月1日不含；统一时区 |
+| 规则 | 已入账；流入正、流出负；按币种求和 |
+| 输出 | 每账户每币种一行 |
+| 未知 | 缺失金额不得自动当作零；无交易才为零 |
+| 排除 | 未入账、窗口外、重复交易待核验 |
+** 第四步：先造反例再写 SQL
+| 样本 | 输入 | 预期 |
+| 正常 | A入100出30 | 净70 |
+| 无交易 | B无记录 | 净0 |
+| 边界 | C在1月1日零点入100 | 净0 |
+| 未知 | D已入账金额NULL | 待核验 |
+| 重复 | E同一transaction_id出现两次 | 数据质量失败 |
+| 币种 | F交易币种与账户不一致 | 数据质量失败 |
+** 第五步：定位知识缺口
+只记录自己不会的知识。例如：不知道如何保留无交易账户→LEFT JOIN；不知道为何 COUNT(*) 得到1→COUNT(column)。从 [[https://lovemoganna.github.io/org-notes/pages/collected/programming/sql-chunk-index/8d31c2a7-5f64-4b9e-a018-7c92e6f34d51.html][SQL Chunk 知识库]] 检索，不默认获取完整答案。
+** 第六步：独立实现与验收
+在 DuckDB Editor Pro 中构造虚拟数据，检查主键和币种约束，再运行 SQL。记下 SELECT version()、实际结果、预期结果及差异。逐项看粒度、金额、时间边界和未知状态是否正确；哪项不符，就回到对应的模型规则或 Chunk 修正。
+** 第七步：沉淀与迁移
+知识缺口回写原 Chunk ID；新业务约束回写模型 ID；新组合场景只增加引用。记录日期、问题、模型版本、Chunk、运行版本、测试输入、实际输出、结论。没有执行证据只能标记已设计。
+** 可直接复制的 AI 检索提示
+#+begin_example
+实际问题：[填写]
+已有数据结构：[填写]
+当前疑惑：[填写]
+先检索 M01—M14，返回主模型和必要辅模型编号；只列出解决当前问题必要的对象、属性、关系、约束、输出粒度及待确认口径。再定位当前疑惑对应的 SQL Chunk ID，给出最小解释和关键知识点。不要给完整解题 SQL。提供独立预期结果及边界测试，等待我自行实现。若没有对应知识，检索 DuckDB 官方文档并标明版本与证据，去重后补充原知识库。
+#+end_example

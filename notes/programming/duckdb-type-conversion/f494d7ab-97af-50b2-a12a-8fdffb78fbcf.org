@@ -1,0 +1,160 @@
+#+TITLE: DuckDB 类型转换：别让长得一样的数据算出不同结果
+#+WIKI_ID: f494d7ab-97af-50b2-a12a-8fdffb78fbcf
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+同样写着 5000，数据库可能把它当成一段文字，也可能把它当成整数。两者长得一样，但比较、排序和计算时不一定得到相同结果。开始计算之前，先让字段拥有合适的类型，再决定转换失败时怎么办。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 数据类型转换（Data Type Conversion）
+
+假设你从 Excel 或 CSV 导入员工薪资，DuckDB 把 salary 识别成 VARCHAR（文本），而不是 INTEGER（整数）。下面保留姓名、部门和薪资金额，只把薪资改成文本。
+
+| name    | dept  | salary |
+|---------+-------+--------|
+| Alice   | Sales |   5000 |
+| Bob     | Tech  |   7000 |
+| Charlie | Sales |   6000 |
+
+** CAST · 显式类型转换
+
+*M24* · Explicit Type Casting（显式类型转换）。SQL 入口：=CAST(expression AS data_type)=。
+
+对应 Excel 中使用 VALUE() 将文本形式的数字转换为数值。DuckDB 还允许指定目标类型，例如 INTEGER、DECIMAL、DATE 或 VARCHAR。
+
+假设这三笔薪资都合法，用 CAST 转成整数，再交给后面的数值计算。
+
+#+CAPTION: CAST · 显式类型转换
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-cast.png]]
+
+#+begin_src sql :exports code
+-- 将文本薪资转为整数，为后续数值计算准备数据
+SELECT
+    name,
+    dept,
+    salary,
+    CAST(salary AS INTEGER) AS salary_int
+FROM (
+    VALUES
+        ('Alice',   'Sales', '5000'),
+        ('Bob',     'Tech',  '7000'),
+        ('Charlie', 'Sales', '6000')
+) t(name, dept, salary);
+#+end_src
+
+#+CAPTION: CAST 转换前后对照（预期结果）
+| name    | dept  | salary (VARCHAR) | salary_int (INTEGER) |
+|---------+-------+------------------+----------------------|
+| Alice   | Sales | '5000'           |                 5000 |
+| Bob     | Tech  | '7000'           |                 7000 |
+| Charlie | Sales | '6000'           |                 6000 |
+
+查到的结果多了一列 salary_int，原来的 salary 仍然保留。CAST 改变的是查询结果中这个表达式的类型，并没有改动原表的字段定义。
+
+** TRY_CAST · 容错类型转换
+
+*M25* · Error-tolerant Casting（容错类型转换）。SQL 入口：=TRY_CAST(expression AS data_type)=。
+
+真实文件不一定干净。如果 David 的薪资填成 N/A，CAST 无法把它变成整数，整个查询会报错。如果你还想处理其他正常记录，就换成 TRY_CAST。让它先转换合法值，再把无法转换的文本标成 NULL。
+
+#+CAPTION: TRY_CAST · 容错类型转换
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-try-cast.png]]
+
+#+begin_src sql :exports code
+-- 转换文本薪资；无法转成整数的 N/A 返回 NULL
+SELECT
+    name,
+    dept,
+    salary,
+    -- 无效文本不终止整批查询
+    TRY_CAST(salary AS INTEGER) AS salary_int
+FROM (
+    VALUES
+        ('Alice',   'Sales', '5000'),
+        ('Bob',     'Tech',  '7000'),
+        ('Charlie', 'Sales', '6000'),
+        ('David',   'Tech',  'N/A')
+) t(name, dept, salary);
+#+end_src
+
+#+CAPTION: TRY_CAST 转换前后对照（预期结果）
+| name    | dept  | salary (VARCHAR) | salary_int (INTEGER) |
+|---------+-------+------------------+----------------------|
+| Alice   | Sales | '5000'           |                 5000 |
+| Bob     | Tech  | '7000'           |                 7000 |
+| Charlie | Sales | '6000'           |                 6000 |
+| David   | Tech  | 'N/A'            | NULL                 |
+
+| 相同输入 | CAST | TRY_CAST |
+|----------+------+----------|
+| '5000'   | 5000 | 5000     |
+| 'N/A'    | 查询报错 | NULL |
+
+Excel 用户可以把它理解成 VALUE() 搭配 IFERROR()。但不要因为查询没报错就认定数据已处理干净。SUM 和 AVG 会忽略 NULL；遗漏 David 的薪资可能改变统计结论。应另外找出转换失败的记录，查清这些值，再决定如何统计。
+
+** Double Colon · 类型转换简写
+
+*M26* · Shorthand Casting Syntax（类型转换简写）。SQL 入口：=expression::data_type=。
+
+同一个转换还可以少写几个字：用双冒号 :: 指定目标类型。只要目标类型相同，它和 CAST 的转换行为一致。
+
+#+CAPTION: Double Colon · 类型转换简写
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-double-colon.png]]
+
+#+begin_src sql :exports code
+-- 用双冒号简写将文本薪资转换为整数
+SELECT
+    name,
+    dept,
+    salary,
+    salary::INTEGER AS salary_int
+FROM (
+    VALUES
+        ('Alice',   'Sales', '5000'),
+        ('Bob',     'Tech',  '7000'),
+        ('Charlie', 'Sales', '6000')
+) t(name, dept, salary);
+#+end_src
+
+#+CAPTION: 两种写法的对照（预期结果）
+| 标准 SQL 写法 | DuckDB 简写 | 预期转换结果 |
+|---------------+-------------+--------------|
+| CAST('5000' AS INTEGER) | '5000'::INTEGER | 5000 |
+| CAST('7000' AS INTEGER) | '7000'::INTEGER | 7000 |
+| CAST('6000' AS INTEGER) | '6000'::INTEGER | 6000 |
+
+如果查询还要移到其他数据库，优先写标准 CAST；如果主要在 DuckDB 中使用，可按阅读习惯选择双冒号。
+
+** 本节归纳：数据类型转换
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-type-conversion-overview.png]]
+
+| 对比维度 | CAST | TRY_CAST | 双冒号（::） |
+|----------+------+----------+--------------|
+| 功能 | 显式转换 | 容错转换 | 显式转换简写 |
+| 转换成功 | 目标类型值 | 目标类型值 | 目标类型值 |
+| 转换失败 | 查询报错 | NULL | 查询报错 |
+| 成功执行后的行数（本节 SELECT 示例） | 不变 | 不变 | 不变 |
+| 标准 SQL 写法 | 是 | 否 | 否 |
+| 适用场景 | 严格转换 | 外部数据清洗 | 简化表达式 |
+
+常见类型转换场景：
+
+| 原始类型 | 目标类型 | 表达式示例 | 用途 |
+|----------+----------+------------+------|
+| VARCHAR | INTEGER | CAST(salary AS INTEGER) | 文本薪资转整数 |
+| VARCHAR | DECIMAL | CAST(salary AS DECIMAL(18,2)) | 金额计算 |
+| VARCHAR | DATE | CAST(hire_date AS DATE) | 日期筛选与计算 |
+| INTEGER | VARCHAR | CAST(id AS VARCHAR) | 统一关联字段类型 |
+| INTEGER | DOUBLE | CAST(salary AS DOUBLE) | 浮点数计算 |
+
+表中的 hire_date 和 id 只用来说明场景，并不是本节新增字段。转换前先问：会不会丢前导零？金额精度够不够？无效值怎么处理？
+
+官方参考：[[https://duckdb.org/docs/stable/sql/expressions/cast.html][DuckDB — Casting]]。
+
+本节三个 SQL 示例的输出均为依据官方语义推导的预期结果，尚未在 DuckDB 环境原样执行。

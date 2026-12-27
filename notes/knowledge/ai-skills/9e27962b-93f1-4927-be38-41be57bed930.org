@@ -6,6 +6,7 @@
 #+SOURCE: https://x.com/waveking1314/status/2115804480709263538；Nutlope/hallmark 与 pbakaus/impeccable 官方 README（详见文末）
 #+INGEST_ID: ae7a51eb-8fc9-4365-842a-290409cc8b21
 #+WIKI_STATUS: published
+#+OPTIONS: num:nil
 
 新页面或整体换视觉风格，选 Hallmark；已有页面需要修布局、文案和交互细节，选 Impeccable。先指定真实页面和具体问题，不要一上来要求重做整个产品。
 

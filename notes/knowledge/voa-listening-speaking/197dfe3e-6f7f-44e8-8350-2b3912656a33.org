@@ -9,7 +9,7 @@
 
 * 使用方法
 
-这是 VOA Learning English =Let's Learn English - Level 1= 的 52 课学习入口。官方课程按 52 周编排；这里采用适合自主跟学的 *12 周加速安排*：W1–W4 每周 5 课，W5–W12 每周 4 课。课号和周次见下表。学习能力比赶课更重要，未达到要求就复习，不强制按时推进。
+这是 VOA Learning English =Let's Learn English - Level 1= 的 52 课学习入口。官方课程按 52 周编排；这里采用适合自主跟学的 *12 周加速安排*：W1–W4 每周 5 课，W5–W12 每周 4 课。课号和周次见下方各周表格。学习能力比赶课更重要，未达到要求就复习，不强制按时推进。
 
 *每天 30 分钟*：不看字幕盲听 5 分钟；打开 Conversation 核对听不懂的句子 5 分钟；跟读 Speaking / Pronunciation 7 分钟；遮住文本完成表中口语任务并录音 10 分钟；做课页 Quiz 并记录一个问题 3 分钟。
 
@@ -19,6 +19,8 @@
 
 直接点击英文课名进入对应 VOA 官方课页；中文“听说重点”和“开口任务”为配套自练设计，不是官方教学大纲。
 
+** W1
+
 | 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
 |----+--------------------+----------+--------------|
 | W1 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-one/3111026.html][01 · Welcome!]] | 问候、介绍姓名、确认拼写 | 模拟与新同事第一次见面，录音30秒 |
@@ -26,49 +28,104 @@
 | W1 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-3-i-am-here/3126527.html][03 · I'm Here!]] | 电话表达、道歉、核对号码 | 模拟拨错电话并重新确认号码 |
 | W1 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-4/3168920.html][04 · What Is It?]] | 常见物品、have 与 don't have | 口头描述身边三件物品 |
 | W1 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-5-where-are-you/3168971.html][05 · Where Are You?]] | 问人在哪里、位置表达 | 画出房间并用英文说明人物所在位置 |
+
+** W2
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W2 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-6-where-is-the-gym/3225958.html][06 · Where Is the Gym?]] | 方位词和问路 | 说明从入口到健身房的路线 |
 | W2 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-7-what-are-you-doing/3240468.html][07 · What Are You Doing?]] | 正在做什么、现在进行时 | 描述自己和身边人现在做的三件事 |
 | W2 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-8-are-you-busy/3253185.html][08 · Are You Busy?]] | 日程、时间段、简短回答 | 说明今天上午、下午和晚上的安排 |
 | W2 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-9-is-it-cold/3261789.html][09 · Is It Cold?]] | 天气、温度、简单赞同与不同意 | 报告今日天气并回应一个天气问题 |
 | W2 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-10/3285228.html][10 · Come Over to My Place]] | 邀请、描述路线、there is/are | 邀请朋友到家并解释如何到达 |
+
+** W3
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W3 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-11-this-is-my-neighborhood/3293986.html][11 · This Is My Neighborhood]] | 介绍社区、地点和位置关系 | 介绍住处附近三个地点 |
 | W3 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-12-meet-my-family/3301733.html][12 · Meet My Family]] | 家庭成员与关系 | 介绍两名家庭成员和他们的关系 |
 | W3 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-13-happy-birthday-william-shakespeare/3312239.html][13 · Happy Birthday, William Shakespeare!]] | 通常活动、频率与例外 | 说三件经常做的事及一件不常做的事 |
 | W3 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-14-how-about-this/3323771.html][14 · How About This?]] | 服装颜色、尺寸、给出建议 | 描述一件衣服并提出替代建议 |
 | W3 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-15-i-love-people-watching/3343720.html][15 · I Love People-Watching!]] | 人物描述、相同点与差异 | 比较两个人的外观或行为 |
+
+** W4
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W4 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-16-where-are-you-from/3355849.html][16 · Where Are You From?]] | 国家、国籍和语言 | 介绍自己及两位来自不同国家的人 |
 | W4 | [[https://learningenglish.voanews.com/a/are-you-free-on-friday-lets-learn-english/3355785.html][17 · Are You Free on Friday?]] | 邀约、日程、will 与 going to | 模拟约定周五的活动并确认时间 |
 | W4 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-18-she-always-does-that/3357748.html][18 · She Always Does That]] | 行为频率、谈论他人的习惯 | 描述同事或朋友的两个习惯 |
 | W4 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-19-when-do-you-start/3357760.html][19 · When Do I Start?]] | 月份、季节、时间选择 | 询问活动从哪个月开始并确认计划 |
 | W4 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-20-what-can-you-do/3384429.html][20 · What Can You Do?]] | 能力、can 与 can't | 说出三项会做的事情和一项需要学习的事情 |
+
+** W5
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W5 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-21-can-you-come-to-the-party/3406732.html][21 · Can You Come to the Party?]] | 邀请、接受或拒绝、提供帮助 | 用英文邀请朋友参加活动 |
 | W5 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-22/3397314.html][22 · Next Summer...]] | 未来安排与计划 | 介绍明年夏天想做的两件事 |
 | W5 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-23-what-do-you-want/3413753.html][23 · What Do You Want?]] | 表达想要与选择 | 模拟商店对话，说明想买什么 |
 | W5 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-24-yesterday-was-amazing/3439164.html][24 · Yesterday Was Amazing!]] | 描述昨天和过去活动 | 用四句话复述昨天做的事 |
+
+** W6
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W6 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-25-watch-out/3431138.html][25 · Watch Out!]] | 提醒危险和给出建议 | 为常见场景提出两条建议 |
 | W6 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-26-this-game-is-fun/3457248.html][26 · This Game Is Fun!]] | 介绍游戏与规则 | 向朋友介绍一种游戏 |
 | W6 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-27-i-cant-come-in/3457316.html][27 · I Can't Come In]] | 表达身体不适、请假、建议 | 模拟向主管说明不能上班的原因 |
 | W6 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-28-i-passed-it/3487865.html][28 · I Passed It!]] | 说明结果、道歉与解释 | 描述一次考试或任务结果 |
+
+** W7
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W7 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-29-a-long-time-ago/3509519.html][29 · A Long Time Ago]] | 过去经历与情绪 | 讲述一件很久以前的事情 |
 | W7 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-30-rolling-river/3522798.html][30 · Rolling on the River]] | 活动经历和行程 | 讲述一次外出经历 |
 | W7 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-31-take-me-out-to-the-ball-game/3535235.html][31 · Take Me Out to the Ball Game]] | 体育活动和邀请 | 邀请朋友观看一项运动 |
 | W7 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-32-welcome-treehouse/3547306.html][32 · Welcome to the Treehouse!]] | 地点介绍与说明 | 为一个陌生场所做30秒介绍 |
+
+** W8
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W8 | [[https://learningenglish.voanews.com/a/lesson-33-learning-americas-sport/3555047.html][33 · Learning America's Sport]] | 询问规则、谈论体育 | 询问一项不熟悉运动的规则 |
 | W8 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-34-what-will-i-do/3566043.html][34 · What Will I Do?]] | 未来选择与预测 | 介绍一个未来打算 |
 | W8 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-35-lets-make-dinner/3571922.html][35 · Let’s Make Dinner!]] | 做饭、分工、请求 | 与朋友商量晚餐安排 |
 | W8 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-36-i-can-fix-this/3568962.html][36 · I Can Fix This!]] | 描述故障、提出帮助 | 说明一个日用品出了什么问题 |
+
+** W9
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W9 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-37-lets-agree-to-disagree/3574029.html][37 · Let's Agree to Disagree]] | 表达不同意见 | 礼貌不同意对方并解释理由 |
 | W9 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-38-shes-my-best-friend/3591967.html][38 · She's My Best Friend!]] | 介绍朋友和关系 | 介绍一位朋友的优点 |
 | W9 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-39-its-unbelieveable/3598920.html][39 · It’s Unbelievable!]] | 表达惊讶与反应 | 复述一件令人意外的小事 |
 | W9 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-40-the-woods-are-alive/3630341.html][40 · The Woods Are Alive]] | 故事与表演 | 用三到五句话复述剧情 |
+
+** W10
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W10 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-41-teamwork/3635015.html][41 · Teamwork Works Best With a Team]] | 合作和职责分工 | 说明团队里每个人要做什么 |
 | W10 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-42-i-was-minding-my-own-business/3647264.html][42 · I Was Minding My Own Business]] | 叙述正在发生的过去事件 | 描述一件被打断的经历 |
 | W10 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-43-time-for-plan-b/3666458.html][43 · Time for Plan B]] | 计划变更与替代方案 | 解释计划改变并给出新方案 |
 | W10 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-44-making-healthy-choices/3688552.html][44 · Making Healthy Choices]] | 饮食习惯和健康选择 | 比较两种日常习惯 |
+
+** W11
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W11 | [[https://learningenglish.voanews.com/a/lesson-45-this-land-is-your-land/3710209.html][45 · This Land is Your Land]] | 旅行、地域与文化描述 | 介绍一个想去的地方 |
 | W11 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-46-may-i-borrow-that/3723588.html][46 · May I Borrow That?]] | 礼貌请求与借用 | 请求借用物品并表达感谢 |
 | W11 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-47-how-can-i-help/3737352.html][47 · How Can I Help?]] | 提供帮助与服务场景 | 模拟顾客与工作人员的对话 |
 | W11 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-48-have-you-ever/3753664.html][48 · Have You Ever ...?]] | 询问人生经历 | 提出三句Have you ever开头的问题 |
+
+** W12
+
+| 周 | VOA 课程与学习材料 | 听说重点 | 课后开口任务 |
+|----+--------------------+----------+--------------|
 | W12 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-49-operation-spy/3763537.html][49 · Operation Spy!]] | 听懂事件线索和指令 | 用自己的话说明人物的行动 |
 | W12 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-50-back-to-school/3771173.html][50 · Back to School]] | 学习经历及持续的活动 | 介绍最近正在学习什么 |
 | W12 | [[https://learningenglish.voanews.com/a/lets-learn-english-lesson-51-a-good-habit/3773577.html][51 · A Good Habit]] | 养成习惯与目标 | 介绍一个想长期保持的习惯 |

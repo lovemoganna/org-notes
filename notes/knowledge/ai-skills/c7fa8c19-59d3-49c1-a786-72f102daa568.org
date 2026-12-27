@@ -6,6 +6,7 @@
 #+SOURCE: GitHub lovemoganna/Org-Skills 与 lovemoganna/AgentComponent 的 2026-10-01 起默认分支提交记录
 #+INGEST_ID: 4f0927e2-7283-46f8-9c2a-e59421d12f7b
 #+WIKI_STATUS: published
+#+OPTIONS: num:nil
 
 * 如何使用
 我先判断需求属于什么任务、要拿到什么结果，再选择 Skill。下面的入口按问题分类，不按仓库或名称排序。无须先理解全部 11 个 Skill。

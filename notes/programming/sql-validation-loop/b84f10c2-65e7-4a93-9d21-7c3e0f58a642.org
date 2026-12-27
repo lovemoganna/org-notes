@@ -1,0 +1,118 @@
+#+TITLE: SQL 跑通不代表算对：如何建立可验证的计算闭环
+#+WIKI_ID: b84f10c2-65e7-4a93-9d21-7c3e0f58a642
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :sql:duckdb:validation:prompt-engineering:
+#+DATE: 2026-12-23
+#+SOURCE: https://github.com/lovemoganna/AgentComponent/blob/main/prompts/meta-prompt/execute/execute-sql-validation-loop.md
+#+INGEST_ID: 8c7f321a-84b9-4e56-a231-60d9e3f754bc
+#+WIKI_STATUS: published
+
+写完一条 SQL，数据库没有报错，只能说明它能够执行，不能说明它回答了正确的问题。尤其是资金统计、交易盈亏和风控报表，错误的数字往往也能正常生成。
+
+因此，每次 SQL 作业都应该包含验证步骤：先确定怎么算才对，再检查 SQL 是否真的算出了这个结果。
+
+* 先算出正确答案
+
+假设有三个账户，每个账户只有一条最新余额记录。以下为教学构造的数据。
+
+| account_id | currency_code | balance |
+|------------+---------------+---------|
+| A          | CNY           |     900 |
+| B          | CNY           |     100 |
+| C          | USD           |     500 |
+
+问题：计算每个账户的余额占同币种总余额的比例。
+
+人民币账户总余额为 1000 元，美元账户总余额为 500 美元。手算结果如下。
+
+| account_id | 计算过程 | 预期占比 |
+|------------+----------+----------|
+| A          | 900/1000 |      90% |
+| B          | 100/1000 |      10% |
+| C          | 500/500  |     100% |
+
+这张表就是验收依据。不能先用待检查的 SQL 生成答案，再拿同一份答案证明 SQL 正确。
+
+* 编写 SQL 并比较结果
+
+下面是一条可以在 DuckDB 中独立执行的查询。
+
+#+BEGIN_SRC sql
+WITH account(account_id, currency_code, balance) AS (
+    VALUES ('A', 'CNY', 900),
+           ('B', 'CNY', 100),
+           ('C', 'USD', 500)
+)
+SELECT
+    account_id,
+    currency_code,
+    balance,
+    -- 计算账户余额占同币种总余额的比例
+    balance / NULLIF(
+        SUM(balance) OVER (PARTITION BY currency_code), 0
+    ) AS balance_ratio
+FROM account
+ORDER BY account_id;
+#+END_SRC
+
+*SUM()* 与 *OVER()* 组合计算同币种总余额，*PARTITION BY* 指定按币种分别计算。*NULLIF()* 在分母为零时返回空值，避免直接除以零。
+
+查询应返回 0.9、0.1、1.0。逐行与手算结果比较，而不是只检查占比总和。即使 A 和 B 被错误地算成 80% 和 20%，总和仍然是 100%。
+
+* 设计能发现错误的数据
+
+只有正常样本还不够。根据实际业务增加少量能够暴露错误的样本。
+
+| 测试场景 | 应检查的结果 |
+|----------+--------------|
+| 新增美元账户 | 人民币账户占比不变 |
+| 某币种所有余额均为零 | 占比返回 NULL（本例约定） |
+| 两个账户名称相同 | 不得错误合并不同账户 |
+| 两个账户余额并列第一 | 若需求为全部第一，应保留两条 |
+| 一条账户记录关联多条明细 | 不得重复累计余额 |
+
+如果查询涉及时间，还需要检查日期边界和时区；涉及金额，则需要检查币种、单位及精度。不要把不同币种的原始金额直接相加。
+
+* 将复杂查询拆开检查
+
+如果最终结果不对，先检查中间计算。例如，使用 *WITH* 定义 CTE，先计算同币种总余额，再计算占比，最后筛选结果。
+
+检查时保留 CTE 定义，将最后的 *SELECT* 改为查询某个中间结果。先确认总余额，再确认比例，最后确认筛选条件。这样能够找到具体出错的步骤，而不是反复重写整条 SQL。
+
+* 形成闭环
+
+| 步骤 | 要完成的事情 |
+|------+--------------|
+| 1 | 明确业务口径、数据范围、输出粒度 |
+| 2 | 独立计算预期结果 |
+| 3 | 准备正常样本、边界样本和反例 |
+| 4 | 编写 SQL，在目标数据库执行 |
+| 5 | 比较实际结果与预期结果 |
+| 6 | 定位差异，最小修复，重新执行测试 |
+| 7 | 记录最终结果、测试证据和未解决的问题 |
+
+修复后不仅要重跑失败的用例，还要重跑此前通过的相关用例，避免修好一个问题又引入另一个问题。这就是回归测试。
+
+默认最多修复三轮。同一缺陷连续两轮没有进展时停止，报告原因。不能为了让测试通过而删除失败用例或随意修改预期结果。
+
+* 如何让 AI 执行这套方法
+
+完整元提示已经独立收录到 AgentComponent 仓库：
+
+[[https://github.com/lovemoganna/AgentComponent/blob/main/prompts/meta-prompt/execute/execute-sql-validation-loop.md][SQL 证据驱动验证闭环 Loop]]
+
+日常使用时可以直接发送以下指令，并附上需求、表结构、样本数据或已有 SQL。
+
+#+BEGIN_QUOTE
+按 SQL 验证闭环执行本次任务。先明确业务口径，独立计算预期结果，再编写并执行 SQL。比较实际与预期，发现差异后最小修复并回归测试。交付最终 SQL、测试证据和剩余风险。未经真实执行，不得声称测试通过。
+#+END_QUOTE
+
+验收结果分为三种：PASS（目标环境执行且必需测试通过）、FAIL（已证实存在错误）、BLOCKED（缺少必要数据、权限或环境）。
+
+本文示例的预期值由手算确定，未在本次发布过程中实际运行 DuckDB。有限样本通过也不能证明所有数据都正确。
+
+* 延伸阅读
+
+- [[https://lovemoganna.github.io/org-notes/pages/collected/programming/sql-business-thinking/e1e502b9-f876-47d6-813f-e4d5ea51983a.html][SQL 与本体约束分析怎么做盲测？23 个可复用案例]]
+- [[https://github.com/lovemoganna/AgentComponent/blob/main/prompts/meta-prompt/execute/execute-evidence-based-loop.md][证据驱动自主闭环 Loop]]
+- [[https://duckdb.org/docs/stable/sql/functions/window_functions.html][DuckDB 窗口函数]]

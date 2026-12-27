@@ -1,0 +1,117 @@
+#+TITLE: DuckDB SQL · Query Composition · CTE、子查询与递归
+#+WIKI_ID: ee596f5d-dd0a-56b1-acd5-d11d6df3f918
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-15
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/ab06993f0c5bd181755c3bcfdc2c66310ae3154e/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: 45eb87b5-713f-5062-a9bf-b4ef301d654a
+#+WIKI_STATUS: published
+
+命名中间结果，组织多步查询和递归终止条件。
+
+[[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL 知识体系总索引]]。原 M 编号保留；示例结果沿用原教程的验收口径，主教程代码未在本次拆分中重新执行。
+
+* 模块化分步与中间结果
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-10-overview.png]]
+
+** 模块化分步与中间结果 · 声明式公用表表达式入口
+*M61* · WITH Clause (WITH 子句)。SQL 入口：WITH cte AS (...) SELECT ...。
+
+WITH 声明一个或多个命名的中间查询，供同一语句后续引用。类似 Excel 分步计算。
+
+#+CAPTION: 小节 34｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-34-with.png]]
+
+#+begin_src sql :exports code
+-- 将临时结果命名为 cte，再从它读取并排序
+WITH cte(x) AS (
+  VALUES (1),
+   (2)
+)
+SELECT *
+FROM cte
+ORDER BY x;
+#+end_src
+
+** 模块化分步与中间结果 · 命名辅助工作表（链式编排）
+*M62* · CTE (公用表表达式 / CTE)。SQL 入口：WITH cte_a AS (...), cte_b AS (...) ...。
+
+类似 Excel 的辅助工作表；CTE 将复杂查询拆成具名中间步骤。
+
+#+CAPTION: 小节 35｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-35-cte.png]]
+
+#+begin_src sql :exports code
+-- 把模拟高薪员工清单命名为 high_pay，再按部门统计人数
+WITH high_pay AS (
+  SELECT *
+  FROM (
+    VALUES ('Bob', 'Tech', 7000), ('David', 'Tech', 8000)
+) t(name, dept, salary)
+)
+SELECT dept, COUNT(*)
+FROM high_pay
+GROUP BY dept;
+#+end_src
+
+** 模块化分步与中间结果 · 公式嵌套（内联瞬时计算）
+*M63* · Subquery (子查询 / 内联临时关系)。SQL 入口：FROM (SELECT ...) AS sub。
+
+类似 Excel 嵌套公式 =INDEX(MATCH())；子查询的结果供外层查询使用。
+
+#+CAPTION: 小节 36｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-36-subquery.png]]
+
+#+begin_src sql :exports code
+-- 先在子查询筛选薪资达标记录，再对筛选后的薪资求平均
+SELECT AVG(salary) AS avg_sal
+FROM (
+  SELECT salary
+  FROM (
+    VALUES (5000), (7000), (8000)
+) t(salary)
+  WHERE salary >= 6000
+) s;
+#+end_src
+
+** 本节归纳：中间查询如何组织
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-cte-subquery.png]]
+
+WITH 用于声明一个或多个 CTE，使后续查询能够引用具名的中间结果；FROM 中的子查询则把局部计算直接交给外层查询。本例可以先筛选高薪员工，再按部门统计人数，也可以先筛选薪资后计算平均值。选择 CTE 主要为了明确步骤、便于复用和检查，不能仅凭使用 CTE 就推断一定发生物理落盘或性能提升。
+
+* 递归查询
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/chapter-10-overview.png]]
+
+** 模块化分步与中间结果 · 递归展开层级 / 路径
+*M71* · Recursive CTE (递归公用表表达式)。SQL 入口：WITH RECURSIVE cte AS (...)。
+
+递归 CTE 在递归项引用自身，可处理层级、路径或迭代计算；必须明确终止条件。
+
+#+CAPTION: 小节 44｜SQL 运算机制与中文注释
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-44-with-recursive.png]]
+
+#+begin_src sql :exports code
+-- 以 1 为起点逐次加 1，直到 3 为止，演示递归展开
+WITH RECURSIVE t(n) AS (
+  -- 递归起始记录
+  VALUES (1)
+  UNION ALL
+  -- 生成下一条记录
+  SELECT n + 1
+  FROM t
+  -- 递归终止条件
+  WHERE n < 3
+)
+SELECT *
+FROM t;
+#+end_src
+
+** 本节归纳：递归计算的适用边界
+
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/summary-recursive-cte.png]]
+
+普通 CTE 适合预先确定的有限个查询步骤，递归 CTE 适合后续结果依赖前一次计算的场景。本例从 1 开始，每轮加 1，满足 n 小于 3 时才继续，最终生成 1、2、3。处理真实层级或路径时，需要明确初始记录、递归规则和停止条件，并考虑循环关系，避免递归无法终止。
+

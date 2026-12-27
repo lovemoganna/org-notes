@@ -1,0 +1,49 @@
+#+TITLE: YouTube 优质内容指南：好玩又不失智
+#+WIKI_ID: b6f46f11-1d7e-4f6a-8b39-7e12ac9231a0
+#+CATEGORY: 影音娱乐
+#+FILETAGS: :youtube:纪录片:科学探索:社会观察:英语:
+#+DATE: 2026-12-23
+#+SOURCE: 对话整理；YouTube 频道及影片链接见正文
+#+INGEST_ID: a8e5a924-671b-49ce-8f20-3c2d2dca2f71
+#+WIKI_STATUS: published
+
+* 怎么选
+想放松时，不必把娱乐变成学习任务。优先选择能把真实世界拍得有趣的创作者：有故事、有实验、有调查，或者有出人意料的规则。
+
+* 调查与真实世界
+- [[https://www.youtube.com/@Coffeezilla/videos][Coffeezilla]]：调查金融骗局、加密货币欺诈与虚假投资大师。
+- [[https://www.youtube.com/@FoldingIdeas][Folding Ideas]]：解剖互联网文化、商业叙事与群体狂热。推荐 [[https://www.youtube.com/results?search_query=Folding+Ideas+Line+Goes+Up][Line Goes Up – The Problem With NFTs]]。
+- [[https://www.youtube.com/@jetlagthegame][Jet Lag: The Game]]：把国家交通网络变成真人策略游戏。推荐 [[https://youtube.com/watch?v=giE5-sKMa4Q][在英国玩捉迷藏]]。
+- [[https://www.youtube.com/@GeoWizard][GeoWizard]]：在奇特约束下探索现实地理。推荐 [[https://youtube.com/watch?v=4476uSeTsg8][不走道路穿越大伦敦]]。
+
+* 工程与荒诞实验
+- [[https://www.youtube.com/@StuffMadeHere/videos][Stuff Made Here]]：机械、编程与机器人实验。推荐 [[https://youtube.com/watch?v=RpslsMqPFWA][让苹果自己削皮]]。
+- [[https://www.youtube.com/@MarkRober][Mark Rober]]：工程实验、动物行为与 Glitter Bomb 系列。
+- [[https://www.youtube.com/@MichaelReeves][Michael Reeves]]：荒诞的编程与机器人项目。推荐 [[https://www.youtube.com/results?search_query=Michael+Reeves+Goldfish+Stocks][让金鱼炒股]]。
+
+* 科学与认知
+- [[https://www.youtube.com/@veritasium/videos][Veritasium]]：物理、数学、概率与科学史。推荐 [[https://youtube.com/watch?v=uXuQF_PPg5U][Randomness is a lie]]。
+- [[https://www.youtube.com/@Vsauce][Vsauce]]：从日常问题深入哲学、数学与心理学。
+- [[https://www.youtube.com/@kurzgesagt][Kurzgesagt]]：以动画解释宇宙、生物与文明。
+
+* 社会观察与幽默
+- [[https://www.youtube.com/@Channel5YouTube][Channel 5]]：街头采访与美国社会观察。
+- [[https://www.youtube.com/@Taskmaster][Taskmaster]]：利用规则与创意完成荒唐任务。
+- [[https://www.youtube.com/results?search_query=Nathan+For+You][Nathan for You]]：商业咨询题材的尴尬喜剧。
+- [[https://www.youtube.com/@PeterSantenello][Peter Santenello]]：不同社区与普通人的生活。
+- [[https://www.youtube.com/@LEMMiNO][LEMMiNO]]：历史谜案与调查型纪录片。
+- [[https://www.youtube.com/@Defunctland][Defunctland]]：游乐园、娱乐产业与商业史。
+
+* 中文内容
+- [[https://www.youtube.com/results?search_query=小约翰可汗][小约翰可汗]]：国际历史与小国故事。
+- [[https://www.youtube.com/@xiaoLinshuo][小Lin说]]：商业、金融与经济。
+- [[https://www.youtube.com/results?search_query=毕导][毕导]]：日常科学实验。
+- [[https://www.youtube.com/results?search_query=老师好我叫何同学][何同学]]：科技与创意工程。
+- [[https://www.youtube.com/results?search_query=极客湾][极客湾]]：硬件测试与技术探索。
+- [[https://www.youtube.com/results?search_query=食贫道][食贫道]]：饮食、社会与文化。
+- [[https://www.youtube.com/results?search_query=世界纪录片+DW+中文][中文社会纪录片检索]]：从不同来源观察社会。
+
+* 观看建议
+优先从 Jet Lag、Coffeezilla、Stuff Made Here、GeoWizard 和 LEMMiNO 开始。英语内容可以开启英文字幕，不必逐句查词。
+
+链接核验边界：2026-12-23 检索确认 Coffeezilla、Folding Ideas、Jet Lag、GeoWizard、Stuff Made Here、Veritasium 的频道入口及正文四条直接影片链接；Vsauce 的内容定位参考 [[https://www.vsauce.com/about][官方网站]]。其余为推荐入口或搜索链接，未逐一核验最新状态。纪录片与调查视频的观点仍需独立核实。

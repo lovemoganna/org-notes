@@ -1,0 +1,322 @@
+#+TITLE: DuckDB Text Functions · 文本处理与字符串清洗
+#+WIKI_ID: e6cb4a2d-2f8a-4fbc-9c10-4a7435161ed2
+#+CATEGORY: DuckDB / SQL
+#+FILETAGS: :duckdb:sql:excel:relation:
+#+DATE: 2026-12-11
+#+SOURCE: https://github.com/lovemoganna/org-notes/blob/3671dc6a85c28475d3f3695bbf2bd1b09a950c79/notes/programming/duckdb-excel-relation/1a5d49f3-4ac5-49cc-a1cd-48c014530351.org
+#+INGEST_ID: a9f39011-81a4-4f10-a033-c7eae231c8b5
+#+WIKI_STATUS: published
+
+使用 demo_dirty 中带空格的姓名、含前导零的员工编号及邮箱练习提取和清洗。保留原始字段，以便核对转换结果。
+
+先建立共享员工与待清洗记录临时视图。初始化见 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]。基础语法见 [[wiki:1a5d49f3-4ac5-49cc-a1cd-48c014530351][DuckDB SQL：从 Excel 到 Relation（全景教程）]]。
+
+本篇 18 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
+
+#+CAPTION: 文本提取、清洗及补零对照（B05、B09、B14、B16）
+[[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/b-text-cleaning.png]]
+
+* B01 · 从左侧提取字符
+
+LEFT 从字符串左端获取指定数量字符，适合识别固定前缀。
+
+#+begin_src sql :exports code
+-- 提取员工姓名开头的两个字符，生成姓名前缀
+SELECT
+    name,
+    left(name, 2) AS prefix
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Al、Bo、Ch。Excel 对应 LEFT。
+
+* B02 · 从右侧提取字符
+
+RIGHT 从字符串右端提取字符，常用于编号尾号等信息。
+
+#+begin_src sql :exports code
+-- 从原始员工编码右侧取两位，生成编号后缀
+SELECT
+    id,
+    right(employee_code, 2) AS suffix
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：01、02、03、04；仍为文本。Excel 对应 RIGHT。
+
+* B03 · 按位置截取文本
+
+SUBSTRING 的普通起始位置从 1 开始，第三个参数是截取长度。
+
+#+begin_src sql :exports code
+-- 从员工编码第 4 个字符起截取两位，观察固定位置提取
+SELECT
+    id,
+    substring(employee_code, 4, 2) AS suffix
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：01、02、03、04。对应 Excel MID。
+
+* B04 · 计算字符串长度
+
+LENGTH 对 VARCHAR 计算字符数量。不要把字符数与 UTF-8 字节数混为一谈。
+
+#+begin_src sql :exports code
+-- 统计每名员工姓名包含的字符数
+SELECT
+    name,
+    length(name) AS n
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Alice 5、Bob 3、Charlie 7。对应 Excel LEN。
+
+* B05 · 清除首尾空格
+
+TRIM 去掉两端空格，LTRIM 只处理左端，RTRIM 只处理右端。姓名内部空格可能有业务含义，应保留原始文本。
+
+#+begin_src sql :exports code
+-- 以员工 1 的原始姓名为例，对照删除首尾、仅左侧和仅右侧空格的效果
+SELECT
+    raw_name,
+    -- 去除两端空格
+    trim(raw_name) AS clean_name,
+    -- 仅去除左侧空格
+    ltrim(raw_name) AS left_clean,
+    -- 仅去除右侧空格
+    rtrim(raw_name) AS right_clean
+FROM demo_dirty
+WHERE id=1;
+#+end_src
+
+预期结果：raw_name 为带左右空格的 Alice，clean_name 为 Alice；left_clean 仍有右侧空格，right_clean 仍有左侧空格。SQL TRIM 默认处理两端空格，与 Excel TRIM 合并内部重复空格的行为不同。
+
+* B06 · 统一大小写
+
+LOWER 和 UPPER 可为不区分大小写的业务字段构建统一表示。
+
+#+begin_src sql :exports code
+-- 将员工姓名分别统一成小写和大写
+SELECT
+    name,
+    lower(name) AS lowercase,
+    upper(name) AS uppercase
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Alice 变为 alice 和 ALICE。对于大小写有业务含义的标识符，不应直接统一。
+
+* B07 · 替换指定文本
+
+REPLACE 替换字符串内匹配的文本，不使用正则。
+
+#+begin_src sql :exports code
+-- 将 Sales 部门名称替换为中文标签，保留其他部门原值
+SELECT
+    name,
+    replace(dept, 'Sales', '销售部') AS dept_label
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Alice、Charlie 为销售部，Bob 保持 Tech。对应 Excel SUBSTITUTE。
+
+* B08 · 拼接多个字段
+
+CONCAT 直接拼接多个值，CONCAT_WS 在各值之间插入指定分隔符，两者跳过 NULL 值参数。使用 || 拼接时，只要一个操作数为 NULL，结果便为 NULL。需要用拼接字段作为业务键时，还应避免分隔符本身出现在原始值中。
+
+#+begin_src sql :exports code
+-- 用姓名与部门生成三种展示或组合文本
+SELECT
+    name,
+    concat(name, ' (',dept,')') AS label,  -- 姓名（部门）展示标签
+    concat_ws('-',dept,name) AS key_text,  -- 部门-姓名组合文本
+    name || ':' || dept AS detail          -- 姓名:部门明细
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Alice (Sales)、Sales-Alice、Alice:Sales。
+
+* B09 · 按分隔符取出一段
+
+SPLIT_PART 接收文本、分隔符和从 1 开始的段号，例如从邮箱提取用户名或域名。需要所有分段时使用 B10 的 STRING_SPLIT。
+
+#+begin_src sql :exports code
+-- 按 @ 拆分邮箱，分别取得本地名和域名
+SELECT
+    id,
+    split_part(email,'@',1) AS local_name,  -- @ 前的邮箱本地名
+    split_part(email,'@',2) AS domain       -- @ 后的域名
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：Alice 对应 alice、example.com；David 的邮箱缺失，返回 NULL。
+
+* B10 · 将字符串拆为列表
+
+STRING_SPLIT 将多个分隔片段保存在 LIST 中，后续可用 UNNEST 展开。
+
+#+begin_src sql :exports code
+-- 将拼接的部门与姓名按逗号拆成列表
+SELECT
+    name,
+    string_split(dept || ',' || name, ',') AS parts
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Alice 为 [Sales, Alice]。
+
+* B11 · 查找字符的位置
+
+POSITION 和 STRPOS 返回首次出现的位置，从 1 开始，找不到返回 0。
+
+#+begin_src sql :exports code
+-- 查找邮箱中 @ 的位置，比较两种函数的返回值
+SELECT
+    id,
+    position('@' IN email) AS p1,
+    strpos(email,'@') AS p2
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：Alice 6，Bob 4，Charlie 8，David NULL。Excel FIND 未找到时为错误，注意区别。
+
+* B12 · 判断是否包含指定文本
+
+CONTAINS 返回布尔值，可用于快速检测固定子串。
+
+#+begin_src sql :exports code
+-- 忽略姓名大小写，判断其中是否包含 li
+SELECT
+    name,
+    contains(lower(name),'li') AS has_li
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：Alice TRUE，Bob FALSE，Charlie TRUE。
+
+* B13 · 判断文本开头或结尾
+
+STARTS_WITH 与 ENDS_WITH 适用于固定前后缀。
+
+#+begin_src sql :exports code
+-- 检查员工编码是否以 000 开头，并检查邮箱是否属于指定域名
+SELECT
+    id,
+    starts_with(employee_code,'000') AS prefix_ok,  -- 编码前缀是否符合要求
+    ends_with(email,'@example.com') AS domain_ok    -- 邮箱后缀是否匹配
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：编号全部符合前缀；前三条邮箱 TRUE，David NULL。
+
+* B14 · 补零及固定长度
+
+LPAD 在左侧填充，RPAD 在右侧填充。目标长度过短时可能截断原值，先检查原始长度。
+
+#+begin_src sql :exports code
+-- 将员工编号补为五位文本，并演示部门字段的右侧空格填充
+SELECT
+    id,
+    lpad(id::VARCHAR,5,'0') AS employee_code,
+    rpad(dept,8,' ') AS padded_dept
+FROM demo_employees
+ORDER BY id;
+#+end_src
+
+预期结果：编号为 00001、00002、00003，部门填充到 8 字符。原数字 id 未改变。
+
+* B15 · 正则匹配
+
+REGEXP_MATCHES 检查是否存在符合模式的片段，REGEXP_FULL_MATCH 则要求整个字符串符合模式。对于五位员工编号，后者才能排除多余的字符。DuckDB 使用 RE2 正则表达式引擎。
+
+#+begin_src sql :exports code
+-- 区分编码含有数字与完整编码恰为五位数字
+SELECT
+    id,
+    -- 部分匹配：存在数字即可
+    regexp_matches(employee_code,'[0-9]+') AS contains_digits,
+    -- 完整匹配：整个编码必须为五位数字
+    regexp_full_match(employee_code,'[0-9]{5}') AS code_ok
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：四个编号均 TRUE。完整匹配适合检查字段格式，但不证明编号真实有效。
+
+* B16 · 正则提取
+
+REGEXP_EXTRACT 的第三个参数指定捕获组编号。未匹配返回空字符串，输入为 NULL 则返回 NULL。
+
+#+begin_src sql :exports code
+-- 通过正则捕获组取得邮箱 @ 之前的文本
+SELECT
+    id,
+    regexp_extract(email,'^([^@]+)@',1) AS local_name
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：前三行 alice、bob、charlie，David 为 NULL。捕获组号 1 仅提取括号中的部分。
+
+* B17 · 正则替换
+
+REGEXP_REPLACE 默认替换首个匹配，使用 g 选项处理全部匹配。
+
+#+begin_src sql :exports code
+-- 去除原始姓名中的全部空白字符
+SELECT
+    id,
+    raw_name,
+    regexp_replace(raw_name,'[[:space:]]+','','g') AS compact_name
+FROM demo_dirty
+ORDER BY id;
+#+end_src
+
+预期结果：Alice 两侧空格被移除。此例演示语法；真实姓名通常使用 TRIM，不应任意删除内部空格。
+
+* B18 · 模糊匹配与相似度
+
+LEVENSHTEIN 计算编辑距离，JARO_WINKLER_SIMILARITY 计算字符串相似度。可据此筛选待核查的同名候选，但不能仅凭相似度认定同一人。
+
+#+begin_src sql :exports code
+-- 比较姓名与 Alic 的编辑距离和相似度，按相似度降序查看
+SELECT
+    name,
+    -- 最少编辑次数，越小越接近
+    levenshtein(name,'Alic') AS edits,
+    -- 相似度越高越接近
+    jaro_winkler_similarity(name,'Alic') AS similarity
+FROM demo_employees
+ORDER BY similarity DESC, id;
+#+end_src
+
+预期结果：Alice 的编辑距离为 1，应排在候选前列；相似度越接近 1 通常越相似，DuckDB 1.4.3 实测 Alice 的 Jaro-Winkler 相似度为 0.96。
+
+* 本章归纳：保留原值再清洗
+
+固定位置截取见 B01–B03；按分隔符拆分见 B09–B10；可变模式匹配见 B15–B17；编号补零见 B14。清洗结果与原始值分别保存。
+
+* 官方参考
+
+- [[https://duckdb.org/docs/stable/sql/functions/text.html][text]]
+- [[https://duckdb.org/docs/stable/sql/functions/regular_expressions.html][regular_expressions]]
+- [[https://duckdb.org/docs/stable/sql/functions/pattern_matching.html][pattern_matching]]
+
+* Related Notes
+
+*关联笔记*
+
+[[wiki:9ec22c71-9a75-4dbe-a2a9-f11330a75c32][条件筛选与比较运算]]、[[wiki:25d17348-5017-48c7-b48c-3af6e165f441][数据导入与导出]]。
