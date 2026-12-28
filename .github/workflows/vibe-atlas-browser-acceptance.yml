@@ -1,5 +1,10 @@
 name: Vibe Atlas browser acceptance
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'pages/apps/vibe-atlas/index.html'
+      - '.github/workflows/vibe-atlas-browser-acceptance.yml'
   workflow_dispatch:
   push:
     branches: ['**']
