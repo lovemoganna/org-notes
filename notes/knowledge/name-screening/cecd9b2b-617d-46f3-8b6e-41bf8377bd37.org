@@ -61,6 +61,10 @@ OFAC 名单搜索 100 分表示姓名精确匹配，而非身份确认。
 
 存在法定冻结义务时立即冻结，通知和记录可并行；可疑活动报告另按 [[wiki:65a17b83-99e7-46b8-ae25-533669e5ef87][SAR：合理怀疑与申报条件]] 判断。
 
+#+MUSEUM_LAB: {"kind":"decision","question":"根据本节描述，哪项动作与当前条件对应？","data":{"options":["关闭","补查或升级","判断适用义务"],"facts":["证据足以排除"],"answer":0,"evidence":"原文将「证据足以排除」与「关闭」配对。","condition":"只复习这段文字中的对应关系，不据此作实际业务决定。"},"v":2,"unit":"screening-decision-01","expected":"关闭","counter":{"facts":["无法确认或排除"],"answer":1,"evidence":"原文将「无法确认或排除」与「补查或升级」配对。","condition":"只复习这段文字中的对应关系，不据此作实际业务决定。","expected":"补查或升级"}}
+
+先根据给出的事实选择，再切换情境。对照本节原文，找出导致判断改变的条件。
+
 * 案例实战：临界告警（Borderline Alert）
 :PROPERTIES:
 :CUSTOM_ID: screening-case

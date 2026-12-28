@@ -1571,6 +1571,10 @@ SELECT AVG(x) FROM (VALUES (10),(20),(NULL)) t(x);
 - 记住：忽略 NULL。
 - 查语法时搜：=avg(balance)=。
 
+#+MUSEUM_LAB: {"kind":"average","question":"将 NULL 和 0 互换，分母和均值各自如何变化？","data":{"values":[10,20,null]},"v":2,"unit":"sql-agg-004","expected":[30,2]}
+
+按上面的样本推演 AVG。先预测把 NULL 改为 0 会发生什么，再切换空值。这里按规则计算，不执行原文 SQL。
+
 ** SQL-AGG-005 MIN MAX
 :PROPERTIES:
 :CUSTOM_ID: sql-agg-005

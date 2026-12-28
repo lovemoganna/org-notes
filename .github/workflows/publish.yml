@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 922c8107020a2f765825186ca7e4f55d91719ade
+          ref: 1079a9dc4270f3176c803a20a55fd718690a2e9a
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -171,6 +171,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 6 --retry-connrefused --fail --silent http://127.0.0.1:19834/museum-release.json -o /dev/null
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_browser.py http://127.0.0.1:19834/
+          MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/practice_browser.py http://127.0.0.1:19834/
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_cold_start.py _site
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
@@ -231,7 +232,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 922c8107020a2f765825186ca7e4f55d91719ade
+          ref: 1079a9dc4270f3176c803a20a55fd718690a2e9a
           path: _publisher
           persist-credentials: false
       - name: Verify live published content

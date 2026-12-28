@@ -166,6 +166,10 @@
 - 需要查的 Chunk：SELF JOIN,DISTINCT,COUNT。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_LAB: {"kind":"shared","question":"哪些账户共享设备？只改一条记录，哪些账户对会改变？","data":{"links":[["A","D1"],["B","D1"],["C","D2"],["A","D1"]]},"v":2,"unit":"m09","expected":[["A","B"]]}
+
+修改一条设备记录，观察共享账户对。重复记录只计算一次，共享设备不能证明账户属于同一个人。
+
 * M10 规则判断
 :PROPERTIES:
 :CUSTOM_ID: m10
@@ -213,6 +217,10 @@
 - 别漏掉：未入账、重复流水、精度差单独核验。
 - 需要查的 Chunk：SUM,DECIMAL,JOIN。
 - 状态：已设计，未运行验证。
+
+#+MUSEUM_LAB: {"kind":"balance","question":"漏记最后一笔费用，推算的期末余额会高出多少？","data":{"opening":100,"entries":[["流水",50,true],["流水",-20,true],["费用",-2,true]],"closing":128},"v":2,"unit":"m12","expected":[128,0]}
+
+先核对期初和期末，再取消计入最后一笔费用。差额按推算期末减去期末记录计算。
 
 * M13 指标归因
 :PROPERTIES:
