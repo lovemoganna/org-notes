@@ -166,4 +166,3 @@ FROM (
 #+MUSEUM_LAB: {"kind":"decision","question":"把文本 abc 转成整数，会发生什么？","data":{"options":["得到 NULL","转换报错"],"facts":["使用 CAST。"],"answer":1,"evidence":"该文本不能解析为整数。","condition":"输入是非空文本，未设置替代值。"},"expected":"转换报错","counter":{"facts":["使用 TRY_CAST。"],"answer":0,"evidence":"容错转换把失败表示为缺失值。","condition":"输入是非空文本，未设置替代值。","expected":"得到 NULL"},"v":2,"unit":"ddb-type-conversion"}
 
 把文本 abc 转成整数，会发生什么？输入是非空文本，未设置替代值。本节按给定条件推演，不执行 SQL。
-
