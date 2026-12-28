@@ -1,0 +1,161 @@
+#+TITLE: Beyond KYC: Identifying Money Mule Accounts and the Real Controllers of Funds
+#+WIKI_ID: 8a1e428e-f0b3-4a44-a247-5ba71d3ca4ac
+#+CATEGORY: Crypto 风控与金融犯罪调查
+#+FILETAGS: :AML:Fraud:TM:KYT:MASAK:Turkey:money-mules:
+#+DATE: 2026-12-29
+#+SOURCE: https://x.com/TC_icisleri/status/2137488729220509787 ; https://masak.hmb.gov.tr/duyuru/kiralik-hesaplarla-mucadele-supheli-islem-bildirimi-rehberi-yayimlandi ; https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf.coredownload.inline.pdf
+#+INGEST_ID: f162711b-7f19-48f4-b5b3-1a75f28765f3
+#+WIKI_STATUS: published
+
+Chinese edition: [[wiki:b2e58a59-b460-43d7-abb1-920642cda01c][从土耳其网络犯罪专项执法看交易所风控：如何识别出租账户与资金实际控制人？]].
+
+In crypto exchange investigations, an often-overlooked risk arises when customers open accounts using their own identity documents, complete facial verification, and personally execute transactions, while someone else determines where their money goes.
+
+This exposes a gap between traditional KYC and transaction monitoring.
+
+*KYC establishes identity. Financial crime investigations must also establish who actually controls the funds.*
+
+* 1. What does Türkiye's recent crackdown tell us?
+
+On December 28, 2026, Türkiye's Ministry of Interior announced that a five-day operation targeting cybercrime across 16 provinces had resulted in the apprehension of 114 suspects. Of these, 80 were remanded in custody and 23 were placed under judicial supervision.
+
+The operation involved cybercrime police units, public prosecutors, and Türkiye's Financial Crimes Investigation Board (MASAK). It targeted illegal gambling, online fraud, and other cybercrime activities.
+
+Some suspects allegedly used social media and phishing websites to defraud victims under the pretext of investment fees, deposits, and payments for goods.
+
+Several days earlier, Türkiye's National Intelligence Organization conducted a separate investigation into AlfaSystems and other illicit payment infrastructures. Related reporting referred to bank accounts, electronic money accounts, and crypto wallet transaction records.
+
+Although both operations involved cybercrime, no publicly available evidence establishes that they targeted the same criminal network. The December 28 announcement did not disclose specific crypto wallets, exchange accounts, or on-chain fund flows.
+
+For crypto exchanges, the more important question is not how many suspects the authorities apprehended, but how criminals exploit third-party financial accounts to move illicit proceeds — and how exchanges can identify the underlying control relationships.
+
+* 2. Why can rented accounts evade traditional identity verification?
+
+On October 12, 2026, MASAK published its suspicious transaction reporting guidance on combating rented accounts, covering banks, payment institutions, electronic money institutions, and crypto asset service providers.
+
+MASAK explains that even when account holders personally execute transactions, third parties may determine their timing, amounts, counterparties, purposes, and financial instruments.
+
+Investigators must therefore look beyond the registered account holder and establish who possesses account access, issues transaction instructions, and exercises effective control over financial activity.
+
+These relationships can be grouped into three forms of control (an analytical distinction, not a legal classification):
+
+| Form of control | Risk mechanism |
+|---+---|
+| Full control | A third party controls account access and operations, displacing the account holder's effective control. |
+| Shared control | The account holder and a third party jointly operate the account. |
+| Instruction-based control | The account holder executes transactions under third-party instructions. |
+
+The first two may leave detectable anomalies in device, login, or authentication records. The third may not.
+
+A customer's device, facial verification, and identity information may all appear normal, even though someone else directs their financial activity.
+
+*Successful identity verification does not establish that a transaction reflects the customer's independent intentions.*
+
+Exchanges must distinguish account ownership, operational access, transaction decision-making, and financial beneficiary relationships.
+
+* 3. Abnormal fund flows do not establish criminal involvement
+
+Consider a hypothetical customer who receives multiple fiat payments, converts the funds into USDT, and transfers them to an external wallet.
+
+A transaction monitoring system may flag this activity as suspicious fund aggregation or rapid movement of funds. However, the transaction pattern alone cannot establish the customer's role.
+
+| Potential role | Key investigative question |
+|---+---|
+| Criminal organizer | Does the customer control other accounts, direct fund movements, or benefit from criminal proceeds? |
+| Knowing money mule | Does the customer knowingly provide account access or services in exchange for compensation? |
+| Manipulated customer | Has someone induced the customer to transfer funds through investment, employment, or other fraudulent schemes? |
+| Account takeover victim | Were the transactions executed without the customer's authorization? |
+| Legitimate customer | Is there a genuine, reasonable, and verifiable explanation for the activity? |
+
+Research published by FATF, the Egmont Group, and INTERPOL explains how criminal networks can exploit unwitting individuals to transfer illicit proceeds. Fraud victims may themselves become intermediaries in the movement of criminal funds.
+
+This creates two distinct responsibilities for exchanges:
+
+- Prevent suspicious funds from moving further.
+- Establish the customer's actual role in the transaction chain.
+
+The first concerns fund security. The second concerns the customer's involvement.
+
+Even when a customer is a fraud victim, an exchange may still need to take temporary protective measures or fulfill applicable suspicious transaction reporting obligations. However, suspicious fund flows alone do not establish criminal participation.
+
+* 4. How should exchanges investigate effective control?
+
+Investigators can connect evidence from KYC, TM, KYT, the Travel Rule, and Requests for Information (RFI) by answering four questions.
+
+- *Who provides the funds?* Examine payment originators, sources of funds, counterparties, and historical financial relationships. Determine whether the activity is consistent with the customer's profile.
+- *Who operates the account?* Review device associations, login records, security setting changes, and authentication records to identify potential unauthorized access or third-party control.
+- *Who directs the transactions?* Analyze transaction behavior and, where necessary, request additional information. Establish whether the customer understands the transaction purpose, destination, and counterparty, and whether someone else directs the activity.
+- *Who receives or benefits from the funds?* Trace internal and on-chain fund flows. Combine wallet attribution with available Travel Rule information to identify potential beneficiaries.
+
+Investigators should exercise particular caution when interpreting shared destination addresses. Multiple customers may transfer funds to the same exchange, custodian, or other service provider without belonging to the same criminal network.
+
+#+CAPTION: Effective control investigation framework — a proposed investigative model, not a reconstruction of the criminal network.
+[[file:../../../note-assets/8a1e428e-f0b3-4a44-a247-5ba71d3ca4ac/fund-control-en.png]]
+
+[[file:../../../note-assets/8a1e428e-f0b3-4a44-a247-5ba71d3ca4ac/fund-control-en.puml.txt][PlantUML source]] (the illustration was rendered with Graphviz; native PlantUML rendering has not been verified).
+
+* 5. Which findings should inform transaction monitoring?
+
+The value of external risk intelligence lies not in generating more monitoring rules, but in identifying risks that existing controls fail to detect.
+
+Based on MASAK's guidance on rented accounts, exchanges could evaluate four monitoring scenarios.
+
+| Monitoring scenario | Observable indicators | Legitimate explanations |
+|---+---+---|
+| Abnormal fiat aggregation | Multiple payment originators; activity inconsistent with the customer profile | Legitimate business activity or financial relationships |
+| Rapid fund movement | Closely linked fiat deposits, asset conversion, and external transfers | Asset rebalancing or legitimate arbitrage |
+| Abnormal account control | Cross-account device associations or unusual security setting changes | Shared networks or legitimate device changes |
+| Common beneficiaries | Multiple accounts transferring funds to the same entity or related addresses | Exchange wallets or custodial services |
+
+Individual indicators rarely support high-confidence conclusions. The more useful question is whether independent risk indicators corroborate one another.
+
+For example, when abnormal fiat aggregation coincides with activity inconsistent with the customer profile and suspicious common beneficiary relationships, an exchange could prioritize the case for investigation.
+
+Investigators would then establish the underlying financial relationships before determining an appropriate response.
+
+These are proposed monitoring scenarios, not validated production rules. Thresholds must reflect the exchange's customer population, historical cases, and legitimate transaction distributions.
+
+* 6. How can exchanges validate new monitoring strategies?
+
+Before deploying new rules, exchanges should backtest them against confirmed historical risk cases, fraud victims, and legitimate customer activity.
+
+Beyond conventional precision and recall metrics, four additional measures deserve attention.
+
+| Evaluation metric | Key question |
+|---+---|
+| Incremental detection | Does the new rule identify cases that existing controls missed? |
+| Victim misclassification rate | Does it incorrectly classify fraud victims as criminal participants? |
+| Detection latency | Can it identify risk before funds move further? |
+| Operational cost | How many additional alerts, manual investigations, and legitimate customer restrictions does it generate? |
+
+Backtesting must also avoid data leakage. Evidence obtained only after an investigation concludes should not be treated as information available when the original alert was generated.
+
+Otherwise, the evaluation may overestimate the rule's real-world detection capability.
+
+If a new rule merely duplicates existing alerts while increasing manual review workloads, there is little justification for deploying it independently. Its indicators may instead serve as supplementary risk features or support investigation prioritization.
+
+MASAK's guidance also emphasizes improving the quality and effectiveness of suspicious transaction reporting rather than simply increasing report volumes.
+
+* Conclusion
+
+The challenge posed by rented accounts is not limited to detecting false identities. It also involves identifying third-party control behind genuine identities.
+
+KYC establishes the registered account holder's identity. Transaction monitoring identifies abnormal financial activity. KYT helps trace on-chain fund risks.
+
+Financial crime investigations must go further:
+
+Who provides the funds? Who operates the account? Who directs the transactions? Who ultimately benefits?
+
+*An alert identifies an anomaly. An investigation explains it. Evidence determines the response.*
+
+This is a fundamental capability for crypto exchanges moving beyond isolated account reviews toward relationship-based financial crime investigations.
+
+* References
+1. Türkiye Ministry of Interior — [[https://x.com/TC_icisleri/status/2137488729220509787][Cybercrime operation announcement]]
+2. Cumhuriyet — [[https://www.cumhuriyet.com.tr/turkiye/icisleri-16-ildeki-siber-suc-operasyonu-verilerini-paylasti-114-supheli-yakalandi-80-i-tutuklandi-2568659][Cybercrime operation across 16 provinces]]
+3. MASAK — [[https://masak.hmb.gov.tr/duyuru/kiralik-hesaplarla-mucadele-supheli-islem-bildirimi-rehberi-yayimlandi][Rented accounts guidance announcement]]
+4. MASAK — [[https://ms.hmb.gov.tr/uploads/sites/12/2026/10/KIRALIK-HESAP-SIB-REHBERI-2eda448ac6d123d7.pdf][STR guidance on rented accounts (PDF)]]
+5. MASAK — [[https://ms.hmb.gov.tr/uploads/sites/12/2024/07/KVHS-REHBER-2-0.pdf][Crypto asset service providers STR guidance V2.0]]
+6. FATF, Egmont Group, INTERPOL — [[https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf.coredownload.inline.pdf][Illicit Financial Flows from Cyber-enabled Fraud]]
+7. FATF — [[https://www.fatf-gafi.org/content/dam/fatf-gafi/publications/Virtual-Assets-Red-Flag-Indicators.pdf.coredownload.pdf][Virtual Assets: Red Flag Indicators of Money Laundering and Terrorist Financing]]
+8. DHA — [[https://www.dha.com.tr/gundem/mitten-siber-suclarin-finansal-altyapisina-operasyon-3007687][Illicit payment infrastructure investigation]]

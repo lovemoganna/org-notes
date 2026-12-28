@@ -1,0 +1,152 @@
+#+TITLE: 从土耳其网络犯罪专项执法看交易所风控：如何识别出租账户与资金实际控制人？
+#+WIKI_ID: b2e58a59-b460-43d7-abb1-920642cda01c
+#+CATEGORY: Crypto 风控与金融犯罪调查
+#+FILETAGS: :AML:Fraud:TM:KYT:MASAK:Turkey:money-mules:
+#+DATE: 2026-12-29
+#+SOURCE: https://x.com/TC_icisleri/status/2137488729220509787 ; https://masak.hmb.gov.tr/duyuru/kiralik-hesaplarla-mucadele-supheli-islem-bildirimi-rehberi-yayimlandi ; https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf.coredownload.inline.pdf
+#+INGEST_ID: f162711b-7f19-48f4-b5b3-1a75f28765f3
+#+WIKI_STATUS: published
+
+英文版：[[wiki:8a1e428e-f0b3-4a44-a247-5ba71d3ca4ac][Beyond KYC: Identifying Money Mule Accounts and the Real Controllers of Funds]]。
+
+在加密资产交易所的风险调查中，有一种容易被忽视的情况：用户使用自己的身份证件开户，亲自完成人脸识别，甚至亲自操作每一笔交易，但真正决定资金流向的却是另一个人。
+
+这类风险暴露了传统 KYC 与交易监控之间的缺口。
+
+*KYC 解决的是身份真实性问题，而金融犯罪调查还需要解决资金控制权问题。*
+
+* 一、土耳其近期执法释放了什么信号？
+
+2026 年 12 月 28 日，土耳其内政部通报，过去五天在全国 16 个省开展网络犯罪专项执法行动，共抓获 114 名嫌疑人，其中 80 人被司法羁押，23 人受到司法管控。
+
+此次行动由网络犯罪警察部门、检察机关及土耳其金融犯罪调查委员会（MASAK）等机构协同开展，涉及非法博彩、网络诈骗及其他网络犯罪。
+
+部分嫌疑人涉嫌利用社交媒体和钓鱼网站，以投资费用、订金、商品货款等名义骗取资金。
+
+几天前，土耳其国家情报局还开展了针对 AlfaSystems 等非法支付基础设施的调查。相关报道提及银行账户、电子货币账户及加密钱包交易记录。
+
+两起事件都涉及网络犯罪，但目前没有公开证据证明它们属于同一个犯罪网络。12 月 28 日的官方通报也没有披露具体加密钱包、交易所账户或链上资金流向。
+
+对交易所而言，真正值得深入研究的不是抓获了多少嫌疑人，而是犯罪所得如何借助他人的金融账户进入支付和资产流转体系，以及交易所如何识别这些账户背后的实际控制关系。
+
+* 二、出租账户为什么能绕过传统身份核验？
+
+2026 年 10 月 12 日，MASAK 发布《出租账户防范与可疑交易报告指南》，专门讨论第三方使用他人金融账户的问题，覆盖银行、支付机构、电子货币机构及加密资产服务提供商。
+
+MASAK 指出，即使账户持有人亲自操作交易，交易时间、金额、交易对手、交易目的及所使用的金融工具，仍可能由第三方决定。
+
+因此，调查人员不能只看账户或 IBAN 登记在谁名下，还需要判断谁掌握账户访问权限、谁发出交易指令，以及谁实际控制金融活动。
+
+从账户控制关系来看，可以归纳出三种情形（分析归纳，并非法律定性）：
+
+| 控制方式 | 风险机制 |
+|---+---|
+| 完全控制 | 第三方掌握账户访问权限，账户持有人失去实际控制权。 |
+| 共同控制 | 账户持有人与第三方共同参与账户操作。 |
+| 指令控制 | 账户持有人亲自操作，但第三方决定交易行为。 |
+
+前两种情形可能留下设备、登录及身份验证异常。第三种则不一定。
+
+用户的登录设备、人脸识别和身份信息都可能正常，但资金活动已经受到第三方支配。
+
+*身份验证通过只能证明用户完成了相应核验，不能证明交易符合用户自身的真实意愿。*
+
+交易所需要将账户归属、操作权限、交易决策和资金受益关系分开调查。
+
+* 三、不要把异常资金流与犯罪参与者画等号
+
+假设一名用户收到多笔法币资金，随后兑换成 USDT，并转入外部钱包。
+
+交易监控系统可能将其识别为异常资金归集或快进快出。但仅凭这些交易行为，无法判断用户究竟扮演了什么角色。
+
+| 用户角色 | 需要核实的问题 |
+|---+---|
+| 犯罪组织者 | 是否控制其他账户、指挥资金转移并获得犯罪收益？ |
+| 主动出租账户者 | 是否明知他人使用账户，并从中获得报酬？ |
+| 受诱导的用户 | 是否因虚假投资、兼职或其他骗局而转移资金？ |
+| 账户被盗者 | 相关交易是否未经本人授权？ |
+| 正常交易者 | 是否存在真实、合理且能够核实的交易背景？ |
+
+FATF、Egmont Group 与 INTERPOL 在网络诈骗资金流研究中指出，犯罪网络可能利用不知情的人员转移犯罪所得。部分诈骗受害者也可能在受到操纵的情况下成为资金转移的中间人。
+
+这给交易所带来了两个不同的任务：一是阻止可疑资金继续转移，二是识别用户在资金链条中的实际角色。
+
+前者关注资金安全，后者关注用户参与程度。两者不能混为一谈。
+
+即使用户属于诈骗受害者，平台仍可能需要依法采取临时保护措施或履行可疑交易报告义务；但不能仅凭资金异常就将其认定为犯罪参与者。
+
+* 四、如何调查资金的实际控制关系？
+
+调查人员可以从四个问题入手，将 KYC、TM、KYT、Travel Rule 和 RFI 获取的信息串联起来。
+
+- *谁提供资金？* 核查付款主体、资金来源、交易对手及历史资金往来，判断资金活动是否符合用户背景。
+- *谁操作账户？* 检查设备关联、登录记录、安全设置变更及身份验证记录，判断是否存在未经授权的访问或第三方控制。
+- *谁决定交易？* 通过交易行为分析及必要的 RFI 问询，核实用户是否理解交易目的、资金去向及交易对手，是否受到第三方指示。
+- *谁获得资金？* 追踪平台内部资金关系及链上资金流向，结合地址标签和可获得的 Travel Rule 信息，识别潜在受益主体。
+
+尤其需要注意，共同收款地址可能属于交易所、托管机构或其他公共服务。多个用户向同一地址转账，并不必然意味着他们属于同一个犯罪网络。
+
+#+CAPTION: 资金实际控制权调查流程（建议模型，非涉案资金流向复原）
+[[file:../../../note-assets/b2e58a59-b460-43d7-abb1-920642cda01c/fund-control-cn.png]]
+
+[[file:../../../note-assets/b2e58a59-b460-43d7-abb1-920642cda01c/fund-control-cn.puml.txt][PlantUML 源码]]。配图使用 Graphviz 渲染；PlantUML 源码保留供后续原生渲染，尚未通过 PlantUML 原生验证。
+
+* 五、哪些发现值得转化为监控策略？
+
+外部风险情报的价值，不在于增加多少条监控规则，而在于能否发现现有策略遗漏的风险。
+
+结合 MASAK 的出租账户指南，可以优先评估以下四类监控场景。
+
+| 监控场景 | 可观测特征 | 需要排除的正常情形 |
+|---+---+---|
+| 异常法币归集 | 多付款主体、资金活动与用户背景不符 | 合法经营、正常资金往来 |
+| 资金快速转移 | 法币入金、资产兑换及外部转账高度关联 | 正常资产调拨、套利交易 |
+| 账户控制异常 | 多账户设备关联、安全设置异常变更 | 共享网络、正常设备更换 |
+| 共同受益主体 | 多账户资金流向同一主体或关联地址 | 交易所公共钱包、托管服务 |
+
+单个特征通常不足以支持高置信度判断。更值得验证的是，不同维度的风险特征能否相互印证。
+
+例如，当异常法币归集、用户背景不匹配及可疑共同受益关系同时出现时，可以提高调查优先级，再由调查人员核实真实资金关系。
+
+这里提出的是候选监控逻辑，而不是已经验证有效的生产策略。具体阈值需要根据平台用户结构、历史案例和正常交易分布确定。
+
+* 六、如何证明新增策略真的有用？
+
+策略上线前，应使用历史已确认风险案件、诈骗受害者及正常用户开展对照回测。
+
+除了常规 Precision（精确率）和 Recall（召回率），还需要关注四项业务指标。
+
+| 验证指标 | 核心问题 |
+|---+---|
+| 增量风险发现 | 新策略能否发现现有策略遗漏的案件？ |
+| 受害者误判率 | 是否错误地将诈骗受害者归类为犯罪参与者？ |
+| 风险发现时延 | 能否在资金进一步转移前发现风险？ |
+| 运营成本 | 增加了多少告警、人工调查及正常用户限制？ |
+
+回测时还应避免将调查结束后才获得的证据作为历史告警的输入，否则容易高估策略在真实业务中的识别能力。
+
+如果新增策略只是重复召回已有案件，却增加了大量人工审核工作，就没有充分理由独立上线。可以考虑将其作为现有策略的补充特征，或用于调查优先级排序。
+
+MASAK 在指南发布公告中也明确强调，应关注可疑交易报告的质量和有效性，而非单纯追求报告数量增长。
+
+* 结语
+
+出租账户给交易所带来的挑战，不只是识别虚假身份，而是识别真实身份背后的第三方控制关系。
+
+KYC 告诉我们账户登记在谁名下，TM 告诉我们资金活动是否异常，KYT 帮助我们追踪链上资金风险。
+
+风险调查则需要回答更进一步的问题：谁提供资金、谁操作账户、谁决定交易、谁最终受益。
+
+*告警识别异常，调查解释异常，证据决定处置。*
+
+这也是交易所从单一账户审核走向金融犯罪关系调查时，需要建立的核心能力。
+
+* 原始参考资料
+1. 土耳其内政部 / Türkiye Ministry of Interior：[[https://x.com/TC_icisleri/status/2137488729220509787][2026-12-28 官方执法通报 / Cybercrime operation announcement]]
+2. Cumhuriyet：[[https://www.cumhuriyet.com.tr/turkiye/icisleri-16-ildeki-siber-suc-operasyonu-verilerini-paylasti-114-supheli-yakalandi-80-i-tutuklandi-2568659][16 省执法报道 / Cybercrime operation across 16 provinces]]
+3. MASAK：[[https://masak.hmb.gov.tr/duyuru/kiralik-hesaplarla-mucadele-supheli-islem-bildirimi-rehberi-yayimlandi][出租账户指南发布公告 / Rented accounts guidance announcement]]
+4. MASAK：[[https://ms.hmb.gov.tr/uploads/sites/12/2026/10/KIRALIK-HESAP-SIB-REHBERI-2eda448ac6d123d7.pdf][出租账户可疑交易报告指南 / STR guidance on rented accounts (PDF)]]
+5. MASAK：[[https://ms.hmb.gov.tr/uploads/sites/12/2024/07/KVHS-REHBER-2-0.pdf][加密资产服务商可疑交易报告指南 V2.0 / Crypto asset service providers STR guidance V2.0]]
+6. FATF, Egmont Group, INTERPOL：[[https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf.coredownload.inline.pdf][Illicit Financial Flows from Cyber-enabled Fraud]]
+7. FATF：[[https://www.fatf-gafi.org/content/dam/fatf-gafi/publications/Virtual-Assets-Red-Flag-Indicators.pdf.coredownload.pdf][Virtual Assets: Red Flag Indicators of Money Laundering and Terrorist Financing]]
+8. DHA：[[https://www.dha.com.tr/gundem/mitten-siber-suclarin-finansal-altyapisina-operasyon-3007687][AlfaSystems 非法支付基础设施调查报道 / Illicit payment infrastructure investigation]]

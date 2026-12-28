@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #64748B
+
+title 资金实际控制权调查
+
+start
+:发现异常资金活动;
+:交叉核查四种关系
+资金来源｜账户操作
+交易决策｜资金受益;
+:验证证据与合理反例
+区分资金风险、控制权与参与程度;
+if (存在合理解释？) then (是)
+  :排除或持续监测;
+else (否)
+  if (风险依据充分？) then (是)
+    :依法依规处置;
+  else (否)
+    :补充调查与核验;
+  endif
+endif
+:各阶段依法履行报告义务
+必要时及时采取资金保护措施;
+stop
+@enduml

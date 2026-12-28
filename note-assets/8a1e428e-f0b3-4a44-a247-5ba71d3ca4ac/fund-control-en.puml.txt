@@ -1,0 +1,37 @@
+@startuml
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #64748B
+
+title Investigating Effective Control
+
+start
+
+:Detect abnormal fund activity;
+
+:Examine four control relationships
+Source of funds | Account operation
+Transaction decisions | Beneficiary;
+
+:Corroborate evidence
+Test alternative explanations
+Distinguish fund risk, control,
+and customer involvement;
+
+if (Reasonable explanation?) then (Yes)
+  :Clear or continue monitoring;
+else (No)
+  if (Substantiated risk?) then (Yes)
+    :Take risk-based action;
+  else (No)
+    :Investigate further;
+  endif
+endif
+
+:Fulfill applicable reporting obligations throughout
+Take timely protective measures where necessary;
+
+stop
+@enduml
