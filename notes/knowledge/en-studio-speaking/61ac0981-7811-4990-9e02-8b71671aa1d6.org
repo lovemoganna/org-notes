@@ -1,0 +1,52 @@
+#+TITLE: 以词入境 → 百词表达｜元提示 V1.0
+#+WIKI_ID: 61ac0981-7811-4990-9e02-8b71671aa1d6
+#+CATEGORY: 英语学习
+#+FILETAGS: :英语学习:以词入境:自主表达:口语训练:元提示:
+#+DATE: 2026-12-29
+#+SOURCE: 本次对话的英语表达训练方案；En Studio 脱稿口语 https://lovemoganna.github.io/org-notes/pages/collected/knowledge/en-studio-speaking/816b7864-9be3-4bfe-9805-7158eea8db05.html
+#+INGEST_ID: 6dd0422b-b1b6-459e-b343-2bedc6cfbcda
+#+WIKI_STATUS: published
+
+* 元提示
+
+完成一张「以词入境」卡片后，直接使用下面的提示。目标不是记住 AI 的英文，而是逐渐学会用自己的英文讲清楚一件事。
+
+#+begin_example
+基于刚完成的「以词入境」卡片，围绕目标词的真实情境，生成一段 50–100 词、适合 A2–B1 学习者脱稿复述的英文短文。
+
+1. 用简单英语讲完整一件事，包含人物、行动、原因和结果，不堆砌例句。
+2. 优先使用高频词、短句及 because、but、so 等连接词，让内容自然推进。
+3. 目标词自然出现 2–3 次，允许变形，不刻意重复；不编造个人经历。
+4. 只输出英文短文及 3 个英文关键词，不提供中文翻译或语法讲解。
+5. 我先独立复述；忘词用 blah，接不上就拆短句，说错用 I mean。
+6. 等我复述完毕，再纠正最多 3 处影响理解的问题，随后给出一个新情境，让我再次独立表达。
+#+end_example
+
+* 最小练习闭环
+
+1. 以词入境：看卡片，理解目标词在情境中的含义。
+2. 百词表达：阅读英文短文，理解人物、动作及因果。
+3. 遮住原文，只看三个关键词，独立复述。忘词先用 blah 占位；句子卡住就拆开，用 and 接续；表达错了就用 I mean 修正。
+4. 听取最多三处关键纠错，再换一个情境表达。
+
+*验收：* 不看原文，能用自己的英语讲清楚同一个意思。哪怕起初只说出二十个词，也先把意思说完，再逐步扩展。blah 只是练习时的临时占位，不是正式英语表达中的万能词。
+
+* 示例：recover
+
+以下为虚构练习情境。
+
+#+begin_example
+Tom lost an important file at work. He felt worried because he needed it for a meeting. He did not know how to recover it, so he asked a colleague for help. They checked an old backup together and found the file. Tom was able to recover his work before the meeting. After that, he started making regular backups.
+
+Keywords: file, backup, recover
+#+end_example
+
+* 延伸练习
+
+- [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/en-studio-speaking/816b7864-9be3-4bfe-9805-7158eea8db05.html][En Studio 脱稿口语：从单句到独立说满三分钟]]
+- [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/english-speaking-5w/a59163a1-5f68-4a52-a831-cb7f770c1abe.html][5W 英语表达训练]]
+- [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/english-speaking-tasks/f84c1a36-bf0e-4bc3-b3a8-b05f1e6901a8.html][任务导向英语口语训练]]
+
+这是待实践检验的训练方案，不代表已经验证学习效果。评价它是否有效，要看自己能否脱稿表达和迁移，而不是生成了多少卡片。
+
+Slow is fine. Keep going.
