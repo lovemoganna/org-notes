@@ -64,3 +64,11 @@ FROM (
 
 PIVOT 将某个字段的不同取值变成列，并按指定规则聚合；UNPIVOT 将多个列的名称和值拆成行。本例中，季度 Q1 和 Q2 可以从记录变成两列，也可以将 q1、q2 展开为 quarter 与 amount。两者都改变结果的结构，但并不总能无损互逆：如果透视时已经求和，原始明细无法仅凭汇总结果恢复。
 
+* 推演练习 · 透视后的信息损失
+:PROPERTIES:
+:CUSTOM_ID: ddb-pivot-unpivot
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"仅凭透视后的季度合计 30，能否确定每笔金额？","data":{"options":["能","不能"],"facts":["已知该商品当季恰好一笔销售。"],"answer":0,"evidence":"唯一一笔的金额就是季度合计。","condition":"只保留总和，不保留明细或其他约束。"},"expected":"能","counter":{"facts":["已知当季有两笔销售。"],"answer":1,"evidence":"10 加 20 和 12 加 18 都得到 30。","condition":"只保留总和，不保留明细或其他约束。","expected":"不能"},"v":2,"unit":"ddb-pivot-unpivot"}
+
+仅凭透视后的季度合计 30，能否确定每笔金额？只保留总和，不保留明细或其他约束。本节按给定条件推演，不执行 SQL。
+

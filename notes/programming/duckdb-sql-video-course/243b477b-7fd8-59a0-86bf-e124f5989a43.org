@@ -50,3 +50,12 @@
 | 22 | [[https://lovemoganna.github.io/org-notes/assets/duckdb-sql-video-course/#chapter-22][连接级操作]] | 1:51 | 在独立连接中演示临时对象、参数、挂载、命名空间和查找路径 |
 | 23 | [[https://lovemoganna.github.io/org-notes/assets/duckdb-sql-video-course/#chapter-23][库级持久化对象]] | 1:40 | 通过重新连接证明表、视图、宏、序列等对象的持久性 |
 | 24 | [[https://lovemoganna.github.io/org-notes/assets/duckdb-sql-video-course/#chapter-24][验收边界]] | 1:02 | 用行数、列数、关联基数、空值、重复项和生命周期验收结果 |
+
+* 推演练习 · 跟练时如何核对结果
+:PROPERTIES:
+:CUSTOM_ID: ddb-sql-video-course
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"原表有四人，分属两个部门，输出只有两行。行数符合目标吗？","data":{"options":["不符合","符合"],"facts":["课程要求每个部门输出一条汇总。"],"answer":1,"evidence":"两个部门对应两行。","condition":"只核对粒度，行数正确仍需另查金额。"},"expected":"符合","counter":{"facts":["课程要求把部门平均值附在每人身边。"],"answer":0,"evidence":"保留员工明细时应有四行。","condition":"只核对粒度，行数正确仍需另查金额。","expected":"不符合"},"v":2,"unit":"ddb-sql-video-course"}
+
+原表有四人，分属两个部门，输出只有两行。行数符合目标吗？只核对粒度，行数正确仍需另查金额。本节按给定条件推演，不执行 SQL。
+

@@ -233,3 +233,11 @@ ORDER BY k, v;
 
 DISTINCT 判断全部选中字段的组合是否重复，DISTINCT ON 则针对指定键保留一条符合排序规则的记录。本例中 a 对应 2 和 1，按 k、v 升序排序后保留 a 对应的 1，而 b 保留 3。去重前应明确业务键及需要保留哪条记录；如果排序字段仍然并列，结果的选择可能不稳定。
 
+* 推演练习 · 先筛选还是先汇总
+:PROPERTIES:
+:CUSTOM_ID: ddb-result-set-control
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"同组两笔金额为 40 和 70，要求金额超过 50。最终合计是多少？","data":{"options":["70","110"],"facts":["用 WHERE 在汇总前筛选明细。"],"answer":0,"evidence":"40 先被排除，只有 70 参与求和。","condition":"只考察一个组，金额均非空。"},"expected":"70","counter":{"facts":["用 HAVING 在汇总后筛选组内总和。"],"answer":1,"evidence":"两笔先求和，合计 110 满足条件。","condition":"只考察一个组，金额均非空。","expected":"110"},"v":2,"unit":"ddb-result-set-control"}
+
+同组两笔金额为 40 和 70，要求金额超过 50。最终合计是多少？只考察一个组，金额均非空。本节按给定条件推演，不执行 SQL。
+

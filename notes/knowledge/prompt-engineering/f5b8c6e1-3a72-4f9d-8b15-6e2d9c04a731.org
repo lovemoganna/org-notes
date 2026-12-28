@@ -63,6 +63,14 @@
 
 这份提示尚未经过 A/B 测试。想判断它是否真比旧方法好，需要用相同的材料比较两组结果：谁更忠于原意，谁少出事实错误，谁真正补充了有用信息，读者是否更容易理解。
 
+** 润色能改到哪一步
+:PROPERTIES:
+:CUSTOM_ID: prompt-editing
+:END:
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"prompt-editing","question":"只授权润色时，这项修改可以直接保留吗？","expected":"可以保留","data":{"options":["退回作者确认","可以保留"],"facts":["原句是「样本中有 8 人反馈不便」。","改为「样本中，8 人表示使用不便」。"],"answer":1,"evidence":"数字、范围和判断都未改变。","condition":"检查范围、数字和结论强度是否随措辞改变。"},"counter":{"facts":["原句是「样本中有 8 人反馈不便」。","改为「大部分用户都觉得不便」。"],"answer":0,"evidence":"没有样本总数，也没有从样本外推到全部用户的依据。","condition":"检查范围、数字和结论强度是否随措辞改变。","expected":"退回作者确认"}}
+
+检查范围、数字和结论强度是否随措辞改变。
+
 * 与现有笔记的关系
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/clear-expression/2b4bf177-f94a-42a2-83b2-3a7695f3ae25.html][真正理解，才能讲清楚]]：解释如何确保内容自明、简洁和可复核。
 - [[https://lovemoganna.github.io/org-notes/pages/collected/knowledge/prompt-engineering/2929cd47-a6aa-51b2-a36d-259ed7ce0bb8.html][提示工程的迭代验证]]：说明如何通过固定测试案例判断提示修改是否有实际增益。

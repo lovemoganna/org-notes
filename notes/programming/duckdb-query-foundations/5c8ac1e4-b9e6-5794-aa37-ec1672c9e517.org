@@ -179,3 +179,11 @@ FROM range(100) t(x) USING SAMPLE 5 ROWS;
 
 USING SAMPLE 用于快速观察数据的一部分，本例从 100 条序列记录中抽取 5 条。WHERE 根据业务条件决定哪些记录符合要求，ORDER BY 配合 LIMIT 可以选出指定顺序中的前几条。抽样不是筛选特定业务对象的替代方法，样本结果也不能直接当作全量统计结果。
 
+* 推演练习 · 选列和去重
+:PROPERTIES:
+:CUSTOM_ID: ddb-query-foundations
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"两名员工同属销售部，只显示部门列时输出几行？","data":{"options":["1 行","2 行"],"facts":["普通 SELECT，不附加其他操作。"],"answer":1,"evidence":"选列不会自动消除重复行。","condition":"样本中只有这两名员工，部门文本完全相同。"},"expected":"2 行","counter":{"facts":["在 SELECT 中加入 DISTINCT。"],"answer":0,"evidence":"两行在所选字段上完全一致。","condition":"样本中只有这两名员工，部门文本完全相同。","expected":"1 行"},"v":2,"unit":"ddb-query-foundations"}
+
+两名员工同属销售部，只显示部门列时输出几行？样本中只有这两名员工，部门文本完全相同。本节按给定条件推演，不执行 SQL。
+

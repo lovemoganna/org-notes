@@ -61,6 +61,14 @@ Crypto Risk Professional Author 的目标，是让 AI 像情报分析师一样�
 
 执行证据撤除测试：移除一组同源材料，再检查核心判断是否成立。如果结论随之崩溃，就明确说明单一来源依赖。来源多不代表证据强。
 
+** 撤掉同源材料后还剩什么
+:PROPERTIES:
+:CUSTOM_ID: prompt-lineage
+:END:
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"prompt-lineage","question":"撤除甲供应商全部材料后，还有独立的标签证据吗？","expected":"没有","data":{"options":["还有一条独立记录","没有"],"facts":["平台一采用甲的标签。","平台二转载平台一的标签。"],"answer":1,"evidence":"撤除甲也要撤除依赖它的转载，两条展示同时失去依据。","condition":"按标签的产生过程去重。独立记录仍需核实其准确性。"},"counter":{"facts":["平台一采用甲的标签。","平台二依据独立采集且可核查的原始记录自行标注。"],"answer":0,"evidence":"第二条记录的生成过程不依赖甲，撤除后仍可复核。","condition":"按标签的产生过程去重。独立记录仍需核实其准确性。","expected":"还有一条独立记录"}}
+
+按标签的产生过程去重。独立记录仍需核实其准确性。
+
 * 04｜像调查记者一样核查来源
 [[https://www.ohchr.org/sites/default/files/2024-01/OHCHR_BerkeleyProtocol.pdf][伯克利规程]] 和 [[https://www.bellingcat.com/app/uploads/2022/12/JA-Manual-for-PUBLICATION-1.pdf][Bellingcat 调查手册]] 强调来源、内容、时间及佐证材料。官方公告能证明发布者作出解释，却未必能证明解释中的事件已经发生；起诉也不等于有罪判决。
 

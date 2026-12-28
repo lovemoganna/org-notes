@@ -272,3 +272,11 @@ SELECT 'Bob Miller' AS user_name
 | 本体切片 | Ontology Slicing    | 根据问题，只取相关的局部知识               |
 | 本体投影 | Ontology Projection | 把局部知识转换成 SQL、图解或其他可使用的形式 |
 
+* 推演练习 · 关系的观察粒度
+:PROPERTIES:
+:CUSTOM_ID: ddb-ontology-slicing
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"一名客户有两个账户，每个账户有三笔交易。输出应有几行？","data":{"options":["6 行","2 行"],"facts":["按账户各列一行。"],"answer":1,"evidence":"客户下有两个不同账户。","condition":"交易各有唯一编号，且仅属于一个账户。"},"expected":"2 行","counter":{"facts":["按交易各列一行。"],"answer":0,"evidence":"两个账户分别贡献三笔交易。","condition":"交易各有唯一编号，且仅属于一个账户。","expected":"6 行"},"v":2,"unit":"ddb-ontology-slicing"}
+
+一名客户有两个账户，每个账户有三笔交易。输出应有几行？交易各有唯一编号，且仅属于一个账户。本节按给定条件推演，不执行 SQL。
+

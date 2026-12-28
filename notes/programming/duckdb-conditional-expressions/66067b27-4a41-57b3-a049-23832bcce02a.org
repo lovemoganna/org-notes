@@ -196,3 +196,11 @@ ORDER BY id;
 | 区分未知薪资 | IS NULL |
 | 按条件统计 | 将 CASE 放入聚合函数，或使用 FILTER |
 
+* 推演练习 · 交叉命中的分支
+:PROPERTIES:
+:CUSTOM_ID: ddb-conditional-expressions
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"分数为 95，两个条件都满足。CASE 返回哪个标签？","data":{"options":["合格","优秀"],"facts":["先判断至少 60 分为合格，再判断至少 90 分为优秀。"],"answer":0,"evidence":"第一个命中的分支已返回合格。","condition":"两个条件属于同一个搜索式 CASE。"},"expected":"合格","counter":{"facts":["先判断至少 90 分为优秀，再判断至少 60 分为合格。"],"answer":1,"evidence":"优秀分支先命中，后续分支不再决定结果。","condition":"两个条件属于同一个搜索式 CASE。","expected":"优秀"},"v":2,"unit":"ddb-conditional-expressions"}
+
+分数为 95，两个条件都满足。CASE 返回哪个标签？两个条件属于同一个搜索式 CASE。本节按给定条件推演，不执行 SQL。
+

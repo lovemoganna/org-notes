@@ -328,6 +328,14 @@ FROM (VALUES (DATE '2027-01-01'), (DATE '2027-01-04')) t(d);
 
 按年月分组见 A08，显示年月标签见 A06，提取月份数字见 A01。只按月份数字分组会合并不同年份的同月记录。
 
+* 推演练习 · 跨年分组
+:PROPERTIES:
+:CUSTOM_ID: ddb-date-time-functions
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"2024 年 1 月和 2025 年 1 月各有一笔记录，分成几组？","data":{"options":["2 组","1 组"],"facts":["只按 MONTH 提取的数字分组。"],"answer":1,"evidence":"两个日期的月份数字都是 1。","condition":"只用指定表达式做分组键。"},"expected":"1 组","counter":{"facts":["按 DATE_TRUNC 截断到月后分组。"],"answer":0,"evidence":"两个自然月的起始日期相隔一年。","condition":"只用指定表达式做分组键。","expected":"2 组"},"v":2,"unit":"ddb-date-time-functions"}
+
+2024 年 1 月和 2025 年 1 月各有一笔记录，分成几组？只用指定表达式做分组键。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/functions/datepart.html][datepart]]

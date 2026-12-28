@@ -310,6 +310,14 @@ ORDER BY id;
 
 保留员工粒度的列表聚合见 G05；展开薪资明细见 G06；JSON 转结构见 G12。展开后按业务键核对记录数。
 
+* 推演练习 · 空列表和缺失元素
+:PROPERTIES:
+:CUSTOM_ID: ddb-nested-data-operations
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"单独展开一个列表时会返回几行？","data":{"options":["1 行","0 行"],"facts":["列表为空。"],"answer":1,"evidence":"没有可供展开的元素。","condition":"只使用单列 UNNEST，不做外连接。"},"expected":"0 行","counter":{"facts":["列表只有一个元素，值为 NULL。"],"answer":0,"evidence":"缺失值本身仍占一个元素位置。","condition":"只使用单列 UNNEST，不做外连接。","expected":"1 行"},"v":2,"unit":"ddb-nested-data-operations"}
+
+单独展开一个列表时会返回几行？只使用单列 UNNEST，不做外连接。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/functions/list.html][list]]

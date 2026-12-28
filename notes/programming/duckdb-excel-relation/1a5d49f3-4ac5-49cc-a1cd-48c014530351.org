@@ -48,6 +48,14 @@
 :END:
 专题练习先打开 [[wiki:d7a93c2f-87c6-45f2-9e91-b3f9a3618d2c][统一练习数据与运行方式]]，在独立内存连接中执行初始化。文件读写使用独立目录，写入示例使用临时表。
 
+* 推演练习 · 从明细到报表
+:PROPERTIES:
+:CUSTOM_ID: ddb-excel-relation
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"两个部门各有三名员工，怎样添加部门总薪资？","data":{"options":["分组聚合","分区窗口求和"],"facts":["要求结果每个部门只占一行。"],"answer":0,"evidence":"六条明细按部门折叠为两行。","condition":"每名员工只有一条记录，不额外连接或去重。"},"expected":"分组聚合","counter":{"facts":["要求结果仍保留每名员工的工资。"],"answer":1,"evidence":"每条明细附上对应部门的总额。","condition":"每名员工只有一条记录，不额外连接或去重。","expected":"分区窗口求和"},"v":2,"unit":"ddb-excel-relation"}
+
+两个部门各有三名员工，怎样添加部门总薪资？每名员工只有一条记录，不额外连接或去重。本节按给定条件推演，不执行 SQL。
+
 * 验收边界
 :PROPERTIES:
 :CUSTOM_ID: section-2e135028c911

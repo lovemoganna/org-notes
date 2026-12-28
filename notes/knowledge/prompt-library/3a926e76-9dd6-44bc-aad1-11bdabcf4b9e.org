@@ -20,6 +20,14 @@
 #+end_example
 如果模型没有 GitHub 或网络读取能力，打开源码链接，把文件中的 =# Prompt= 原文复制到对话，再替换占位符。不要把本索引的一句话调用示例误当作完整 Prompt。
 
+** 按交付物选择入口
+:PROPERTIES:
+:CUSTOM_ID: prompt-format
+:END:
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"prompt-format","question":"输入是一段流程说明，先调用哪个提示？","expected":"自动选择最佳输出形式","data":{"options":["自动选择最佳输出形式","PlantUML 自主选图","讲解视频生成"],"facts":["读者尚未决定用文字、图示还是交互页面。"],"answer":0,"evidence":"呈现形式尚未决定，先比较任务和读者需求。","condition":"先看读者已经决定了什么，保留尚未确定的选择。"},"counter":{"facts":["读者明确要求交付能渲染的 PlantUML 源码。"],"answer":1,"evidence":"格式已经固定，进入专业选图和源码生成环节。","condition":"先看读者已经决定了什么，保留尚未确定的选择。","expected":"PlantUML 自主选图"}}
+
+先看读者已经决定了什么，保留尚未确定的选择。
+
 * 任务索引
 | 类型 | Prompt | 解决的问题 | 最短调用句 | 原文 |
 |------+--------+------------+------------+------|

@@ -246,3 +246,11 @@ ORDER BY l.t;
 
 普通等值连接要求关联键相等，ASOF JOIN 则可以按不等式选择最近的一条匹配记录。本例 l.t 为 5 时匹配 r.t 为 3 的 a，为 10 时匹配 8 的 b。ASOF LEFT JOIN 保留未找到历史匹配的左表记录，并以 NULL 表示右表缺失。用于关联历史价格、状态或配置时，应明确时间方向，以及相同时间戳存在多条记录时的处理规则。
 
+* 推演练习 · 查表后的金额
+:PROPERTIES:
+:CUSTOM_ID: ddb-joins
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"订单 A 金额为 80，左连接标签后直接求和是多少？","data":{"options":["80","160"],"facts":["右表只有一条匹配记录。"],"answer":0,"evidence":"订单只出现在结果中一次。","condition":"只有一笔订单，直接对连接结果求和，未预聚合。"},"expected":"80","counter":{"facts":["右表有两条匹配记录。"],"answer":1,"evidence":"订单被展开成两行，金额也跟着出现两次。","condition":"只有一笔订单，直接对连接结果求和，未预聚合。","expected":"160"},"v":2,"unit":"ddb-joins"}
+
+订单 A 金额为 80，左连接标签后直接求和是多少？只有一笔订单，直接对连接结果求和，未预聚合。本节按给定条件推演，不执行 SQL。
+

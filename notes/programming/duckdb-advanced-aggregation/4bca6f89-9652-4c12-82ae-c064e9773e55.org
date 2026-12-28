@@ -288,6 +288,14 @@ FROM demo_employees;
 
 人数见 E01，加权平均见 E02，分位数见 E06。小计和总计可能与明细同时出现，再求和前按 GROUPING_ID 区分层级，避免重复计入。
 
+* 推演练习 · 小组平均分能直接平均吗
+:PROPERTIES:
+:CUSTOM_ID: ddb-advanced-aggregation
+:END:
+#+MUSEUM_LAB: {"kind":"variable","question":"保持均分不变，第二组要减到多少人才能让总均分达到 75？","data":{"terms":[["一组",90,10],["二组",60,20]],"threshold":75},"expected":[2100,30,false],"v":2,"unit":"ddb-advanced-aggregation"}
+
+两组均分分别为 90 和 60。先把人数调成相等，再把第二组人数加倍，观察总均分能否保持在 75 分。人数是权重，每人只计一次。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/functions/aggregates.html][aggregates]]

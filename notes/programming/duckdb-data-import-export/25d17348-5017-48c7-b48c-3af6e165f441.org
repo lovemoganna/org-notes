@@ -317,6 +317,14 @@ FROM read_csv('fixtures/employees.csv', header=true);
 
 导入检查见 H04、H06、H11、H12；导出回读见 H08–H10。报表共享用 XLSX，分析存储用 Parquet，通用文本交换用 CSV。
 
+* 推演练习 · 编号回读
+:PROPERTIES:
+:CUSTOM_ID: ddb-data-import-export
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"CSV 原值为 007，哪种结果会出现在回读列中？","data":{"options":["文本 007","整数 7"],"facts":["指定列类型为 VARCHAR。"],"answer":0,"evidence":"文本保留编号原貌。","condition":"只比较读取后的值，不做显示格式化。"},"expected":"文本 007","counter":{"facts":["指定列类型为 INTEGER。"],"answer":1,"evidence":"数值不保留前导零。","condition":"只比较读取后的值，不做显示格式化。","expected":"整数 7"},"v":2,"unit":"ddb-data-import-export"}
+
+CSV 原值为 007，哪种结果会出现在回读列中？只比较读取后的值，不做显示格式化。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/guides/file_formats/excel_import.html][excel_import]]

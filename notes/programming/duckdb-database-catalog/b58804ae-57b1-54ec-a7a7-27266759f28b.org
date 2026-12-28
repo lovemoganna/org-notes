@@ -188,3 +188,11 @@ CREATE TABLE people(id INTEGER, state mood);
 
 延伸阅读：[[wiki:f2d24e3f-2135-4ae2-bf12-a1e6330135e7][数据写入、更新与维护]]，新增、更新、删除、冲突处理、事务和完整性约束。
 
+* 推演练习 · 视图和快照
+:PROPERTIES:
+:CUSTOM_ID: ddb-database-catalog
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"源表从一行增加到两行，重新查询派生对象能看到几行？","data":{"options":["2 行","1 行"],"facts":["增加前用普通视图保存全表查询。"],"answer":0,"evidence":"查询视图时重新读取源表。","condition":"派生对象没有过滤条件，源表变更已提交。"},"expected":"2 行","counter":{"facts":["增加前用建表查询复制全表。"],"answer":1,"evidence":"复制时只写入了一行，之后未再同步。","condition":"派生对象没有过滤条件，源表变更已提交。","expected":"1 行"},"v":2,"unit":"ddb-database-catalog"}
+
+源表从一行增加到两行，重新查询派生对象能看到几行？派生对象没有过滤条件，源表变更已提交。本节按给定条件推演，不执行 SQL。
+

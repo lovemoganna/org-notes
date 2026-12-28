@@ -196,6 +196,14 @@ DROP TABLE demo_mut_drop;
 
 写入前核对匹配键和目标行；写入后检查目标行及未受影响行。持久化业务库还需权限、备份和回滚方案。
 
+* 推演练习 · 事务边界
+:PROPERTIES:
+:CUSTOM_ID: ddb-data-manipulation
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"表内原有一行，事务中成功新增一行。结束事务后有几行？","data":{"options":["1 行","2 行"],"facts":["以 COMMIT 结束。"],"answer":1,"evidence":"新增行已提交。","condition":"只做纸面推演，没有其他写入。"},"expected":"2 行","counter":{"facts":["以 ROLLBACK 结束。"],"answer":0,"evidence":"事务内的新增被撤销。","condition":"只做纸面推演，没有其他写入。","expected":"1 行"},"v":2,"unit":"ddb-data-manipulation"}
+
+表内原有一行，事务中成功新增一行。结束事务后有几行？只做纸面推演，没有其他写入。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/statements/insert.html][insert]]

@@ -527,3 +527,11 @@ DESCRIBE 返回字段结构，而不是原始员工记录；上表只展示其�
 
 官方参考：[[https://duckdb.org/docs/stable/sql/data_types/overview.html][Data Types]]、[[https://duckdb.org/docs/stable/sql/data_types/numeric.html][Numeric Types]]、[[https://duckdb.org/docs/stable/sql/data_types/time.html][Time Types]]、[[https://duckdb.org/docs/stable/sql/data_types/timestamp.html][Timestamp Types]]、[[https://duckdb.org/docs/stable/sql/data_types/enum.html][Enum Types]]、[[https://duckdb.org/docs/stable/sql/data_types/struct.html][Struct Types]]、[[https://duckdb.org/docs/stable/sql/data_types/map.html][Map Types]]、[[https://duckdb.org/docs/stable/sql/data_types/union.html][Union Types]]、[[https://duckdb.org/docs/stable/sql/data_types/literal_types.html][Literal Types]]、[[https://duckdb.org/docs/stable/sql/functions/utility.html][Utility Functions]]、[[https://duckdb.org/docs/stable/sql/statements/describe.html][DESCRIBE]]。
 
+* 推演练习 · 同样的数字不同的字段
+:PROPERTIES:
+:CUSTOM_ID: ddb-scalar-data-types
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"原始文本为 0012，应选哪种字段类型？","data":{"options":["INTEGER","VARCHAR"],"facts":["字段是固定四位的门店编号，前导零必须保留。"],"answer":1,"evidence":"标识符的文本形式有意义。","condition":"件数在整数范围内，编号不用于算术。"},"expected":"VARCHAR","counter":{"facts":["字段是件数，要求做整数加总。"],"answer":0,"evidence":"数量按整数参与运算。","condition":"件数在整数范围内，编号不用于算术。","expected":"INTEGER"},"v":2,"unit":"ddb-scalar-data-types"}
+
+原始文本为 0012，应选哪种字段类型？件数在整数范围内，编号不用于算术。本节按给定条件推演，不执行 SQL。
+

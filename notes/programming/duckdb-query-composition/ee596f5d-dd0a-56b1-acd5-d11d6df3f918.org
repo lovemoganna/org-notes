@@ -115,3 +115,11 @@ FROM t;
 
 普通 CTE 适合预先确定的有限个查询步骤，递归 CTE 适合后续结果依赖前一次计算的场景。本例从 1 开始，每轮加 1，满足 n 小于 3 时才继续，最终生成 1、2、3。处理真实层级或路径时，需要明确初始记录、递归规则和停止条件，并考虑循环关系，避免递归无法终止。
 
+* 推演练习 · 递归停止的位置
+:PROPERTIES:
+:CUSTOM_ID: ddb-query-composition
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"从 1 开始，每次加 1，最后输出的数是多少？","data":{"options":["3","4"],"facts":["仅当当前值小于 3 时生成下一项。"],"answer":0,"evidence":"从 2 生成 3 后停止。","condition":"检查的是当前值，生成的新值也进入结果。"},"expected":"3","counter":{"facts":["仅当当前值小于或等于 3 时生成下一项。"],"answer":1,"evidence":"当前值为 3 时仍会生成 4。","condition":"检查的是当前值，生成的新值也进入结果。","expected":"4"},"v":2,"unit":"ddb-query-composition"}
+
+从 1 开始，每次加 1，最后输出的数是多少？检查的是当前值，生成的新值也进入结果。本节按给定条件推演，不执行 SQL。
+

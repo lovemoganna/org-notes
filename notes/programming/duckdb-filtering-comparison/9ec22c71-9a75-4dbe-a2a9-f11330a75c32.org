@@ -204,6 +204,14 @@ ORDER BY id;
 
 验证筛选时至少测试命中、不命中、区间边界及 NULL；时间范围见 D03，名单空值见 D09，括号见 D10。
 
+* 推演练习 · 两个缺失值
+:PROPERTIES:
+:CUSTOM_ID: ddb-filtering-comparison
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"两侧的值均为 NULL，比较结果是什么？","data":{"options":["真","未知"],"facts":["使用普通等号。"],"answer":1,"evidence":"普通比较遇到 NULL 得到未知。","condition":"只判断比较表达式本身。"},"expected":"未知","counter":{"facts":["使用 IS NOT DISTINCT FROM。"],"answer":0,"evidence":"该比较把两侧同时缺失视为相同。","condition":"只判断比较表达式本身。","expected":"真"},"v":2,"unit":"ddb-filtering-comparison"}
+
+两侧的值均为 NULL，比较结果是什么？只判断比较表达式本身。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/expressions/comparison_operators.html][comparison_operators]]

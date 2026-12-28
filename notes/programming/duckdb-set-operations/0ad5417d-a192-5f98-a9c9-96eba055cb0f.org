@@ -209,3 +209,11 @@ SELECT 2 AS b;
 
 普通 UNION ALL 要求两侧输出列数相同，并按位置对应；UNION ALL BY NAME 根据列名对应，缺失字段补 NULL，同时保留重复记录。本例两侧分别只有 a 和 b，合并结果有两列、两行。适合合并字段有增减的数据批次，但列名相同并不保证业务口径一致，追加前仍应核对类型和含义。
 
+* 推演练习 · 重复记录的去留
+:PROPERTIES:
+:CUSTOM_ID: ddb-set-operations
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"左表含两行 A，右表含一行 A。合并后有几行？","data":{"options":["3 行","1 行"],"facts":["使用 UNION ALL。"],"answer":0,"evidence":"保留两侧记录的出现次数。","condition":"两表均只有一个相同类型的字段。"},"expected":"3 行","counter":{"facts":["使用 UNION。"],"answer":1,"evidence":"重复的整行只保留一份。","condition":"两表均只有一个相同类型的字段。","expected":"1 行"},"v":2,"unit":"ddb-set-operations"}
+
+左表含两行 A，右表含一行 A。合并后有几行？两表均只有一个相同类型的字段。本节按给定条件推演，不执行 SQL。
+

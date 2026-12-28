@@ -249,6 +249,14 @@
 
 文章中的“修订示范”均为人工提供的*待测方案*，没有回填表格或冒充 Gemini 输出。文末附录保存原始公式，复测前请与工作表当前公式再次核对。原始工作流方法见[[https://www.anthropic.com/engineering/building-effective-agents][Anthropic《Building effective agents》]]，评估原则见[[https://platform.claude.com/docs/en/test-and-evaluate/define-success][Claude Platform《Define success criteria and build evaluations》]]。
 
+** 路由正确之后还要查什么
+:PROPERTIES:
+:CUSTOM_ID: prompt-route
+:END:
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"prompt-route","question":"路由器输出类别正确，下一步优先检查哪里？","expected":"原始输入传递","data":{"options":["更换分类器","下游格式约束","原始输入传递"],"facts":["原任务规定只写三行。","下游收到的输入没有行数要求，输出五行。"],"answer":2,"evidence":"约束在交接时已经丢失，应先恢复原始输入。","condition":"沿着同一条任务记录比较分类结果、交接输入和最终输出，定位最早的偏差。"},"counter":{"facts":["原任务规定只写三行。","下游收到完整行数要求，仍输出五行。"],"answer":1,"evidence":"要求已传到下游，可以增加确定性的行数检查。","condition":"沿着同一条任务记录比较分类结果、交接输入和最终输出，定位最早的偏差。","expected":"下游格式约束"}}
+
+沿着同一条任务记录比较分类结果、交接输入和最终输出，定位最早的偏差。
+
 * 附录：可复现的原始公式
 
 以下公式按压缩前版本（[[https://github.com/lovemoganna/org-notes/blob/4eb71a33d0e84edfbba608955656ea0ff1e71c24/notes/knowledge/prompt-engineering/c596dd07-857d-4bff-b7e3-b3b9f5e1571d.org][原始文章快照]]）逐字保留。它们是*原记录*，不是本轮新执行的结果。每次复测应先在 [[https://docs.google.com/spreadsheets/d/1eV1Eg9KO0aTEuhhaN2cFVPVhjwk2zclBuPeCW4eLeP8/edit][工作簿]] 核对单元格的最新值，避免用旧公式覆盖后续修改。

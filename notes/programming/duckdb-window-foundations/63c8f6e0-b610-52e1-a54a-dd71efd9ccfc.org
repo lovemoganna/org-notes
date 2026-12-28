@@ -149,3 +149,11 @@ ROW_NUMBER 为每条记录分配独立序号，RANK 允许并列；LAG 和 LEAD 
 
 延伸阅读：[[wiki:d53fb753-4e53-4bd9-9618-4bdaaf5ff423][进阶窗口函数与时序分析]]，累计值、移动窗口、环比和连续事件划分。
 
+* 推演练习 · 并列和序号
+:PROPERTIES:
+:CUSTOM_ID: ddb-window-foundations
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"两名员工工资相同且并列全组最高，他们的结果编号是什么？","data":{"options":["两人都是 1","分别为 1 和 2"],"facts":["只按工资降序使用 RANK。"],"answer":0,"evidence":"排名键相同，所以共享名次。","condition":"两人在同一分区，只有这两条记录。"},"expected":"两人都是 1","counter":{"facts":["按工资降序再按唯一工号升序使用 ROW_NUMBER。"],"answer":1,"evidence":"行号逐行分配，工号确定先后。","condition":"两人在同一分区，只有这两条记录。","expected":"分别为 1 和 2"},"v":2,"unit":"ddb-window-foundations"}
+
+两名员工工资相同且并列全组最高，他们的结果编号是什么？两人在同一分区，只有这两条记录。本节按给定条件推演，不执行 SQL。
+

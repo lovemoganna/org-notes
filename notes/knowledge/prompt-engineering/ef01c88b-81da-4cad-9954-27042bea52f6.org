@@ -40,6 +40,14 @@ Kxians 提出的四层防错思路，可以按问题选择：
 
 同样，Agent 说“我检查过了”，不能代替测试。程序有没有运行、数据是否算对、结果是否送达，应该从日志、真实回执、独立复算或其他可核查证据里找答案。
 
+** 交付回执能证明什么
+:PROPERTIES:
+:CUSTOM_ID: prompt-receipt
+:END:
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"prompt-receipt","question":"有证据确认文件已送达指定收件端吗？","expected":"只确认发起发送","data":{"options":["只确认发起发送","已确认送达"],"facts":["本地日志显示发送请求成功，接收端尚无记录。"],"answer":0,"evidence":"本地成功只说明请求已发出。","condition":"把发出、送达和收件人已阅读分成三个可独立核实的状态。"},"counter":{"facts":["本地日志显示发送请求成功，接收端回执列出匹配的文件摘要和收件标识。"],"answer":1,"evidence":"独立回执把接收对象和文件对应起来。","condition":"把发出、送达和收件人已阅读分成三个可独立核实的状态。","expected":"已确认送达"}}
+
+把发出、送达和收件人已阅读分成三个可独立核实的状态。
+
 * 可直接复用的 Agent 防错提示
 #+begin_src text
 遵循 Shift Left（左移）原则处理错误。

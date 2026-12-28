@@ -235,3 +235,11 @@ STRUCT 的内部字段名称和类型具有明确约束；JSON 则允许不同�
 
 延伸阅读：[[wiki:b6aef194-ec34-4a88-a571-e516cf7c1a62][嵌套数据的访问与展开]]，LIST、STRUCT、MAP 和 JSON 的访问及展开。
 
+* 推演练习 · 向量长度
+:PROPERTIES:
+:CUSTOM_ID: ddb-complex-data-types
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"哪种类型能在类型定义中固定元素个数，或容许长度变化？","data":{"options":["DOUBLE[]","DOUBLE[3]"],"facts":["每条向量必须恰好含三个浮点数。"],"answer":1,"evidence":"固定长度数组把长度写入类型。","condition":"元素类型不变，只改变长度约束。"},"expected":"DOUBLE[3]","counter":{"facts":["每条记录允许任意多个浮点数，包括零个。"],"answer":0,"evidence":"列表不要求各行长度相同。","condition":"元素类型不变，只改变长度约束。","expected":"DOUBLE[]"},"v":2,"unit":"ddb-complex-data-types"}
+
+哪种类型能在类型定义中固定元素个数，或容许长度变化？元素类型不变，只改变长度约束。本节按给定条件推演，不执行 SQL。
+

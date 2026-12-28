@@ -309,6 +309,14 @@ ORDER BY similarity DESC, id;
 
 固定位置截取见 B01–B03；按分隔符拆分见 B09–B10；可变模式匹配见 B15–B17；编号补零见 B14。清洗结果与原始值分别保存。
 
+* 推演练习 · 清洗的先后顺序
+:PROPERTIES:
+:CUSTOM_ID: ddb-text-functions
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"姓名开头有一个空格，后面是 Li。最终得到几个字符？","data":{"options":["1 个","2 个"],"facts":["先取左侧两个字符，再去首尾空格。"],"answer":0,"evidence":"先取到空格和 L，去空格后只剩 L。","condition":"使用普通半角空格和英文字母。"},"expected":"1 个","counter":{"facts":["先去首尾空格，再取左侧两个字符。"],"answer":1,"evidence":"清洗后取到完整的 Li。","condition":"使用普通半角空格和英文字母。","expected":"2 个"},"v":2,"unit":"ddb-text-functions"}
+
+姓名开头有一个空格，后面是 Li。最终得到几个字符？使用普通半角空格和英文字母。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/functions/text.html][text]]

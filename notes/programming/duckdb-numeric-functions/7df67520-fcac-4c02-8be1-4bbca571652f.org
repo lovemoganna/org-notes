@@ -246,6 +246,14 @@ FROM (
 
 金额结算用符合业务精度的 DECIMAL，近似统计可用 DOUBLE；舍入规则见 C02，零分母见 C12，金额方向见 C05、C07。
 
+* 推演练习 · 负数向哪边取整
+:PROPERTIES:
+:CUSTOM_ID: ddb-numeric-functions
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"对负数 −2.7 运算后得到什么数？","data":{"options":["−3","−2"],"facts":["使用 FLOOR。"],"answer":0,"evidence":"向下取整沿数轴向左。","condition":"输入是负数，结果保留到整数位。"},"expected":"−3","counter":{"facts":["使用 TRUNC 截掉小数部分。"],"answer":1,"evidence":"截断小数向零靠近。","condition":"输入是负数，结果保留到整数位。","expected":"−2"},"v":2,"unit":"ddb-numeric-functions"}
+
+对负数 −2.7 运算后得到什么数？输入是负数，结果保留到整数位。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/functions/numeric.html][numeric]]

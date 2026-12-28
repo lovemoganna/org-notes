@@ -98,6 +98,14 @@ python create_fixtures.py
 python run.py
 #+end_src
 
+* 推演练习 · 初始化是否仍然有效
+:PROPERTIES:
+:CUSTOM_ID: ddb-practice-data
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"要继续引用练习中的临时视图，需要重新初始化吗？","data":{"options":["需要","不需要"],"facts":["五个视图已创建，当前连接保持打开。"],"answer":1,"evidence":"临时视图仍在该连接中。","condition":"没有其他同名对象，也没有自动初始化。"},"expected":"不需要","counter":{"facts":["上一次连接已关闭，现在打开新连接。"],"answer":0,"evidence":"新连接不继承之前的临时视图。","condition":"没有其他同名对象，也没有自动初始化。","expected":"需要"},"v":2,"unit":"ddb-practice-data"}
+
+要继续引用练习中的临时视图，需要重新初始化吗？没有其他同名对象，也没有自动初始化。本节按给定条件推演，不执行 SQL。
+
 * Practical Topics
 
 *实用专题索引*

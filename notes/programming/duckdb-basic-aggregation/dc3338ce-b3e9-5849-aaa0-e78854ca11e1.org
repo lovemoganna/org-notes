@@ -259,3 +259,11 @@ COUNT(*) 统计记录数，COUNT(salary) 只统计非空薪资；SUM、AVG、MIN
 
 延伸阅读：[[wiki:4bca6f89-9652-4c12-82ae-c064e9773e55][进阶聚合与统计分析]]，去重计数、加权平均、分位数及多层汇总。
 
+* 推演练习 · 零奖金和未知奖金
+:PROPERTIES:
+:CUSTOM_ID: ddb-basic-aggregation
+:END:
+#+MUSEUM_LAB: {"kind":"average","question":"给第三人补录零奖金，部门平均奖金会怎样变化？","data":{"values":[300,0,null]},"expected":[300,2],"v":2,"unit":"ddb-basic-aggregation"}
+
+三名员工的奖金分别为 300、0 和未知。先写出 AVG 的分子与分母，再把未知改成零。对照 COUNT(*) 与 COUNT(奖金)，想想哪一个才是这里的分母。
+

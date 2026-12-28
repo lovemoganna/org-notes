@@ -32,6 +32,9 @@
 判断是否掌握，不看收藏量或跟读次数，而看离开示例后能否在新情境里自然使用。若只会复读原句，先替换人物、动作和对象；若换场景就说不出，先缩短表达，再做主动回忆。
 
 * 可替换部分比整句更重要
+:PROPERTIES:
+:CUSTOM_ID: section-14324b737d80
+:END:
 
 | 语块 | 可替换位置 | 新情境例句 |
 |------+------------+------------|
@@ -41,6 +44,10 @@
 | =It takes ... to ...= | 时间、行为、人物 | =It takes me ten minutes to get ready.= |
 
 替换不是机械套模板。新句要同时检查语法、自然度和实际场景。例如 =Dinner's on the company.= 表示晚餐由公司付费，和 =It's on me.= 的支付主体不同，不能只把所有词当成可以任意拼接的积木。
+
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"section-14324b737d80","question":"哪一句符合付款安排？","data":{"facts":["你在聚餐时向同事说明谁请客。","你个人支付晚餐费"],"answer":0,"evidence":"me 指正在说话的人。","condition":"这里的 on 用于说明谁承担费用。","options":["Dinner is on me.","Dinner is on the company."]},"expected":"Dinner is on me.","counter":{"facts":["你在聚餐时向同事说明谁请客。","公司承担这顿晚餐"],"answer":1,"evidence":"付款主体是公司，发言人只是转达。","condition":"这里的 on 用于说明谁承担费用。","expected":"Dinner is on the company."}}
+
+你在聚餐时向同事说明谁请客。 哪一句符合付款安排？ 试着分别考虑「你个人支付晚餐费」和「公司承担这顿晚餐」，说出让判断改变的那条信息。
 
 * 把 Chunk 放进表达训练系统〔补〕
 

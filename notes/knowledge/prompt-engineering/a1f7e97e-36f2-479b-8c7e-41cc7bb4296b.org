@@ -273,6 +273,14 @@
 
 *本篇九个三轮调用均是可复制的教学示例，不是已执行的多轮模型测试。* 研究论文中的性能结论只适用于论文设置，不自动证明这些简化提示在 ChatGPT、Claude 或 Codex 中稳定有效。对于跨模型与跨会话长期使用，应把上面的状态卡和模板保存到实际可访问的项目、文件或 Skill。
 
+** 检索失败后怎样续接
+:PROPERTIES:
+:CUSTOM_ID: prompt-retrieval
+:END:
+#+MUSEUM_LAB: {"v":2,"kind":"decision","unit":"prompt-retrieval","question":"下一轮应改哪一处？","expected":"修正引用提取步骤","data":{"options":["补工具权限或转人工","修正引用提取步骤","增加文字润色"],"facts":["原文可读，工具日志中有原始段落，输出遗漏了出处。"],"answer":1,"evidence":"工具已经拿到材料，缺口发生在整理输出时。","condition":"同样缺少出处，先沿着日志找材料消失在哪一步。"},"counter":{"facts":["原文受限，工具日志显示无读取权限，输出没有出处。"],"answer":0,"evidence":"当前没有证据可提取，应停止引用并说明访问限制。","condition":"同样缺少出处，先沿着日志找材料消失在哪一步。","expected":"补工具权限或转人工"}}
+
+同样缺少出处，先沿着日志找材料消失在哪一步。
+
 * 来源
 
 - [[https://www.anthropic.com/engineering/building-effective-agents][Anthropic：Building effective agents]]（基础工作流与按反馈执行）。

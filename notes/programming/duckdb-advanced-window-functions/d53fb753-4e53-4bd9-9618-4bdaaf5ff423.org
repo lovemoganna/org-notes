@@ -368,6 +368,14 @@ ORDER BY id;
 
 最近 N 笔见 F09，最近 N 分钟见 F10，累计余额见 F13。同一时刻的多笔事件须明确并列处理和排序键。
 
+* 推演练习 · 并列后的名次
+:PROPERTIES:
+:CUSTOM_ID: ddb-advanced-window-functions
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"成绩为 90、90、80，按成绩降序。80 分排第几？","data":{"options":["第 3 名","第 2 名"],"facts":["使用 DENSE_RANK，仅按成绩排序。"],"answer":1,"evidence":"前面只有一个不同分值。","condition":"名次只看成绩，不把编号放进排名键。"},"expected":"第 2 名","counter":{"facts":["使用 RANK，仅按成绩排序。"],"answer":0,"evidence":"前面有两条记录。","condition":"名次只看成绩，不把编号放进排名键。","expected":"第 3 名"},"v":2,"unit":"ddb-advanced-window-functions"}
+
+成绩为 90、90、80，按成绩降序。80 分排第几？名次只看成绩，不把编号放进排名键。本节按给定条件推演，不执行 SQL。
+
 * 官方参考
 
 - [[https://duckdb.org/docs/stable/sql/functions/window_functions.html][window_functions]]

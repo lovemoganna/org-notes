@@ -224,3 +224,11 @@ SET search_path = 'db1,db2';
 
 临时对象不应当作跨连接的正式数据资产；数据库挂载和名称解析也不等于把数据复制到另一个数据库。需要长期保留对象时，应使用下一节介绍的 Catalog 对象，并在磁盘数据库中验证。
 
+* 推演练习 · 临时表的可见范围
+:PROPERTIES:
+:CUSTOM_ID: ddb-connection-scope
+:END:
+#+MUSEUM_LAB: {"kind":"decision","question":"临时表 tmp 在连接 A 中建好，能否直接查询？","data":{"options":["不能","能"],"facts":["查询仍在连接 A 中发出。"],"answer":1,"evidence":"创建和读取发生在同一连接。","condition":"假设没有同名持久表，也未重新建表。"},"expected":"能","counter":{"facts":["在连接 B 中查询同名表。"],"answer":0,"evidence":"临时表只属于创建它的连接。","condition":"假设没有同名持久表，也未重新建表。","expected":"不能"},"v":2,"unit":"ddb-connection-scope"}
+
+临时表 tmp 在连接 A 中建好，能否直接查询？假设没有同名持久表，也未重新建表。本节按给定条件推演，不执行 SQL。
+
