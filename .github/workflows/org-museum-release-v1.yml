@@ -35,6 +35,8 @@ jobs:
         uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
         with:
           version: '30.2'
+      - name: Run Wiki integrity regression
+        run: python3 tools/test_wiki_integrity.py
       - name: Stage T01 ONLY (isolated branch; no batch)
         if: github.ref == 'refs/heads/test/org-museum-serial-t01-20261015'
         run: python3 tools/org_museum_release_v1.py fixtures --case T01
@@ -51,6 +53,21 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${PR_BASE}" ]; then BASE="$PR_BASE"; else BASE="$(git rev-parse HEAD^)"; fi
+          # A test-only PR has no article to audit; all test and publisher checks still run.
+          if [ -n "${PR_BASE}" ]; then
+            mapfile -t changed < <(git diff --name-only "$BASE"...HEAD)
+            test_only=true
+            has_test=false
+            for path in "${changed[@]}"; do
+              if [[ "$path" =~ ^tools/test_[^/]+\.py$ ]]; then has_test=true; continue; fi
+              if [ "$path" = ".github/workflows/org-museum-release-v1.yml" ]; then continue; fi
+              test_only=false; break
+            done
+            if [ "$has_test" = true ] && [ "$test_only" = true ]; then
+              printf 'TEST_ONLY_NO_ARTICLE_AUDIT: %s\n' "${changed[@]}"
+              exit 0
+            fi
+          fi
           if [ -f _review/fixtures.json ]; then
             python3 tools/org_museum_release_v1.py audit --base "$BASE" --fixtures _review/fixtures.json --site _site
           else
