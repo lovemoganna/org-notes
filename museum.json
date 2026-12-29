@@ -18,7 +18,7 @@
   },
   "publisher": {
     "repository": "lovemoganna/org-museum.el",
-    "commit": "00e3e1530dee242150ee6d16c647c0dd5e23d227",
+    "commit": "943005df82a2159f5f364bb56ab38b471cc086da",
     "entry": "tools/museum_pipeline.py"
   }
 }
