@@ -16,6 +16,7 @@ on:
       - 'museum.json'
       - 'tools/check_wiki_integrity.py'
       - 'tools/test_wiki_integrity.py'
+      - 'tools/test_table_publication.py'
       - '.github/workflows/publish.yml'
   workflow_dispatch:
 
@@ -42,7 +43,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 80bad28c861c94bdab15a8e1d81f96a776894ee5
+          ref: 0ca181c9a171b2e14aaa19eb1af8fef348c39f6d
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -66,6 +67,8 @@ jobs:
           emacs -Q --batch -L _publisher -l _publisher/test/org-museum-pipeline-path-test.el -f ert-run-tests-batch-and-exit
           python3 -m unittest discover -s _publisher/test -p 'test*labs.py'
           node _publisher/test/labs_worker.cjs
+      - name: Require all six Org table experiments in an isolated export
+        run: python3 tools/test_table_publication.py _publisher
       - name: Verify source contract and publisher pin
         run: |
           python3 - <<'PY'
@@ -232,7 +235,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 80bad28c861c94bdab15a8e1d81f96a776894ee5
+          ref: 0ca181c9a171b2e14aaa19eb1af8fef348c39f6d
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
