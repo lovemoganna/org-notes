@@ -3222,7 +3222,7 @@ CREATE TEMP VIEW demo_v AS SELECT 1 AS id; SELECT * FROM demo_v;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 运行这个最小示例：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE MACRO demo_double(x) AS x*2; SELECT demo_double(3);
 #+end_src
@@ -3238,7 +3238,7 @@ CREATE MACRO demo_double(x) AS x*2; SELECT demo_double(3);
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+- 运行这个最小示例：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
 #+begin_src sql
 CREATE SEQUENCE demo_s START 1; SELECT nextval('demo_s');
 #+end_src
@@ -3431,12 +3431,12 @@ CREATE TEMP TABLE demo_t(id INTEGER); BEGIN; INSERT INTO demo_t VALUES (1); ROLL
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
-#+begin_src sql
+- 运行这个最小示例：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
+#+begin_src sql :expect-error duplicate-key
 CREATE TEMP TABLE demo_t(id INTEGER PRIMARY KEY); INSERT INTO demo_t VALUES (1); INSERT INTO demo_t VALUES (1);
 #+end_src
 - 应得到：第二次插入报唯一约束错误。
-- 注意：预期失败测试。
+- 注意：把第二次插入的 1 改为 2 再运行，观察主键冲突是否消失。
 - 记住：约束不替代业务口径。
 - 查语法时搜：=PRIMARY KEY,FOREIGN KEY,UNIQUE,NOT NULL,CHECK=。
 
