@@ -29,7 +29,9 @@
 1. 目的: 检查四张指定的数据表是否存在
 2. 注意: information_schema.tables 是 DuckDB 的系统目录视图，用来查询当前连接可见的表和视图信息。
 
-#+begin_src duckdb
+网页运行使用四张虚构样例表，仅演示目录查询，不读取工作簿。
+
+#+begin_src duckdb :dataset fiat
 SELECT
   table_schema,           -- 数据表所属的 Schema，例如 main
   TABLE_NAME              -- 数据表名称

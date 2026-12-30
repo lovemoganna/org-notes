@@ -159,7 +159,7 @@ DETACH 移除挂载。
 #+CAPTION: 小节 57｜SQL 运算机制与中文注释
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-57-attach-detach.png]]
 
-#+begin_src sql :exports code
+#+begin_src sql :exports code :run no
 -- 挂载独立的内存数据库 aux，建表、读取并解除挂载
 ATTACH ':memory:' AS aux;
 
@@ -179,7 +179,7 @@ USE 切换未限定名称的默认数据库和 Schema，不创建对象。
 #+CAPTION: 小节 58｜SQL 运算机制与中文注释
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-58-use-catalog-schema.png]]
 
-#+begin_src sql :exports code
+#+begin_src sql :exports code :run no
 -- 在附加数据库中建立 Schema 并切换默认命名空间，再用短表名创建表
 ATTACH ':memory:' AS aux2;
 
@@ -198,7 +198,7 @@ search_path 可包含多个名称解析位置，决定未限定对象名的查�
 #+CAPTION: 小节 59｜SQL 运算机制与中文注释
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/section-59-set-search-path.png]]
 
-#+begin_src sql :exports code
+#+begin_src sql :exports code :run no
 -- 挂载两个数据库，并指定未限定对象名的查找路径
 ATTACH ':memory:' AS db1;
 

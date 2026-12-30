@@ -3043,8 +3043,8 @@ COPY (SELECT 1 AS id) TO 'chunk_demo.csv' (HEADER);
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
-#+begin_src sql
+- 在本地 DuckDB 的独立测试连接中练习，不连接业务数据库。
+#+begin_src sql :run no
 INSTALL excel; LOAD excel;
 #+end_src
 - 应得到：扩展安装并加载成功。
@@ -3059,8 +3059,8 @@ INSTALL excel; LOAD excel;
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
-#+begin_src sql
+- 在本地 DuckDB 的独立测试连接中练习，不连接业务数据库。
+#+begin_src sql :run no
 ATTACH ':memory:' AS demo; CREATE TABLE demo.main.t AS SELECT 1 AS x; SELECT * FROM demo.main.t; DETACH demo;
 #+end_src
 - 应得到：1。
@@ -3075,8 +3075,8 @@ ATTACH ':memory:' AS demo; CREATE TABLE demo.main.t AS SELECT 1 AS x; SELECT * F
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
-#+begin_src sql
+- 在本地 DuckDB 的独立测试连接中练习，不连接业务数据库。
+#+begin_src sql :run no
 SET threads=1; SELECT current_setting('threads');
 #+end_src
 - 应得到：1。
@@ -3091,8 +3091,8 @@ SET threads=1; SELECT current_setting('threads');
 :SOURCE_GROUP: T,V
 :STATUS: indexed-not-runtime-tested
 :END:
-- 先跑这个最小示例（待运行）：仅在独立内存连接及空白临时目录执行，不连接业务数据库。
-#+begin_src sql
+- 在本地 DuckDB 的独立测试连接中练习，不连接业务数据库。
+#+begin_src sql :run no
 ATTACH ':memory:' AS demo; USE demo; SELECT current_database();
 #+end_src
 - 应得到：demo。
