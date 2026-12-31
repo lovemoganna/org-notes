@@ -152,6 +152,8 @@
 - 需要查的 Chunk：ASOF JOIN,ROW_NUMBER,INTERVAL。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_RULE: m08
+
 * M09 关系网络
 :PROPERTIES:
 :CUSTOM_ID: m09
