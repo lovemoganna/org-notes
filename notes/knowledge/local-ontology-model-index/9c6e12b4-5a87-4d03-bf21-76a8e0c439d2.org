@@ -186,6 +186,8 @@
 - 需要查的 Chunk：CASE,JOIN,IS NULL。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_RULE: m10
+
 * M11 事件生命周期
 :PROPERTIES:
 :CUSTOM_ID: m11
