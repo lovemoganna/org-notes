@@ -204,6 +204,8 @@
 - 需要查的 Chunk：ROW_NUMBER,DATE_DIFF,QUALIFY。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_RULE: m11
+
 * M12 资金守恒
 :PROPERTIES:
 :CUSTOM_ID: m12
