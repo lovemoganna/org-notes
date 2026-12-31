@@ -198,7 +198,7 @@ ORDER BY event_at, event_id;
 
 最近一小时流水的统计范围由事件时间决定，而不是固定记录数。RANGE BETWEEN INTERVAL 1 HOUR PRECEDING AND CURRENT ROW 包含时间边界内的全部记录。使用带偏移的 RANGE 时，ORDER BY 需要一个能够进行距离计算的表达式。
 
-#+begin_src sql :exports code
+#+begin_src sql :exports code :window compare
 -- 只看员工 1，累加截至当前事件最近一小时内的变化金额
 SELECT
     event_id,
