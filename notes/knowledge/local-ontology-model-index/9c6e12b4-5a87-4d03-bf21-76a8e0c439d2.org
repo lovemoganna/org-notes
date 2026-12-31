@@ -134,6 +134,8 @@
 - 需要查的 Chunk：WHERE,INTERVAL,SUM。
 - 状态：已设计，未运行验证。
 
+#+MUSEUM_RULE: m07
+
 * M08 行为序列
 :PROPERTIES:
 :CUSTOM_ID: m08
