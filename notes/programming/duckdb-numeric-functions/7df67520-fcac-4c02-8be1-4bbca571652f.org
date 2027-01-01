@@ -18,6 +18,8 @@
 
 SELECT 可直接计算表达式；DECIMAL 除法仍返回近似浮点结果。
 
+修改 raise 再运行，观察哪些列随加薪额变化。下方预期对应默认值。
+
 #+begin_src sql :exports code :var raise=500
 -- 以员工薪资为基础计算加薪、减薪、奖金和半薪
 SELECT
