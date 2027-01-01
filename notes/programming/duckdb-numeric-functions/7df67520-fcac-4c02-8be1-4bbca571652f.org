@@ -14,6 +14,7 @@
 本篇 13 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * C01 · 四则运算
+# MUSEUM_SQL_REVIEW: v1-621515fee499ce719e925564553c575fda1a857fb6b5c3dc30b9a16b52d40c37
 
 SELECT 可直接计算表达式；DECIMAL 除法仍返回近似浮点结果。
 
@@ -33,6 +34,7 @@ ORDER BY id;
 预期结果：Alice 加 500 后为 5500，减 500 后为 4500，奖金 500，半薪 2500；Bob 奖金 1050，Charlie 奖金 720。
 
 * C02 · 四舍五入与银行家舍入
+# MUSEUM_SQL_REVIEW: v1-977e7007a49b59d5e700dd74ec4c94df1775fafae198f1bce6ffd7af374d4b3c
 
 ROUND 舍入到指定小数位；ROUND_EVEN 在中间值选取末位为偶数的结果。工资结算按规定选择舍入方式。
 
@@ -52,6 +54,7 @@ SELECT
 预期结果：standard_round=3，even_round=2，two_places=3.14。
 
 * C03 · 向上与向下取整
+# MUSEUM_SQL_REVIEW: v1-3264cd22014f4f9c0193fc78d071198d3fe0aa9b0d39adce5eee8f14d3bd3f87
 
 CEIL 取大于或等于原值的最小整数，FLOOR 取小于或等于原值的最大整数。“向上”和“向下”是沿数轴方向，而不是对绝对值取整。
 
@@ -67,6 +70,7 @@ FROM (VALUES (2.7), (-2.7)) t(x);
 预期结果：2.7 对应 3、2；-2.7 对应 -2、-3。
 
 * C04 · 截断小数
+# MUSEUM_SQL_REVIEW: v1-67b739246a19a377cd7a616eecb8c05c4f782573515a5c12bc488d2a2622931d
 
 TRUNC 直接舍弃小数部分，朝零方向取整。对于正数，它与 FLOOR 得到相同结果；对于负数，FLOOR 可能返回更小的整数。
 
@@ -82,6 +86,7 @@ FROM (VALUES (2.7), (-2.7)) t(x);
 预期结果：2.7 对应 2、2；-2.7 对应 -2、-3。
 
 * C05 · 绝对值
+# MUSEUM_SQL_REVIEW: v1-ed96027492295e7d84af8654688019c59b9561af3620af439b0b66ffb4d86020
 
 计算资金变动规模时可以使用 ABS 取得绝对值，但绝对值会消除流入、流出之间的方向差异。计算净变动仍要使用原始正负金额。
 
@@ -99,6 +104,7 @@ ORDER BY event_id;
 预期结果：103 的 -50 变为 50，105 的 -100 变为 100。
 
 * C06 · 整数除法与取余
+# MUSEUM_SQL_REVIEW: v1-62750af2d8a430ccc8bdafe2365a490dbacea9fec98783eb9f51d7da3a5012a7
 
 // 对整数进行整数除法，% 取得余数。可用整除与余数拆分数量，或用 FLOOR 对非负金额分桶。
 
@@ -117,6 +123,7 @@ ORDER BY id;
 预期结果：5000 为 1、2000；7000 为 2、1000；6000 为 2、0。
 
 * C07 · 判断数值正负
+# MUSEUM_SQL_REVIEW: v1-a8488d5aeb2ca592dc4937c08d58335a1170a51f6de6cd4fa28ab81711d23315
 
 SIGN 将正数、零、负数分别表示为 1、0、-1。
 
@@ -134,6 +141,7 @@ ORDER BY event_id;
 预期结果：方向依次 1、1、-1、1、-1。
 
 * C08 · 幂运算及平方根
+# MUSEUM_SQL_REVIEW: v1-63229cf62b3f142cb23202b0282479f587c60ef0721e009d9ba000fe0f98c523
 
 POWER 计算幂，SQRT 计算平方根。用于方差、距离等数学计算，平方根要求输入在实数定义域内。
 
@@ -152,6 +160,7 @@ ORDER BY id;
 预期结果：平方偏差为 1000000、1000000、0；距离为 1000、1000、0。
 
 * C09 · 自然对数及常用对数
+# MUSEUM_SQL_REVIEW: v1-963af1ff2410bfc40d5c3a05d92746302bdba20c879c8bca4bffef72be4b9db3
 
 LN 和 LOG10 常用于压缩长尾分布，只对正实数计算。
 
@@ -168,6 +177,7 @@ ORDER BY id;
 预期结果：salary 越大，对数越大；Alice 的 log10(5000) 约 3.699。
 
 * C10 · 同一行多个值的最大最小值
+# MUSEUM_SQL_REVIEW: v1-ed326ec020eb3e2f8e2d66171b7a9a01f1d1f961ded069ff73836d398b1adb0d
 
 GREATEST、LEAST 比较同一行的多个值；MAX、MIN 聚合一组记录。
 
@@ -184,6 +194,7 @@ ORDER BY id;
 预期结果：Alice 6000、5000；Bob 7000、6000；Charlie 6000、6000。
 
 * C11 · 随机数
+# MUSEUM_SQL_REVIEW: v1-b2c4105e29ebad0eb099d3462d64638868290cfb74a0591e9caf56b9ddc9ecdf
 
 RANDOM 返回 [0,1) 范围的随机浮点数，适合演示随机抽样；测试应固定种子或直接使用固定样本。
 
@@ -200,6 +211,7 @@ ORDER BY id;
 预期结果：每次运行的随机值可能不同；不要把一次结果固化成确定性答案。
 
 * C12 · 安全除法
+# MUSEUM_SQL_REVIEW: v1-a878c8f6e242e96521d0e896e02d1b29280278f0f8624d4c59f54a7e479f439f
 
 分母为零时增长率未定义；用 NULLIF 将零转换为 NULL，再核对缺失比率，不将其视为零增长。
 
@@ -222,6 +234,7 @@ ORDER BY id;
 预期结果：变化率约 -16.67%、16.67%、0%；undefined_rate 全部为 NULL。
 
 * C13 · 检查无穷大与 NaN
+# MUSEUM_SQL_REVIEW: v1-a539206d0f3be64e2a287770158078dc5fce18edbabae90092adc95f02f9804f
 
 IEEE 浮点数可能出现 Infinity 或 NaN。ISINF、ISNAN、ISFINITE 用于明确识别异常值，而非依赖普通比较。
 

@@ -17,6 +17,7 @@
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/b-text-cleaning.png]]
 
 * B01 · 从左侧提取字符
+# MUSEUM_SQL_REVIEW: v1-5b3fb42e6bda3489ad5ed94d1019c2cbe8fe03df37a0b3abe637d95766802760
 
 LEFT 从字符串左端获取指定数量字符，适合识别固定前缀。
 
@@ -32,6 +33,7 @@ ORDER BY id;
 预期结果：Al、Bo、Ch。Excel 对应 LEFT。
 
 * B02 · 从右侧提取字符
+# MUSEUM_SQL_REVIEW: v1-88fffc48ffbb46b5b6caa471d737bd80f800a58dd0d60df56fecaa9cbb9f7ee4
 
 RIGHT 从字符串右端提取字符，常用于编号尾号等信息。
 
@@ -47,6 +49,7 @@ ORDER BY id;
 预期结果：01、02、03、04；仍为文本。Excel 对应 RIGHT。
 
 * B03 · 按位置截取文本
+# MUSEUM_SQL_REVIEW: v1-3cd392c1b0eb1f74671d396f7329cea6833533f78601f2724e66038a0d277a84
 
 SUBSTRING 的普通起始位置从 1 开始，第三个参数是截取长度。
 
@@ -62,6 +65,7 @@ ORDER BY id;
 预期结果：01、02、03、04。对应 Excel MID。
 
 * B04 · 计算字符串长度
+# MUSEUM_SQL_REVIEW: v1-ffa1417472676f92e6b5db118e950fa403a2e1990c3ec10a59eb8bca5373e870
 
 LENGTH 对 VARCHAR 计算字符数量。不要把字符数与 UTF-8 字节数混为一谈。
 
@@ -77,6 +81,7 @@ ORDER BY id;
 预期结果：Alice 5、Bob 3、Charlie 7。对应 Excel LEN。
 
 * B05 · 清除首尾空格
+# MUSEUM_SQL_REVIEW: v1-ad04ad04a6bed83a1d68beb3cd2fd0b6e7daa20220457a269440a1f4b171c3d9
 
 TRIM 去掉两端空格，LTRIM 只处理左端，RTRIM 只处理右端。姓名内部空格可能有业务含义，应保留原始文本。
 
@@ -97,6 +102,7 @@ WHERE id=1;
 预期结果：raw_name 为带左右空格的 Alice，clean_name 为 Alice；left_clean 仍有右侧空格，right_clean 仍有左侧空格。SQL TRIM 默认处理两端空格，与 Excel TRIM 合并内部重复空格的行为不同。
 
 * B06 · 统一大小写
+# MUSEUM_SQL_REVIEW: v1-f98103da17a0de86b2811d1f1f0beff27e01f92951f13555a4388d753d766e01
 
 LOWER 和 UPPER 可为不区分大小写的业务字段构建统一表示。
 
@@ -113,6 +119,7 @@ ORDER BY id;
 预期结果：Alice 变为 alice 和 ALICE。对于大小写有业务含义的标识符，不应直接统一。
 
 * B07 · 替换指定文本
+# MUSEUM_SQL_REVIEW: v1-fe255f64097584d8f93ba07844b02efea07a63d8fc00a6fa4c750299436ed039
 
 REPLACE 替换字符串内匹配的文本，不使用正则。
 
@@ -128,6 +135,7 @@ ORDER BY id;
 预期结果：Alice、Charlie 为销售部，Bob 保持 Tech。对应 Excel SUBSTITUTE。
 
 * B08 · 拼接多个字段
+# MUSEUM_SQL_REVIEW: v1-5e0cd36adb7a63598863dcb091a14307af27bb0f4e48d4a1131eb7cb4d36b33e
 
 CONCAT 直接拼接多个值，CONCAT_WS 在各值之间插入指定分隔符，两者跳过 NULL 值参数。使用 || 拼接时，只要一个操作数为 NULL，结果便为 NULL。需要用拼接字段作为业务键时，还应避免分隔符本身出现在原始值中。
 
@@ -145,6 +153,7 @@ ORDER BY id;
 预期结果：Alice (Sales)、Sales-Alice、Alice:Sales。
 
 * B09 · 按分隔符取出一段
+# MUSEUM_SQL_REVIEW: v1-b524654c0eda614ebe266a27c9c6c47bb870d1bc44ffc63c40a16325f34b5b5d
 
 SPLIT_PART 接收文本、分隔符和从 1 开始的段号，例如从邮箱提取用户名或域名。需要所有分段时使用 B10 的 STRING_SPLIT。
 
@@ -161,6 +170,7 @@ ORDER BY id;
 预期结果：Alice 对应 alice、example.com；David 的邮箱缺失，返回 NULL。
 
 * B10 · 将字符串拆为列表
+# MUSEUM_SQL_REVIEW: v1-6795f73443c86cd91c8f821b66a6508e0751d6d6cd5b3e047877c8d4c8e77f50
 
 STRING_SPLIT 将多个分隔片段保存在 LIST 中，后续可用 UNNEST 展开。
 
@@ -176,6 +186,7 @@ ORDER BY id;
 预期结果：Alice 为 [Sales, Alice]。
 
 * B11 · 查找字符的位置
+# MUSEUM_SQL_REVIEW: v1-67566ead0598558f0941c7c39567aa09c555d4bd5c827fec43e061beeaabe075
 
 POSITION 和 STRPOS 返回首次出现的位置，从 1 开始，找不到返回 0。
 
@@ -192,6 +203,7 @@ ORDER BY id;
 预期结果：Alice 6，Bob 4，Charlie 8，David NULL。Excel FIND 未找到时为错误，注意区别。
 
 * B12 · 判断是否包含指定文本
+# MUSEUM_SQL_REVIEW: v1-90b1b14f46106e3f1dbab326f30c72252394a8464433da39a71b22c5a86f224c
 
 CONTAINS 返回布尔值，可用于快速检测固定子串。
 
@@ -207,6 +219,7 @@ ORDER BY id;
 预期结果：Alice TRUE，Bob FALSE，Charlie TRUE。
 
 * B13 · 判断文本开头或结尾
+# MUSEUM_SQL_REVIEW: v1-d8ccae829003233b14ae3c9e086f62610194fdb21827fa465aa81058bec28cea
 
 STARTS_WITH 与 ENDS_WITH 适用于固定前后缀。
 
@@ -223,6 +236,7 @@ ORDER BY id;
 预期结果：编号全部符合前缀；前三条邮箱 TRUE，David NULL。
 
 * B14 · 补零及固定长度
+# MUSEUM_SQL_REVIEW: v1-06f2ded577a40caaabc51cf133a4e2487e8259243c42845e8ffe3ad04602270f
 
 LPAD 在左侧填充，RPAD 在右侧填充。目标长度过短时可能截断原值，先检查原始长度。
 
@@ -239,6 +253,7 @@ ORDER BY id;
 预期结果：编号为 00001、00002、00003，部门填充到 8 字符。原数字 id 未改变。
 
 * B15 · 正则匹配
+# MUSEUM_SQL_REVIEW: v1-ab30d64a3976f3565d393ddc16a8fe57c9da6e6b76055169777cad509a49c3a1
 
 REGEXP_MATCHES 检查是否存在符合模式的片段，REGEXP_FULL_MATCH 则要求整个字符串符合模式。对于五位员工编号，后者才能排除多余的字符。DuckDB 使用 RE2 正则表达式引擎。
 
@@ -257,6 +272,7 @@ ORDER BY id;
 预期结果：四个编号均 TRUE。完整匹配适合检查字段格式，但不证明编号真实有效。
 
 * B16 · 正则提取
+# MUSEUM_SQL_REVIEW: v1-96992ee6304ca42d63d6eb53daa0d095914f15f1d0dc6c834c741b16f422f881
 
 REGEXP_EXTRACT 的第三个参数指定捕获组编号。未匹配返回空字符串，输入为 NULL 则返回 NULL。
 
@@ -272,6 +288,7 @@ ORDER BY id;
 预期结果：前三行 alice、bob、charlie，David 为 NULL。捕获组号 1 仅提取括号中的部分。
 
 * B17 · 正则替换
+# MUSEUM_SQL_REVIEW: v1-84a6af3004f075982badaade95c467965398d92991b7460b096cf416541e632b
 
 REGEXP_REPLACE 默认替换首个匹配，使用 g 选项处理全部匹配。
 
@@ -288,6 +305,7 @@ ORDER BY id;
 预期结果：Alice 两侧空格被移除。此例演示语法；真实姓名通常使用 TRIM，不应任意删除内部空格。
 
 * B18 · 模糊匹配与相似度
+# MUSEUM_SQL_REVIEW: v1-51692c7330425df2d78e8fa1331bacd0838219585956e3e6f00a2c5a742805a4
 
 LEVENSHTEIN 计算编辑距离，JARO_WINKLER_SIMILARITY 计算字符串相似度。可据此筛选待核查的同名候选，但不能仅凭相似度认定同一人。
 

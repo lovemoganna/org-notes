@@ -17,6 +17,7 @@ WHERE 按业务条件保留记录；编写条件时明确边界值、NULL 和运
 [[file:../../../note-assets/1a5d49f3-4ac5-49cc-a1cd-48c014530351/practical/d-filtering.png]]
 
 * D01 · 比较运算符
+# MUSEUM_SQL_REVIEW: v1-2098a3157cf68eb961c440fc0157bd040364eb08ef241b704757800862dcc5cd
 
 等值、不等值、大小比较适用于语义兼容的类型；应避免依赖隐式类型转换。
 
@@ -43,6 +44,7 @@ ORDER BY id;
 | Charlie | TRUE | FALSE | TRUE |
 
 * D02 · 多条件逻辑组合
+# MUSEUM_SQL_REVIEW: v1-5c3c6bf3f3f5c12510c5b36886991872bd4030f869394cefd7c02c2f8992a811
 
 AND 要求全部条件成立，OR 要求至少一个成立，NOT 取反。示例保留达标的 Sales 员工及非 Sales 员工。
 
@@ -58,6 +60,7 @@ ORDER BY id;
 预期结果：Bob 和 Charlie。
 
 * D03 · 区间筛选
+# MUSEUM_SQL_REVIEW: v1-3e3af7a7faf04f3260b51b627c1bb2c487d298f38e00412993bd4cfc971af0e7
 
 BETWEEN 包含下界和上界，因此可以筛选 5000 至 6000（含两端）的工资。对于时间戳，连续周期通常使用 >= 起点和 < 下一周期起点，避免边界事件被重复统计。
 
@@ -74,6 +77,7 @@ ORDER BY id;
 预期结果：Alice、Charlie，边界 5000 和 6000 均包含。
 
 * D04 · 集合匹配
+# MUSEUM_SQL_REVIEW: v1-a69dffa80afd0e39b5be37e2210c1dd9b799712e2dfbe6c66d4bc138e565a904
 
 IN 用于命中固定列表，NOT IN 用于排除固定列表。若集合来源可能含 NULL，须先处理。
 
@@ -89,6 +93,7 @@ ORDER BY id;
 预期结果：Alice、Charlie。
 
 * D05 · 通配符匹配
+# MUSEUM_SQL_REVIEW: v1-268bf56037af179e1af71e5f5b4fc4778710f50a7b016292855b1e5de9cc8126
 
 LIKE 中 % 匹配任意长度字符串，_ 匹配一个字符；ILIKE 按适用区域设置进行不区分大小写匹配。
 
@@ -104,6 +109,7 @@ ORDER BY id;
 预期结果：Alice、Charlie。通配符匹配不是相似度判断。
 
 * D06 · 缺失与非缺失判断
+# MUSEUM_SQL_REVIEW: v1-77a1f168d1d75255a3d97a84e248d315cd048251ef479eb81cfea3d469bc37fb
 
 使用 IS NULL 或 IS NOT NULL 检查缺失，不要使用 = NULL。
 
@@ -120,6 +126,7 @@ WHERE try_cast(raw_salary AS INTEGER) IS NULL;
 预期结果：David。这里包括转换失败或本身缺失的值，真实清洗时应分别标记。
 
 * D07 · 支持 NULL 的等值比较
+# MUSEUM_SQL_REVIEW: v1-789957572e3b5a7cca6b8cf4c2f1bff0c7479e793cb45ab4ef75da53556d2788
 
 普通等值比较遇到 NULL 时可能得到 UNKNOWN。IS DISTINCT FROM 明确将两个 NULL 判为相同，将只有一边为 NULL 判为不同，因此适合比较更新前后的字段值。
 
@@ -140,6 +147,7 @@ FROM (
 预期结果：FALSE、TRUE、FALSE。
 
 * D08 · 子查询存在性判断
+# MUSEUM_SQL_REVIEW: v1-cc5f09c9657242b3c216bdae6468484443ea0f0d328c732f9dcd6be8e3c342b6
 
 EXISTS 判断子查询是否有匹配记录，不会因多条匹配而重复员工；NOT EXISTS 判断不存在。
 
@@ -161,6 +169,7 @@ ORDER BY e.id;
 预期结果：仅 Alice；将 EXISTS 改为 NOT EXISTS 则返回 Bob、Charlie。
 
 * D09 · NULL 与三值逻辑
+# MUSEUM_SQL_REVIEW: v1-a3bb15958cd8efbfae8cf1f88d316180a98d94d52bb645e824ba205aeca85fb8
 
 SQL 的逻辑判断允许 TRUE、FALSE 和 UNKNOWN。WHERE 只保留 TRUE。当括号形式的 NOT IN 列表含 NULL 时，未匹配的值可能得到 UNKNOWN 而被过滤掉；需要排除名单时，应先明确空值如何处理。
 
@@ -183,6 +192,7 @@ ORDER BY id;
 预期结果：not_in：NULL、FALSE、NULL；safe_exclusion：TRUE、FALSE、TRUE。
 
 * D10 · 条件优先级与括号
+# MUSEUM_SQL_REVIEW: v1-ca14182b89f1f271f218b8d1718390d3a1a2078929af4aa69ad0b544ed305595
 
 AND 优先于 OR。要求所有结果都属于 Sales 时，将可替代条件放进括号，避免 OR 绕过部门条件。
 

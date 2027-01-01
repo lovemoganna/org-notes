@@ -14,6 +14,7 @@
 本篇 18 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * A01 · 提取年、月、日、时、分、秒
+# MUSEUM_SQL_REVIEW: v1-818d265e36852ec21507ce146b038435876a237efba6cea2a5336fb7acf778b5
 
 YEAR、MONTH、DAY、HOUR、MINUTE、SECOND 分别提取数字成分，不改变原字段。DAY 返回月内日期，不是星期几。
 
@@ -44,6 +45,7 @@ SELECT year(ts) AS y, month(ts) AS m, day(ts) AS d,
 补充时间 2026-10-05 09:15:32 的提取结果为 2026、10、5、9、15、32；不改变原签到记录。六个函数对应 Excel 同名函数。
 
 * A02 · 通用日期成分提取
+# MUSEUM_SQL_REVIEW: v1-29a85cbd22fbda9e3572fb054ef9be7ec9d037e232b7305d99e394210942f384
 
 EXTRACT 是标准 SQL 语法；DATE_PART 用字符串指定成分。两者均可提取年份、月份等数值。
 
@@ -58,6 +60,7 @@ FROM demo_employees ORDER BY id;
 预期结果：三行年份均为 2026、月份均为 10、秒均为 0。若要提取小数秒，不要把 millisecond() 当作秒的小数部分：它返回分钟内毫秒数。
 
 * A03 · 提取星期、季度及周数
+# MUSEUM_SQL_REVIEW: v1-0e90606e0326b709222252aa7e6af80640b52bb02d4d1e9e1c431a63226901aa
 
 统计周内分布时，先确定星期编号从哪一天开始。DAYOFWEEK 以周日为 0，ISODOW 以周一为 1。WEEK 返回 ISO 周数，QUARTER 返回季度编号；跨年周归属见 A18。
 
@@ -82,6 +85,7 @@ FROM demo_employees ORDER BY id;
 这三条记录恰好不在周日，因此两种星期编号相同；周日才分别为 0 和 7。
 
 * A04 · 获取当前日期与时间
+# MUSEUM_SQL_REVIEW: v1-96ce2b78578c485a9a607035e55a43b72900653a4bc1ad36804a2cb494cb236d
 
 CURRENT_DATE、NOW()、CURRENT_TIMESTAMP 使用事务开始时间，同一事务内截止时间一致。
 
@@ -94,6 +98,7 @@ SELECT current_date AS today, now() AS as_of,
 预期结果：返回执行环境中的日期与带时区时间点；具体值随运行环境和事务开始时间而变。NOW() 与 CURRENT_TIMESTAMP 在本查询中相同。
 
 * A05 · 只保留日期或日内时间
+# MUSEUM_SQL_REVIEW: v1-b2c1bc5669329a53ad9c24d78157b02365f9fee0b75bbff5b8d01e37c732501f
 
 YEAR 等只返回单个数字；转换为 DATE 或 TIME 可保留完整日期或日内时间，并继续进行相应运算。
 
@@ -107,6 +112,7 @@ FROM demo_employees ORDER BY id;
 预期结果：Bob 为 2026-10-05 和 09:15:00；其他员工以相同方式拆分。类型仍是日期和时间，而非字符串。
 
 * A06 · 日期时间格式化
+# MUSEUM_SQL_REVIEW: v1-63ca869cbda78334a2658cb45d01480d872c602bd69ff75b04800dd5a79539db
 
 STRFTIME 将时间格式化为字符串；%m 表示月份，%M 表示分钟，区分大小写。
 
@@ -120,6 +126,7 @@ FROM demo_employees ORDER BY id;
 预期结果：三行 report_month 均为文本 2026-10，Bob 的 clock_text 为 09:15:00。后续若要进行日期运算，应保留原始类型。
 
 * A07 · 将文本解析为日期时间
+# MUSEUM_SQL_REVIEW: v1-1c5d10bea0957aa68a4919ed9ccc8dea4dae24ff63486346beb30a9f95e88adc
 
 从 Excel 或 CSV 读取的日期可能是文本，例如 05/10/2026。STRPTIME 根据指定格式将文本解析为时间戳；若原始数据包含 invalid，严格解析会报错。TRY_STRPTIME 返回 NULL，因此可以保留正常记录并单独检查异常行。
 
@@ -136,6 +143,7 @@ SELECT strptime('05/10/2026 09:15:00', '%d/%m/%Y %H:%M:%S');
 预期结果：前三条恢复为原签到时间；David 返回 NULL。严格解析 invalid 将报错，不能在生产导入中静默忽略。
 
 * A08 · 截断日期时间以形成统计周期
+# MUSEUM_SQL_REVIEW: v1-930426f97adb091628bb35daf5db414814213bb689f8f8b62efe87132650155c
 
 如果按 MONTH 分组，2025 年 10 月和 2026 年 10 月会落入同一组。DATE_TRUNC 可以将记录归到各自的月初，保留年份和月份。按小时、日、周和年汇总时也可使用相同方法。
 
@@ -154,6 +162,7 @@ FROM demo_employees ORDER BY id;
 预期结果：月度分组只有 2026-10-01 对应的 3 人；Bob 签到时间归入 09:00:00。具体结果类型可用 typeof 检查。
 
 * A09 · 获取月初、月末
+# MUSEUM_SQL_REVIEW: v1-95c8ab4838137be3b8d300a26e16f5d57bc6f3aec7880e278abea78dd78fbfa9
 
 用 DATE_TRUNC 找到月初，用 LAST_DAY 得到当月最后一个日期。按月筛选时间戳时优先使用左闭右开区间。
 
@@ -167,6 +176,7 @@ FROM demo_employees ORDER BY id;
 预期结果：三行均为 2026-10-01 和 2026-10-31。筛选十月使用 >= 10-01 且 < 11-01，避免遗漏月末带小数秒的事件。
 
 * A10 · 日期时间加减
+# MUSEUM_SQL_REVIEW: v1-8bef320f0c91aa21daf8884397c009d4dcd05cd60ffc330eb23a471473af32f6
 
 日期可以与 INTERVAL 相加或相减。DATE_ADD 是日期加间隔的函数写法。三个月是日历月份，不一定是 90 天。
 
@@ -181,6 +191,7 @@ FROM demo_employees ORDER BY id;
 预期结果：转正日期部分分别为 2027-01-01、01-05、01-10；Alice 的提前检查日期为 2026-09-24。DATE 加间隔返回时间戳。
 
 * A11 · 计算日期差：边界次数与完整单位
+# MUSEUM_SQL_REVIEW: v1-58fb22976618f99970bc29fcbd7bf228196c7c0ce02fff99640492bb3f88a41b
 
 DATE_DIFF 统计跨越单位边界的次数；DATE_SUB 统计经过的完整单位；AGE 以年、月、日等单位表示间隔。10 月 31 日到 11 月 1 日跨过月末，但未经过完整一个月。
 
@@ -199,6 +210,7 @@ SELECT date_diff('month', DATE '2026-10-31', DATE '2026-11-01') AS boundary_coun
 预期结果：boundary_count 为 1，complete_months 为 0，tenure 为 3 个月。前两列对同一日期区间使用不同的计算口径；tenure 使用另一组日期，演示 AGE 的输出。
 
 * A12 · 计算实际经过的秒、分、小时
+# MUSEUM_SQL_REVIEW: v1-9073a48ee36309f1452e4b3f7cc6d51c7977e72f6d086e9b805c3ef361497238
 
 如果要计算事件实际相隔多少分钟，先用结束时间减去开始时间，得到 INTERVAL，再通过 EPOCH 换算为总秒数。总秒数除以 60 得到分钟，除以 3600 得到小时，保留不足一个单位的部分。
 
@@ -218,6 +230,7 @@ FROM pair;
 预期结果：elapsed 为 1 小时 30 分 30 秒，seconds 为 5430，minutes 为 90.5，hours 约为 1.508333。若业务需要完整小时，应另行定义取整方式，不能把实际经过的时长直接截断。
 
 * A13 · Unix 时间戳转换
+# MUSEUM_SQL_REVIEW: v1-801c4e458e7ae1366a12d80ab56f2bde6362b95036d36c36c7eedecc3a535f39
 
 接口常使用自 1970-01-01 起的 Unix 时间戳。EPOCH 以秒为单位，EPOCH_MS 以毫秒为单位，TO_TIMESTAMP 接收秒数并返回带时区的时间点。时间单位必须先从接口说明确认；13 位毫秒值需要先除以 1000。
 
@@ -233,6 +246,7 @@ FROM demo_employees ORDER BY id;
 预期结果：在此练习中将原无时区时间按 UTC 解释，转换回 UTC 钟面应与原时间相同。实际数据必须先确认时间源的时区与单位；时区转换需要 ICU 支持。
 
 * A14 · 时区转换
+# MUSEUM_SQL_REVIEW: v1-fa2eabe75ca62bf48f447de911231517ff4ca530a2ade2c533801b2379d253e1
 
 同一个时刻在上海和 UTC 时区具有不同的钟面时间。对不带时区的 TIMESTAMP 使用 AT TIME ZONE，是在解释该钟面属于哪个地区；对 TIMESTAMPTZ 使用 AT TIME ZONE，是将同一时间点转换为另一个地区的钟面。先解释时间来源，再转换显示时区。
 
@@ -248,6 +262,7 @@ FROM demo_employees ORDER BY id;
 预期结果：Bob 的上海 09:15 对应 UTC 01:15。此示例假设所有签到使用上海当地时间，需要 ICU；不要把固定偏移当作所有地区全年时区规则。
 
 * A15 · 按固定时间区间分桶
+# MUSEUM_SQL_REVIEW: v1-49df09d6c7005196ed9bf4e216359553b164dddce118f4e0d209ee8fba8755b7
 
 TIME_BUCKET 可将时间归入指定宽度的桶，例如每 15 分钟或每 5 分钟。明确起点，避免业务窗口与默认网格不一致。
 
@@ -262,6 +277,7 @@ FROM demo_events WHERE id=1 ORDER BY event_at;
 预期结果：Alice 的 08:20 归入 08:15，10:20 归入 10:15，11:00 归入 11:00。
 
 * A16 · 动态时间范围筛选
+# MUSEUM_SQL_REVIEW: v1-a43a5c94da22764531a5cd703f7e95e91ec30ef2bba111341a88549fb1da3377
 
 查询最近一段时间需要明确截止时刻及时间字段所用的时区。下面先固定观察时点验证边界，再展示以 NOW() 为截止时刻的实时查询。采用包含起点但不包含终点的区间，避免相邻统计周期重复计算同一事件。
 
@@ -282,6 +298,7 @@ WHERE event_at >= (now() AT TIME ZONE 'UTC') - INTERVAL '24 hours'
 预期结果：固定观察时点下返回 103、104；105 等于上界而被排除。实时查询随当前时刻变化。
 
 * A17 · 生成连续日期并补齐缺失周期
+# MUSEUM_SQL_REVIEW: v1-26d555ef62ec95c5b8e95c86dc1fc85f57cd0fa6ae8d23082e47d97c5448c3b7
 
 如果某一天没有入职记录，直接按日期 GROUP BY 不会返回那一天。使用 GENERATE_SERIES 先构造完整日期序列，再与每日汇总 LEFT JOIN，才能让没有记录的日期也出现在结果中。
 
@@ -303,6 +320,7 @@ FROM days LEFT JOIN daily USING (day) ORDER BY day;
 预期结果：10-01 至 10-05 的人数为 1、0、0、0、1。只有已确认数据覆盖完整时，才把无记录周期填零。
 
 * A18 · ISO 周归属及跨年处理
+# MUSEUM_SQL_REVIEW: v1-76ac245e647bca8e9d3f61e4c0af0359373187ccb0d0cf045d304b76825fe0c1
 
 ISO 周所属的年可能不是普通日历年。周报分组应使用 ISOYEAR 与 WEEK 或 YEARWEEK，而不是 YEAR 与 WEEK 的机械拼接。
 

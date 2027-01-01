@@ -14,6 +14,7 @@ LIST 或 JSON 中的多个值可能保存在同一条记录内。根据输出需
 本篇 14 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * G01 · 访问列表元素
+# MUSEUM_SQL_REVIEW: v1-4466c7f9527553e4ab91486f742f24392a56a66c55ca0a406322fc682dad4166
 
 LIST_EXTRACT 与方括号下标访问等价，索引从 1 开始；负数从末尾查找，无需展开列表。
 
@@ -30,6 +31,7 @@ ORDER BY id;
 预期结果：首值 4500、6000、6000；末值 5000、7000、6000。
 
 * G02 · 计算列表长度
+# MUSEUM_SQL_REVIEW: v1-8ee6850b5d9beba9214e88be2c69b9ea0899c4451b295e3191728c00489a7b89
 
 LENGTH 对 LIST 计算元素数量，包括值为 NULL 的元素位置。NULL 列表与空列表并不相同。
 
@@ -45,6 +47,7 @@ ORDER BY id;
 预期结果：Alice 2、Bob 3、Charlie 1。
 
 * G03 · 判断列表是否包含指定值
+# MUSEUM_SQL_REVIEW: v1-815cdc8103cf00c48a49020835309ee2fd7bf5306ba5187165cf739088c81793
 
 LIST_CONTAINS 检查是否存在等于目标值的元素。NULL 不是可用普通等值测试判断的值。
 
@@ -60,6 +63,7 @@ ORDER BY id;
 预期结果：Alice FALSE，Bob TRUE，Charlie TRUE。
 
 * G04 · 列表去重与排序
+# MUSEUM_SQL_REVIEW: v1-7d625c9be6c08527ad75768b4a23d3301c148e25376f23374aa9ec41d3db0804
 
 LIST_DISTINCT 会移除重复值和 NULL，但不保证保留原顺序。若结果要按工资升序展示，应再调用 LIST_SORT；若业务必须保留原始顺序，则需要其他去重方法。
 
@@ -75,6 +79,7 @@ ORDER BY id;
 预期结果：Alice [4500,5000]、Bob [6000,6500,7000]、Charlie [6000]。
 
 * G05 · 列表内部聚合
+# MUSEUM_SQL_REVIEW: v1-a735a35e7c7a15d256b5a47c9fc0e7d5d3eb6e4dc57a3ea132de5d9bb9c81802
 
 LIST_SUM、LIST_AVG 在每条记录内部计算指标，不会改变员工粒度。
 
@@ -91,6 +96,7 @@ ORDER BY id;
 预期结果：Alice 9500、4750；Bob 19500、6500；Charlie 6000、6000。
 
 * G06 · 将列表展开为多行
+# MUSEUM_SQL_REVIEW: v1-3bcbf243c7542f107e1fb8586efe9c9bfe2b1779ca634debc8eca862816355bb
 
 UNNEST 将列表每个元素展开为一行，员工姓名随元素重复；空列表或 NULL 列表不产生记录。
 
@@ -109,6 +115,7 @@ ORDER BY id, historical_salary;
 预期结果：Alice 展开为 2 行，Bob 为 3 行，Charlie 为 1 行，合计 6 行。此时 COUNT(*) 统计历史薪资元素数而不是人数；若仍要统计员工人数，需要按稳定员工键去重，并考虑空列表对应的员工已经被排除。
 
 * G07 · 提取结构体字段
+# MUSEUM_SQL_REVIEW: v1-ddb892e1809d5590e16f50e6cd524fddbe91f919f3698b4ceb85229a6a5fe094
 
 STRUCT 的字段名称及类型是结构定义的一部分。已知字段名时，用 STRUCT_EXTRACT 或点语法直接访问；与 MAP 不同，查询未定义的 STRUCT 字段通常会报错，而不是表示缺键。
 
@@ -125,6 +132,7 @@ ORDER BY id;
 预期结果：部门和工资与原有三名员工一致。
 
 * G08 · 获取 MAP 的键和值
+# MUSEUM_SQL_REVIEW: v1-f26bf03d2144c9a3e550271a44550ce9bab1fa5b6b3f520c979c475b8fb902d6
 
 MAP_KEYS 和 MAP_VALUES 分别返回键列表和值列表；方括号按键访问，缺失键返回 NULL。
 
@@ -144,6 +152,7 @@ ORDER BY id;
 预期结果：Alice bonus 500、Bob 1050、Charlie NULL。不能把缺键直接解释为零。
 
 * G09 · 提取 JSON 字段
+# MUSEUM_SQL_REVIEW: v1-cea010645f0137acde39b6cbd41a924d915555e7e0be84aa8da2a6645fc04d3b
 
 JSON_EXTRACT 返回 JSON 值，JSON_EXTRACT_STRING 返回文本。JSONPath 中的 $ 表示对象根节点，$.salary 访问工资字段。提取结果仍需根据业务用途确定是否应转换成数值。
 
@@ -172,6 +181,7 @@ ORDER BY name;
 预期结果：Alice 的 json_salary 是 JSON 数字 5000，dept_text 是 VARCHAR Sales；两种返回类型可用 typeof 核对。JSON 数组下标从 0 开始。
 
 * G10 · 检查 JSON 合法性
+# MUSEUM_SQL_REVIEW: v1-cd18a4f712b0edf9046d0b7689d95fa56c68e2220706885751349433b159fc90
 
 JSON_VALID 可以检查原始文本是否构成合法 JSON。使用异常记录演示，避免直接将任意文本 CAST 为 JSON。
 
@@ -193,6 +203,7 @@ ORDER BY id;
 预期结果：前三行 TRUE，David FALSE。合法 JSON 不等于满足业务 schema。
 
 * G11 · 探索 JSON 字段及类型
+# MUSEUM_SQL_REVIEW: v1-1bdcf15e2b929703204862ccac2d33050b122bed55192d795ba0a829bc3f0c79
 
 JSON_KEYS 用于观察对象键，JSON_TYPE 用于识别某个 JSON 节点的类型。
 
@@ -215,6 +226,7 @@ ORDER BY name;
 预期结果：键包含 dept、salary；工资是 JSON 数字，具体整数类型名称按实际 DuckDB 版本核对。
 
 * G12 · 将 JSON 转为结构化字段
+# MUSEUM_SQL_REVIEW: v1-35fe37914512d83d88d6ad03dece3ca0e76325856906a13caaf06ec3efbf165e
 
 JSON_TRANSFORM（别名 FROM_JSON）按给定结构一次提取并转换多个字段，返回 STRUCT 或 LIST，避免逐字段重复转换。
 
@@ -251,6 +263,7 @@ SELECT
 预期结果：还原三个员工原有部门与工资；匿名示例返回对应 STRUCT。缺失字段或宽松转换失败可能得到 NULL，需要严格转换时可使用 JSON_TRANSFORM_STRICT。
 
 * G13 · 展开 JSON 对象与数组
+# MUSEUM_SQL_REVIEW: v1-0bcbcd25a1f120d539d99d7afb895f0bb474d8b361c8ddf6b200d7133014f11f
 
 JSON_EACH 遍历当前层，JSON_TREE 递归遍历整个 JSON 树。它们是表函数，展开可能使行数增大。
 
@@ -291,6 +304,7 @@ ORDER BY t.id;
 预期结果：JSON_EACH 返回 dept、salary 两条记录；JSON_TREE 还包含根对象。根据需要筛选 fullkey，避免误计父节点和子节点。
 
 * G14 · 列表内部筛选及转换
+# MUSEUM_SQL_REVIEW: v1-a2176a562287cfdd47a3efce409843d213b6a7eb9a840d8d66220f68f553c69a
 
 LIST_FILTER 保留满足 lambda 条件的元素，LIST_TRANSFORM 对每个元素应用表达式。使用官方推荐的 lambda x: ... 写法；旧版 DuckDB 的 lambda 语法可能不同。
 

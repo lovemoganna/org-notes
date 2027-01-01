@@ -14,6 +14,7 @@ INSERT、UPDATE、DELETE 会修改表记录；本篇操作专用 demo_mut_* 临�
 本篇 10 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * I01 · 新增数据
+# MUSEUM_SQL_REVIEW: v1-110a8f3409072d8982ae6d1a6e2e4e3dd3f0f6334a9d9fef8fd2a6b077845230
 
 INSERT INTO VALUES 追加记录；显式指定目标列可避免列顺序不一致。
 
@@ -27,6 +28,7 @@ SELECT * FROM demo_mut_insert ORDER BY id;
 预期结果：由 3 行变为 4 行。原始 demo_employees 仍为 3 行；David 的薪资未知。
 
 * I02 · 更新指定记录
+# MUSEUM_SQL_REVIEW: v1-1bcc9217b1e4acc0842d910b3c853228d5360e158537812d0e869dc8d8a45474
 
 UPDATE 根据 WHERE 修改满足条件的记录。执行前先查询同一条件，检查是否命中预期行。
 
@@ -45,6 +47,7 @@ SELECT * FROM demo_mut_update ORDER BY id;
 预期结果：只有 Alice 工资变为 5500，Bob 与 Charlie 不变。
 
 * I03 · 删除指定记录
+# MUSEUM_SQL_REVIEW: v1-54da5b9e5e1d7d0a1922dc3289d2e6ec88657b33d1738187f88d32b0e24d6b79
 
 DELETE 删除满足条件的行；没有 WHERE 时删除全部记录。在练习表先查询目标员工。
 
@@ -59,6 +62,7 @@ SELECT * FROM demo_mut_delete ORDER BY id;
 预期结果：只保留 Alice 与 Charlie，共 2 行；原始员工 Relation 不变。
 
 * I04 · 调整字段结构
+# MUSEUM_SQL_REVIEW: v1-3b8e72ed4eaa666901c9069a3021d9620d6f85aafbe680a5f5f16c3e5b1c6e44
 
 ALTER TABLE 修改表结构。新增字段默认值及删除字段前应评估依赖视图和业务兼容性。
 
@@ -74,6 +78,7 @@ DESCRIBE demo_mut_alter;
 预期结果：先新增 active，字段数由 4 变 5；删除后恢复 4 列。行数保持 3。
 
 * I05 · 处理唯一键冲突
+# MUSEUM_SQL_REVIEW: v1-fe1b697e1d9bdc78ed0c6051aa9cfdb4ded769cecd3bb1ed9e3230993e2eef2f
 
 INSERT ... ON CONFLICT 依赖主键或唯一约束识别冲突；DO UPDATE 更新，DO NOTHING 跳过。姓名不应作为未经验证的唯一键。
 
@@ -92,6 +97,7 @@ SELECT * FROM demo_mut_upsert ORDER BY id;
 预期结果：Alice 工资更新为 5200，新插入 David，最终 4 行。若同一输入批次重复键，应先按明确规则去重。
 
 * I06 · 条件式合并更新
+# MUSEUM_SQL_REVIEW: v1-47d9f45270bf81a5293d7da14475e5038160b1c96a843b3cecfa43ae6e219cbc
 
 MERGE INTO 根据匹配条件更新或新增记录，不要求主键。执行前检查源表和目标表的重复键及匹配基数。
 
@@ -112,6 +118,7 @@ SELECT * FROM demo_mut_merge ORDER BY id;
 预期结果：Alice 工资 5300，新增 David，最终 4 行；需使用支持 MERGE INTO 的 DuckDB 版本。
 
 * I07 · 追加历史快照
+# MUSEUM_SQL_REVIEW: v1-9405467ecb44b9eef6dfc01ef4c252773c58e08849112a4bf42604f84f51a6b1
 
 UPDATE 会改变当前状态，而历史快照需要保留每次观察时点的状态。INSERT INTO SELECT 将当前员工数据连同快照日期追加到历史表；使用员工 id 和快照日期作为复合主键，防止同一天重复写入。
 
@@ -128,6 +135,7 @@ SELECT id,snapshot_date,salary FROM demo_mut_snapshot ORDER BY id,snapshot_date;
 预期结果：每人 2 条快照，共 6 行；11 月工资增加 500 为模拟值。
 
 * I08 · 事务提交与回滚
+# MUSEUM_SQL_REVIEW: v1-a789082a74e04bac6df12b68b81bd645f29f358f19c9fe00f74bd1359d0ce7bc
 
 同一组写入必须全部成功或撤销时使用事务。BEGIN 开始，ROLLBACK 撤销未提交的修改，COMMIT 确认修改；在同一连接练习。
 
@@ -154,6 +162,7 @@ SELECT salary AS committed_salary FROM demo_mut_tx WHERE id=1;
 预期结果：回滚后 5000，提交后 5100。临时表提交不意味着跨连接永久保存。
 
 * I09 · 定义完整性约束
+# MUSEUM_SQL_REVIEW: v1-f49e2b96552c1d7591c9844e02a976245040d49bbfd6a161d5b8843ec6e375d1
 
 PRIMARY KEY 保证主键唯一且非空；UNIQUE 保证指定字段的唯一性；NOT NULL 禁止空值；CHECK 限制满足业务条件的值。
 
@@ -179,6 +188,7 @@ SELECT count(*) AS accepted FROM demo_mut_constraints;
 预期结果：正常数据 3 条。代码注释中的三个负例分别违反主键、CHECK 和 NOT NULL；若另行测试 UNIQUE，应使用新 id 但重复已有 employee_code（例如 00001），以免主键冲突掩盖唯一约束测试。四种约束负例均已实际执行，确认被拒绝且原有三条记录未变。
 
 * I10 · 清空表和删除表
+# MUSEUM_SQL_REVIEW: v1-fb3ab317ea4324783b9c094fa2ca26d311f2af2429981b2c5aaf2aaeade6e9ec
 
 TRUNCATE 清空表中的记录，但保留表定义；DROP TABLE 删除整个表对象。两种操作都会影响数据，只能在这里新建的专用练习表上运行。
 
