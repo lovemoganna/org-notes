@@ -60,17 +60,17 @@ ORDER BY id;
 预期结果：Bob 和 Charlie。
 
 * D03 · 区间筛选
-# MUSEUM_SQL_REVIEW: v1-3e3af7a7faf04f3260b51b627c1bb2c487d298f38e00412993bd4cfc971af0e7
+# MUSEUM_SQL_REVIEW: v1-865f4359e2f2f97beaaae47cb5a1cf2cdf3d6139ae9e0a691575253955e95d20
 
 BETWEEN 包含下界和上界，因此可以筛选 5000 至 6000（含两端）的工资。对于时间戳，连续周期通常使用 >= 起点和 < 下一周期起点，避免边界事件被重复统计。
 
-#+begin_src sql :exports code
+#+begin_src sql :exports code :var low=5000 :var high=6000
 -- 筛选薪资在 5000 至 6000 之间的员工，含两个端点
 SELECT
     name,
     salary
 FROM demo_employees
-WHERE salary BETWEEN 5000 AND 6000
+WHERE salary BETWEEN $low AND $high
 ORDER BY id;
 #+end_src
 

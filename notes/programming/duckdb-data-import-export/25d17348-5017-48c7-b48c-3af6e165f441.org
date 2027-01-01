@@ -61,7 +61,7 @@ read_csv 和 read_parquet 都可在 FROM 中提供可查询的 Relation，无需
 进阶练习见下文 H01–H12：Excel 直读、字段类型控制、导出与回读。
 
 * H01 · 直接读取 Excel 文件
-# MUSEUM_SQL_REVIEW: v1-73964a883327a763d2d712e9c174428a8401869f844ba8fc9a91800cb85ecc3b
+# MUSEUM_SQL_REVIEW: v1-d4b7ab23e6e733da895cfe40f26e79549afcd03c7465c7539413e48e7a4fd5d7
 
 DuckDB 的 excel 扩展提供 READ_XLSX，可以直接查询工作簿。扩展已经安装时执行 LOAD excel；没有安装且环境允许网络访问时先执行 INSTALL excel。
 
@@ -79,7 +79,7 @@ FROM read_xlsx(
 预期结果：3 行，含 id、name、dept、salary 四列，工资合计 18000。字段类型检查见 H12。
 
 * H02 · 读取指定工作表
-# MUSEUM_SQL_REVIEW: v1-ce16f87275ff430c8590ca99423eb44fe4008985700d8f7b5f9cb829eeb3736a
+# MUSEUM_SQL_REVIEW: v1-07ab03dcfc178974d982fea7874bd74537a723a86ca5eb3a7ce03c846dcb6d7d
 
 sheet 参数用于选择工作簿中的一个工作表，工作表名称区分实际文件中的名称。
 
@@ -96,7 +96,7 @@ ORDER BY id, pay_month;
 预期结果：历史工资 9 行，同一员工有三个月的记录。
 
 * H03 · 读取指定单元格区域
-# MUSEUM_SQL_REVIEW: v1-b4e5a680f09eafd342104fe381684169f7c649763c026eb745a3fdf4d4a529f4
+# MUSEUM_SQL_REVIEW: v1-efc4928f5f269b61a7c26da2bb9efd5e1cbd2f87292905ea2f3bb53b6705de73
 
 range 使用 Excel 单元格坐标，header=true 表示区域首行为列名。不要漏掉表头。
 
@@ -114,7 +114,7 @@ FROM read_xlsx(
 预期结果：仅返回 Alice、Bob 两条记录，四列 id、name、dept、salary。
 
 * H04 · 控制字段类型推断
-# MUSEUM_SQL_REVIEW: v1-fe70b4ef8f356a064538a86fd90477042a3670edd0201e6e42b779d12b05be60
+# MUSEUM_SQL_REVIEW: v1-7d59b77618b9716e906a702bca8e973c2e1dbe6756430fe914ff69995dc88c43
 
 自动类型推断可能把数字形式的编号解释为整数，导致前导零丢失。读取 CSV 时通过 types 指定编号为 VARCHAR；读取 XLSX 时可以用 all_varchar 先按文本读取，再按照业务字段逐项转换。如果原单元格实际存储的是数字、前导零只来自显示格式，不应假设文本导入能恢复它。
 
@@ -143,7 +143,7 @@ FROM read_xlsx(
 预期结果：CSV 编号保留 00001 等前导零，员工工作表字段以文本读取。必要时回读并核对原文件。
 
 * H05 · 批量读取多文件
-# MUSEUM_SQL_REVIEW: v1-a200cb42230aa3724375cbcd21cfb6d892764af58790a64fe5091ab2ace14c0a
+# MUSEUM_SQL_REVIEW: v1-7ea2caeef4ed86a54dcb7654883ace39ce5bdf808219d83a3b6bc660c73d6283
 
 通配符读取一组结构相近的文件，union_by_name=true 可按列名对齐不同列顺序。
 
@@ -162,7 +162,7 @@ ORDER BY id, pay_month;
 预期结果：三个月合计 9 条记录。实际文件夹中如含重复导出的文件，可能造成重复统计。
 
 * H06 · 记录来源文件名
-# MUSEUM_SQL_REVIEW: v1-b099368fc5482f086516b8233dfbae2731c6654c71eb7ca0cc2c553c25a90d90
+# MUSEUM_SQL_REVIEW: v1-2695b7022ac853222fd9a28ee8de97f1feee2d999c1827774c39c1e1f192615c
 
 filename 是文件读取器提供的来源列；在较新 DuckDB 中通常为虚拟列。显式选择该字段并检查每个文件行数。
 
@@ -184,7 +184,7 @@ ORDER BY filename;
 预期结果：三份 CSV，每份 3 条记录。filename 的显示可能包含路径。
 
 * H07 · 直接读取 JSON 文件
-# MUSEUM_SQL_REVIEW: v1-7ecb0f1ffa12e3cccfd1c54d1c897b3c63c3533da33a0b8158f1dd4b6397f55e
+# MUSEUM_SQL_REVIEW: v1-0a6449e3f50e3f6dffe846dc7b72026b399f7f879f7fabb008831376815f625d
 
 READ_JSON 可解析结构化 JSON 文件并推断列类型。面对结构不一致的真实日志，应进一步检查推断结果。
 
@@ -202,7 +202,7 @@ ORDER BY id;
 预期结果：3 行员工数据，与原始员工基本信息一致。
 
 * H08 · 导出 CSV 报表
-# MUSEUM_SQL_REVIEW: v1-a1152543ad0b4e40a267928abca2e57f029fec8fb4ab84f2859141d0b4ce093e
+# MUSEUM_SQL_REVIEW: v1-f6d2fad6667f3036ff598288ae46634e653689b3f81b8341797e0c4d5096e7a1
 
 COPY 将 SELECT 结果写入文件。先确认 output 目录存在且不覆盖需要保留的文件，再用 READ_CSV 回读。
 
@@ -226,7 +226,7 @@ FROM read_csv('output/employees.csv', header=true);
 预期结果：回读 3 行；完整验收还须比较业务键、字段内容及金额。
 
 * H09 · 导出 Excel 报表
-# MUSEUM_SQL_REVIEW: v1-4e50040c1396c5afc11a2c1cbef04a4e03e1eea564a41a79afef04e76e13d97d
+# MUSEUM_SQL_REVIEW: v1-bbd7c3dd89ff1941a54abfce4b459706fb61a5d26f4cc9b824e8d294dc596b5e
 
 excel 扩展支持通过 COPY FORMAT XLSX 写出工作簿。显式写入表头，再按表头读取，避免字段名丢失。输出路径使用独立练习目录。
 
@@ -250,7 +250,7 @@ FROM read_xlsx('output/employees.xlsx', header=true);
 预期结果：回读应为 3 行。XLSX 导出不等于保留原工作簿的格式、公式及其他工作表。
 
 * H10 · 导出 Parquet
-# MUSEUM_SQL_REVIEW: v1-0ad4ae04131260229199e11f0689ed329ef1b99688d7d9a6ed189acfb9011547
+# MUSEUM_SQL_REVIEW: v1-7c8828c486f6ea9608fdb1d82d8bdab96d7ec3bfc5b3686ba0b794586535ed4b
 
 Parquet 适合分析型数据持久化，能够保存列类型；可在后续查询中直接读取。
 
@@ -274,7 +274,7 @@ FROM read_parquet('output/salary_history.parquet');
 预期结果：9 行、工资总额 51100。
 
 * H11 · 定位 CSV 导入异常
-# MUSEUM_SQL_REVIEW: v1-16e27d05eee334696f6e1a7fac2cac70935c85006e2cb66a92c7e9741e5f6f6d
+# MUSEUM_SQL_REVIEW: v1-5ac12086ad783bef97458420999691dfe9647f5844ad17410f44db86c360ee3c
 
 如果导入时自动把工资列识别成文本，N/A 不一定会被识别为数据错误。先明确工资列应为 INTEGER，再启用 store_rejects 记录无法解析的行。正常记录继续读取，异常记录从拒绝表中检查，不能无声丢弃。
 
@@ -308,7 +308,7 @@ FROM demo_reject_errors;
 预期结果：正常记录 3 行，David 的 N/A 薪资被拒绝；实测拒绝表含原始行、salary 字段及 CAST 错误。原 CSV 共 4 条数据行；同一行可能产生多条错误记录，不应按拒绝表行数统计拒绝数据行数。
 
 * H12 · 检查外部数据结构及分布
-# MUSEUM_SQL_REVIEW: v1-84fefcc97a8f00ff483d28f0a0284bbb60974d46f23098a214ea90ec9d84a764
+# MUSEUM_SQL_REVIEW: v1-4aa91185431d84b0e103d149a656dda5af91e71b2df21e916e5565ed37963c16
 
 DESCRIBE 返回字段结构；SUMMARIZE 返回数据分布摘要，可检查缺失比例、范围及近似分布。
 

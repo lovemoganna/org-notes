@@ -14,16 +14,16 @@
 本篇 13 个案例已在 DuckDB 1.4.3 通过执行及结果断言。[[https://github.com/lovemoganna/org-notes/actions/runs/47599977482][实跑记录]]。
 
 * C01 · 四则运算
-# MUSEUM_SQL_REVIEW: v1-621515fee499ce719e925564553c575fda1a857fb6b5c3dc30b9a16b52d40c37
+# MUSEUM_SQL_REVIEW: v1-cd637cb532f0302b7a2e3c667628f87823eac5192001d4a4667b8317f9f8e680
 
 SELECT 可直接计算表达式；DECIMAL 除法仍返回近似浮点结果。
 
-#+begin_src sql :exports code
+#+begin_src sql :exports code :var raise=500
 -- 以员工薪资为基础计算加薪、减薪、奖金和半薪
 SELECT
     name,
     salary,
-    salary+500 AS increased,
+    salary+$raise AS increased,
     salary-500 AS reduced,
     salary*bonus_rate AS bonus,
     salary/2 AS half_salary
