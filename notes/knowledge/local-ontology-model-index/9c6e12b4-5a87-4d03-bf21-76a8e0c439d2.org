@@ -17,6 +17,7 @@
 * M01 对象属性
 :PROPERTIES:
 :CUSTOM_ID: m01
+:MUSEUM_REVIEW: v1-4d19a7cc5e08258889f422ca31954ff8696f3fd594e2b7e8891ec6cb40df8555
 :END:
 只想查一个账户的余额，就从账户本身出发。不先引入交易。
 
@@ -33,6 +34,7 @@
 * M02 对象分组
 :PROPERTIES:
 :CUSTOM_ID: m02
+:MUSEUM_REVIEW: v1-b0ae61dea51e568e8f1440d0456740853ee7d754d6db4ecbd96a7caaac80b4e6
 :END:
 想知道各种币的总余额，就把同币种账户归在一起。
 
@@ -49,6 +51,7 @@
 * M03 组内比较
 :PROPERTIES:
 :CUSTOM_ID: m03
+:MUSEUM_REVIEW: v1-06626c6f209c823f747bb90a0f9abd9ca2e3801957183aad05fc490fa9359a04
 :END:
 既要比较同币种平均值，又要留下具体账户，就用组内比较模型。
 
@@ -69,6 +72,7 @@
 * M04 对象关联
 :PROPERTIES:
 :CUSTOM_ID: m04
+:MUSEUM_REVIEW: v1-fa7a26a2f8c493a8cae61d14fbe7071094dcfcf1c1a511f7715e93caab395bdd
 :END:
 要统计账户的交易笔数，先把账户与交易关联起来，再数真实匹配的交易。
 
@@ -89,6 +93,7 @@
 * M05 资源约束
 :PROPERTIES:
 :CUSTOM_ID: m05
+:MUSEUM_REVIEW: v1-144a1f86b6839f00eb435226ad39a355ecb3bd5054328ddb94aa27403c5b9bee
 :END:
 要判断是否花超预算，先确定消费口径和预算所属的币种与周期。
 
@@ -105,6 +110,7 @@
 * M06 状态变化
 :PROPERTIES:
 :CUSTOM_ID: m06
+:MUSEUM_REVIEW: v1-5cc15349c8ed27874222d3e50f5d432a466e3651aade3b8098577ca24819770b
 :END:
 想知道余额什么时候变了，就比较同一账户前后两次快照。
 
@@ -121,6 +127,7 @@
 * M07 时间窗口
 :PROPERTIES:
 :CUSTOM_ID: m07
+:MUSEUM_REVIEW: v1-a796a70062391c5430a2bc2eb2700c0ca9d7d4f1bc1d29a0c987d0f1f3c1fe23
 :END:
 要统计一个时段的资金流入，先把窗口的起点、终点和时区说清楚。
 
@@ -139,6 +146,7 @@
 * M08 行为序列
 :PROPERTIES:
 :CUSTOM_ID: m08
+:MUSEUM_REVIEW: v1-a8d89a2ad4d2f8a5f8668a89a64babea656ad3e99223bab08ab30530effa0a22
 :END:
 要判断充值后是否很快提现，先按账户、币种和时间建立事件先后关系。
 
@@ -157,6 +165,7 @@
 * M09 关系网络
 :PROPERTIES:
 :CUSTOM_ID: m09
+:MUSEUM_REVIEW: v1-b2bd4cf224d653a98784f01e86bf6cf270c75db09d8d4856d5ec8f4d5cfe7c1c
 :END:
 怀疑账户之间共享设备时，先把共享关系查出来，再讨论证据意味着什么。
 
@@ -177,6 +186,7 @@
 * M10 规则判断
 :PROPERTIES:
 :CUSTOM_ID: m10
+:MUSEUM_REVIEW: v1-02b224c5acdaecae22b861b745216cd4245e508eee21f2e30cfabaeb97c29edc
 :END:
 判断事件是否触发某个阈值，先固定规则版本、币种和金额口径。本例的三个事件均以 USDT 计价，使用规则版本 V1。
 
@@ -195,6 +205,7 @@
 * M11 事件生命周期
 :PROPERTIES:
 :CUSTOM_ID: m11
+:MUSEUM_REVIEW: v1-b8ae7e48274122bf3893b471b348a8549f70d14864861710590da45e2fac83c5
 :END:
 判断工单有没有超时，必须回到观察时点，查当时最后的案件状态。
 
@@ -213,6 +224,7 @@
 * M12 资金守恒
 :PROPERTIES:
 :CUSTOM_ID: m12
+:MUSEUM_REVIEW: v1-a9380950fb1237ea4a40390606887098c4654475f488da242c7e75435b08a68b
 :END:
 核对期末资金余额，就用期初余额加上期间真实入账的净变动。
 
@@ -233,6 +245,7 @@
 * M13 指标归因
 :PROPERTIES:
 :CUSTOM_ID: m13
+:MUSEUM_REVIEW: v1-93021d15290d6921c878a3d1369a426338c616724e382bd1dede6c817f2f7f64
 :END:
 看到总告警量变化，先拆开互斥的类别，看每类贡献了多少。
 
@@ -249,6 +262,7 @@
 * M14 证据溯源
 :PROPERTIES:
 :CUSTOM_ID: m14
+:MUSEUM_REVIEW: v1-fd9d9eff0b5662cd14d3eabd92112f5667520f0adf8eb319a33f8082fe521011
 :END:
 想复核一个风险结论，就追到它使用的每条证据。
 

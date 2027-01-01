@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: c45e67efbd8fb14712f55d01fa6cf3e764f8043b
+          ref: 70700df9ea67ffa5262a2fc1b6673a6c896c5dcf
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -176,6 +176,12 @@ jobs:
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_browser.py http://127.0.0.1:19834/
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/practice_browser.py http://127.0.0.1:19834/
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/lesson_cold_start.py _site
+          # The reviewed article must still pass the real SQL and browser tests.
+          python3 -m pip install 'duckdb==1.4.0'
+          export MUSEUM_ONTOLOGY_ORG="$PWD/notes/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.org"
+          python3 -m unittest discover -s _publisher/test -p test_model_review.py -v
+          MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/ontology_audit.py \
+            "http://127.0.0.1:19834/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html" "$MUSEUM_ONTOLOGY_ORG"
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
@@ -235,7 +241,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: c45e67efbd8fb14712f55d01fa6cf3e764f8043b
+          ref: 70700df9ea67ffa5262a2fc1b6673a6c896c5dcf
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
