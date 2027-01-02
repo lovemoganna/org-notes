@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 0325ad554a1a0e1af86af4b1507137cd9b673fbe
+          ref: 03086b279e7f07bf53a321f0e77307a2148ce7b4
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -182,6 +182,17 @@ jobs:
           python3 -m unittest discover -s _publisher/test -p test_model_review.py -v
           MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)" python3 _publisher/test/ontology_audit.py \
             "http://127.0.0.1:19834/pages/collected/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.html" "$MUSEUM_ONTOLOGY_ORG"
+      - name: Check rule semantics, raw features, simulation and SQL startup
+        run: |
+          mkdir -p output
+          export MUSEUM_ONTOLOGY_ORG="$PWD/notes/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.org"
+          export MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)"
+          python3 _publisher/test/feature_sql.py
+          python3 _publisher/test/simulation_oracle.py
+          python3 _publisher/test/rule_sql_oracle.py
+          python3 _publisher/test/rule_sql_browser.py _site
+          python3 _publisher/test/feature_browser.py _site
+          python3 _publisher/test/sql_startup.py _site
       - name: Verify built Bu Xihuan MP3 and native player
         run: |
           python3 - <<'PY'
@@ -241,7 +252,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 0325ad554a1a0e1af86af4b1507137cd9b673fbe
+          ref: 03086b279e7f07bf53a321f0e77307a2148ce7b4
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
