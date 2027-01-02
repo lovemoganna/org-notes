@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 1a5f9ee7db4e0572895b0a79c6a3c6643de81ca4
+          ref: 03b2a646018c538db4166b6d3596eef49f84319e
           path: _publisher
           persist-credentials: false
       - name: Regression test user-authorized article cleanup
@@ -93,6 +93,12 @@ jobs:
             if [ -z "$UPDATE_BASE" ]; then UPDATE_BASE=$(git rev-parse "$UPDATE_COMMIT^"); fi
             python3 _publisher/tools/museum_update.py check-commit --root . --base "$UPDATE_BASE" --commit "$UPDATE_COMMIT"
           fi
+      - name: Prepare verified local PlantUML for safe rule layouts
+        run: |
+          jar="$RUNNER_TEMP/plantuml.jar"
+          curl -fsSL --retry 3 --max-time 90 https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml/1.2025.2/plantuml-1.2025.2.jar -o "$jar"
+          echo "1cd5997e353fc23bf9ddcf78d57ba846c1aa8a33dc4e3787872c8dec34fd35ce  $jar" | sha256sum -c -
+          echo "MUSEUM_PLANTUML_JAR=$jar" >> "$GITHUB_ENV"
       - name: Build without running note code
         env:
           LANG: C.UTF-8
@@ -187,6 +193,8 @@ jobs:
           mkdir -p output
           export MUSEUM_ONTOLOGY_ORG="$PWD/notes/knowledge/local-ontology-model-index/9c6e12b4-5a87-4d03-bf21-76a8e0c439d2.org"
           export MUSEUM_TEST_CHROMIUM="$(command -v google-chrome)"
+          node _publisher/test/generic_rule_cases.mjs
+          python3 -m unittest discover -s _publisher/test -p 'test_*rule*.py'
           python3 _publisher/test/feature_sql.py
           python3 _publisher/test/simulation_oracle.py
           python3 _publisher/test/rule_sql_oracle.py
@@ -252,7 +260,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: lovemoganna/org-museum.el
-          ref: 1a5f9ee7db4e0572895b0a79c6a3c6643de81ca4
+          ref: 03b2a646018c538db4166b6d3596eef49f84319e
           path: _publisher
           persist-credentials: false
       - name: Verify live published content
